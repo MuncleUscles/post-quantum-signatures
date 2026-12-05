@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A shared chain vector for a batch always costs more than one signature: Lean proof of the pr-15 aggregation limit for every 442-cutoff encoder",
+  "claim": "For any batch of digests, let the shared vector be the coordinatewise maximum of their encodings (remaining-step vectors, pr-7's Budget.Below order). Aggregate.result proves, for every injective antichain encoder e of all 2^256 digests into 66 chains of 16 positions (pr-7's Budget.Encoder model, any worst-case budget): (1) every listed encoding sits coordinatewise below the shared vector, so the verifier can forward the shared vector to each of them; (2) if the batch contains two distinct digests, the shared vector is not the encoding of any digest, so the chain relation alone never pins down a single message; (3) there is a digest w spending at least 442 verification steps (obtained from pr-7's Budget.cutoff at 441), and every batch containing w and any other digest has a shared vector whose coordinate sum is at least 443, strictly above the 442 steps of a single signature at pr-7's optimal budget. This is a machine-checked form of the central combinatorial claims of credited note pr-15 (Candidates 2 and 3: the shared vector is not an encoding and its derivation cost S exceeds 442), for every encoder rather than one fixed encoder.",
+  "novelty": "Credited note pr-15 (syariffadilla, 'A shared chain vector cannot aggregate N messages for free') argues these facts informally for the pr-7 encoding and states that it is not a Lean theorem. Credited formal pr-7 gives the exact 442-step cutoff but says nothing about batches. This bundle formalises the note's coordinatewise-maximum construction for batches of arbitrary length, proves that the maximum is never an encoding once two distinct digests are present, and derives the strict >442 derivation cost for every injective antichain encoder from pr-7's cutoff (not only for the constant-sum encoder the note assumes). The commitment and BLS comparisons of the note are not formalised.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution pr-7-44ae19c2bf86-e7c37fb31c45 (exact 442-step verification threshold, bundle f2cbb7f7…)",
+      "relationship": "Imported dependency: Budget.Grid, Budget.Below, Budget.Encoder, Budget.equal_rank and Budget.cutoff. cutoff at 441 supplies the digest of cost ≥ 442; equal_rank supplies strictness."
+    },
+    {
+      "reference": "Accepted research note pr-15-c04068e715c6-df1e2f35cf1c, https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/hash-chain-aggregation-limit.md",
+      "relationship": "Informal source of the shared-vector construction and of the claims formalised here (by @syariffadilla). Not a formal dependency; notes are ineligible."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/889 (Khovratovich, Kudinov, Wagner, At the Top of the Hypercube)",
+      "relationship": "Incomparable-encoding model for hash-chain signatures used by the track."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/850 (Zhang, Cui, Yu, constant-sum Winternitz)",
+      "relationship": "Constant-sum encodings; background for the 442-step single-signature cost."
+    }
+  ],
+  "research_direction": "Aggregation limits: what a single signer can and cannot gain by batching hash-chain signatures under incomparable encodings",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/hash-chain-aggregation-limit.md",
+        "title": "A shared chain vector cannot aggregate N messages for free",
+        "authors": [
+          "syariffadilla (pr-15)"
+        ],
+        "relationship": "The informal argument formalised here (Candidates 2 and 3).",
+        "priority_evidence": "Credited on the PQC ledger as research note pr-15 (300 points)."
+      }
+    ],
+    "discovery_basis": "On 2026-12-01 the PQC ledger (pnp list), the research branch notes and all open and closed PRs of MuncleUscles/post-quantum-signatures were read. No PR formalises note pr-15; open PRs #24–#45 (operator challenges), #18, #20 and #52 treat other questions. Public Lean work on hash-based signatures (leanXMSS/leanSig, NyxFoundation/tsl-formal-verification) proves security or incomparability of specific encodings and does not treat batch aggregation. This bundle claims no discovery priority for the informal argument, only its formalisation and the encoder-general strengthening."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/shared-vector-aggregation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/shared-vector-aggregation.json --lean (dependency pr-7 fetched by exact bundle hash)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-7-44ae19c2bf86-e7c37fb31c45",
+      "use": "Budget.cutoff 441 is applied in Aggregate.worst to the encoder itself, refuting that all its codewords cost ≤ 441; Budget.equal_rank turns equal sums under Below into equality for the strict 443 bound. Budget.Grid, Below and Encoder are the model.",
+      "importance": "Essential: the 442 lower bound on the worst digest is exactly pr-7’s cutoff; without it conjunct (3) has no numeric content."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean statement, proofs and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. The informal argument is from note pr-15 by @syariffadilla and the cost model and cutoff from pr-7; both are cited and the latter is a declared formal dependency. No third-party code was copied. Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "Single-signer batches only, in pr-7's deterministic injective-antichain encoder model with forward-hash verification. Proves the combinatorial limits (shared vector dominates each listed encoding, is not itself an encoding, and costs ≥ 443 whenever it contains the worst digest and one other) but not the size of the set of unlisted digests a shared vector also authenticates, not any security reduction, and not the commitment or BLS comparisons of note pr-15. The ≥ 443 bound is stated for batches that contain the worst-cost digest w given by pr-7; for other batches the theorem only gives domination and non-membership, not a numeric cost bound. Multi-signer aggregation, randomized or stateful encodings and lattice schemes are out of scope."
+}

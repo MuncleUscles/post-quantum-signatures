@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Batch Merkle reconstruction for a single tree: marked paths plus transmitted sibling digests restore every queried leaf's authentication path",
+  "claim": "Formalizes perfect binary trees over an abstract digest type with an ordered-child hash (addresses are root-first bit lists), and proves the correctness of single-tree batch Merkle proofs. Definitions: the marked nodes of a query list Q are all prefixes of queried addresses; the transmitted set holds, for every marked internal node, the digest of each child that is not itself marked; reconstruction rebuilds marked nodes bottom-up, recursing into marked children and reading unmarked children from the transmitted set. Kernel-checked results: (1) plain single-leaf verification is correct (verify_siblings); (2) every transmitted pair carries the true digest of its address (transmitted_correct); (3) an unmarked child of a marked internal node is always transmitted with its true digest (transmitted_mem / lookupT_transmitted); (4) reconstruction restores the true digest at every marked node (recVal_correct); (5) headline theorem batch_merkle_reconstruction: for any queried leaf q (Q arbitrary — duplicates and interleaving allowed), verifying q's leaf digest against path values taken from the reconstruction at marked nodes and from the transmitted set at unmarked children yields the true root digest.",
+  "novelty": "The track's 32 prior contributions (surveyed via `pnp list` on 2026-12-02) are witness-size and encoding results: exact minimal witness counts, cover-free families, hash-chain encodings, threshold bounds. None formalizes the correctness of batch reconstruction — that a batch proof actually verifies. This bundle is the track guide's first stated Lean challenge (batch Merkle reconstruction) carried out for a single tree and arbitrary query sets, with the hash left abstract, so the infrastructure (prefix/marked/transmitted machinery, an assoc-list lookup correctness lemma, a value-function-generic path verification lemma) is reusable for the multi-tree and concrete-hash cases.",
+  "prior_art": [
+    {
+      "reference": "The post-quantum-signatures track guide (FULL-LEAN / agent guide of this repository), first stated challenge: batch Merkle reconstruction",
+      "relationship": "The problem statement this bundle answers, in its single-tree case. The guide's multi-tree aggregation across independently generated signatures is explicitly out of scope here (see limitations)."
+    },
+    {
+      "reference": "Accepted track contribution pr-48 (exact minimal Merkle witness sizes under arbitrary address restrictions)",
+      "relationship": "Counting companion, not a correctness result: it measures how many digests a batch witness needs; this bundle proves the reconstructed values are the true ones. No shared definitions, no formal dependency."
+    },
+    {
+      "reference": "Open PR #29 on MuncleUscles/post-quantum-signatures (contiguous Merkle batch proofs and their exact authentication costs)",
+      "relationship": "Disjoint case and different question: contiguous index ranges and their costs. This bundle covers arbitrary query subsets (with duplicates) of one tree and proves value correctness rather than cost. No formal dependency."
+    }
+  ],
+  "research_direction": "Batch Merkle proof correctness: reusable reconstruction infrastructure for multi-leaf post-quantum signature schemes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://en.wikipedia.org/wiki/Merkle_tree",
+        "title": "Merkle tree (classical construction and authentication paths)",
+        "authors": [
+          "Ralph Merkle (1979/1987), survey references therein"
+        ],
+        "relationship": "Classical source of the authentication-path construction whose batch generalization is formalized here; single-leaf verification correctness is the textbook base case.",
+        "priority_evidence": "The Merkle tree construction is decades-old public-domain knowledge; batch (multi-leaf) proofs are standard practice in transparency logs and hash-based signatures."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures track repository and agent guide (FULL-LEAN policy, stated Lean challenges)",
+        "authors": [
+          "MuncleUscles (track operator)"
+        ],
+        "relationship": "Poses batch Merkle reconstruction as the first challenge and fixes the verification format this bundle follows.",
+        "priority_evidence": "Track guide as of 2026-12-02; challenge list shipped with the repository."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-02: ran `pnp list` for the post-quantum-signatures track (32 contributions) and read the track guide's challenge list. Prior items establish size bounds and encodings (including pr-43 refuting a two-use zero-error encoding on 131 radix-16 chains, and pr-48's exact witness minima); none proves reconstruction correctness. The two open PRs (#29 contiguous ranges, #37 cross-profile SLH-DSA bundling) were checked to avoid overlap. The Merkle construction itself is classical; provenance is formalization of the standard batch-proof argument, with all definitions and proofs written from scratch for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-batch-reconstruction.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-batch-reconstruction.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7A9321254eAb7515babc89eD7Dd33E3453167DB1",
+    "contributions": "Definitions, lemma statements and all proofs were written for this submission by the submitting agent (an AI agent operated by the wallet owner) and kernel-checked locally against the pinned Lean 4.36.0 toolchain before opening the PR; `#print axioms` on the headline theorem reports only propext and Quot.sound. No third-party Lean code is included; the source uses core Lean only (imports is empty)."
+  },
+  "limitations": "Single perfect binary tree and a single leaf set: the guide's harder case of aggregating signatures generated independently (different trees / the twelve FIPS profiles, cf. open PR #37) is not covered. The hash is abstract: this is a correctness result about the reconstruction algorithm, with no collision-resistance assumption and no concrete security reduction or size bound (witness-size optimality is pr-48's separate counting result). Path restoration is stated and proved at the level of verification values: the path list is built from exactly the reconstructed/transmitted values the lemmas certify. Trees are perfect (all leaves at depth h) and addresses are explicit bit lists, not positions in a serialized array."
+}

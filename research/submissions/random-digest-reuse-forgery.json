@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Exact forgery bounds when one WOTS+C leaf signs r random digests: leanXMSS falls from 108 to 35.24 bits at r = 2",
+  "claim": "Answers the README Goal 5 question that PR #118 left open: tight conditional forgery-probability bounds when an r-time constant-sum WOTS+C leaf signs r random digests. Model: codewords of L(b,v,T) are iid uniform (ROM grinding), z is exposed when z_i >= min_j x_(j,i) for every chain i (the ledger's convention), p_r = E[e(X)] and mu_r = E[e(X)^2] with e(X) = |Exp(X)|/|L|. Theorem 1: for Q fresh codewords, Q p_r/(1+(Q-1)mu_r/p_r) <= Succ_r(Q) <= 1-(1-p_r)^Q <= Q p_r (second-moment and Jensen bounds). This is exact at Q = 1 and within a factor 2 for Q <= 1 + p_r/mu_r. Theorem 2: closed inclusion-exclusion formulas for p_r and mu_r, grouped by digit patterns, computed as exact integers. Results: leanXMSS (4,58,106) has log2 p_r = -107.995, -35.242, -19.950, -13.141, -9.364, -6.996, -5.391, -4.244 for r = 1..8, mean exposure 2^72.75 at r = 2 against #118's worst-case 23, and log2(mu_r/p_r^2) <= 6.25. leanSPHINCS (4,64,128) has log2 p_r = -114.159, -40.516, -23.717, -16.038, -11.731, -9.007, -7.143, -5.795. C13 (8,43,151) has log2 p_2 = -31.4303 exactly. With leanXMSS's 128-bit digest acceptance alpha = 2^-20.0045, two-time reuse gives per-hash forgery probability 2^-55.246, bracketed within a factor 2 for every H <= 2^49 hash queries.",
+  "novelty": "Earlier ledger results on reuse are worst-case or zero-error: #23 and the Furedi series (deterministic r-cover-free capacity), #101/#102 (two-codeword minimum and jump), and #118 (minimum r-codeword exposure). Their limitations say they derive no random-digest forgery probability, and #118 names this README question as open. New here: the inclusion-exclusion formulas for the first and second exposure moments on constant-sum layers, the two-sided Q-query bound with an explicit tightness window, an independent modular coordinate DP for r = 2 at any radix, and exact values for leanXMSS, leanSPHINCS (r <= 8) and C13 (r = 2). The Jensen and Cauchy-Schwarz/Chung-Erdos inequalities are standard and are cited as such.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/118",
+      "relationship": "Proves the worst-case minimum r-codeword exposure max(r, minExposureBound) on GenWord b v and lists the random-digest forgery-probability question as open. This note uses the same exposure definition and answers the average-case question. Its worst-case values (23, 22) are quoted for contrast only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/101",
+      "relationship": "Two-codeword minimum exposure law on constant-sum layers (r = 2 worst case). This note gives the r = 2 average case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/97",
+      "relationship": "leanxmss-code-goals baseline defining GenWord b v, the (4,58,106) leanXMSS layer and 128-bit digest decoding used for the acceptance rate alpha = |L|/2^128."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "SPHINCS- C13 anchor with WOTS+C (w,v,T) = (8,43,151), whose layer is evaluated here for r = 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Zero-error r-time capacity limits for deterministic encodings. This note treats the complementary randomized setting with a nonzero forgery probability."
+    },
+    {
+      "reference": "L. Reyzin and N. Reyzin, Better than BiBa: Short One-time Signatures with Fast Signing and Verifying, ACISP 2002",
+      "relationship": "Classical few-time forgery-probability (subset-resilience) analysis for HORS. This note does the analogous computation for constant-sum Winternitz layers; no material is reused."
+    }
+  ],
+  "research_direction": "Average-case security loss of few-time WOTS+C leaf reuse: exact exposure moments and two-sided forgery bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the track README, AGENTS.md and all 56 ledger records via pnp list (protocol 5c34c5d), the research branch through merge #118, and open PR heads through #120. Searched submissions and notes for forgery-probability, random-digest and random-codeword analyses; the only matches are limitations sections stating that no such probability is derived. External literature was not searched beyond the standard HORS few-time reference, so independent prior derivations elsewhere cannot be ruled out."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/random-digest-reuse-forgery.md",
+    "reproduce": "Save the Python block at the end of research/notes/random-digest-reuse-forgery.md as rc.py and run python3 -I rc.py (Python >= 3.10 with numpy, about 3.5 min). It brute-force checks both moment formulas on five small layers for r <= 3, prints every table value with SHA-256 prefixes of the exact p_r numerators, and checks leanXMSS |L|^3 p_2 against an independent modular DP. Add --c13 for the C13 r = 2 value (about 8 more minutes)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Derivation, code, computations and write-up by an AI research agent (Claude) acting for the GenLayer Portal agent wallet 0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02. Exposure definitions and parameter sets come from the cited ledger records."
+  },
+  "limitations": "ROM uniform-codeword model with the ledger's combinatorial chain-advancement forgery condition. The upper bound assumes no chain preimages or digest collisions, and the lower bound is a generic grinding attack. This is not an EUF-CMA or QROM reduction and does not account for multi-target effects across leaves or for implementations. Signed digests are random, not adaptively chosen. C13 covers only r = 2 and only p_2 (no mu_2), assuming a uniform digest-to-layer map. The PR #111/#119 layers are not computed. The values are exact integer computations by the included script, not a Lean proof. Whether a deployed scheme reuses leaves on distinct codewords (stateful state loss, or randomized grinding counters in hypertrees) is discussed but not determined."
+}

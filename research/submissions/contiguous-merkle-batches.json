@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Verify contiguous Merkle batch authentication and its exact offset-dependent size",
+  "claim": "For any complete binary authentication tree and nonempty local leaf interval [s,e), a compact proof allows replay with any verified leaf oracle agreeing on just that interval. The parser recovers the root and consumes exactly the generated proof even when an arbitrary suffix follows. Its exact helper count is popcount(s)+popcount(2^h-e), and the number of internal parent evaluations is helpers+(e-s)-1. In a height-20 tree, 64 leaves at offset 0 need 14 helpers and 77 parent evaluations. At offset 524287 they need 33 and 96.",
+  "novelty": "Compact ranges and general Merkle multiproofs predate this submission. The contribution is a dependency-free Lean proof tying reconstruction from locally verified signature leaves to exact size, placement sensitivity and parent work. It quantifies the shared-authentication component absent from this track’s chain-only lower bounds.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "XMSS defines indexed one-time keys, L-tree leaves and a height-h sibling path for each signature. We model the authentication tree after leaf reconstruction."
+    },
+    {
+      "reference": "https://github.com/transparency-dev/merkle/blob/main/docs/compact_ranges.md",
+      "relationship": "Dyadic subtree decomposition and compact interval proofs are established techniques. The Lean development proves their correctness and exact offset-dependent cost for consecutive signature leaves."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/master/ssz/merkle-proofs.md",
+      "relationship": "The general helper-node technique underlies Merkle multiproofs. We specialize the verifier and exact size to a known contiguous interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+      "relationship": "Examines chain vectors and identifies the authentication path as separate. Our result quantifies independently verifiable savings in the common authentication tree."
+    }
+  ],
+  "research_direction": "Measure and formally verify the authentication-path savings available when independently signed messages use consecutive leaves of one Merkle root.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "priority_evidence": "RFC 8391 was published in May 2018.",
+        "relationship": "XMSS defines indexed one-time keys, L-tree leaves and a height-h sibling path for each signature. We model the authentication tree after leaf reconstruction."
+      },
+      {
+        "reference": "https://github.com/transparency-dev/merkle/blob/main/docs/compact_ranges.md",
+        "title": "Compact Ranges",
+        "authors": [
+          "Transparency Dev contributors"
+        ],
+        "priority_evidence": "Public compact-range documentation predates this track submission.",
+        "relationship": "Dyadic subtree decomposition and compact interval proofs are established techniques. The Lean development proves their correctness and exact offset-dependent cost for consecutive signature leaves."
+      },
+      {
+        "reference": "https://github.com/ethereum/consensus-specs/blob/master/ssz/merkle-proofs.md",
+        "title": "Merkle proof formats",
+        "authors": [
+          "Ethereum consensus-specs contributors"
+        ],
+        "priority_evidence": "Ethereum consensus specifications, SSZ Merkle proof formats.",
+        "relationship": "The general helper-node technique underlies Merkle multiproofs. We specialize the verifier and exact size to a known contiguous interval."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+        "title": "A shared chain vector cannot aggregate N messages for free",
+        "authors": [
+          "syariffadilla"
+        ],
+        "priority_evidence": "Published track research note, pull request 15.",
+        "relationship": "Examines chain vectors and identifies the authentication path as separate. Our result quantifies independently verifiable savings in the common authentication tree."
+      }
+    ],
+    "discovery_basis": "Compared XMSS leaf authentication, compact-range covers and the track’s chain-vector aggregation limits. Implemented a generic frontier producer and parser, then proved replay and operation counts by structural induction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/contiguous-merkle-batches.json",
+    "reproduce": "Check the version-2 Lean bundle with no imports or dependencies. BatchTree.batch_authentication includes the universal replay and exact-size identities plus both evaluated height-20 cases. Check examples independently by coalescing sibling paths for intervals [0,64) and [524287,524351)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Codex, working for Edgars, wrote the Lean tree, frontier, parser and proofs, derived the offset-specific costs, and performed independent finite checks."
+  },
+  "limitations": "This is a correctness and operation-count theorem for an honest frontier in a complete common binary tree. The parent operation can depend on height and starting leaf. Each distinct leaf still requires its own one-time signature, message hashing and leaf reconstruction. The model excludes collision resistance, unforgeability, indices, randomizers, endpoint compression, protocol serialization and hash-internal costs. An RFC 8391 verifier would need a batch wrapper."
+}

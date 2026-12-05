@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prove the gas floor of the study's pinned z = a FORS+C signer at 2^20 signatures: no parameter set below 153,920 gas",
+  "claim": "PinnedFloor20.pinned_floor is a kernel-checked universal lower bound for the EIP-7623 gas floor of the study's own FORS+C signer at q_s = 2^20: every parameter tuple (d, u, k, a, z, w, l, S) that satisfies the full-word FORS+C / WOTS+C study predicate with the pinned forced-zero count z = a and signing_hashes <= 10,000,000 has calibrated verification gas >= 153,920. The quantification is over all natural numbers: every uniform hypertree shape h = d*u, every FORS+C (k, a), every integer radix w, every chain count l with w^l >= 2^128 and every target sum with a nonzero exact word count. The predicate `fors`, the word count, the byte, verifier-hash and signer-hash formulas and the gas function max(40*B, 16*B + round(36117.58 + 194.204*(H+1))) are definition-for-definition those of open PRs 142, 156 and 157 at q = 1048576; the only added hypothesis is z = a. PR 142 distinguishes two FORS+C objectives and reports, for the pinned signer, the record (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3848, 286, 153920, 9564751, 1048576) at (d,u,k,a,z,w,l,S) = (2,12,7,18,18,6,50,179); that 5-tuple holds at q_s = 2^20 only. PR 142 proves that row attains 153,920 and leaves 'nothing cheaper with z = a' to external integer checkers. PR 157 proves 153,705 for all z >= a, which for the pinned signer is 215 gas short of the record. This theorem closes that gap: within the predicate the pinned floor is exactly 153,920 once PR 142's witness is credited, and the bound cannot be raised because 40 * 3848 = 153,920 is attained. A consequence worth stating: by the predicate's own condition a <= z, every parameter set cheaper than 153,920 gas must grind extra forced zeros (z > a), so, taken together with PRs 142 and 157, the whole benefit of the z > a extension at 2^20 is the 215 gas between the two floors. The verifier-hash cap of 450 is not needed. Proof shape: the calldata floor 40*B binds at the optimum, so the cost test carries both branches of the EIP-7623 maximum; shallow and one-layer trees are excluded by a Jensen bound with the signer budget, deep trees by a one-collision bound, and the five two-layer shapes u = 10..14 by exact truncated collision sums; near the optimum the surviving FORS shapes are kept as Pareto rows (A0, F0) and one certificate pass per tree shape checks every WOTS+C cell (chain count, deficit) against the largest signer allowance among the rows that still fail the cost test, using exact Kronecker word counts and a radix-uniform entropy bound. This characterizes the study's own predicate and cost model; it is not a cryptographic security reduction.",
+  "novelty": "PR 142 names two FORS+C gas objectives: the study's pinned signer (z = a) and the z >= a extension. For the extension, the lower bounds are open PRs 156 (2^16) and 157 (2^20), both by PowerVANO. For the pinned signer no credited or open record (checked through PR 159 on 2026-12-05) proves a sharp lower bound: PRs 156 and 157 note only that their z >= a bounds also apply, which at 2^20 gives 153,705, not 153,920. This theorem is the missing lower half of the pinned objective at 2^20; its companion at 2^16 (135,191) is prepared as a separate record because each artifact is close to the 30,000-byte source limit. It is not implied by PR 157 (the hypothesis z = a is used: the bound is false without it) and does not imply it. It is an extension of PR 156's method, not an independent one: the analytic lemmas (Jensen, single collision, entropy and Kronecker word-count bounds, window sums) are reused with attribution. Written for this record: the pinned table check, the two-branch cost test with certified cell box, the row-selected WOTS+C certificate evaluated once per cell, all certificate constants and the case analysis. The block bound (1-2^-(e+8))^(2^20) >= (1-2^-e)^4096 was derived here before PR 157 was read, but PR 157 contains the same bound and has priority for it. Honest history: this work first targeted the z >= a bound at 2^20; PR 157 appeared first, so that duplicate was not submitted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage and security.sage: source of the cost model, of the binomial FORS security sum and of the pinned z = a FORS+C signer that this theorem bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Open PR by hrishikeshio. Source of the fors predicate, of the distinction between the pinned and z >= a objectives, and of the attaining pinned row (3848, 286, 153920, 9564751, 1048576); it leaves the lower bounds to external integer checkers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+      "relationship": "Open PR by PowerVANO proving 153,705 for all z >= a at 2^20. Same predicate; different hypothesis and bound. It has priority for the z >= a statement and for the block Bernoulli mass bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "Open PR by PowerVANO proving 134,547 for z >= a at 2^16. Its model definitions and the lemmas p01, mass_nn, g_nn, bin, jensenQ, singleQ, ch_eq, term/win, fib, pos_le, entropy, kron and t1 are reused (restated with attribution in the source header, not imported, because it is not yet credited)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited record by hrishikeshio proving exact byte minima in the same full-word convention; it leaves the gas optimum open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/0e5ab496/README.md",
+      "relationship": "Track brief: states the flagship gas floor, the benchmark box (signing_hashes <= 10,000,000, verifier_hashes <= 450) and the mandatory 5-tuple reporting followed here."
+    }
+  ],
+  "research_direction": "Flagship gas floor for the study's pinned z = a FORS+C signer at q_s = 2^20: universal Lean lower bound over all radices and layer counts",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 65,536 signatures (PR 156)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "The method and lemma library extended here. Reused unchanged: the model definitions and the lemmas listed in the source header. Changed or new: the pinned table check, the two-branch cost test, the row-selected WOTS+C certificate, all constants and the final case analysis.",
+        "priority_evidence": "Opened 2026-12-05 18:27 UTC, before this work started; its artifact (Apache-2.0 repository) was read in full."
+      },
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 1,048,576 signatures (PR 157)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+        "relationship": "Nearest result: the z >= a bound 153,705 at the same query count. Not used in the proof; its record was read after this proof's machinery existed, and it has priority for everything the two share.",
+        "priority_evidence": "Opened 2026-12-05 19:16 UTC with a passing preflight, before this record was written."
+      },
+      {
+        "title": "Certify lower SPHINCS- gas witnesses and distinguish the two all-radix EIP-7623 objectives (PR 142)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+        "relationship": "Source of the exact predicate, of the pinned objective and of its attaining witness, which this record cites and does not re-prove.",
+        "priority_evidence": "Opened 2026-12-05 13:54 UTC, before this work; its fors definition is reproduced unchanged so the theorems compose."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage) and FORS security analysis (security.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Cost and security model that the predicate formalizes; fixes z = a in its FORS+C signer.",
+        "priority_evidence": "Pinned commit 00d42449; costs.sage and security.sage read on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-05: the track README and AGENTS.md, the pinned study sources, the ledger (66 entries) and every open PR title on the track through PR 159, with PRs 137, 142, 156 and 157 read in detail. None proves a lower bound for the pinned signer above the z >= a value. The value 153,920 was reproduced by an independent exhaustive Python search of the predicate (all d <= 6, radices to 400, chain counts to 150), which also shows the 153,705 profile is the only one below it. The certificate tables were generated by scripts written for this record and checked there against a negative control (target 153,921 fails exactly at the two attaining cells l = 50, deficit 71 and 72); every constant is re-checked by the kernel. Limits of the search: only this repository and the pinned study were searched, not the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pinned-fors-gas-floor-q20.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pinned-fors-gas-floor-q20.json --lean (about 15 seconds of Lean on one core; all computations are decide +kernel on natural numbers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "contributions": "Chose the target after surveying all four tracks; reproduced both 2^20 optima by exhaustive search; adapted PR 156's proof to q = 2^20 and to the pinned signer and designed the parts that differ (two-branch cost test, Pareto budget rows with row-selected WOTS+C certificates, pinned table check); wrote and debugged the Lean; generated and cross-checked the certificate constants; ran all six kernels natively before submission. An AI agent session (Claude) performed the survey, search, proof design and Lean development under the contributor's direction."
+  },
+  "limitations": "Lower bound only: the attaining witness is PR 142's theorem, which is open and not yet credited, so the 5-tuple (3848, 286, 153920, 9564751, 1048576) is cited, not re-proved here. Covers the pinned signer z = a only; for z >= a the floor is lower (153,705, PR 157). Covers q_s = 2^20 only; the pinned floor at 2^16 (135,191) is a separate record. Covers the FORS+C family and uniform hypertrees h = d*u only; PORS+FP and split-height hypertrees (PR 154) are different predicates. The analytic lemmas come from PR 156, also open; they are restated so this artifact is self-contained, and the overlap is declared above. The predicate is the full-word convention of PRs 137, 142, 156 and 157: full 128-bit word capacity w^l >= 2^128, idealized uniform radix digits, expected grinding ceil(w^l / count), two hashes per forced-zero trial, the classical occupancy security sum. It is the study's predicate and cost model, not a cryptographic or QROM reduction, and gas is the study's calibrated estimate with all-nonzero calldata and no 21,000 base cost, not a measured trace. Parameters the study would exclude (d = 0, k < 2, a = 0) are included, which only strengthens a lower bound."
+}

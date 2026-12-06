@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Prove canonical compact Merkle descriptors and exact verifier resource counts",
+  "claim": "For every finite full binary descriptor shape, the EIP-8364 depth-first bit encoder and a checked stack decoder are exact inverses. The decoder accepts a complete bit string exactly when it is the unique encoding of one shape. A shape with N transmitted proof nodes has exactly N true bits, N-1 false bits, 2N-1 total bits, and a typed payload evaluator reads exactly N values and performs exactly N-1 ordered-child hashes. The published 00100101111 example is checked at six proof nodes and five hashes.",
+  "novelty": "EIP-8364 specifies this compact request and response format and gives executable Python. This contribution independently formalizes its bit-level grammar, canonical complete decoding, uniqueness, node count and hash count in Lean. It supplies a practical canonical descriptor layer that can frame the helper frontier proved minimal in PR #41 and the ordered multi-wallet reconstruction proved in PR #40 without duplicating either theorem.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8364",
+      "relationship": "Felföldi, Cayman and Lodekeeper specify the CC0 compact DFS descriptor, its 2N-1-bit size, node order and N-1 hash count. This contribution is an independent Lean formalization of the bit-level core and test vector."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2002.07648",
+      "relationship": "Ramabaja and Avdullahu describe compact Merkle multiproofs that remove per-helper index metadata. Their format motivates compact proof framing but is not imported."
+    },
+    {
+      "reference": "https://github.com/cmlsharp/gordiehowe/blob/e873cfd5eaddb805e71294160c6f3aab36ef0d8a/formal/GordieHowe/SPBCS/Merkle/Compress.lean",
+      "relationship": "Sharp and Grubbs machine-check single-tree multiproof compression and decompression to authentication paths. This proof instead checks a canonical descriptor grammar and exact resource counts; it reuses no GordieHowe code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/40",
+      "relationship": "PR #40 proves ordered multi-wallet authentication-path reconstruction. The descriptor proved here is a distinct serialization layer for its proof-node frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/41",
+      "relationship": "PR #41 proves the minimum addressed helper count even for arbitrary alternative supplied descendants. This descriptor can encode the attaining canonical frontier with two bits per proof node asymptotically."
+    }
+  ],
+  "research_direction": "Give the block-verification results a canonical, independently checked compact request and response descriptor with exact parsing and verifier-cost invariants.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8364",
+        "title": "EIP-8364: SSZ Compact Multiproofs",
+        "authors": [
+          "Zsolt Felföldi",
+          "Cayman",
+          "Lodekeeper"
+        ],
+        "priority_evidence": "Draft EIP created 2026-08-04; the specification and reference implementation are released under CC0.",
+        "relationship": "Supplies the descriptor convention, published example and claimed resource identities formalized independently here."
+      },
+      {
+        "reference": "https://arxiv.org/abs/2002.07648",
+        "title": "Compact Merkle Multiproofs",
+        "authors": [
+          "Lum Ramabaja",
+          "Arber Avdullahu"
+        ],
+        "priority_evidence": "Public arXiv preprint 2002.07648, February 2020.",
+        "relationship": "Earlier compact multiproof work relevant to metadata-free proof-node framing; no source code or theorem is imported."
+      },
+      {
+        "reference": "https://github.com/cmlsharp/gordiehowe/tree/e873cfd5eaddb805e71294160c6f3aab36ef0d8a",
+        "title": "GordieHowe formally verified SPBCs",
+        "authors": [
+          "Chad Sharp",
+          "Paul Grubbs"
+        ],
+        "priority_evidence": "Public Apache-2.0 repository snapshot e873cfd5eaddb805e71294160c6f3aab36ef0d8a, available before this contribution.",
+        "relationship": "Related Lean formalization of multiproof/path equivalence. The present source independently proves the separate descriptor grammar and resource theorem."
+      }
+    ],
+    "discovery_basis": "Read the three explicit block-verification targets, current research branch and open PRs #40 and #41. A separate provenance pass located EIP-8364, Compact Merkle Multiproofs and GordieHowe. The Lean implementation and proof were independently written and checked against the EIP example."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compact-merkle-descriptor.json",
+    "reproduce": "Run the pinned full-Lean verifier on the zero-dependency version-2 bundle and check CompactDescriptor.compact_descriptor. Direct Lean 4.36 compilation succeeds with only propext and Quot.sound. The included reduction test checks EIP-8364 descriptor 00100101111 as six proof nodes and five hashes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Codex, working for Edgars, independently implemented the stack parser, soundness and inverse proofs, uniqueness theorem, exact descriptor counts, typed payload evaluator and EIP test vector. All external specifications and close formal prior art are explicitly credited."
+  },
+  "limitations": "The theorem formalizes the descriptor bit string, not MSB-first byte packing, zero-padding validation or byte-level canonicality. It does not derive the descriptor from generalized indices, prove that a peer supplied the intended requested positions, validate variable-size SSZ tree shape, group independent wallets, reconstruct authentication paths, prove helper minimality, instantiate SHA-256, or analyze collision resistance. EIP-8364 is still a draft. A verifier must derive or compare the descriptor from intended indices and separately validate the tree shape."
+}

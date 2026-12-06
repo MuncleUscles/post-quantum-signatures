@@ -14,7 +14,7 @@
 
 How cheaply can Ethereum verify and aggregate post-quantum hash-based signatures across user accounts (`SPHINCS-` / `leanSPHINCS`), `k-of-n` multisigs, mempool `EIP-8288` proof batches, and validator consensus (`leanXMSS`)?
 
-Every formal submission is compiled in isolation under **Lean 4.36.0** and **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`** (`Policy v6`, protocol commit `5c34c5d6d50e8e4da0932cbbf3d692315ea662f7`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
+Every formal submission is compiled in isolation under **Lean 4.36.0** and **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`** (`Policy v6`, protocol commit `11c456fe15c41d22fbd4ea4026db1837b20af776`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
 
 ---
 

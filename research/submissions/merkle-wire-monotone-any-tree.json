@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Appending a query removes at most one Merkle helper on any tree shape, so packet bytes t*m + d*B are prefix-monotone exactly when t >= d",
+  "claim": "Merkle.result proves in core Lean, for the exact cold-cache multiproof helper count on an arbitrary binary hash-tree shape (perfect trees, unbalanced committee-roster trees, any shape), that appending one query, new or duplicate, lowers the helper count B by at most one, and a first query in a perfect tree of height h costs exactly h helpers (the fresh-wallet marginal). Consequently, for per-transaction bytes t, per-digest bytes d, any transaction count m and any helpers contributed by the other wallets of a forest, the variable packet wire size W = t*m + d*B never decreases when a query is appended, provided t >= d. The condition is sharp: on a two-leaf tree, appending the sibling of the only query removes its single helper, so W drops whenever t < d. This is the formal version of the merged note merkle-wire-monotonicity (PR #82), which proved the perfect-forest case on paper from the B = I - L + A identity and checked it exhaustively through height three; here it holds for every tree shape with no height bound.",
+  "novelty": "No formal record proves a marginal bound for Merkle helper counts; the credited records committee-roster-96-uniform, sth-202612051946, octopus-indexed-verifier and restricted-frontier count or encode helpers for fixed plans but do not bound the effect of appending a query. The merged note PR #82 states the theorem for perfect forests with a paper proof and an exhaustive check up to height three. This record proves it in Lean for arbitrary binary tree shapes, which covers the unbalanced roster trees used by the committee records. The underlying observation is the note's; the generalization and the proof are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/82",
+      "relationship": "Merged research note merkle-wire-monotonicity: the statement for perfect forests, proved on paper and checked exhaustively through height three; this record formalizes it for every tree shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/81",
+      "relationship": "Merkle packet optimizer whose byte-cap fast path (stop scanning after the cap is exceeded) is justified exactly when t >= d by this theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/artifacts/committee-roster-96-uniform.json",
+      "relationship": "Credited record using unbalanced roster trees with the same helper notion; this theorem applies to those shapes."
+    }
+  ],
+  "research_direction": "Exact verifier-side byte accounting for aggregated Merkle multiproofs of hash-based signatures.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/82",
+        "title": "Sharp condition for prefix-monotone Merkle packet bytes (research note merkle-wire-monotonicity)",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "relationship": "Source of the statement for perfect forests; formalized and generalized here.",
+        "priority_evidence": "Merged into the research branch as commit 7c076dcc before this record."
+      }
+    ],
+    "discovery_basis": "Searched the research branch and all open PR heads for formal helper-count marginal bounds; none found. The note's exhaustive certificate covers perfect forests through height three only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-wire-monotone-any-tree.json",
+    "reproduce": "Run pnp check research/submissions/merkle-wire-monotone-any-tree.json --lean; the selected theorem is Merkle.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "The general tree model, the one-helper marginal bound and its proof for arbitrary binary tree shapes, and the packet-byte monotonicity theorem with its sharpness witness."
+  },
+  "limitations": "Counts digests and bytes only; no hashing, security or gas model. The wire size omits the fixed packet header, as in the note. The theorem bounds a single append; it does not make a separate helper-count cap or an arbitrary price objective monotone (the note's caveat). The source also proves that one append raises B by at most the tree height (helpers_add_le), but that bound is not part of the selected statement."
+}

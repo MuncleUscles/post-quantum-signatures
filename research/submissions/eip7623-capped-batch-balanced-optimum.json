@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Capped EIP-7623 proof batches: the balanced minimum-transaction partition is optimal for every two-branch affine gas model, kernel-checked",
+  "claim": "CappedBatch.result is a core-Lean theorem about splitting N >= 1 signature claims into proof transactions of at most M >= 1 claims, where a transaction carrying b claims costs G b = c + max(a1 + s1 b, a2 + s2 b) with natural coefficients. Let m = ceil(N/M), q = N / m, r = N % m. (1) The balanced partition (r batches of q+1, m-r batches of q) is a valid capped partition with exactly m transactions and total gas (m-r) G q + r G (q+1). (2) Every valid capped partition (any list of batch sizes in [1, M] summing to N) uses at least m transactions and costs at least that total plus c for each transaction beyond m. (3) Hence, with a positive base charge, every gas-optimal partition uses exactly m transactions. (4) The EIP-7623 non-creation transaction cost 21000 + max(E(b) + 4 T(b), 10 T(b)) with tokens T(b) = u + v b and execution E(b) = e + d b equals twoBranchGas 21000 (e+4u) (d+4v) (10u) (10v), so (1)-(3) hold for it for all u, v, e, d. (5) At N = 76, M = 64, T(b) = 4096 + 384 b, E = 110000, cap-first (64, 12) costs 473,536 gas while the balanced (38, 38) costs 415,760, and no valid partition costs less. This proves, for every N and M rather than the bounded range checked by script, the optimality statement of the merged research note eip7623-capped-batch-partition.",
+  "novelty": "The merged note eip7623-capped-batch-partition gives a paper argument and a Python dynamic-programming check over N <= 25, caps <= 8 and coefficients in {0, 2, 11}. No formal record on this ledger treats capped multi-transaction partitions: the EIP-7623 records (full-word-eip7623-verification-gas, the FORS and PORS gas floors) price a single signature or a single aggregate. The proof here is new in form as well as kernel-checked: instead of the note's two-stage argument (exchange moves to balance, then monotonicity of P(x)/x across counts) it uses one chord of G on [q, q+1], shows G lies above that chord line at every integer batch size and that the line's intercept is at least the base charge, and sums over the batches. This gives the quantitative bound (each surplus transaction costs at least c) and the necessity of the minimum count, which the note states only as strictness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/eip7623-capped-batch-partition.md",
+      "relationship": "Merged research note whose optimality claim and 76-claim example are formalized here for all N, M and all natural two-branch coefficients; the note's evidence is a bounded Python check."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "Defines the calldata token count and the floor rule 21000 + max(execution + 4 tokens, 10 tokens) for non-creation transactions; formalized as eip7623Gas and shown to be a two-branch instance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "Credited pr-109 fixes the proof-friendly aggregation setting the note's batches live in. No proof is imported."
+    }
+  ],
+  "research_direction": "Gas-optimal settlement of aggregated signature proofs under EIP-7623 with a hard per-proof batch cap.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/eip7623-capped-batch-partition.md",
+        "title": "Optimal capped partitions for EIP-7623-priced signature aggregates",
+        "authors": [
+          "TheFarLax"
+        ],
+        "relationship": "Source of the model, the optimal-partition statement and the 76-claim example formalized here.",
+        "priority_evidence": "Committed to the research branch of MuncleUscles/post-quantum-signatures on 6 December 2026 (05:42 UTC) and merged before this record; present at upstream research 4a0e52ae."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "authors": [
+          "Toni Wahrstaetter",
+          "Vitalik Buterin"
+        ],
+        "relationship": "Source of the transaction gas rule instantiated here.",
+        "priority_evidence": "Published as an Ethereum Improvement Proposal in 2024 and activated in the Pectra upgrade."
+      }
+    ],
+    "discovery_basis": "Listed the merged research notes without a formal counterpart and searched every open PR head of this repository for capped multi-transaction partitions; none formalizes the note. The example values were recomputed independently before writing the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7623-capped-batch-balanced-optimum.json",
+    "reproduce": "Run pnp check research/submissions/eip7623-capped-batch-balanced-optimum.json --lean; the selected theorem is CappedBatch.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Formalization of the capped-partition model and EIP-7623 pricing in core Lean, the single-chord lower-bound proof with the surplus-transaction penalty, and the certified 76-claim example."
+  },
+  "limitations": "The model is the note's: homogeneous claims, affine calldata tokens and execution gas per transaction, one proof transaction per batch, and no block gas limit or per-block packing. It is a statement about the stated gas formula, not a measurement of a deployed circuit or verifier, and it makes no soundness or security claim. Batch sizes are natural numbers in [1, M]; coefficients are natural numbers, so negative execution slopes are outside the theorem. Uniqueness of the balanced sizes among minimum-count optima is not claimed (ties are possible when G is affine on the relevant range); only the minimum count is forced, and only when the base charge is positive."
+}

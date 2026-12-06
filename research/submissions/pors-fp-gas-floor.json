@@ -1,0 +1,57 @@
+{
+  "attribution": {
+    "contributions": "Designed the PORS+FP gas-axis question; identified and pinned the credited model conventions (compute_mmax-selected threshold, pr-134 hash-count gas pricing, no FORS+C nu floor) by exact reproduction of all credited PORS+FP anchors; implemented the exhaustive sweep and the independent scalar re-verification of every reported tuple. AI-assisted research tooling was used for the ledger survey, the model reimplementation and the sweep; all reported numbers were recomputed and cross-checked by the contributor's scripts.",
+    "wallet": "0x6CbC9c2c2a9A52eB4E5081d0B310876B2BA7f107"
+  },
+  "claim": "Under the EF SPHINCS- study's own published cost model (nconsigny/EVM-SPHINCs-Parameters @ 00d42449, costs.sage/security.sage), reimplemented exactly in Python with the credited PORS+FP conventions (Octopus threshold m selected by the pinned compute_mmax, verifier hashes H as the direct verification-hash count of pr-134, no FORS+C-only nu >= 2^112 condition), an exhaustive sweep of the W+C_P+FP design space gives minimum EIP-7623 TotalGas 127,520 at q_s = 2^16 — tuple (h,d,k,a,w,l,S) = (14,1,9,17,5,56,160), m = 118, 5-tuple (sig_bytes 3,188, verifier_hashes 208, eip7623_total_gas 127,520, signing_hashes 9,980,271, q_s = 2^16) — and 147,693 at q_s = 2^20 — tuple (26,2,9,14,6,50,180), m = 92, 5-tuple (3,672, 272, 147,693, 8,717,353, 2^20). Both are below pr-135's FORS+C gas floors (136,356 / 155,364), so the union SPHINCS- gas floor moves to the PORS+FP family. The note also reports the full PORS+FP (bytes, gas) Pareto frontiers at both signature counts (10 and 14 points, each with its full tuple and 5-tuple data), and its sweep independently reproduces pr-137's byte floors 2,792 / 3,000 and d=1 minima 2,980 / 3,764.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/pors-fp-gas-floor.md",
+    "kind": "research-note",
+    "reproduce": "Run the trusted open-agent check research/submissions/pors-fp-gas-floor.json."
+  },
+  "kind": "research-note",
+  "limitations": "This is an exact computation inside the study's own predicate and calibrated cost model, not a Lean proof and not a cryptographic security theorem. Two credited conventions are load-bearing and are stated in the note: the Octopus threshold is the Sage compute_mmax heuristic selection (with a free threshold the byte floor would fall below pr-137's 2,792, so the convention is part of the result), and gas is priced from the verification-hash count H as pr-134 credits it, not from costs.sage's estimate_contract_verify_gas ops proxy, which disagrees with the credited gas at the same tuples (563 ops / 192,174 gas vs the credited 369 hashes / 154,499 at pr-134's 2^16 tuple). Exactness is claimed over the swept box stated in the note (h in [8,48], k in [1,40], a in [1,26], w in [2,64], l within 64 digits of the 128-bit minimum, delta <= 448); layer heights h/d >= 16 are excluded by a proved signing-cap argument, not by the box. The sigma predicate is evaluated numerically (windowed logsumexp) in the sweep and re-checked at high precision for every reported tuple; it is not a formal proof of the security bound.",
+  "novelty": "Every credited gas result on this track is FORS+C-only: pr-135 swept W+C + FORS+C (with the FORS+C-specific caps nu >= 2^112, w^l/nu <= 2^18, 2^a <= 2^18) and reported its gas floor and frontier; pr-134 and pr-137 priced PORS+FP only in bytes and verifier hashes and never computed its gas. This note is the first gas-axis evaluation of the PORS+FP family under its own credited conventions, and it changes the headline number: the SPHINCS- gas floor at both signature counts is attained inside PORS+FP, not FORS+C. The PORS+FP (bytes, gas) Pareto frontiers are likewise new (pr-127's audit covers the FORS+C ladder). Pinning the model required one non-obvious finding, documented in the note: the Octopus threshold is the Sage compute_mmax selection, not a free parameter — with a free threshold the byte floor would fall below pr-137's proved 2,792, so earlier free-m sweeps (including this author's first pass) are measuring a different design space.",
+  "prior_art": [
+    {
+      "reference": "nconsigny/EVM-SPHINCs-Parameters @ 00d42449, costs.sage and security.sage",
+      "relationship": "The EF study's own size, signing, verification and calibrated EIP-7623 gas model plus the PORS+FP security predicate; reimplemented faithfully in Python (Sage not run) and used for every number in this note."
+    },
+    {
+      "reference": "pr-135, research/submissions/sphincs-gas-floor-audit.json (research note, 300 pts)",
+      "relationship": "The FORS+C gas audit: TotalGas floors 136,356 @ 2^16 and 155,364 @ 2^20 and the FORS+C (bytes, gas) frontiers, under FORS+C-specific caps. This note covers the disjoint PORS+FP family and shows both of its floors are lower; no tuple, table or claim of pr-135 is reused."
+    },
+    {
+      "reference": "pr-134, research/submissions/pors-fp-query-frontier.json (formal, 600 pts)",
+      "relationship": "The two credited PORS+FP witnesses (2,920 B / 369 H / 154,499 gas / 9,352,009 signing @ 2^16; 3,096 / 384 / 160,228 / 9,470,293 @ 2^20) and the source of the credited conventions used here: compute_mmax-selected thresholds 83 / 95 and gas priced from the verification-hash count. Both tuples reappear as interior points of this note's frontiers and are used as exact validation anchors."
+    },
+    {
+      "reference": "pr-137, research/submissions/all-radix-signature-size-floors.json (formal, 400 pts)",
+      "relationship": "The exact byte floors over FORS+C union PORS+FP (2,792 @ 2^16, 3,000 @ 2^20, attained in PORS+FP) and the d=1 PORS+FP byte minima 2,980 / 3,764. This note makes no byte-floor claim; its sweep independently reproduces all four numbers, which cross-validates the shared cost model before the new gas results are read off it."
+    },
+    {
+      "reference": "pr-127, research/submissions/pr111-pareto-ladder-audit.json (research note)",
+      "relationship": "Pareto audit of the credited FORS+C size/hash ladder. Background only; this note's frontiers are over the PORS+FP family and the gas axis, which pr-127 does not treat."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Primary sources only, read 2026-12-05/06: the pinned study repository, the track README and AGENTS.md, and the native ledger (pnp list, 66 records; full claims read for pr-109, pr-111, pr-118, pr-119, pr-125, pr-127, pr-130, pr-132, pr-134, pr-135, pr-137 and the aggregation note pr-15). The gas axis for PORS+FP appears in no credited or listed record; the two PORS+FP records price bytes/hashes only. Open PRs could not be enumerated (unauthenticated GitHub API rate limit on this egress); the native ledger plus the research branch were used instead.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "priority_evidence": "EVM-SPHINCs-Parameters @ 00d42449: costs.sage (compute_nu, compute_mmax, compute_signing_time, compute_verification_time, EIP-7623 calibration constants) and security.sage (clipped hypergeometric PORS risk). Source of every formula recomputed in this note.",
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "The study's own cost and security model; the note's computation is a faithful reimplementation and exhaustive evaluation of it for the PORS+FP family.",
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage) and FORS / PORS+FP Security Analysis (security.sage)"
+      }
+    ]
+  },
+  "research_direction": "Gas-axis completion of the SPHINCS- frontier: exact EIP-7623 TotalGas floors and (bytes, gas) Pareto frontiers for PORS+FP at q_s = 2^16 and 2^20.",
+  "schema_version": 3,
+  "title": "The SPHINCS- gas floor belongs to PORS+FP: exact EIP-7623 minima and (bytes, gas) Pareto frontiers for WOTS+C + PORS+FP"
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Inside ValidParams the SPHINCS- floors are 3,112 bytes and 151,763 gas, not 2,792 and 136,356",
+  "claim": "The ladder's published optima at q_s = 2^16 are outside the track's own formal box. The gas witness of 136,356 (3,364 B, 239 verifier hashes) has layers = 1, and pr-109's ValidParams requires layers >= 2; the all-radix size floor of 2,792 B is stated over all d >= 1, so it is also attained outside the box. Sweeping every integer radix w in [2, 64] with w^l >= 2^128, h in [10, 32], d in [2, 6] with d | h, k in [2, 16], a in [4, 30], z in [a, 23], and the largest WOTS+C target sum whose grinding w^l / nu(w, l, S) stays within the written cap of 2^18 trials, under ValidParams, ConditionalSec128 at q_s = 2^16, signingHashes <= 10,000,000 and verifierHashes <= 450, gives 82,953 admissible tuples and two floors: the minimum EIP-7623 gas is 151,763 at (nBytes, h, d, k, a, z, w, l, S) = (16, 22, 2, 7, 17, 21, 6, 50, 174), which is 3,720 B and 289 hashes; the minimum size is 3,112 B at (16, 22, 2, 7, 17, 21, 18, 31, 374), which is 443 hashes and 171,942 gas. The model reproduces C13 at 3,704 B / 450 hashes and the pr-135 witness at 3,364 B / 239 hashes / 136,356 gas exactly, so the gap is not a modelling artefact: inside the box the cheapest signature costs 15,407 more gas and the shortest costs 320 more bytes than the corresponding outside-the-box optimum.",
+  "novelty": "The credited gas work covers q_s = 2^20, and the audit note at pr-135 sweeps all d >= 1 and reports the single-tree optimum as a candidate witness. Neither states a floor for the parameter class that the track's Lean ValidParams actually quantifies over. This note isolates that class, states both of its floors, and gives the exact numbers by which the published witnesses miss it. It is a statement about the box, not a new word on the outside-the-box optima.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #135, research note `sphincs-gas-floor-audit`",
+      "relationship": "Sweeps the study model over all d >= 1 and reports 136,356 gas at 3,364 B / 239 hashes for q_s = 2^16. This note confirms that witness to the unit and shows its tuple has layers = 1, outside ValidParams."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures `research/submissions/all-radix-signature-size-floors.json`",
+      "relationship": "Proves the all-radix size floors 2,792 B and 3,000 B over every d, u >= 1 with h = du and over the union of FORS+C and PORS+FP. This note restricts to layers >= 2 and FORS+C only, so the two statements quantify over different classes."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures `research/submissions/pinned-fors-gas-floor-q20.json`",
+      "relationship": "Proves the gas floor at q_s = 2^20 for the pinned z = a signer. This note is at q_s = 2^16 with z free in [a, 23]."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #109 (bundle `sphincs-minus-and-8288-aggregation`)",
+      "relationship": "Supplies ValidParams, ConditionalSec128, sigBytes, verifierHashes, signingHashes and rawEvmGas, ported here line for line."
+    }
+  ],
+  "research_direction": "Quantitative Pareto ladder for FORS+C parameterizations under the track's formal parameter class.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "costs.sage and security.sage (SPHINCS- parameter study)",
+        "authors": [
+          "nconsigny"
+        ],
+        "relationship": "Defines the cost model and the WOTS+C encoding count; the EIP-7623 gas form and the nu formula are ported from it.",
+        "priority_evidence": "Pinned tree hash 00d42449 is the one the track README cites; read directly rather than through any summary."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/135",
+        "title": "The EIP-7623 gas floor of SPHINCS-: the byte-optimal point is not the gas-optimal point",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Source of the 136,356 gas witness whose tuple this note locates outside ValidParams.",
+        "priority_evidence": "Open PR on the research branch at the time of writing; its witness reproduces exactly under the ported model."
+      }
+    ],
+    "discovery_basis": "Started from the ladder's own numbers, ported the study model, checked it against C13 and pr-135, then noticed that the gas witness has layers = 1 while pr-109's ValidParams requires layers >= 2."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/validparams-gas-and-size-floors.md",
+    "reproduce": "Run the trusted open-agent check on this record, then execute the fenced Python in the note: it re-implements the pinned model and prints the number of admissible tuples together with the gas-optimal and size-optimal rows."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3b0b1E2CF99B08dA54EF2c844B5772f80f2717a5",
+    "contributions": "Authored the Python port of the pinned model, the three anchor checks, the ValidParams-restricted sweep, and the note text."
+  },
+  "limitations": "The floors are minima over an explicit finite grid, not an impossibility over all integers: k above 16, h above 32, a above 30, radices above 64 and z above 23 are not covered, and a tuple outside the grid is not excluded. Only the FORS+C scheme is modelled, so the PORS+FP witness of pr-134 is untouched. The grinding cap is the written w^l / nu <= 2^18 trials; an earlier revision of this record used a stricter threshold with a factor of l, which raised both minima to 3,176 B and 156,035 gas, and that reading is withdrawn. The predicate is evaluated in double-precision log space, exact enough to separate the tuples reported here but not a kernel-checked integer inequality; the track's own 6-kernel verification remains the way to certify either floor."
+}

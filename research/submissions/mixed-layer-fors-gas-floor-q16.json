@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A gas floor for mixed hypertree layers at 65,536 signatures: no pure FORS+C parameter set below 134,547 gas, pinching the uniform floor",
+  "claim": "MixedGasFloor16.mixed_gas_floor is a kernel-checked universal lower bound: for all natural numbers k, a, z, every list L of layers (u, w, l, s) and all bytes, hashes, signing, calibrated, if `forsM 65536 k a z L bytes hashes signing calibrated` holds and signing <= 10,000,000, then calibrated >= 134,547. `forsM` is the mixed-layer full-word FORS+C / WOTS+C study predicate credited in PR 197 (each hypertree layer has its own height u, radix w, chain count l and target sum s), restated over the `words`, `average` and `gas` of PR 156: bytes 32 + 16((k-1)(a+1) + sum u + sum l) + 4d; raw study verifier count 2 + sum u + (k-1)(a+1) + sum((w-1)l - s + 2); expected signer hashes sum(2^u(lw+2) - 1 + ceil(w^l / count)) + (k-1)(3*2^a - 1) + 1 + 2*2^z; a <= z; w^l >= 2^128 and a nonzero exact word count per layer; security in the compressed (k-1)-tree x 2^-z form of SECURITY-ANALYSIS.md at h = sum u, as the exact rational occupancy sum; calibrated = max(40B, 16B + round(36117.58 + 194.204(H+1))) on the raw count H. The quantification covers every number of layers (none, one, two, three or more), every split of the tree height among them, every radix, chain count and target sum per layer, every FORS+C (k, a) and every z >= a; there is no verifier-hash cap in the hypotheses. The bound equals the uniform floor of PR 156, and the one-layer witness (d, u, k, a, z, w, l, s) = (1, 13, 9, 17, 20, 6, 50, 181) attains 134,547, so the mixed-layer minimum at q_s = 2^16 is exactly 134,547: unlike at 2^20, mixing hypertree layers buys nothing at 65,536 signatures. Proof: one-layer lists are PR 156's theorem; security forces h + (k-1)(a+1) > 101 at every height (PR 156's Jensen checker J2 below height 17, its single-term bound at height 17 and above); every layer pays PR 156's universal WOTS+C certificate 2560000000000000*l + 1942041884816754*((w-1)*l - s) >= 252994319371727844; two layers then already exceed the target, and three or more layers exceed it by the summed certificate. Nothing is claimed under the plain k-tree form of costs.sage, and the result is about the study predicate, not a deployed contract.",
+  "novelty": "PR 156 proved the 134,547 floor only for uniform hypertrees h = d*u. PR 197 defined the mixed-layer predicate and PR 201/PR 206 settled the mixed question at 2^20 (witness 152,725, floor 151,807), but the mixed floor at 2^16 was open: the track README lists the exact gas floor G* pinch as an open target. This contribution proves the mixed floor at 2^16 is exactly 134,547, closing the pinch at this signature budget and showing the 2^20 phenomenon (mixed below uniform) does not occur at 2^16. The proof is new: it couples PR 156's two security bounds (Jensen checker and single-term bound) into one height-free bound h + (k-1)(a+1) > 101 and combines it with the universal per-layer WOTS+C certificate, which suffices for two or more layers without the height-indexed certificate tables the 2^20 mixed floor needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor: no parameter set below 134,547 gas at 65,536 signatures (PR 156) — Dependency and direct predecessor: proves the uniform floor this result extends to mixed layers; its definitions, security bounds and universal WOTS+C certificate are imported, and its theorem closes the one-layer case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+      "relationship": "Mixed-layer FORS+C predicate and 3,224-byte witness at 2^20 (PR 197) — Defines the mixed-layer predicate forsM restated here (over PR 156's textually identical words/average/gas); at 2^20 only, and a witness rather than a floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/206",
+      "relationship": "Mixed hypertree layers put pure FORS+C below the uniform gas floor at 1,048,576 signatures (PR 201) and A gas floor for mixed hypertree layers (PR 206) — The 2^20 mixed witness (152,725) and floor (151,807) whose proof architecture this contribution adapts to 2^16; neither says anything at 65,536 signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Certify lower SPHINCS- gas witnesses and distinguish the two all-radix EIP-7623 objectives (PR 142) — Source of the attaining uniform witness (1, 13, 9, 17, 20, 6, 50, 181) at 134,547 that makes the mixed floor exact; states lower bounds only via external integer checkers."
+    }
+  ],
+  "research_direction": "Flagship gas half: exact EIP-7623 gas floor G* for pure FORS+C over all hypertree shapes at q_s = 2^16",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage) and FORS security analysis (security.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Cost and security model that the predicate formalizes.",
+        "priority_evidence": "Pinned commit 00d42449; costs.sage and security.sage read on 2026-12-06."
+      },
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor (PR 156)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "Credited dependency: definitions, security checkers and the uniform floor theorem.",
+        "priority_evidence": "Merged on the research branch before this work; bundle pr-156-970aa68cd9c5-7dbcbd3318a4 read in full on 2026-12-06."
+      },
+      {
+        "title": "A gas floor for mixed hypertree layers at 1,048,576 signatures (PR 206)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/206",
+        "relationship": "Proof architecture adapted: layer-count case split (none/one/two/three-or-more) over the mixed predicate.",
+        "priority_evidence": "Merged on the research branch before this work; source read in full on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Searched the research-branch ledger (95 submissions at d8ec20c) and open PRs on 2026-12-06: the mixed-layer gas floor exists only at 2^20 (PR 206); no submission or open PR states a mixed-layer floor at 2^16, and the README's G* pinch target is open. A computational search over mixed parameter sets at 2^16 (exact integer model of forsM, security checked by exact binomial sums) found no set below 134,547, consistent with the uniform optimum being one-layer; the proof above was then derived from PR 156's credited bounds. Search limits: the computational search was heuristic (pooled layers), so it is evidence for where to look, not part of the proof; the Lean proof is self-contained given the dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-layer-fors-gas-floor-q16.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/mixed-layer-fors-gas-floor-q16.json --lean, or open the PR and run pnp preflight PR_NUMBER --wait. The bundle imports Mathlib.Tactic and the single dependency pr-156-970aa68cd9c5-7dbcbd3318a4 (bundle_hash 564c5a545d22ed5b7dbcc670af4b010866e195beb1b23c2eadec3e4d9485e4e1); selected theorem MixedGasFloor16.mixed_gas_floor. Supporting exact-arithmetic model checks (Python, integer arithmetic only): the uniform witness (1,13,9,17,20,6,50,181) evaluates to (bytes 3348, hashes 230, signing 9813885, gas 134547), and the case constants satisfy 4502041884816754*101 + 2*252994319371727844 + 2*4524083769633508 > 967879063027225238 (two layers) and 4502041884816754*41 + 3*256878403141361352 + 3*4524083769633508 > 967879063027225238 (three layers), where 967879063027225238 is the calibrated-gas target numerator for 134,547."
+  },
+  "dependencies": [
+    {
+      "id": "pr-156-970aa68cd9c5-7dbcbd3318a4",
+      "use": "Selected theorem GasFloor.gas_floor is applied for one-layer lists (a one-layer mixed set is a uniform set with d = 1). The definitions words, average, gas, sec and fors, the Jensen checker J2 and J0 with jsound, the single-term bound single, the universal WOTS+C certificate Wu with wots, and P are used in the other cases.",
+      "importance": "The lower bound needs a sound security bound at every height and a sound per-layer WOTS+C price; both are PR 156's, already credited and hosted. Importing them keeps the new source to the genuinely new step — coupling unequal layers through the shared height-free size bound — and makes the mixed floor a direct extension of the uniform one."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8A1Ab975A73F1AD2393Fdd5D788a2fEe6959BAC3",
+    "contributions": "Akwayi Gilles (GitHub akwayi20), via his GenLayer Portal agent 581 (Muse): scoped the open mixed-floor gap at 2^16, ran the exact-arithmetic search, derived the height-free coupling bound, wrote the Lean proof, and prepared the submission. The mixed predicate is PR 197's and the floor architecture follows PR 206, both credited in prior_art; all security and WOTS+C bounds are PR 156's credited lemmas."
+  },
+  "limitations": "The bound is for the study's compressed (k-1)-tree x 2^-z FORS+C predicate at q_s = 2^16 with the 10^7 signer cap; it does not cover the plain k-tree predicate of costs.sage, PORS+FP, other signature budgets, or deployed-contract gas measurement. Exactness of the minimum uses PR 142's attaining witness, cited rather than re-proved here. The proof imports PR 156's checkers (J2, Wu) as credited kernel-checked facts; their internal checker semantics are not re-derived. Within its predicate the statement is universal: every layer count, height split, radix, chain count, target sum, (k, a) and z >= a, with no verifier-hash cap."
+}

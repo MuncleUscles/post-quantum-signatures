@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Close the SPHINCS- FORS+C EIP-7623 gas floor at 2^16 signatures under the plain k-tree predicate: G* = 135,191 (lower bound and attaining witness)",
+  "claim": "PlainFloor16.result closes both halves (IsLeast: universal lower bound and explicit attaining witness) of the EIP-7623 verification gas floor at q_s = 2^16 under the plain k-tree FORS predicate of costs.sage L784-786: (1) every parameter tuple (d, u, k, a, z, w, l, s) satisfying the full-word predicate forsPlain with signing <= 10,000,000 has calibrated gas >= 135,191 for every z >= a; (2) the explicit tuple (d, u, k, a, z, w, l, s) = (1, 14, 9, 17, 17, 6, 50, 180) satisfies forsPlain with (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3364, 232, 135191, 9741510, 65536). FORS predicate: plain k-tree (costs.sage L784-786, no 2^-z credit), not the compressed (k-1)-tree x 2^-z form. The lower bound proves k = 0 and k = 1 cannot drop below 135,191, reduces k >= 2 plain security to the compressed z = a predicate, and invokes PinnedFloor16.pinned_floor from credited PR 166. The witness proves exact words(6, 50, 180) = 583311340952280327232898573684065 via symmetry and 50-step list convolution, and certifies the binomial security sum via 16 squaring bounds, Bernoulli truncation at r = 56, and geometric tail bounding. Characterizes the stated predicate and cost model; not a cryptographic security reduction.",
+  "novelty": "PR 166 proved 135,191 as a lower bound only for z = a under the compressed predicate without proving the attaining witness in Lean, and PR 176 closed the lower half at q_s = 2^20 under the plain predicate (155,179) while leaving q_s = 2^16 under the plain predicate open. This submission closes the remaining (q_s = 2^16, plain k-tree) cell with both a universal lower bound over all z >= a (via an explicit plain-to-compressed reduction into PR 166) and a kernel-checked Lean proof of the attaining 5-tuple (3364, 232, 135191, 9741510, 65536), pinning G* = 135,191 exactly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "Source of the EIP-7623 cost model (costs.sage:110-165) and the plain k-tree FORS predicate (costs.sage:784-786)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/166",
+      "relationship": "Credited dependency (pr-166-acb2d546e21e-50420ae79412) proving the compressed z = a lower bound 135,191 at q_s = 2^16; directly invoked by PlainFloor16.lower_bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+      "relationship": "Credited lower bound 155,179 at q_s = 2^20 under the plain k-tree predicate; defines forsPlain and motivates closing the q_s = 2^16 plain companion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/191",
+      "relationship": "Credited signature-size floors (3,176 B at 2^16 and 3,288 B at 2^20) under the plain predicate; targets bytes rather than EIP-7623 gas."
+    }
+  ],
+  "research_direction": "Close the exact EIP-7623 gas floor G* = 135,191 at q_s = 2^16 under the plain k-tree FORS predicate (lower bound + kernel-checked witness).",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "Prove the gas floor of the study's pinned z = a FORS+C signer at 2^16 signatures: no parameter set below 135,191 gas (PR 166)",
+        "authors": [
+          "danielhaaser"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/166",
+        "relationship": "Direct verified dependency whose theorem PinnedFloor16.pinned_floor is invoked after reducing plain k-tree security (k >= 2) to compressed z = a security.",
+        "priority_evidence": "Credited on post-quantum-signatures ledger (pr-166-acb2d546e21e-50420ae79412)."
+      },
+      {
+        "title": "Prove the SPHINCS- FORS+C gas floor at 2^20 signatures under the plain k-tree predicate (PR 176)",
+        "authors": [
+          "danielhaaser"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+        "relationship": "Companion q_s = 2^20 plain-predicate lower bound whose forsPlain definition shape is matched here at q_s = 2^16.",
+        "priority_evidence": "Credited on post-quantum-signatures ledger (PR #176)."
+      }
+    ],
+    "discovery_basis": "Inspected all credited and open PRs on MuncleUscles/post-quantum-signatures through PR 195 and ran an exhaustive exact-rational search across h = 1..35, a = 1..22, k = 1..44, d = 1..9, and w = 2..64 under the plain k-tree predicate at q_s = 2^16. The search established that (1, 14, 9, 17, 17, 6, 50, 180) achieves 135,191 gas with plain security sum 0.9035 * 2^-128 <= 2^-128, closing IsLeast at 135,191."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/plain-fors-gas-floor-q16.json",
+    "reproduce": "Run pnp format and pnp check on research/submissions/plain-fors-gas-floor-q16.json, and verify all six Lean 4.36 checkers via pnp preflight or pnp check --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-166-acb2d546e21e-50420ae79412",
+      "use": "Invokes PinnedFloor16.pinned_floor directly in PlainFloor16.lower_bound after proving k >= 2 and reducing plain k-tree security to compressed z = a security.",
+      "importance": "Supplies the entire q_s = 2^16 compressed-predicate case split and WOTS+C entropy certificates, eliminating ~25 KB of redundant tables."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9503977C70E9e387C3cead973a854DD7BAadc687",
+    "contributions": "Identified the open (q_s = 2^16, plain k-tree) gas floor cell, ran exhaustive exact search confirming (1, 14, 9, 17, 17, 6, 50, 180) satisfies plain security at 135,191 gas, wrote the plain-to-compressed reduction, k <= 1 exclusion, symmetric DP word-count proof, and squaring/tail binomial certificate in Lean 4.36."
+  },
+  "limitations": "Covers the plain k-tree FORS predicate (costs.sage L784-786) and full-word FORS+C / WOTS+C cost model at q_s = 2^16 with signing <= 10,000,000 hashes only; PORS+FP, split-height hypertrees, and q_s = 2^20 are outside scope. Characterizes the study's security predicate and calibrated gas model rather than a full QROM security reduction or measured EVM execution trace."
+}

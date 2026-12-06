@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle packetization under hard helper and byte caps: the Bellman optimizer is exactly optimal with no monotonicity assumption, and the zero-cap re-entry example, kernel-checked",
+  "claim": "HardCapPackets.result is a core-Lean theorem about splitting an ordered stream of queries into consecutive packets. The packet (s, r] holds queries s..r-1 and is admissible when s < r, r <= s + C and ok s r, for an arbitrary Boolean predicate ok (no monotonicity in s or r). A partition of the first r queries is a list of cut points r > c1 > ... > ck = 0, and pcost ok price C cuts r is its total price, or none when a packet is not admissible or the last cut is not 0. opt is the note's optimizer: D 0 = 0 and D r is the minimum of D s + price s r over every start s < r with (s, r] admissible, scanning all starts without an early break. (1) For every ok, price, C and r: every feasible partition costs at least opt r (so opt r = none exactly when no feasible partition exists), and when opt r = some d some partition costs exactly d. (2) opt satisfies D 0 = 0 and the recurrence. (3) In the note's Merkle model, where (B, I) is computed by an explicit per-wallet sibling scan and the caps are transactions <= C, B <= helper cap and header + transaction bytes * n + digest bytes * B <= byte cap: for one height-one wallet opened at leaf 0 and then leaf 1, with zero helper and byte caps, C = 2 and 32-byte digests, the first query alone has (B, I) = (1, 1) and violates the caps, the second alone violates them, both together have (B, I) = (0, 1) and satisfy them, D 1 = none, and with prices (7, 2, 3) the optimizer returns D 2 = 10, attained by the single packet.",
+  "novelty": "The merged note merkle-hard-cap-packets proves the recurrence by a short paper argument and checks it in Python against enumeration of every ordered partition on 4,095 small instances. No formal record on this ledger covers packet partitions under hard caps: the credited Merkle records count helpers for a fixed packet, and the faster optimizer of PR #80 assumes no hard cap. This record proves exactness of the Bellman optimizer for every admissibility predicate and every stream length, against partitions given as explicit cut lists, and kernel-checks the cap re-entry example that rules out early-break scans.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/merkle-hard-cap-packets.md",
+      "relationship": "Merged research note whose recurrence, its exactness for nonmonotone caps, and the minimal re-entry example are formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/80",
+      "relationship": "Unconstrained ordered packet optimizer that leaves hard byte caps open; no proof is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/41",
+      "relationship": "Exact cold-cache helper count B = I - L + A; here the fixture's counts come from an explicit sibling scan instead, and no proof is imported."
+    },
+    {
+      "reference": "https://doi.org/10.1090/S0002-9904-1954-09848-8",
+      "relationship": "Bellman's principle of optimality, which the recurrence instantiates."
+    }
+  ],
+  "research_direction": "Exact packetization of hash-based signature authentication data under hard network and verifier limits.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/merkle-hard-cap-packets.md",
+        "title": "Exact Merkle packetization under hard helper and byte caps",
+        "authors": [
+          "Edgars Nemše"
+        ],
+        "relationship": "Source of the model, the recurrence and the re-entry example formalized here.",
+        "priority_evidence": "Committed to the research branch of MuncleUscles/post-quantum-signatures as dbea2f92 on 2 December 2026 and merged through PR #81 (26cb67c5) before this record."
+      }
+    ],
+    "discovery_basis": "Listed the merged research notes without a formal counterpart and searched every open and closed PR head of this repository for hard-cap packet partitions; none formalizes this note. The fixture counts were recomputed from the note's sibling-scan definition before writing the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-hard-cap-exact-partition.json",
+    "reproduce": "Run pnp check research/submissions/merkle-hard-cap-exact-partition.json --lean; the selected theorem is HardCapPackets.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Core-Lean model of ordered packet partitions as explicit cut lists under an arbitrary admissibility predicate, proofs that the Bellman value is a lower bound for every feasible partition and is attained, the recurrence equations, and the kernel-checked Merkle re-entry example."
+  },
+  "limitations": "The exactness theorem is for any admissibility predicate and price, so it covers the note's caps for every stream, but the Merkle-specific facts are proved only for the minimal fixture. The incremental feature-set update and the identity B = I - L + A used by the note's implementation are not formalized (the fixture uses a direct sibling scan), nor is the O(n C (H+1)) running time or back-pointer recovery. Fixed transaction order, perfect binary trees, known indices, no cross-packet cache and additive prices are the note's assumptions; signature security and gas are outside the theorem."
+}

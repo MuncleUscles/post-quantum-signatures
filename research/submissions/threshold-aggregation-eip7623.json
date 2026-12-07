@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Formal: k-of-n threshold SPHINCS- corruption bounds, shared Merkle-forest deduplication, and exact EIP-7623/EIP-8288 crossovers",
+  "claim": "ThresholdAgg.result is a kernel-checked Lean 4 theorem establishing four exact quantitative laws for k-of-n threshold hash-based signature committees and EIP-8288 proof-friendly batch aggregation against named SPHINCS- prior art (C7, pr-132, pr-134). (1) Adaptive corruption margin: for any committee size n, threshold k, corrupted subset C : Finset (Fin n), and strictly increasing signer-index map idx : Fin k -> Fin n, at least k - C.card participating signers are uncorrupted (strictly >= 1 whenever C.card < k, with equality whenever C subseteq image idx). In a recursive merge DAG with m node soundness errors epsNode and per-signer error <= epsSig, total adaptive-corruption union-bound error is at most (sum_v epsNode v) + (n - C.card) * epsSig. (2) Shared Merkle-forest deduplication: in any full binary committee tree of height H with level-occupancy a 0 = 1, a H = k, a j <= a (j+1) <= 2 * a j, total authentication siblings satisfy the exact telescoping identity (sum_{j<H} (2 * a j - a (j+1))) + k = 1 + sum_{j<H} a j <= 1 + sum_{j<H} min k (2^j). For k = 2^m (m <= H), shared multiproofs use at most 2^m * (H - m) siblings, saving at least 2^m * m hashes and 2^m * m * nBytes witness bytes vs naive k-signature concatenation (k * H). (3) Exact EIP-8288 / EIP-7623 crossovers: with 96-byte per-claim public-input commitment (3,840 EIP-7623 calldata-floor gas per claim), fixed proof overhead (B_p, G_p), and standalone signature cost (B_s > 96, G_s > 3840), aggregation strictly beats standalone verification iff k >= B_p / (B_s - 96) + 1 (bytes) and k >= G_p / (G_s - 3840) + 1 (gas). (4) Named prior-art 5-tuple verification under the calibrated EIP-7623 gas formula max(16*B + round(36117.58 + 194.204*H), 40*B): C7 (3704 B, 450 H, 182773 gas; holds at q_s = 2^16 and 2^20), pr-132 (3204 B, 316 H, 148750 gas; compressed (k-1)-tree x 2^-z FORS+C at q_s = 2^16), pr-134 at q_s = 2^16 (2920 B, 369 H, 154499 gas; PORS+FP hypergeometric), and pr-134 at q_s = 2^20 (3096 B, 384 H, 160228 gas; PORS+FP hypergeometric), with exact crossovers at B_p = 12,800 B (k >= 4 for C7, k >= 5 for pr-132 and pr-134) and G_p = 400,000 gas (k >= 3 for all four). No new single-signature 5-tuple is claimed; this formalizes the committee-threshold and EIP-8288 aggregation model, not a QROM reduction.",
+  "novelty": "Prior credited PRs on post-quantum-signatures focus on single-signature parameter floors (pr-111, pr-119, pr-132, pr-134, pr-137, pr-311, pr-321), WOTS+C/WOTS+ r-signature exposure (pr-97..102, pr-326, pr-335, pr-340), or specific roster shapes (pr-312, pr-336). A sweep of the last 60 PRs (through #345) found no Lean 4 formalization combining: (i) sharp adaptive-corruption honest-signer lower bounds (k - |C|) and recursive merge-DAG union bounds for strictly-indexed k-of-n hash-based committees; (ii) the exact telescoping sibling-count identity and universal power-of-two deduplication savings (at least 2^m * m hashes saved) for arbitrary full binary committee trees of height H; and (iii) exact integer EIP-7623 byte and gas crossover thresholds for EIP-8288 96-byte-per-claim proof-friendly aggregation instantiated against the four canonical SPHINCS- prior-art tuples (C7, pr-132, pr-134 at q_s = 2^16 and 2^20).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "Defines the calibrated EIP-7623 gas formula max(16*B + round(36117.58 + 194.204*H), 40*B) in costs.sage:110-165 and the C7 baseline (3704 B, 450 hashes, 182773 gas)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Credited single-tree d=1 compressed FORS+C witness (3204 B, 316 verifier hashes, 148750 EIP-7623 gas, 6170357 signing hashes at q_s = 2^16) used as a named prior-art benchmark."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Credited PORS+FP hypergeometric witnesses at q_s = 2^16 (2920 B, 369 hashes, 154499 gas) and q_s = 2^20 (3096 B, 384 hashes, 160228 gas) used as named prior-art benchmarks."
+    }
+  ],
+  "research_direction": "k-of-n threshold hash-based signature aggregation, Merkle-forest deduplication, and EIP-8288 / EIP-7623 batch crossover bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked README.md Research Fronts #2 and #3 on origin/main and inspected the last 60 PRs (#286-#345) on MuncleUscles/post-quantum-signatures. Formalized and proved all four components directly in Lean 4.36 with Mathlib (zero sorry, standard axioms only)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/threshold-aggregation-eip7623.json",
+    "reproduce": "Run `OPEN_MATH_PROBLEM_DIR=$HOME/pqc/cfg-pqs node ~/pqc/ver-pqs/scripts/open-agent.mjs --worktree ~/pqc/work-pqs-g8 check research/submissions/threshold-aggregation-eip7623.json` and compile ThresholdAgg.lean with Lean 4.36."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Formulated the unified k-of-n threshold corruption, Merkle-forest telescoping deduplication, and EIP-7623/EIP-8288 crossover theorem; authored and verified the complete Lean 4.36 proof."
+  },
+  "limitations": "This contribution formalizes the combinatorial committee-threshold pigeonhole/union bound, the exact binary Merkle-forest level-occupancy sibling identity, and the algebraic EIP-7623/EIP-8288 cost-model crossovers. It does not formalize a concrete QROM or ROM cryptographic reduction for Keccak-256 or STARK/WHIR soundness, nor does it certify a new single-signature SPHINCS- 5-tuple; the prior-art 5-tuples (C7, pr-132, pr-134) are taken from the published ledger and verified under the calibrated EIP-7623 gas formula."
+}

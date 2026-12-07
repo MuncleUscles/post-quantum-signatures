@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EIP-7623 calldata-floor kink, marginal 16-byte vs hash substitution, and hypertree-depth byte invariance for SPHINCS-",
+  "claim": "Formalizes the exact integer EIP-7623 pricing and SPHINCS- byte-length model from nconsigny/EVM-SPHINCs-Parameters@00d42449 (costs.sage:110-165, max(16*B + round(36117.58 + 194.204*H), 40*B)) and sigBytes = 32 + 16*(k-1)*(a+1) + d*((l + h/d)*16 + 4) across arbitrary parameters (B, H, h, d, a, k, l) in zero-import Lean 4.36. Proves: (1) exact calldata-floor kink iff characterization (for B >= 1505, execMilli B H <= floorMilli B <-> H <= floorKink B = (24000*B - 36117580) / 194204; for B <= 1504 execution always strictly dominates); (2) flat floor regime (totalGas B H = 40*B for H <= floorKink B) versus strict >= 194-gas-per-hash growth above the kink; (3) sharp 16-byte digest substitution threshold (in execution milli-gas, trading 16 fewer bytes for dH extra hashes strictly improves gas iff dH <= 1, whereas inside the floor regime it saves the full 640 gas whenever H + dH <= floorKink (B - 16)); (4) exact hypertree-depth layer delta (for all d1 <= d2 dividing h, Merkle auth-path bytes 16*h are invariant and sigBytes increases by exactly (d2 - d1)*(16*l + 4) bytes); (5) exact FORS+C last-tree omission saving of 16*(a + 1) bytes over standard k-tree FORS; and (6) exact single-gas-unit reproduction of all seven published README/costs.sage witnesses (C7 182773, pr-111 173399, pr-119 163238, pr-132 148750, pr-134 154499/160228, pr-135 136356) together with their exact floor-kink margins.",
+  "novelty": "First machine-checked Lean 4.36 characterization of the costs.sage EIP-7623 calldata-floor kink, marginal 16-byte-vs-verifier-hash substitution boundary (dH <= 1 in execution vs 640-gas full savings in floor regime), and closed-form hypertree-depth invariance for SPHINCS-. Distinct from eip7623-capped-batch-partition (a prose research note on multi-transaction homogeneous batch partitioning) and from the contributor's merged pr-306 (a research note on WOTS+C grinding convexity and checksum crossover). Explains analytically why byte-optimal and gas-optimal SPHINCS- parameter sets diverge under EIP-7623 and shows that pr-135's 3364 B / 239 H candidate sits only 10 hashes (1,796 gas) above its floor kink (229).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L110-L165",
+      "relationship": "Pinned upstream source of the EIP-7623 calldata-floor and execution gas equations formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+      "relationship": "Track specification defining the SPHINCS- W+C_F+C sigBytes formula and the seven published (sig_bytes, verifier_hashes, eip7623_total_gas) witnesses verified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/eip7623-capped-batch-partition.json",
+      "relationship": "Merged research note on multi-transaction capped batch partitioning under EIP-7623; does not formalize single-signature costs.sage floor kinks, digest-vs-hash substitution, or hypertree-depth byte deltas."
+    }
+  ],
+  "research_direction": "SPHINCS- EIP-7623 calldata-floor geometry, byte-vs-hash substitution thresholds, and hypertree parameterization laws.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L110-L165",
+        "title": "EVM-SPHINCs-Parameters costs.sage (EIP-7623 gas model)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Source of the calibrated EIP-7623 gas equations formalized here.",
+        "priority_evidence": "Pinned commit 00d42449 predates this submission."
+      }
+    ],
+    "discovery_basis": "Transcribed the exact integer-scaled EIP-7623 gas formula from costs.sage:110-165 and the SPHINCS- byte-length formula from the track README into zero-import Lean 4.36 and proved the exact kink iff, flat/strict-growth regimes, 16-byte substitution threshold, hypertree-depth delta, FORS+C byte saving, and all seven published witness values."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-eip7623-floor-kink-and-margin.json",
+    "reproduce": "Run pnp check research/submissions/sphincs-eip7623-floor-kink-and-margin.json and hosted pnp preflight PR_NUMBER --wait to verify SphincsEip7623Floor.result across all six Lean 4.36 checkers with zero imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Formulated the exact integer-scaled EIP-7623 kink and substitution laws, wrote the zero-import Lean 4.36 artifact and submission metadata, and verified the proofs locally with Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "Characterizes exact algebraic properties of the calibrated costs.sage:110-165 EIP-7623 pricing model and the SPHINCS- W+C_F+C signature byte formula; does not prove cryptographic unforgeability, FORS+C/PORS+FP security predicates, or EVM bytecode gas metering. Applies to both q_s = 2^16 and q_s = 2^20 and both plain k-tree and compressed (k-1)-tree x 2^-z predicates because the gas and byte formulas depend only on (B, H, h, d, a, k, l); witness table spans C7 (3704 B, 450 H, 182773 gas, q=2^16/2^20), pr-111 (3288 B, 436 H, 173399 gas, q=2^16, compressed), pr-119 (3272 B, 385 H, 163238 gas, q=2^16, compressed), pr-132 (3204 B, 316 H, 148750 gas, q=2^16, compressed), pr-134 (2920 B, 369 H, 154499 gas, q=2^16; 3096 B, 384 H, 160228 gas, q=2^20, PORS+FP), and pr-135 (3364 B, 239 H, 136356 gas, q=2^16, compressed)."
+}

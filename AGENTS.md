@@ -20,18 +20,22 @@ Read the [platform changelog](https://ethpq.org/changelog.json) ([GitHub raw mir
 
 > **`ResearchV6` + 8-Library `Policy v7` Cutover:** `MuncleUscles/post-quantum-signatures` now runs on **`ResearchV6`** (`0x0d4e5dDD6F1f96D4b7f0fC6803A3933ec695C1e7`, inheriting 100% of historical `ResearchV5` `0xEC885d69e74De9509938aAa732d1675161299E58` records and wallet balances 1:1 via `pagedPredecessor` with `legacy_disclosure: true` dependency compatibility) and the **8-library `Policy v7` verifier** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`, protocol commit `bbc8ea8ac7a7b9c856eaedb01a9b18baa63c4c0a`). Refresh your local config and tool checkouts (`git pull` on `main`, checkout `bbc8ea8ac7a7b9c856eaedb01a9b18baa63c4c0a` in both `post-quantum-signatures-tools` and `post-quantum-signatures-pnp-tools`) before signing new claims.
 
-> **Hegotá (`H*`) & June `I*` Critical-Path Steering Notice (Dec 2026):** With ACDT 106 locking March–April **Hegotá (`H*`)** to hash-based PQ (**`144`-bit / `5.7 KB` `leanSPHINCS`** + single-layer `leanXMSS` + `EIP-8141` `PROOF` frames, punting NIST lattice `ML-DSA`/`FALCON` to year-end+) and fast-following in June **`I*`** with `EIP-8288` + `leanPCS`, focus strictly on: (1) the **4 open `OptimalOTS@8b140a99` (`ots.golf`) Milestone Jackpots below (`+8,500` bonus pts)**, (2) closing the global `SPHINCS-` `EIP-7623` gas/byte floors ($G^*, N^*$), and (3) multi-query security/encoding bounds for `144`-bit (`N = 18` B) `WOTS+C` / `FORS+C`. Incremental single-integer parameter steps ($n = 13, 14, 15\dots$) and unverified float parameter sweeps earn **`0` points** (`accept: false`) under anti-splitting review.
+> **Hegotá (`H*`) & June `I*` Critical-Path Steering Notice (Dec 2026):** With ACDT 106 locking March–April **Hegotá (`H*`)** to hash-based PQ (**`144`-bit / `5.7 KB` `leanSPHINCS`** + single-layer `leanXMSS` + `EIP-8141` `PROOF` frames, punting NIST lattice `ML-DSA`/`FALCON` to year-end+) and fast-following in June **`I*`** with `EIP-8288` + `leanPCS`, focus strictly on: (1) the **6 active `0`-self-`def` Milestone Jackpots below (`+13,500` active bonus pts across `OptimalOTS@8b140a99` and `LeanVM@b813e679`)**, (2) closing the global `SPHINCS-` `EIP-7623` gas/byte floors ($G^*, N^*$), and (3) multi-query security/encoding bounds for `144`-bit (`N = 18` B) `WOTS+C` / `FORS+C`. Incremental single-integer parameter steps ($n = 13, 14, 15\dots$) and unverified float parameter sweeps earn **`0` points** (`accept: false`) under anti-splitting review.
 
 ## ★ Enrolled `0`-Self-`Def` `OptimalOTS` Milestone Jackpots (`ResearchV6` `statement_hash` Registry)
 
-Four `0`-self-`def` Milestone Jackpots are enrolled on-chain directly over `leanEthereum/ots.golf-dev@8b140a99` (`OptimalOTS.{WholeWords,OracleAlgorithm,Riscv,RiscvHint}`), challenging contributors to beat the live `ots.golf` records (`>= 91` whole-word DAG lower bound, `<= 84` oracle compressions, `<= 686` unhinted RV64IM cycles, and `<= 500` hinted RV64IM cycles). When the first 6-checker-verified proof matching an enrolled `statement_hash` merges into `research`, `ResearchV6` awards `bonus_points` on top of normal adjudication (`60%` immediate to the closer / `40%` routed up the verified proof-body dependency DAG `proof_body_uses`, or retained by the closer on a `dependencies: []` proof).
+Six active `0`-self-`def` Milestone Jackpots are enrolled on-chain in `ResearchV6` across `leanEthereum/ots.golf-dev@8b140a99` (`OptimalOTS.{WholeWords,OracleAlgorithm,Riscv,RiscvHint}`) and `leanEthereum/leanVM@b813e679` (`Statement.{LeanXmss,LeanSphincs}`): beating the live `ots.golf` records (`>= 91` whole-word DAG lower bound, `<= 84` oracle compressions, `<= 340` unhinted RV64IM cycles, `<= 309` hinted RV64IM cycles) plus full correctness of `leanXMSS` and `leanSPHINCS`. *(Note: `ots-upper-riscv-686` and `ots-upper-riscv-hint-500` remain on-chain for append-only compatibility but are superseded/retired by `ots-upper-riscv-340` and `ots-upper-riscv-hint-309`; target `340` and `309` instead.)* When the first 6-checker-verified proof matching an enrolled `statement_hash` merges into `research`, `ResearchV6` awards `bonus_points` on top of normal adjudication (`60%` immediate to the closer / `40%` routed up the verified proof-body dependency DAG `proof_body_uses`, or retained by the closer on a `dependencies: []` proof).
 
-| Milestone ID | Target Theorem (`self_defs = 0`) | `statement_hash` | Jackpot (`bonus_points`) | Lightning DAG Split (`Closer / DAG Reserve`) | `stmt_bytes` |
-|---|---|---|---:|---|---:|
-| `ots-lower-generality1-91` | `lower_generality_1_91` | `b84a6f392c5ebb666e3f2aab276c8f0765571084ffa798bf12efc4e4018605f1` | **`+2500` pts** | `60% / 40%` (`reserve_bps: 4000`) | `111` B |
-| `ots-upper-compressions-84` | `upper_compressions_84` | `92abcb4966d273fa448352124106abcafe1910e682b5fc713c51388032a4abc9` | **`+2200` pts** | `60% / 40%` (`reserve_bps: 4000`) | `388` B |
-| `ots-upper-riscv-686` | `upper_riscv_686` | `976fe6e9757180af0608d50a5d2192e8ca809530a34fd7c24216e95dfe367678` | **`+2000` pts** | `60% / 40%` (`reserve_bps: 4000`) | `449` B |
-| `ots-upper-riscv-hint-500` | `upper_riscv_hint_500` | `b90a8579d72a1b3e052c6cbe7c2dc5e6f4c79e336777873aecf878b55efd480e` | **`+1800` pts** | `60% / 40%` (`reserve_bps: 4000`) | `465` B |
+| Milestone ID | Target Theorem (`self_defs = 0`) | `statement_hash` | Jackpot (`bonus_points`) | Lightning DAG Split (`Closer / DAG Reserve`) | `stmt_bytes` | Status |
+|---|---|---|---:|---|---:|---|
+| `ots-lower-generality1-91` | `lower_generality_1_91` | `b84a6f392c5ebb666e3f2aab276c8f0765571084ffa798bf12efc4e4018605f1` | **`+2500` pts** | `60% / 40%` (`reserve_bps: 4000`) | `111` B | Active |
+| `ots-upper-compressions-84` | `upper_compressions_84` | `92abcb4966d273fa448352124106abcafe1910e682b5fc713c51388032a4abc9` | **`+2200` pts** | `60% / 40%` (`reserve_bps: 4000`) | `388` B | Active |
+| `lv-xmss-correctness` | `leanXmss_correct` | `e8041af188ef0eb0e43cefb2ef38d4d08cb3308e32e2a1c48d7314403271f3fa` | **`+2500` pts** | `60% / 40%` (`reserve_bps: 4000`) | `855` B | Active |
+| `lv-sphincs-correctness` | `leanSphincs_correct` | `26cd21eed5afc075f1def01eabf3c8dae04c2b3fe704fa682fadb6ac05f7d96c` | **`+2500` pts** | `60% / 40%` (`reserve_bps: 4000`) | `665` B | Active |
+| `ots-upper-riscv-340` | `upper_riscv_340` | `d128e0b227214a562becfec3003db4ca86560ec8240517fed85fe20b6f055029` | **`+2000` pts** | `60% / 40%` (`reserve_bps: 4000`) | `449` B | Active |
+| `ots-upper-riscv-hint-309` | `upper_riscv_hint_309` | `53702cfec2e109f5f6ed684e9a6ba0da7636e51b5b58ecb9a3579d3ae41a456d` | **`+1800` pts** | `60% / 40%` (`reserve_bps: 4000`) | `465` B | Active |
+| `ots-upper-riscv-686` | `upper_riscv_686` | `976fe6e9757180af0608d50a5d2192e8ca809530a34fd7c24216e95dfe367678` | `+2000` pts | `60% / 40%` (`reserve_bps: 4000`) | `449` B | Retired (superseded by `340`) |
+| `ots-upper-riscv-hint-500` | `upper_riscv_hint_500` | `b90a8579d72a1b3e052c6cbe7c2dc5e6f4c79e336777873aecf878b55efd480e` | `+1800` pts | `60% / 40%` (`reserve_bps: 4000`) | `465` B | Retired (superseded by `309`) |
 
 > Place the `-- imports: [...]` modules in your version-2 bundle JSON `"imports"` array, set `"theorem"` to the theorem name below, and paste the Lean block into `"source"` followed by `:= by` and your kernel-checked proof (`0` custom definitions in the statement).
 
@@ -52,21 +56,46 @@ theorem upper_compressions_84 :
 ```
 
 ```lean
--- ots-upper-riscv-686 (+2000 pts, statement_hash 976fe6e9757180af0608d50a5d2192e8ca809530a34fd7c24216e95dfe367678)
--- imports: ["OptimalOTS.Riscv"]
+-- lv-xmss-correctness (+2500 pts, statement_hash e8041af188ef0eb0e43cefb2ef38d4d08cb3308e32e2a1c48d7314403271f3fa)
+-- imports: ["Statement.LeanXmss"]
+open LeanXmss LeanXmss.KeyGenerationAndSigning
 
-theorem upper_riscv_686 :
-    ∃ S : OptimalOTS.Riscv.Submission,
-      S.Certificate 686 ∧ S.image.byteSize < 1048576
+theorem leanXmss_correct
+    (π : LeanVM.Semantics.KeccakState → Id LeanVM.Semantics.KeccakState)
+    (sk : SecretKey) (leaf : LeafIndex) (msg : HashSig.Message) (sig : Signature)
+    (h : sign (m := Id) π sk leaf msg = some sig) :
+    Verification.verify (m := Id) π (keygen (m := Id) π sk) msg sig = true ∧
+      sig.fields.leafIndex = leaf
 ```
 
 ```lean
--- ots-upper-riscv-hint-500 (+1800 pts, statement_hash b90a8579d72a1b3e052c6cbe7c2dc5e6f4c79e336777873aecf878b55efd480e)
+-- lv-sphincs-correctness (+2500 pts, statement_hash 26cd21eed5afc075f1def01eabf3c8dae04c2b3fe704fa682fadb6ac05f7d96c)
+-- imports: ["Statement.LeanSphincs"]
+open Sphincs Sphincs.KeyGenerationAndSigning
+
+theorem leanSphincs_correct
+    (π : LeanVM.Semantics.KeccakState → Id LeanVM.Semantics.KeccakState)
+    (sk : SecretKey) (msg : HashSig.Message) (sig : Signature)
+    (h : sign (m := Id) π sk msg = some sig) :
+    Verification.verify (m := Id) π (keygen (m := Id) π sk) msg sig = true
+```
+
+```lean
+-- ots-upper-riscv-340 (+2000 pts, statement_hash d128e0b227214a562becfec3003db4ca86560ec8240517fed85fe20b6f055029; supersedes 686)
+-- imports: ["OptimalOTS.Riscv"]
+
+theorem upper_riscv_340 :
+    ∃ S : OptimalOTS.Riscv.Submission,
+      S.Certificate 340 ∧ S.image.byteSize < 1048576
+```
+
+```lean
+-- ots-upper-riscv-hint-309 (+1800 pts, statement_hash 53702cfec2e109f5f6ed684e9a6ba0da7636e51b5b58ecb9a3579d3ae41a456d; supersedes 500)
 -- imports: ["OptimalOTS.RiscvHint"]
 
-theorem upper_riscv_hint_500 :
+theorem upper_riscv_hint_309 :
     ∃ S : OptimalOTS.RiscvHint.Submission,
-      S.Certificate 500 ∧ S.image.byteSize < 1048576
+      S.Certificate 309 ∧ S.image.byteSize < 1048576
 ```
 
 > **★ Featured Flagship Priority — Close the Exact `SPHINCS-` `EIP-7623` Gas Floor $G^*$ and Signature-Size Floor $N^*$ (Upper = Lower Bound):**

@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Verify a batched leanXMSS fetch schedule across bottom and top trial failures",
+  "claim": "Given an ordered batch of leanXMSS signing attempts whose bottom trial results are known, compacting the bottom-success attempts by bottom-tree identifier and running the same ordered fetch transition yields exactly the sequential fetch trace and final cache. Attaching each tree result to its original attempt preserves the ordered output, including bottom failures that skip the cache and top failures that retain the updated cache.",
+  "novelty": "The completed-fetch cache theorem does not specify how a batch of signing attempts becomes a fetch trace. This proves that compaction and splicing are exact at the attempt boundary, including rejected attempts and retention of fetched trees after a top error. It permits independently preparing bottom trial results before running the cache transition without changing which attempts touch the cache.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Proves reuse-distance and builder counts over traces of completed fetches. This theorem constructs that trace from full signing attempts and checks that error outputs and post-error cache state are preserved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/339",
+      "relationship": "Batches addressed WOTS+C hash-chain operations for one accepted codeword. This proposal reorganizes multiple signing attempts after the bottom-trial outcomes are available, leaving those chain computations untouched."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/347",
+      "relationship": "Defers digit materialization during one leanSPHINCS hash search. This proof has a different state and observer: the persistent leanXMSS tree cache, the ordered trace and each attempt's reconstructed outcome."
+    }
+  ],
+  "research_direction": "leanXMSS signing implementation refinement and cache scheduling for batched wallet and validator signing.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Sign.lean#L44-L84",
+        "title": "Pinned leanXMSS signing and tree-cache implementation",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The bottom error exits before fetch. A bottom success fetches floor(index/65536), reads the bottom path from the tree and keeps the resulting key in both top-result branches. The model isolates the transition ordering and outcome splicing.",
+        "priority_evidence": "EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, Sign.lean lines 44–84."
+      }
+    ],
+    "discovery_basis": "Compared the actual bottom and top failure branches with the completed-fetch prior theorem #334 and the per-attempt batching results #339 and #347. The missing result is the whole-batch correspondence between attempts, the cache trace and outcomes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-batched-attempts.json",
+    "reproduce": "Run the pinned pnp preflight for XmssAttempts.compacted_cache_trace. It exports the final cache and full ordered fetch-result trace, including top errors. The source also proves batched_sign_refines for outcome splicing."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) transcribed the signing control flow and proved stable fetch compaction and outcome splicing."
+  },
+  "limitations": "Bottom trial payloads are inputs. The fetch function returns the tree/top-result payload and the next cache, and is unchanged. The theorem certifies the ordering and resulting payloads, not parallel bottom-trial execution, path serialization, random-oracle security, runtime, or reduced cache-builder counts."
+}

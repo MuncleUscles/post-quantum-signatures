@@ -18,7 +18,7 @@
 
 How cheaply can Ethereum verify and aggregate post-quantum hash-based signatures across user accounts (`SPHINCS-` / `leanSPHINCS`), `k-of-n` multisigs, mempool `EIP-8288` proof batches, and validator consensus (`leanXMSS`)?
 
-Every formal submission is compiled in isolation under **Lean 4.36.0**, **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`**, and the **8-library `Policy v7` stack** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`; protocol commit `c8e4c5d367f893ab3e48c1e0bdb8606c7a1604ea`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
+Every formal submission is compiled in isolation under **Lean 4.36.0**, **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`**, and the **8-library `Policy v7` stack** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`; protocol commit `dc9b5739bafa7461290c9492f6d4363ba08c20ba`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
 
 ---
 

@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Prove contiguous work slices preserve the least leanSPHINCS WOTS+C counter",
+  "claim": "For the pinned bounded WOTS+C encoder, partitioning the same authorized counter range into contiguous work slices preserves the first admissible counter, the selected codeword payload and the exact inspected counter sequence. A later slice is entered only after complete rejection of its earlier slices; every inspected counter fits the original 32-bit encoding range.",
+  "novelty": "This proves the control-flow conditions under which a bounded scheduler may pause a search without changing the least-counter guarantee. The earlier results optimize candidate computation or bound the chance that an uninterrupted fixed budget exhausts. This proof covers every partition of that budget and includes successful early termination, empty slices and complete exhaustion without a probability assumption.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/347",
+      "relationship": "Uses an alternate admissibility predicate and avoids materializing digits until success. This proof keeps the predicate fixed and verifies permitted suspension boundaries, preventing any selection change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/352",
+      "relationship": "Certifies minimum probabilistic trial caps and counter widths. This theorem gives deterministic equivalence of chunked and uninterrupted execution for the same cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/155",
+      "relationship": "Derives ideal-draw exhaustion probabilities. This result states an exact inspected trace and is independent of any distribution on the trials."
+    }
+  ],
+  "research_direction": "Safe resource scheduling of pinned leanSPHINCS WOTS+C signing while preserving the least admissible counter.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/wots.rs#L75-L101",
+        "title": "Pinned WOTS+C encoder and least-counter search",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The code clones one encoder state for each big-endian u32 counter, then uses ascending find_map to stop on the first admissible codeword. Its least-counter requirement motivates the exact continuation invariant.",
+        "priority_evidence": "LeanVM d3228718029c792de015f75f469624ba2ac8f080, lean_sphincs/src/wots.rs lines 75 to 101."
+      }
+    ],
+    "discovery_basis": "Compared the actual least-counter requirement with formal bounds on finite exhaustion and the deferred codeword proposal. The proof isolates the deterministic use of a single fixed encoder across a complete partition of the same authorized search range."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-counter-slices.json",
+    "reproduce": "Run pinned pnp preflight for ResumeSearch.chunking_refines. The exact proof was also checked in Lean 4.36.0 at trust zero with a selected-theorem axiom audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) proved continuation composition, exact inspected order and the unsigned counter range bound."
+  },
+  "limitations": "The callback stands for one fixed encoding context. To refine the concrete signer, start at zero, preserve the original total cap and resume only a confirmed exhausted prefix of that same search. The theorem does not validate durable checkpoints, implement a Rust scheduler, or establish cryptographic security or improved wall-clock time."
+}

@@ -354,3 +354,7 @@ def Goal3_GeneralJumpLaw : Prop :=
 
 Establishes combinatorially the sharp quadratic non-adjacent exposure jump law across all valid (b, v, T) constant-sum codes (299 at (4, 58, 106)); not an oracle-game security theorem.
 ```
+
+## License
+
+New contributions submitted on or after `requireLicense: true` are prospectively licensed under **`CC0-1.0 OR MIT OR Apache-2.0`** (set `"license": "CC0-1.0 OR MIT OR Apache-2.0"` in `attribution`, populated automatically by `pnp init` / `pnp ratchet-init`, and `SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0` in source files — see [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`LICENSE`](LICENSE)). Historical pre-cutoff submissions retain their prior license unless authors explicitly opt in; identify any third-party material and retain its attribution.

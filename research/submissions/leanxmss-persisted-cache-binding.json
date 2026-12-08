@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bind accepted leanXMSS persisted caches to concrete parameter or node collisions",
+  "claim": "For a fixed derived scheme seed and pinned leanXMSS public key, take any two byte strings accepted by the modeled persisted-cache loader. Different decoded ranges give distinct parameter byte strings with equal truncated hashes. If the ranges coincide, every differing cached level-10 digest yields two distinct byte strings, formed from ordered child inputs, hashing equally at the same live ancestor address, within the next 22 levels. The pairs are taken directly from the two executions. Equal ranges and equal digests produce identical upper-tree state; loading a stored snapshot therefore cannot change a cached sibling behind the public key without one of the exhibited witnesses.",
+  "novelty": "Verified Ethereum PR #87 relates an honestly built two-tier tree and its paths to the Merkle specification. Signatures PR #334 addresses signer-cache hits, reuse distance and rebuild counts. Neither result treats two arbitrary serialized caches accepted under one public key. The new property links the loader's parser, endpoint-derived parameter guard and recomputed root to local collision witnesses at exact addresses for each altered slot. Signatures PR #413 covers an independent stateful leaf-index rollback invariant.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/87",
+      "relationship": "Honest two-tier tree and path correspondence. The current result starts from serialized cache inputs and allows their digests to be arbitrary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Exact signer-cache hit and rebuild behavior. It does not address persisted cache acceptance, altered ranges, or binding of loaded digests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Leaf-index uniqueness under persistent counter rollback. Cache digest integrity and rollback prevention are separate correctness obligations."
+    }
+  ],
+  "research_direction": "Production-grounded collision witnesses for persisted tree state in hash-based signature implementations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/scheme.rs#L140-L196",
+        "title": "leanXMSS persisted-cache writer and loader",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Source of the two little-endian endpoints, guarded parameter check, cached level decoder and equality check against the public key.",
+        "priority_evidence": "Immutable leanVM source pinned by the Post-Quantum Signatures Policy v7 manifest."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs#L10-L135",
+        "title": "leanXMSS cropped cached-tree layout",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Source of the level-10 chunk count, level-32 root, ordered child indices and address-dependent surrogate nodes.",
+        "priority_evidence": "Immutable leanVM source pinned by the Post-Quantum Signatures Policy v7 manifest."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/hash.rs#L25-L157",
+        "title": "leanXMSS address encoding and public parameter derivation",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Source of the public-parameter, surrogate and node tags and exact little-endian hash inputs.",
+        "priority_evidence": "Immutable leanVM source pinned by the Post-Quantum Signatures Policy v7 manifest."
+      }
+    ],
+    "discovery_basis": "Checked the official Signatures evidence index and targeted open PR search for leanXMSS cache work, examined the nearest tree-refinement artifact, then compared the persisted loader, tree layout and domain-tag byte streams with the pinned Rust."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-persisted-cache-binding.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-persisted-cache-binding.json with the pinned Signatures client and Policy v7 protocol. For isolated checker validation use the documented --lean option or hosted preflight. XCache.result is the native and assembled proof target."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "alaminvyn set the research objective and authorized development. Codex reviewed the pinned implementation and prior art, transcribed the loader, developed the Lean proof and executed the local checks."
+  },
+  "limitations": "Lean models the pure acceptance predicate and digest-valued upper-tree computation of the cited Rust. The Rust-to-Lean mapping is a source transcription, cross-checked by an independent replay; there is no formal Rust extraction. The fixed seed is the already derived 32-byte scheme seed. Hashing is represented by a deterministic byte-to-128-bit callback; no global injectivity, cryptographic hardness, runtime, fault resistance or full XMSS unforgeability is claimed. The witness concerns the serialized range or two ordered child inputs at a concrete parent. This does not verify lower-tree WOTS+ derivation or persistent leaf-index freshness."
+}

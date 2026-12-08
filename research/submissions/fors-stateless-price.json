@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The price of statelessness in SPHINCS- FORS: nonce-indexed instances beat random selection for k >= 2 trees, never for one tree (C13: 7.67 bits at 2^22)",
+  "claim": "Lean theorem ForsStatelessPrice.result compares random FORS-instance selection (SPHINCS+, counted exactly by our credited pr-418 law treeHits) with nonce-indexed selection, where signature n uses instance n and, for q <= L, each instance signs at most once. A forgery targeting a uniform instance then succeeds with probability exactly q/(L T^k). Over the naturals, for L instances, k trees with T leaves and q signatures, writing R = treeHits for k trees out of (L T^k)^q: (1) Baseline identity, for L >= 1: L * Sum_{g<=q} C(q,g) ((L-1)T^k)^(q-g) g (T^k)^g = q (L T^k)^q. The nonce-indexed risk is the random mixture with each instance's hit count linearized in g. (2) One tree (k = 1), for all L, T, q: L T R <= q (L T)^q. Random selection is never worse, because reveals of a reused single tree overlap (T^g-(T-1)^g <= g T^(g-1)). (3) Many trees, for k >= 2 and k q <= T: q (L T^k)^q <= L T^k R. Nonce-indexed selection is never worse. (4) The per-instance inequality behind (3): g (T^k)^g <= T^k (T^g-(T-1)^g)^k whenever k >= 2 and k g <= T (geometric-sum sandwich plus Bernoulli). (5) A general form: if (4)'s inequality holds for every 1 <= g <= q, then (3)'s conclusion holds, with no condition on k q. Parts (2) and (3) give a dichotomy. Statelessness is free for single-tree few-time layers, but for k >= 2 it costs security, because random reuse of an instance makes its trees' hits positively correlated. Off-kernel, at Consigny's C13 (h=22, a=19, FORS+C with k-1=6 trees x 2^-19), (4) holds for every g <= 2^22 (float64 log check), so (5) applies. The nonce-indexed risk q 2^-22 2^-133 is exactly the study's 'r about 1' 2^-133 at q=2^22, while random selection gives 2^-125.33 (mpmath). The price of statelessness is 0.59, 1.72, 3.95 and 7.67 bits at q = 2^16, 2^18, 2^20 and 2^22. EIP-8141 accounts already carry a nonce, so a smart-account signer can recover those bits by indexing the FORS instance by the nonce.",
+  "novelty": "Credited records evaluate or bound the random-selection FORS sum (pr-249, pr-251, our pr-418 and pr-419) or compare FORS with PORS (pr-389, our pr-417). None compares it with a stateful, nonce-indexed instance schedule, proves the one-tree/many-tree dichotomy, or gives an exact linearized baseline. The C13 numbers show that the study's 2^133 heuristic is exactly the stateful figure, so the gap to 2^125.33 is the price of being stateless.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Section 2.3's 'reveals spread, r about 1 per instance' argument for C13 (2^133) is the nonce-indexed risk of part (1); section 3 is the compressed FORS+C predicate used off-kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Our credited exact hypertree count for random FORS-instance selection, the declared Lean dependency rewritten in parts (2), (3) and (5)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Our credited stateful leanXMSS watermark result; this item quantifies what statefulness buys at the FORS layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/389",
+      "relationship": "PowerVANO's credited PORS vs FORS subset-resilience dominance; a different comparison (reveal structure, not instance schedule)."
+    }
+  ],
+  "research_direction": "Exact security comparison of stateless and stateful (nonce-indexed) few-time instance selection inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The Ethereum study whose C13 security heuristic is identified here as the nonce-indexed risk.",
+        "priority_evidence": "ethresear.ch post; nconsigny/SPHINCs-@213a5539."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+        "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Credited mixture law reused as a declared Lean dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-418-9333224a55c2-9c655c43e8fa (475 points)."
+      }
+    ],
+    "discovery_basis": "Since Sum_g g C(q,g) a^(q-g) b^g = q b (a+b)^(q-1), the nonce-indexed probability is the pr-418 mixture with h_g replaced by g h_1. So the comparison reduces to h_g against g h_1 for each g. That is concave for one tree and superlinear for k >= 2 trees while k g <= T."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-stateless-price.json",
+    "reproduce": "Run pnp check research/submissions/fors-stateless-price.json --lean (Policy v7 image) or hosted pnp preflight PR_NUMBER --wait. The bundle depends on pr-418 (bundle 998392f6) and selects ForsStatelessPrice.result. The C13 figures are off-kernel: mpmath (80 digits) on the pr-418 closed form, plus a float64 log check of (4) for all g <= 2^22."
+  },
+  "dependencies": [
+    {
+      "id": "pr-418-9333224a55c2-9c655c43e8fa",
+      "use": "Parts (2), (3) and (5) of ForsStatelessPrice.result rewrite treeHits by HypertreeMixture.result (the fors_tree_exact conjunct) and compare it term by term with the baseline identity.",
+      "importance": "Grounds the random-selection side in the credited exact hypertree count, not in a formula taken as a definition."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: measure what SPHINCS- pays for being stateless now that Ethereum accounts carry nonces. His Grok Bot agent found the linearized baseline and the one-tree/many-tree dichotomy, formalized them on top of our pr-418, ran the official check and computed the C13 figures."
+  },
+  "limitations": "The statements are exact counting identities and inequalities in the pr-418 transcript model (uniform random instance and leaf indices, a fixed target instance and leaf tuple). They are not a full EUF-CMA or QROM reduction. The nonce-indexed side assumes q <= L, so each instance signs at most once, and a target instance that is uniform and independent of the schedule. The kernel condition k q <= T of part (3) does not reach C13 at q = 2^22 (6 q > 2^19). There the per-g hypothesis of part (5) was checked off-kernel in float64 logs for every g <= 2^22, and the bit figures are off-kernel high-precision evaluations, not kernel-certified numbers. Indexing by a nonce makes the signer stateful: replaying or forking the nonce reuses instances, which is the failure mode of our pr-413."
+}

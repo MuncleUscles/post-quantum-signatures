@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law from the signing transcript",
+  "claim": "Lean theorem HypertreeMixture.result models q signatures. Each picks one of L few-time instances uniformly and independently, together with a reveal value r drawn uniformly from a family G. Only signatures that land on the target instance i0 reveal the leaves reveal(r). treeHits counts the q-signature transcripts that reveal every target leaf in A inside instance i0; hits counts the same thing for one instance in isolation. It proves four parts. (1) The mixture law, for every reveal map, family, L, q and target: treeHits(q, A) = Σ_{γ<=q} C(q,γ) * ((L-1)*|G|)^(q-γ) * hits(γ, A). (2) The transcript space has (L*|G|)^q elements, so the probability is Σ_γ Bin(q, 1/L)(γ) * P_instance(γ). (3) For a FORS instance with k trees of T leaves, hits(γ, target) = (T^γ - (T-1)^γ)^k out of T^(kγ). (4) Together these give the exact hypertree count Σ_γ C(q,γ) ((L-1) T^k)^(q-γ) (T^γ - (T-1)^γ)^k out of (L T^k)^q. That is, the forgery probability is exactly Σ_γ C(q,γ) (1/L)^γ (1-1/L)^(q-γ) (1-(1-1/T)^γ)^k, the SPHINCS+ FORS estimate and the occupancy sum in security.sage, with L = 2^h.",
+  "novelty": "Credited records on this ledger take the FORS occupancy sum as a definition. Examples are pr-251 (akrusz), which models security.sage L126-144 as an exact rational and derives budgets, and pr-181, the clipped-binomial PORS occupancy risk. None proves that the sum equals the forgery probability of the signing transcript model. This result derives it from first principles: the binomial mixture over random instance selection, and the exact per-instance FORS reveal law. The mixture law is generic in the reveal map, so it applies unchanged to PORS+FP, FORS+C and other few-time instances inside a hypertree.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2019/1086",
+      "relationship": "SPHINCS+ framework: states the FORS hypertree forgery estimate Σ_γ Bin(q,2^-h)(γ)(1-(1-1/t)^γ)^k that this theorem derives exactly from the transcript model."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+      "relationship": "security.sage L126-144 computes this occupancy sum for the SPHINCS- parameter search (nconsigny); the theorem justifies that formula as an exact probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/251",
+      "relationship": "Credited pr-251 (akrusz) takes the study's FORS occupancy sum as the definition of security and derives exact budgets; this contribution proves the sum is the exact transcript forgery probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/417",
+      "relationship": "Our pending per-instance PORS/FORS random-reveal result; this mixture law lifts per-instance laws such as it to the hypertree. No Lean dependency is used."
+    }
+  ],
+  "research_direction": "Exact random-instance hypertree forgery laws for few-time signatures (FORS, FORS+C, PORS+FP) inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "The SPHINCS+ Signature Framework",
+        "authors": [
+          "Bernstein",
+          "Hülsing",
+          "Kölbl",
+          "Niederhagen",
+          "Rijneveld",
+          "Schwabe"
+        ],
+        "relationship": "States the FORS hypertree forgery estimate that this contribution derives exactly from the signing transcript model.",
+        "priority_evidence": "CCS 2019 / IACR ePrint 2019/1086."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The Ethereum study whose security.sage occupancy sum drives this track's FORS+C parameter floors and budgets.",
+        "priority_evidence": "ethresear.ch post and nconsigny/EVM-SPHINCs-Parameters@00d42449."
+      }
+    ],
+    "discovery_basis": "Peel the first signature: it either lands on the target instance, which removes its reveal from the target, or on one of the L-1 others, which multiplies by (L-1)|G|. That gives treeHits(q+1) = Σ_r treeHits(q, A \\ reveal r) + (L-1)|G| treeHits(q). Pascal's rule then closes the induction against the binomial mixture. The FORS instance law follows from a coordinate swap to independent trees."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-mixture-fors-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hypertree-mixture-fors-exact.json --lean with the Policy v7 image. The version-2 bundle imports only Mathlib modules and selects HypertreeMixture.result; no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: justify, from the signing model, the occupancy formula that SPHINCS- floors and budgets rely on. His Grok Bot agent designed the generic mixture recursion, formalized it with the FORS instance law, and ran the official local check."
+  },
+  "limitations": "This is a combinatorial transcript model, not a full EUF-CMA or QROM reduction. Instance choices and reveal values are independent and uniform, which idealizes the message hash and the index derivation. The forger's target is a fresh uniform message. Hypertree WOTS+C reuse and authentication paths are not modeled (see pr-299), and neither are adaptive or multi-target attacks. The FORS instance uses the plain k-tree predicate; FORS+C with z forced bits corresponds to k-1 trees plus grinding, which is not separately stated."
+}

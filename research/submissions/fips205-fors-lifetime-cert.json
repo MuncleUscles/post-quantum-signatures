@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Kernel-certified FORS forgery bounds for all six FIPS 205 SLH-DSA sets over any workload up to 2^64 signatures, via an exact Stirling moment closed form",
+  "claim": "Lean theorem FipsForsCert.result proves four parts. riskSum(p, y, q, m) is the FORS occupancy sum of our credited pr-421, which by pr-418 and pr-421 is the exact random-target forgery probability of an m-tree FORS layer with leaves T = 1/(1-y) under q signatures spread over 1/p instances. pr-421 bounds it by the binomial moment Sum_r C(q,r) p^r (1-p)^(q-r) (r(1-y))^m. (1) Exact binomial moments, for all real p and naturals q, m: Sum_r C(q,r) p^r (1-p)^(q-r) r^m = Sum_{j<=m} S2(m,j) q^(j falling) p^j, with Mathlib's Stirling numbers of the second kind. (2) Hence riskSum <= (1-y)^m Sum_{j<=m} S2(m,j) q^(j falling) p^j, an (m+1)-term bound computable at any q. (3) Touchard relaxation: if q p <= lam, the sum is at most Sum_j S2(m,j) lam^j. (4) Six kernel certificates with p = 2^-h, y = 1-2^-a and m = k from FIPS 205 Table 2, each for every q <= 2^64 (the FIPS 205 signing limit): 128s (h63 a12 k14) <= 2^-133; 128f (h66 a6 k33) <= 2^-128; 192s (h63 a14 k17) <= 2^-193; 192f (h66 a8 k33) <= 2^-194; 256s (h64 a14 k22) <= 2^-255; 256f (h68 a9 k35) <= 2^-255. Every FORS layer therefore meets its NIST category at the full lifetime workload in this transcript model, and 128s, the set the glaux reserve uses, keeps 133 bits for any number of signatures up to 2^64. Off-kernel (mpmath, 200 digits, pr-421 closed form), the exact values at q = 2^64 are 2^-133.75, 2^-131.36, 2^-193.91, 2^-195.16, 2^-256.01 and 2^-255.91. So the certificates are within 0.02 bits of exact for the s sets and within 3 bits for 128f (the Touchard step loses there because a = 6 is small). 256f's FORS layer is 0.09 bits short of 256 at 2^64.",
+  "novelty": "Credited SLH-DSA records on this ledger cover bundle payload sizes and moments (pr-259, pr-302, pr-319, the GoalBundle series), WOTS+ exposure (pr-335) and hypertree shape (pr-392). None certifies FORS forgery security for the FIPS 205 parameter sets. The study's sums can't be evaluated term by term at q = 2^64, and pr-421's alternating form needs about 200 digits. The Stirling factorial-moment closed form makes a 15-to-36-term rational certificate possible, which the kernel checks for all six sets.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 (SLH-DSA), Table 2 parameter sets and the 2^64 signature limit used in part (4)."
+    },
+    {
+      "reference": "https://ethresear.ch/t/a-standalone-slh-dsa-verifier-and-a-dormant-post-quantum-reserve-for-ethereum-accounts/26347",
+      "relationship": "bernalli's glaux post (5 Dec 2026) lists 'security bounds for the lifetime signing workload' of its SLH-DSA-SHA2-128s reserve keys as open; part (4) answers it for the FORS layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/421",
+      "relationship": "Our credited riskSum, its moment upper bound and binomial weights, the declared Lean dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Our credited exact hypertree count that makes riskSum the forgery probability (transitively, via pr-421)."
+    }
+  ],
+  "research_direction": "Kernel-certified concrete security of deployed hash-based signature parameter sets under exact transcript models",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/a-standalone-slh-dsa-verifier-and-a-dormant-post-quantum-reserve-for-ethereum-accounts/26347",
+        "title": "A standalone SLH-DSA verifier and a dormant post-quantum reserve for Ethereum accounts",
+        "authors": [
+          "bernalli"
+        ],
+        "relationship": "Raises the lifetime-workload security question for SLH-DSA-SHA2-128s reserve keys.",
+        "priority_evidence": "ethresear.ch post, 5 Dec 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/421",
+        "title": "The SPHINCS- FORS risk sum has a (k+1)-term closed form and is at least the independent-tree estimate",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Credited risk sum and moment bound reused as a declared Lean dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-421-4a0574207fa0-c9ea2d5e04f9."
+      }
+    ],
+    "discovery_basis": "pr-421's upper bound is a binomial moment of order k. Expanding r^k into falling factorials (Mathlib's pow_eq_sum_stirlingSecond_mul_descFactorial) and size-biasing the binomial j times gives an exact (k+1)-term polynomial in q p. That polynomial is monotone in q, so a single rational evaluation at q p = 2^(64-h) certifies the whole workload range."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-fors-lifetime-cert.json",
+    "reproduce": "Run pnp check research/submissions/fips205-fors-lifetime-cert.json --lean (Policy v7 image) or hosted pnp preflight PR_NUMBER --wait. The bundle depends on pr-421 (bundle 1dc90b8f) and selects FipsForsCert.result. The exact 2^-133.75 ... 2^-255.91 values are off-kernel mpmath evaluations of pr-421's closed form."
+  },
+  "dependencies": [
+    {
+      "id": "pr-421-4a0574207fa0-c9ea2d5e04f9",
+      "use": "FipsForsCert.result applies ForsRiskClosed.result (the moment half of its sandwich) inside its proof for part (2) and all six certificates, and uses its riskSum and weights_sum.",
+      "importance": "The certificates bound the credited exact forgery sum, not a fresh model."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: turn our credited FORS forgery law into certified numbers for the deployed FIPS 205 sets that Ethereum wallets are starting to use. His Grok Bot agent found the Stirling factorial-moment closed form, formalized it on top of our pr-421, ran the official check and computed the exact off-kernel values."
+  },
+  "limitations": "The bounds are for the FORS layer only, in the pr-418/pr-421 random-target transcript model: uniform instance and leaf indices from H_msg, one fixed target, and probability per forgery attempt. They are not a full EUF-CMA or QROM reduction. They omit the hypertree WOTS+ layers, the multi-target and Q-query union (multiply by the attacker's hash budget), and the hash function's own security. The certified exponents are floors (133, 128, 193, 194, 255, 255) of slightly looser Touchard values. The exact figures are off-kernel. FIPS 205 instance indices are h-bit and leaf indices are a-bit slices of the digest, which the model treats as uniform and independent."
+}

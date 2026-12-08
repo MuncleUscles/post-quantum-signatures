@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The SPHINCS- FORS risk sum has a (k+1)-term closed form and is at least the independent-tree estimate: why C13's 2^133 is really 2^125.3",
+  "claim": "Lean theorem ForsRiskClosed.result proves three parts. Here riskSum(p, y, q, m) = Sum_{r<=q} C(q,r) p^r (1-p)^(q-r) (1-y^r)^m is the FORS occupancy sum. With p = 2^-h, y = 1-2^-a and m = k it is the plain k-tree predicate of costs.sage L784-786; with m = k-1 and a 2^-z factor it is the compressed FORS+C predicate of SECURITY-ANALYSIS.md section 3. (1) Closed form, for all real p, y and naturals q, m: riskSum = Sum_{j<=m} (-1)^j C(m,j) (1 - p + p y^j)^q. The (q+1)-term binomial average (2^16 or 2^20 terms in the study) collapses to m+1 terms. (2) Sandwich, for 0 <= p, y <= 1: (1 - (1 - p(1-y))^q)^m <= riskSum <= Sum_r C(q,r) p^r (1-p)^(q-r) (r(1-y))^m. The left side is the independent-tree estimate, in which each of the m trees is hit independently with its true marginal probability 1-(1-2^-(h+a))^q. So the exact risk is never below the per-tree heuristic, because random instance selection makes trees positively correlated (Jensen). (3) An exact integer closed form of the credited pr-418 SPHINCS+ FORS hypertree count, obtained from pr-418's result: treeHits = Sum_{j<=k} (-1)^j C(k,j) (T^(k-j) (T-1)^j + (L-1) T^k)^q in Z. This makes exact rational evaluation of the forgery probability take k+1 big-integer powers instead of q+1 terms.",
+  "novelty": "Credited records evaluate the FORS occupancy sum term by term (pr-249, pr-251, the floors) or compare predicates (pr-130, pr-345, pr-253), and our pr-418 proves the sum is the exact transcript probability. None gives the (k+1)-term alternating closed form or the independent-tree lower bound. The lower bound explains a live discrepancy. nconsigny's SPHINCs- docs/SECURITY-ANALYSIS.md section 2.3 argues C13 (h=22, a=19, k=7, z=19, q=2^22) has forgery work about 2^19 * 2^114 = 2^133 'with reveals spread (r about 1 per instance)'. That figure is exactly the independent-tree estimate, 2^-19 (1-(1-2^-41)^(2^22))^6 = 2^-133.0, which part (2) proves is only a lower bound on the risk. Evaluating the exact compressed predicate with part (1) (7 terms, 200-digit arithmetic, off-kernel) gives 2^-125.34 at q = 2^22. The gap factor is 203.0, which is Bell(6), the 6th Poisson(1) moment. At q = 2^20 the exact value is 2^-131.05 against an estimate of 2^-145.0. This agrees with pr-249's finding that C13 falls below 128 bits at its cap, and identifies the cause: instance concentration, not the predicate choice.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Section 2.3's r-about-1 heuristic (2^133 work for C13) is exactly the independent-tree estimate that this theorem proves is a lower bound on risk; section 3 gives the compressed predicate covered by the closed form."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+      "relationship": "security.sage L126-144 and costs.sage L784-786 evaluate the (q+1)-term occupancy sum; the closed form replaces it with k+1 alternating terms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Our credited hypertree mixture law (pr-418). Its result is used directly as the Lean dependency for the integer closed form of the hypertree count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/249",
+      "relationship": "Credited finding that C7 and C13 fall below 128 bits at their stated caps under the study's FORS sum. This contribution explains the gap against the section 2.3 heuristic and gives an exact few-term evaluation."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1086",
+      "relationship": "SPHINCS+ framework, the source of the FORS hypertree occupancy estimate that the closed form rewrites."
+    }
+  ],
+  "research_direction": "Exact closed forms and correlation-aware bounds for few-time signature risk inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The Ethereum study whose FORS risk sums and C13 security argument are rewritten and checked here.",
+        "priority_evidence": "ethresear.ch post; nconsigny/SPHINCs-@213a5539 and nconsigny/EVM-SPHINCs-Parameters@00d42449."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+        "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Credited exact hypertree count reused as a declared Lean dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-418-9333224a55c2-9c655c43e8fa (475 points)."
+      }
+    ],
+    "discovery_basis": "Expand (1-y^r)^m binomially, swap the two finite sums, and collapse each inner binomial average with the binomial theorem; the m = 1 case is the per-tree marginal, and Jensen (power mean) on the binomial weights gives the independent-tree lower bound. Checking SECURITY-ANALYSIS.md section 2.3's 2^133 against the closed form showed it equals the independent-tree estimate to 0.01 bits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-risk-sum-closed-form.json",
+    "reproduce": "Run pnp check research/submissions/fors-risk-sum-closed-form.json --lean (Policy v7 image) or hosted pnp preflight PR_NUMBER --wait. The bundle depends on pr-418 (bundle 998392f6) and selects ForsRiskClosed.result. The C13 bit figures are off-kernel 200-digit mpmath evaluations of part (1)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-418-9333224a55c2-9c655c43e8fa",
+      "use": "Part (3) rewrites the hypertree count by HypertreeMixture.result (the fors_tree_exact conjunct) and then expands it into the alternating closed form.",
+      "importance": "Connects the closed form to the credited exact SPHINCS+ FORS hypertree count rather than to a formula taken as a definition."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: make the study's FORS risk exactly computable and check the published C13 security argument. His Grok Bot agent found the closed form and the Jensen gap, formalized them on top of our pr-418, and ran the official check and the C13 evaluation."
+  },
+  "limitations": "Parts (1) and (2) are identities and inequalities about the study's risk sums. Their link to forgery probability comes from pr-418 (plain FORS) and the FORS+C transcript model, not from a full EUF-CMA or QROM reduction. The C13 bit values (125.34 at 2^22, 131.05 at 2^20) and the 203x gap are off-kernel high-precision evaluations of the proved closed form, not kernel-certified numbers. The alternating form cancels catastrophically in floating point, so it needs exact or high-precision arithmetic. The upper bound in part (2) is a crude Bernoulli moment bound."
+}

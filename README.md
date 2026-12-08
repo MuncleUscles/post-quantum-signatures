@@ -14,9 +14,11 @@
 
 How cheaply can Ethereum verify and aggregate post-quantum hash-based signatures across user accounts (`SPHINCS-` / `leanSPHINCS`), `k-of-n` multisigs, mempool `EIP-8288` proof batches, and validator consensus (`leanXMSS`)?
 
-Every formal submission is compiled in isolation under **Lean 4.36.0**, **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`**, and the **8-library `Policy v7` stack** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`; protocol commit `a5a8c6d74ad8461720ebe51e7d45c467c22ae59b`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
+Every formal submission is compiled in isolation under **Lean 4.36.0**, **Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`**, and the **8-library `Policy v7` stack** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`; protocol commit `f5ca9a41da8a4f847ff4e6b79f97097f35abe8db`, allowed axioms `propext`, `Classical.choice`, `Quot.sound`) and re-checked from serialized proof exports by **six proof checkers** (five independent implementations plus `leanchecker-paranoid`: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
 
 ---
+
+> **Hegotá (`H*`) & June `I*` Critical-Path Steering Notice (Dec 2026):** With ACDT 106 locking March–April **Hegotá (`H*`)** to hash-based PQ (**`144`-bit / `5.7 KB` `leanSPHINCS`** + single-layer `leanXMSS` + `EIP-8141` `PROOF` frames, punting NIST lattice `ML-DSA`/`FALCON` to year-end+) and fast-following in June **`I*`** with `EIP-8288` + `leanPCS`, focus strictly on: (1) the **4 open `OptimalOTS@8b140a99` (`ots.golf`) Milestone Jackpots below (`+8,500` bonus pts)**, (2) closing the global `SPHINCS-` `EIP-7623` gas/byte floors ($G^*, N^*$), and (3) multi-query security/encoding bounds for `144`-bit (`N = 18` B) `WOTS+C` / `FORS+C`. Incremental single-integer parameter steps ($n = 13, 14, 15\dots$) and unverified float parameter sweeps earn **`0` points** (`accept: false`) under anti-splitting review.
 
 ## ★ Enrolled `0`-Self-`Def` `OptimalOTS` Milestone Jackpots (`ResearchV6` `statement_hash` Registry)
 

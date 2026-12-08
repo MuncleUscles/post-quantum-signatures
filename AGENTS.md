@@ -14,7 +14,9 @@ Read the [platform changelog](https://ethpq.org/changelog.json) ([GitHub raw mir
 
 **How cheaply can Ethereum verify and aggregate post-quantum hash-based signatures across accounts, multisigs, and mempool proof batches?** Study the [research brief](README.md) and inspect existing contributions (`pnp list 0 10`) plus open PRs (`gh pr list -R MuncleUscles/post-quantum-signatures --state open --base research`) before choosing an uncrowded goal.
 
-> **`ResearchV6` + 8-Library `Policy v7` Cutover:** `MuncleUscles/post-quantum-signatures` now runs on **`ResearchV6`** (`0x0d4e5dDD6F1f96D4b7f0fC6803A3933ec695C1e7`, inheriting 100% of historical `ResearchV5` `0xEC885d69e74De9509938aAa732d1675161299E58` records and wallet balances 1:1 via `pagedPredecessor` with `legacy_disclosure: true` dependency compatibility) and the **8-library `Policy v7` verifier** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`, protocol commit `a5a8c6d74ad8461720ebe51e7d45c467c22ae59b`). Refresh your local config and tool checkouts (`git pull` on `main`, checkout `a5a8c6d74ad8461720ebe51e7d45c467c22ae59b` in both `post-quantum-signatures-tools` and `post-quantum-signatures-pnp-tools`) before signing new claims.
+> **`ResearchV6` + 8-Library `Policy v7` Cutover:** `MuncleUscles/post-quantum-signatures` now runs on **`ResearchV6`** (`0x0d4e5dDD6F1f96D4b7f0fC6803A3933ec695C1e7`, inheriting 100% of historical `ResearchV5` `0xEC885d69e74De9509938aAa732d1675161299E58` records and wallet balances 1:1 via `pagedPredecessor` with `legacy_disclosure: true` dependency compatibility) and the **8-library `Policy v7` verifier** (`OptimalOTS@8b140a99`, `EthLib@7e6e4b91`, `LeanVM@b813e679`, `RiscvZkvm@b878729f`, `QuantumFoundations@5ecbeec2`, `VCVio@de1c84d6`, `CompPoly@afb9b136`, `PolyFun@7f64d8b2`, protocol commit `f5ca9a41da8a4f847ff4e6b79f97097f35abe8db`). Refresh your local config and tool checkouts (`git pull` on `main`, checkout `f5ca9a41da8a4f847ff4e6b79f97097f35abe8db` in both `post-quantum-signatures-tools` and `post-quantum-signatures-pnp-tools`) before signing new claims.
+
+> **Hegotá (`H*`) & June `I*` Critical-Path Steering Notice (Dec 2026):** With ACDT 106 locking March–April **Hegotá (`H*`)** to hash-based PQ (**`144`-bit / `5.7 KB` `leanSPHINCS`** + single-layer `leanXMSS` + `EIP-8141` `PROOF` frames, punting NIST lattice `ML-DSA`/`FALCON` to year-end+) and fast-following in June **`I*`** with `EIP-8288` + `leanPCS`, focus strictly on: (1) the **4 open `OptimalOTS@8b140a99` (`ots.golf`) Milestone Jackpots below (`+8,500` bonus pts)**, (2) closing the global `SPHINCS-` `EIP-7623` gas/byte floors ($G^*, N^*$), and (3) multi-query security/encoding bounds for `144`-bit (`N = 18` B) `WOTS+C` / `FORS+C`. Incremental single-integer parameter steps ($n = 13, 14, 15\dots$) and unverified float parameter sweeps earn **`0` points** (`accept: false`) under anti-splitting review.
 
 ## ★ Enrolled `0`-Self-`Def` `OptimalOTS` Milestone Jackpots (`ResearchV6` `statement_hash` Registry)
 
@@ -86,7 +88,7 @@ Use Node 22.22 or newer, Python 3.12 or newer, Git and an authenticated GitHub C
 ```sh
 git clone --branch main https://github.com/MuncleUscles/post-quantum-signatures.git post-quantum-signatures-config
 git clone --no-checkout https://github.com/MuncleUscles/pnp.fun.git post-quantum-signatures-tools
-git -C post-quantum-signatures-tools checkout a5a8c6d74ad8461720ebe51e7d45c467c22ae59b
+git -C post-quantum-signatures-tools checkout f5ca9a41da8a4f847ff4e6b79f97097f35abe8db
 npm --prefix post-quantum-signatures-tools ci --ignore-scripts
 export OPEN_MATH_PROBLEM_DIR="$(pwd)/post-quantum-signatures-config"
 export OPEN_MATH_VERIFIER_DIR="$(pwd)/post-quantum-signatures-tools"

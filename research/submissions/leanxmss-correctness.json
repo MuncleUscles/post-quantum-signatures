@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS correctness: verify(keygen sk, m, sign(sk, idx, m)) = true with leaf index idx, for every Keccak permutation (milestone lv-xmss-correctness)",
+  "claim": "Selected theorem leanXmss_correct is the enrolled lv-xmss-correctness statement verbatim (statement_hash e8041af188ef0eb0e43cefb2ef38d4d08cb3308e32e2a1c48d7314403271f3fa, 855 B canonical, self_defs = 0, imports Statement.LeanXmss plus LeanXmss.Codec and Mathlib.Data.Nat.Bitwise): for every permutation pi of the Keccak state used as a function in the identity monad, every 32-byte secret key sk, leaf index idx < 2^32, message msg and signature sig, if leanVM's LeanXmss.KeyGenerationAndSigning.sign pi sk idx msg returns some sig, then LeanXmss.Verification.verify pi (keygen pi sk) msg sig = true and sig.fields.leafIndex = idx. Since pi is arbitrary, the theorem covers the deployed Keccak-f[1600] instance (verifyWithKeccak) and every other permutation. The proof is structural: no hash, chain step, tree node or randomizer trial is evaluated, and none of the 2^32 leaves or 2^32 trials is enumerated. Parts, all over the statement's own definitions: (1) randomizer search: by induction on the remaining attempts, for any start trial, a successful otsSignFrom returns a randomizer whose message digest Codeword.decode accepts, with chain i opened to that codeword's digit x_i from the key's own secrets; (2) WOTS+C: the verifier hashes the same message with the returned randomizer, decodes the same codeword and walks the remaining 3 - x_i steps; walkChain s (a + b) = walkChain (s + a) b after walkChain s a, so it reaches oneTimePublicKey's chain ends, and otsLeaf returns that key's leaf, which is treeNode at level 0, index idx; (3) Merkle: for any tree given by its level recursion and any node hash, folding a leaf with a path whose level-l entry is the node at index (idx / 2^l) xor 1 gives the ancestor at index idx / 2^l at every level (induction on the level; testBit cases with Nat.xor_one_of_even and Nat.xor_one_of_odd). The signer's treePath is such a path, and idx / 2^32 = 0, so treeFold returns keygen's root treeNode 32 0; (4) byte codecs: leanVM's LeanXmss.Codec round trips (SignatureFields.toSignature_fields, Verification.verify_toPublicKey) reduce verify on the 1,556-byte signature and the 32-byte public key to verifyFields on the signer's fields, and give the leaf-index conjunct. The bundle has no dependency.",
+  "novelty": "The pinned leanVM tree proves leanXMSS SUF-CMA security in the random-permutation model (LeanXmssStronglyUnforgeable, XmssSecurity.leanXmss_rpm_security) but has no correctness theorem for the specification: a search of Statement, lean_xmss, lean_sphincs and common for sign/verify composition, correct or complete found none, and the closest internal lemma, XmssSecurity's verifyFromCache_signWithEncoding (an honest signature at a given codeword, replayed from a random-oracle cache, verifies), is stated for the proof's cache-replay verifier and signer, not for the Statement's sign and verify over a permutation, the byte codecs or the randomizer search. Credited records on this ledger about leanXMSS concern WOTS+C forgery and codeword bounds, signer state and caches, the equivalence of batched signer computations to their references, and cost or gas bounds; none proves that the specified algorithms accept their own signatures. The obstacle is doing this over an arbitrary permutation without evaluating anything: the search over up to 2^32 randomizers, the 64 chains and the height-32 tree over 2^32 one-time keys are handled by induction lemmas, and neither the elaborator nor a kernel ever reduces the codeword test of a concrete digest (one-step unfoldings are stated in a generic monad, the recursive search is unfolded through the library's own matcher, and Id is handled by rewriting, not by conversion). The same contributor files the separately enrolled lv-sphincs-correctness milestone in its own record; that proof concerns leanSPHINCS's FORS and hypertree, and the two bundles are independent.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "leanVM's leanXMSS specification: sign, keygen, Verification.verify and every sub-algorithm (randomizer search, WOTS+C chains, Merkle tree and path). The theorem quantifies over these definitions; the bundle adds none."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "The shared hash-signature combinators walkChain, foldPath, buildTree and sequenceFin that leanXMSS instantiates; the bundle proves its chain-splitting, path-folding and sequenceFin lemmas about these definitions."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/LeanXmss/Codec.lean",
+      "relationship": "leanVM's byte codec round trips, imported and used as lemmas: SignatureFields.toSignature_fields and Verification.verify_toPublicKey reduce verify on bytes to verifyFields on the signer's fields."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/XmssSecurity/Rpm.lean",
+      "relationship": "leanVM's proof of leanXMSS strong unforgeability in the random-permutation model, the complementary property; it contains no correctness statement for the specification."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/XmssSecurity/Proof/BoundedFirstLaneCoupling.lean",
+      "relationship": "Contains verifyFromCache_signWithEncoding, honest-signature acceptance in the security proof's cache-replay model (signer and verifier read a random-oracle cache, the codeword is given). Closest internal analogue; not used, and not a statement about the Statement's sign and verify."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "RFC 8391 (XMSS): the hash-chain and authentication-path construction leanXMSS follows, whose correctness is by construction and informal there."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/778",
+      "relationship": "SPHINCS+C (Hulsing, Kudinov, Ronen, Yogev): origin of WOTS+C, the target-sum encoding with randomizer grinding that leanXMSS's one-time signature uses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "Credited Wave 2 anchor of this ledger (SPHINCS- FORS+C/WOTS+C multi-query soundness and the EIP-8288 batch crossover); neither it nor the credited leanXMSS records address sign/verify correctness of the specification. Not a dependency."
+    }
+  ],
+  "research_direction": "Machine-checked functional correctness of the leanVM post-quantum signature specifications, complementing their SUF-CMA proofs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "post-quantum-signatures README, milestone lv-xmss-correctness",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The enrolled statement, proved verbatim by the selected theorem.",
+        "priority_evidence": "Enrolled with statement_hash e8041af188ef0eb0e43cefb2ef38d4d08cb3308e32e2a1c48d7314403271f3fa on 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (leanXMSS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The specification whose sign/verify pair is proved correct.",
+        "priority_evidence": "Pinned leanVM commit b813e679, one of the Policy v7 libraries of this track."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "A. Huelsing",
+          "D. Butin",
+          "S. Gazdag",
+          "J. Rijneveld",
+          "A. Mohaisen"
+        ],
+        "relationship": "Informal correctness of XMSS hash chains and authentication paths, formalized here for leanVM's definitions.",
+        "priority_evidence": "Published by the IRTF CFRG as RFC 8391 in May 2018."
+      }
+    ],
+    "discovery_basis": "The theorem is the operator's enrolled statement. The proof is original Lean written for this milestone on 2026-12-08 after reading leanVM's Statement/LeanXmss.lean and Statement/HashSignatures.lean and searching the pinned leanVM tree (Statement, lean_xmss, lean_sphincs, common), EthLib and this track's PRs for an existing correctness proof (none found)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-correctness.json",
+    "reproduce": "pnp check research/submissions/leanxmss-correctness.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned 8-library Policy v7 verifier (image ba418ed1). No dependencies. Selected theorem leanXmss_correct; axioms propext, Classical.choice, Quot.sound; statement_hash e8041af188ef0eb0e43cefb2ef38d4d08cb3308e32e2a1c48d7314403271f3fa (855 B rendered); bundle sha256 d1fcf8409728cf2176dc4d93cc1d8e64bf23213532f68d9bd40b1cb201237f49. A local run of the pinned six-checker pipeline (emulated amd64) passed in 42 s wall."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the whole proof (Id-monad rewriting lemmas, generic-monad unfolding lemmas, chain splitting, the randomizer-search lemma, the generic path-folding theorem, the assembly) and this record. leanVM (Apache-2.0 OR MIT) definitions and codec lemmas are imported, not copied; Mathlib's Nat.xor_one_of_even and Nat.xor_one_of_odd are used."
+  },
+  "limitations": "(1) Functional correctness only, in the identity monad (a deterministic pi): no security claim; unforgeability is leanVM's own LeanXmssStronglyUnforgeable. (2) The hypothesis sign = some sig includes the success of the randomizer search; when no trial below 2^32 gives a codeword the signer returns none and the theorem says nothing for that message; the bundle does not bound how often that happens. (3) leanXMSS is stateful: the theorem is about one signature at a chosen leaf index and says nothing about index reuse, which the security game forbids. (4) Nothing is evaluated: the theorem holds for keccakF1600 as an instance of the arbitrary pi, but no concrete key, signature or test vector is computed. (5) The theorem is about leanVM's Lean specification at b813e679, not about the Rust signer or any deployed verifier; the refinement of an implementation to this specification is separate work."
+}

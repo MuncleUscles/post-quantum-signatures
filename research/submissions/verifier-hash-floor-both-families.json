@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The SPHINCS- verifier-hash floor over PORS+FP and FORS+C at every WOTS+C radix is exactly 182 hashes at 2^16 and 203 at 2^20 queries",
+  "claim": "HashMin.result proves, for p = 16 and p = 20, IsLeast {H | porsH p H or forsH p H} (if p = 16 then 182 else 203): among all feasible parameter sets of the SPHINCS- study at q_s = 2^p, for either few-time scheme and every integer WOTS+C radix, the smallest raw verifier-hash count is exactly 182 at 2^16 and 203 at 2^20. porsH is the predicate of the dependency PR 224, unchanged: the PORS+FP (W+C_P+FP) predicate with the clipped occupancy sum, sum_r Binom(q,2^-h)(r) * C(min(r*k, k*2^a), k) / C(k*2^a, k) <= 2^-128, exact word and Octopus counts, the compute_mmax chooser, signing_hashes <= 10,000,000, and verifier count 1 + k + m + d*((w-1)*l - s + 2) + d*u = H <= 450. forsH is defined here (restated in ordinary notation by forsHD): the FORS+C (W+C_F+C) predicate with the compressed (k-1)-tree, 2^-z bound, 2^128 * E_{r ~ Binom(q,2^-h)} (1-(1-2^-a)^r)^(k-1) <= 2^z for any z >= a, signing_hashes <= 10,000,000 including 2*2^z grinding hashes, and verifier count 2 + d*u + (k-1)*(a+1) + d*((w-1)*l - s + 2) = H <= 450. Both range over all d, u, k, a, l >= 1 (h = d*u), every integer w >= 2, every l with w^l >= 2^128 and every digit sum with at least one word. The theorem is about these two predicates and the study's cost model, not a security reduction. The minimum is attained in PORS+FP at (d,u,k,a,w,l,s,m) = (1,14,9,17,2,129,91,118) and (2,14,9,13,2,128,89,83). 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): (4356, 182, 174240, 9516401, 65536) and (6056, 203, 242240, 9916207, 1048576). Kernel-checked here: the verifier_hashes entries, their minimality over both families, and the membership of the two points (word count, chooser outcome, signing_hashes <= 10,000,000, risk <= 2^-128). Computed outside Lean: the byte counts, the exact signing-hash values and the gas entries (track headline formula max(16*B + round(36117.58 + 194.204*H), 40*B) on raw hashes; both points are on the 40*B branch). For FORS+C only the lower bound H >= 182 resp. 203 is proved; the FORS+C minimum itself is not determined. Proof: the PORS+FP lower bound is PR 224's theorem; membership uses the closed form words 2 l s = C(l,s), Octopus cost bounds at the cutoffs 117/118 and 82/83, and a new upper-bound certificate for the clipped risk at (p,h,k,a) = (16,14,9,17) and (20,28,9,13): upward-rounded fixed-point binomial masses for the first 56 resp. 16 terms and a geometric tail of twice the next mass; the FORS+C lower bound is a kernel table of one-term insecurity certificates with z <= 22 from the signer cap.",
+  "novelty": "The track's lower-bound rung asks to 'prove sharp mathematical lower bounds on sigBytes and verifierHashes across all parameterizations meeting the q = 2^16, 128-bit conditional security equations'; this record treats 2^16 and also 2^20. The credited verifier-hash results are family-specific or in another model: PR 129 and PR 180 (floors 443 and 436 inside fixed FORS+C families), PR 125 (422 / 558 hashes at 3,100 / 2,950 bytes under a 262,144-attempt grinding budget), PR 208 (monotonicity of the PORS+FP hash counts, no numeric minimum). PR 224 (same contributor; credited) proves the PORS+FP lower bound 182 / 203 and no attainment. New here: attainment of 182 and 203, with a kernel-checked upper bound on the clipped risk of the two minimisers; a FORS+C lower bound of 182 / 203 at every radix; hence the exact minimum over both families as one IsLeast statement. As far as the search in provenance shows, no credited or open record states a verifier-hash minimum over all parameters of either predicate. Not new: the FORS+C table certificate follows the contributor's credited pr-211, and the risk upper bound is the same kind of argument as the private lemma exact_clipped_upper of the credited pr-134 (truncated sum plus tail), written separately. This record builds on PR 224 as a dependency (imported, not restated) because the combined source is about 45.7 kB against the 30 kB bundle limit and a single bundle reached 3,680 MiB in con-ron against the 4 GiB container limit: PR 224 is a standalone PORS+FP lower bound; this record adds the FORS+C lower bound, attainment and the exact minimum. Lower-bound and attainment records in separate bundles have precedents on the ledger (pr-183 and pr-187; pr-188 and pr-211).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/224",
+      "relationship": "Same contributor; credited; dependency. Defines porsH and proves HashFloor.result, the PORS+FP lower bound 182 / 203 used here as is. Also supplies pre (layer and signer-coupling lemma), rr, the mass machinery (S, st, lM, go, blk, dF, dFe, sqU, sqUL, allN, allS), w2 and att2 (radix-2 word counts), octJ and the Octopus bounds F917."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/188",
+      "relationship": "Same contributor; credited; dependency. Supplies the model definitions, the restatements chD, accD, sgD, gasA, the lemmas cmono, costLB, costUB, the bound o16 and, through Pow2Floor.witnesses, cost (tree 9 13) 9 13 83 = 323303. mem follows its wgen."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/211",
+      "relationship": "Same contributor; credited; not a dependency. miss, hit, risk, fsec, hitL, fbad, fS are copied from it with small changes, fSign and fVer are its forsSign and forsVerify at every radix, and fcell, ftab, fLB follow its ftab and forsLB; mrec isolates the mass recurrence proved inside its lmQ. That record bounds bytes at power-of-two radices; forsH is its fors with every integer radix and the verifier count as value."
+    },
+    {
+      "reference": "https://github.com/hrishikeshio/post-quantum-signatures/tree/e82a5546f5642c3bc4c13f1f6fbf7de74be4140b/certificates/all-radix-floor",
+      "relationship": "Certificate by hrishikeshio linked from PR 137 (Apache-2.0 under the track's contribution terms). Source of the FORS+C model: miss, hit and risk are identical to its Global.lean, and fSign, fVer and forsH derive from its forsSign, forsVerify and SignatureSize.fors (verifier count as value instead of bytes, primitive-operator form)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Credited record by hrishikeshio; a dependency of pr-188, not of this bundle. It proves the clipped-risk inequalities of its own two points with a private lemma exact_clipped_upper (truncated sum plus a tail bound). The certificate usec / usecS here is the same kind of argument at two other points."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/129",
+      "relationship": "Credited record by De4i (with PR 180, credited): exact verifier-hash floors 443 and 436 inside two fixed FORS+C families (C13 and h = 20) of pr-109's model under C13's signing budget. Family-specific; not a bound over all parameters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/125",
+      "relationship": "Credited record by MuncleUscles: for the ledger's conditional predicate and injective constant-completion encoders whose joint FORS+C and WOTS+C grinding fits 262,144 attempts, at least 422 hashes at 3,100 bytes or less and 558 at 2,950 or less. A different model and grinding budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/141",
+      "relationship": "Open research note by xadro23: PORS+FP bytes-versus-hashes frontier from a search over h in 16..28, k in 6..12, a in 11..18 and 30 radices, reporting low-hash extremes of 227 (2^16) and 240 (2^20). A computation on a restricted box (the 2^16 minimiser here has h = 14)."
+    }
+  ],
+  "research_direction": "Lower-bound rung of the Pareto ladder: the exact verifier-hash minimum over PORS+FP and FORS+C, all radices, with attainment",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the two predicates, of the verifier-hash and signer formulas and of the chooser.",
+        "priority_evidence": "Pinned commit 00d42449; read on 2026-12-06."
+      },
+      {
+        "title": "Exact all-radix signature-size minima: standalone certificate (linked from PR 137)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/hrishikeshio/post-quantum-signatures/tree/e82a5546f5642c3bc4c13f1f6fbf7de74be4140b/certificates/all-radix-floor",
+        "relationship": "Source of the FORS+C model definitions (miss, hit, risk, forsSign, forsVerify, fors) from which fSign, fVer and forsH derive.",
+        "priority_evidence": "Commit e82a5546f5642c3bc4c13f1f6fbf7de74be4140b dated 2026-12-05, linked from the body of PR 137 (merged 2026-12-05); read on 2026-12-06."
+      },
+      {
+        "title": "PORS+FP at 2,920 B / 369 hashes and 3,096 B / 384 hashes under the study predicate (PR 134)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+        "relationship": "Earlier kernel-checked upper bounds on the clipped risk at two other points, by a truncated sum with a tail bound; the same kind of argument as usecS. Not imported by this bundle and no code taken.",
+        "priority_evidence": "Credited and merged on 2026-12-05."
+      },
+      {
+        "title": "PORS+FP Pareto frontier: signature bytes vs verifier hashes (PR 141)",
+        "authors": [
+          "xadro23"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/141",
+        "relationship": "Open note reporting low-hash extremes 227 and 240 on a restricted search box. Not used in the proof.",
+        "priority_evidence": "Open PR; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "On 2026-12-06 the contributor's agent read the track README, the titles of all open and merged PRs, the records of PRs 125, 129, 180 and 208, the diff of PR 141, and searched every record on the research branch for verifier-hash floor or minimum claims. No credited or open record was found that states a verifier-hash minimum over all parameters of the PORS+FP or FORS+C study predicate. Each declaration of this bundle was compared by textual similarity with hrishikeshio's Global.lean (e82a5546) and GlobalGas.lean, the hosted sources of pr-134, pr-137, pr-156, pr-157, pr-183, pr-187, pr-188, pr-211 and pr-215, and the readable source of PR 224; the overlaps are listed in prior_art and attribution; mrec, usec, usecS, mem (0.57 against pr-188's wgen), A2 and result have no counterpart above 0.6. The byte counts, signing values and gas of the two minimisers were recomputed with an independent exact Python model, not in Lean. The FORS+C minimum was not computed for this record. Other PRs were screened by title only; the search is not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-hash-floor-both-families.json",
+    "reproduce": "Run the pinned pnp check research/submissions/verifier-hash-floor-both-families.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline was run locally in Docker on this bundle after PR 224 was credited (dependency stages and candidate stage, six checkers each, then the audit): it passed, with proof_body_uses pr-188-e3fff8d71526-324c24aa719f and pr-224-c693c6ef2abb-60e4396188ae, a rendered formal statement of 6,633 bytes and axioms propext, Classical.choice, Quot.sound. The hosted preflight had not been run when this was written."
+  },
+  "dependencies": [
+    {
+      "id": "pr-188-e3fff8d71526-324c24aa719f",
+      "use": "The model definitions (words, attempts, choice, tree, cost, signer, expectation, mass, average) underlie both predicates; chD, accD, sgD and gasA unfold the chooser and signer in mem; cmono, costLB and costUB turn Octopus count bounds into cost bounds; o16 gives a positive count at the chooser start for the tree (9,13); Pow2Floor.witnesses gives cost (tree 9 13) 9 13 83 = 323303 for the 2^20 minimiser.",
+      "importance": "The predicates are stated in that bundle's model, and the 2^20 minimiser reuses its exact Octopus cost; without it the model would have to be restated."
+    },
+    {
+      "id": "pr-224-c693c6ef2abb-60e4396188ae",
+      "use": "HashFloor.result is the PORS+FP half of the lower bound, and porsH is its predicate. pre gives the layer deficit and signer coupling used by the FORS+C table; rr, S, st, lM, go, blk, dF, dFe, allN and allS are the mass-certificate machinery; sqU and sqUL give the upward-rounded starting mass of the risk upper bound; w2 and att2 give exact radix-2 word counts and attempts; octJ evaluates the Octopus count for G913; F917 supplies the bounds for the tree (9,17).",
+      "importance": "The PORS+FP half and its predicate are that bundle's; restating them would exceed the source limit."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Own and new here: mrec, goU, usec, U, usecS (risk upper-bound certificate), G913, mem, A2, fcell, ftab, FT, fLB, forsH, forsHD, result; of these, mrec isolates the mass recurrence proved inside lmQ of pr-211, goU is the upward-rounded counterpart of go, G913 has the form of PR 224's F718, mem follows pr-188's wgen, fcell, ftab, FT and fLB follow pr-211's ftab and forsLB and PR 224's pcell, ptab and PT, and forsH follows pr-211's fors. Own, copied from the contributor's credited pr-211 with small changes: hitL (proof), fbad, fS, fsec. Not the contributor's: the FORS+C model miss, hit, risk, and fSign, fVer in substance (hrishikeshio's certificate: miss, hit, risk, forsSign, forsVerify); the statement of hitL (that certificate's hit_lower); everything imported from pr-188 and PR 224, whose own attributions apply. Checked by textual comparison as described in provenance. The work was carried out by an AI agent session (Claude Code) acting autonomously for the contributor, who set the goal and the review requirements."
+  },
+  "limitations": "The FORS+C minimum is not determined: only FORS+C >= 182 / 203 is proved (the proof agent's external search puts the FORS+C minima at 198 and 218, not verified for this record). The byte counts, exact signing-hash values and gas of the two minimisers are computed outside Lean. The minimisers are byte-heavy radix-2 points (l = 129 and 128): the hash-axis endpoint of the frontier, not a recommendation of parameters. The count is the study's raw verifier-hash count, not gas. The FORS+C predicate is the compressed (k-1)-tree, 2^-z form with any z >= a; the plain k-tree form is not covered. In both predicates l is free (any l with w^l >= 2^128), a superset of costs.sage's fixed l; hypertrees are uniform, h = d*u, so mixed-layer shapes are outside the theorem. The chooser is pr-188's exact rational model (Sage uses floating point; a negative start is extended to zero). Word grinding is the study's idealized uniform model with expected-cost accounting. Budgets 2^16 and 2^20 only. No cryptographic security reduction and no on-chain benchmark are claimed."
+}

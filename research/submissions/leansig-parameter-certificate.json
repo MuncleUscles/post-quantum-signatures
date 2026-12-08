@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig parameter certificate: legacy target-sum sets miss the paper's randomness bound at the implemented retry cap; the lifetime-2^32 set meets all four",
+  "claim": "LeanSig.certificate is a kernel-checked statement, in exact integers, about the parameter requirements of Drake, Khovratovich, Kudinov, Wagner, 'Hash-Based Multi-Signatures for Post-Quantum Ethereum' (IACR CiC 2(1):13, ePrint 2025/055), Section 6: eq. (13) message hash, (14) randomness, (15) hash length, (16) parameter length, at k_C = 128, k_Q = 64. log2|X| >= k + log2 c is written 2^k c <= |X|; nothing is rounded. These are the paper's sufficient conditions under its heuristic bounds (Table 1), the ones its parameter script and leanSpec's security test evaluate. (A) Legacy benchmark sets (target-sum encoding, lifetimes 2^18 and 2^20). The paper sets them 'assuming K <= 4096' (Section 8.1; script log_K = 12); K is the signer's retry cap and enters (14) as a loss factor of the reduction. The code has MAX_TRIES = 100,000 with the randomness length chosen for 4096 (6 KoalaBear elements; 23 bytes for SHA-3). Proved for each set: (14) holds at K = 4096, fails at K = 100,000 (the quantum half; the classical half holds), and holds exactly for K <= 68,279 (2^18) and K <= 34,139 (2^20) with |R| = p^6, p = 2^31 - 2^24 + 1; for K <= 69,905 and 34,952 under the scripts' 31-bit shorthand 2^186; for K <= 34,952 and 17,476 for SHA-3 (2^184). In bits (floats, outside the theorem) the quantum half supports 63.45 / 62.45 (Poseidon) and 62.48 / 61.48 (SHA-3) at K = 100,000, against a target of 64. (B) The lifetime-2^32 set (leanSig instantiations_aborting.rs, leanSpec PROD_CONFIG: 46 chains, base 8, target sum 200, Q = 127, z = 8, parameter / randomness / hash 5 / 7 / 8 KoalaBear elements, capacity 9, MAX_TRIES 100,000): (13)-(16) all hold with the true p, which is stricter than the scripts' 31 bits per element; (14) holds exactly for K <= 24,623,044; each length is minimal: 45 chains (even with the script's abort correction), 6 randomness elements, 7 hash elements, 4 parameter elements, or capacity 8 (eq. (21)) fail. p = 127 * 2^24 + 1 and every 8-digit block d < 8^8 has exactly 127 field values a with floor(a / 127) = d, so one value aborts and the decode is exactly uniform. The target-sum-200 layer of {0..7}^46, defined as the number of functions Fin 46 -> Fin 8 with digit sum 200, has exactly 381529395494825513600248993516471883296 words (2^128.17), proved through a base-2^139 digit of (1 + X + ... + X^7)^46. With the script's success probability (non-abort probability times layer fraction) the expected number of attempts lies in (913, 914) and all 100,000 attempts fail with probability at most 2^-158. Levels of the lifetime-2^32 set per condition (floats, outside the theorem): classical 134.68 (message hash), 149.62, 164.99, 202.06; quantum 64.18 (message hash), 70.65, 71.94, 74.52. This is a certificate about stated sufficient conditions, not a security proof and not an attack; the sets in (A) are benchmark instantiations of prototype libraries. No 5-tuple applies: no signature profile is proposed.",
+  "novelty": "No ledger record (all 279 track PRs, titles and bodies, checked 2026-12-06) mentions leanSig, KoalaBear, MAX_TRIES, the retry cap K or the paper's eq. (14); the track's leanXMSS results concern the (4, 58, 106) code of a different scheme. New here: (a) kernel-checked exact retry caps for the paper's randomness condition, showing that the legacy target-sum instantiations satisfy it at the K = 4096 the paper assumes and miss its quantum half at the MAX_TRIES = 100,000 that both libraries implement, by about 0.5 to 2.5 bits; (b) a kernel-checked statement that the lifetime-2^32 set meets all four requirements with the true field size instead of the scripts' 31-bit shorthand, with one-less minimality of every length and the exact cap K <= 24,623,044; (c) exact uniformity of the aborting decode at Q = 127, w^z = 2^24; (d) the exact layer size for (v, w, T) = (46, 8, 200) from a structural definition, and a 2^-158 bound on signing failure. The scout session's exact-integer figures were re-derived independently and agree. Used from the ledger, cited and not imported: PR #7 proves incomparability of a fixed-sum layer (equal_rank), which is what makes the target-sum layer a valid encoding and is not re-proved here, and it packs the generating polynomial into a carry-free integer, the technique of layer_eq (re-proved over Finset so the file is self-contained); PR #136 proves an inclusion-exclusion formula for constant-sum layer counts; PR #220 certifies three other layer sizes.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Source of the requirements formalised here: Parameter Requirements 2 and 3 (Section 6, eqs. (13)-(16)), eq. (21), Corollary 2 (layer coefficient) and the sentence 'we have assumed K <= 4096' (Section 8.1). Journal version: IACR CiC 2(1):13."
+    },
+    {
+      "reference": "https://github.com/b-wagn/hashsig-parameters/blob/95a80bcd3ac73f67d9a322a83b2b6819d36a5c66/lower_bounds.py",
+      "relationship": "The paper's parameter script: the same four bounds at 128 / 64 (L6-7, L10-100), with log_K = 12 for the target-sum encoding (parameters/poseidon.py L298-299, parameters/sha.py L97) and 31 bits per field element (table.py L33)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/inc_encoding/target_sum.rs#L50",
+      "relationship": "MAX_TRIES = 100_000 for every target-sum instantiation; RAND_LEN = 6 for the lifetime 2^18 / 2^20 sets (instantiations_poseidon.rs L20, L220); the lifetime-2^32 constants (instantiations_aborting.rs L16-30) and the aborting decode (aborting.rs L201-212)."
+    },
+    {
+      "reference": "https://github.com/b-wagn/hash-sig/blob/e66a48565d73c4d83d54e1b28fe249ab8c0d8542/src/signature/generalized_xmss/instantiations_sha.rs#L142",
+      "relationship": "The paper's prototype: RAND_LEN = 23 bytes for the SHA-3 target-sum sets (L142, L452), RAND_LEN = 6 for the Poseidon ones (instantiations_poseidon.rs L195, L598), MAX_TRIES = 100_000 (inc_encoding/target_sum.rs L45)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSpec/blob/657c740fab597b313130ac0f16cde3ff288e50b2/tests/spec/crypto/xmss/test_constants.py#L163-L232",
+      "relationship": "Security-level test of PROD_CONFIG (constants.py L120-133): the four classical and four quantum terms, the abort correction, the layer count and the success probability modelled here. It uses 31 bits per element; the theorem uses the true p. Same computation as TomWambsgans/misc@0ec213d xmss_security_level.py."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2026/016",
+      "relationship": "'Aborting Random Oracles', cited by leanSig and leanSpec for the aborting decode and the abort correction (Corollary 1). Not reachable by a plain fetch and not read; nothing here relies on its statements, only on the scripts' formula."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Proves equal_rank (pointwise <= and equal sums force equality), the incomparability of a fixed-sum layer, cited and not re-proved; its carry-free packing of the generating polynomial is the technique re-proved here as layer_eq."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/136",
+      "relationship": "Proves an inclusion-exclusion formula for the size of every constant-sum layer; here the (46, 8, 200) value is obtained independently from a digit of a packed power. PR #220 certifies three other layer sizes."
+    }
+  ],
+  "research_direction": "Conditional security parameter requirements of target-sum (incomparable) hash-chain encodings: leanSig / Generalized XMSS against its paper",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum (IACR CiC 2(1):13)",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "States the parameter requirements (eqs. (13)-(16), (21)) and the K <= 4096 assumption certified here.",
+        "priority_evidence": "ePrint 2025/055; published in IACR Communications in Cryptology, volume 2, issue 1, article 13."
+      },
+      {
+        "reference": "https://github.com/b-wagn/hashsig-parameters/tree/95a80bcd3ac73f67d9a322a83b2b6819d36a5c66",
+        "title": "hashsig-parameters (lower_bounds.py, parameters/poseidon.py, parameters/sha.py)",
+        "authors": [
+          "b-wagn"
+        ],
+        "relationship": "The script the paper names for setting parameters; fixes log_K = 12 and the 31-bit field shorthand.",
+        "priority_evidence": "Repository head 95a80bcd (2025-06-05), the script linked from Section 8.1 of the paper."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/tree/c08a3bae74b0d85379cab72dcbefa4091546ecbb",
+        "title": "leanSig (target_sum.rs, instantiations_poseidon.rs, instantiations_aborting.rs, aborting.rs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The implemented retry cap and the constants of the legacy and lifetime-2^32 instantiations.",
+        "priority_evidence": "Repository head c08a3bae (2026-04-29, 'Devnet 4'); b-wagn/hash-sig@e66a4856 has the same cap and the SHA-3 sets."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanSpec/tree/657c740fab597b313130ac0f16cde3ff288e50b2",
+        "title": "leanSpec (xmss/constants.py PROD_CONFIG, tests/spec/crypto/xmss/test_constants.py)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The lifetime-2^32 constants and the security-level computation whose four conditions are certified with the true field size.",
+        "priority_evidence": "Repository head 657c740f (2026-11-29, archived in favour of ethereum/EthLib)."
+      }
+    ],
+    "discovery_basis": "A scout session (Claude) on 2026-12-06 compared the constants of leanSig, hash-sig and leanSpec with the paper's requirements and its parameter script in exact integers and found (A) and (B). A second session (Claude) re-read the cited source lines and Section 6 of the paper (text extraction of the journal PDF), traced the security-level script to TomWambsgans/misc@0ec213d, re-derived every number with its own exact-integer script (all agree with the scout), wrote the Lean file and checked all 279 track PRs for overlap (none)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-parameter-certificate.json",
+    "reproduce": "pnp check research/submissions/leansig-parameter-certificate.json --lean (or the hosted preflight) for LeanSig.certificate. Locally the artifact source wrapped as namespace B_<sha256 of the artifact> after import Init / import Mathlib.Tactic compiles in Lean 4.36.0 with Mathlib fc4f59e5 (about 80 s wall, 11 s user on a loaded laptop), axioms propext, Classical.choice, Quot.sound; 30 decide +kernel checks on natural-number literals of at most about 330,000 bits. Raising a retry cap by one or changing the layer size by one makes the kernel reject. The rendered formal_statement is 17,496 bytes by a re-implementation of the verifier's renderer that reproduces PR #214's hosted statement byte for byte."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agents) run by the contributor: a scout session found the retry-cap mismatch and the parameter facts; a second session re-read the sources, re-derived the numbers, wrote and compiled the Lean proof and wrote this record. The contributor (GitHub akrusz) chose the direction and approves submission."
+  },
+  "limitations": "The conditions are the paper's sufficient conditions under heuristic (random-oracle style) bounds; failing one means the paper's argument no longer yields the target for that term, not that an attack exists. K is a loss factor of the reduction in the randomness term; no attack that uses a larger retry cap is claimed. The legacy sets are benchmark instantiations of libraries whose READMEs call them prototypes not meant for production. The lifetime-2^32 set is the one in leanSig@c08a3ba and leanSpec@657c740 (PROD_CONFIG); leanSpec was archived on 2026-11-29 in favour of EthLib, and the Keccak-based leanXMSS of leanVM / EthLib is a different scheme, not covered. The security-level script attributes its abort correction to ePrint 2026/016, Corollary 1; that paper could not be fetched and was not read, so the correction is modelled as the script writes it, and eq. (13) is certified in the paper's stricter uncorrected form (the corrected form is used only where it fails). The paper was read from a text extraction of the journal PDF. Uniformity is proved per field element; that the 46 digits are five full 8-digit blocks and six digits of a sixth is not in the theorem, and the success probability is the script's formula, which idealises the Poseidon output as uniform. The 2^-158 failure bound is not shown tight in Lean (Python: 2^-158.05). Bit levels quoted as floats, and the fact that the lifetime-2^32 set also passes under the 31-bit shorthand, are Python only. Of eqs. (20)-(21) only the capacity bound is covered. No signature-size, gas or hash-count claim is made, so no 5-tuple is given. The hosted six-checker run has not been performed."
+}

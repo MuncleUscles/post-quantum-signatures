@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C reuse at a hypertree leaf is not gated by FORS: verifier-level two-time forgery in an abstract-hash model of SPHINCS- C13, and the signer invariant",
+  "claim": "WotsGate.main is a kernel-checked statement about an abstract-hash model of the SPHINCS- C13 verifier (nconsigny/SPHINCs-@61b63f1a, src/keccak/SPHINCs-C13Asm.sol): message-digest fields, FORS+C stage, two WOTS+C hypertree layers (w = 8, l = 43, target sum 208 as enforced at L214), root comparison. Every hash is an arbitrary function parameter; none is evaluated. For all hash functions it proves: (A) One-time soundness of the fixed-sum encoding: a target-sum vector that is chainwise at least a signed target-sum vector equals it. (B) No FORS gate: at every leaf, for every digest passing the forced-zero check and every payload the FORS stage returns a fors_pk; verify uses the payload nowhere else, as in L120-170, which contain no comparison. (C) Two-time forgery: given an accepted signature on m with fors_pk p and WOTS digit vector a, and a second WOTS+C signature on a node q that opens the same 43 chain ends at that leaf (digit vector b), then for ANY message, randomiser, FORS payload and counter whose digest selects that leaf, passes forced-zero, and whose WOTS digit vector e has sum 208 with e_i >= min(a_i, b_i) on every chain, the signature made of the forger's payload and counter, chain elements advanced from whichever of the two signatures is lower on each chain, and the first signature's authentication path and upper layer satisfies verify = true. No FORS or WOTS secret enters. (D) For target-sum vectors a, b with sum_i max(a_i - b_i, 0) >= 2 such an e exists, chainwise between min and max of a and b and different from both. (E) Signer invariant: if two signatures at a leaf carry the same layer-0 WOTS message and counter, the only vector they open is the signed one. Consequence for docs/SECURITY-ANALYSIS.md §4: §4.1 (L141-150) says a leaf (ht_idx) collision makes one layer-0 WOTS key sign two fors_pk values and calls this inherent to SPHINCS+; §4.3 (L162-181) says a min-combination forgery needs a fors_pk the forger can open, i.e. a FORS forgery, and concludes that WOTS one-time-ness is not the load-bearing property. Both are wrong and they cancel. In both signers fors_pk is a function of (seed, sk_seed, ht_idx) and the counter scans from 0 (fors.rs L12-20, L97-145; wots.rs L39-49; signer.py L450-461, L523-530, L658-707), so a collision re-signs the same WOTS message and (A), (E) apply; and by (B), (C) the verifier would accept a min-combination forgery with an arbitrary payload if a key ever signed two digit vectors. The load-bearing property is (E). No forgery against the repository's signers is claimed. Relation to the track objective: a conditional security statement, under explicit assumptions, about a concrete hash-chain signature encoding (WOTS+C inside SPHINCS-), against named prior art (the study's security analysis). The grinding cost left once the gate is removed (about 2^53 WOTS-digest evaluations at T = 208 (C13, C9), 2^50 at 203 (C11), 2^36 at 151 (C7)) is a sampling estimate, not part of the theorem.",
+  "novelty": "Credited records on reuse of a constant-sum WOTS+C leaf are layer-level counts: PR #118 (minimum r-codeword exposure), PR #244 and #265 (the accepted-but-unsigned set of two codewords, dual order), PR #123 and #220 (probability that a random digest is opened after r random signed digests). None models the verifier, so none says whether that exposure is reachable through verify; the study's document says it is not (FORS-gated). New here: (1) a model of the C13 verification pipeline with line references; (2) the forged signature is constructed explicitly and verify = true is proved for an arbitrary FORS payload, so the exposure counted by #118, #123, #220 is the forger's success set with no FORS term in front of it; (3) the signer-side invariant under which that exposure is a single vector, with the source lines showing that both signers satisfy it, which replaces the document's premise and its gate; (4) a parameter note: #118, #123 and #220 instantiate 'C13' at (8, 43, 151), which is the target of the C7 contract (SPHINCs-C7Asm.sol L168); the C13 contract enforces 208, so their C13 figures (e.g. log2 p_2 = -31.43) describe C7's layer. (A) is the antichain property of a constant-sum layer, the basis of PR #7's incomparable encodings, and (D) is the dual of PR #244's excess construction; both are re-proved in a few lines so the file has no dependency, and no count from those records is re-derived.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/SECURITY-ANALYSIS.md#L139-L192",
+      "relationship": "§4 of the study's security analysis: the premise (§4.1) and the FORS-gating argument (§4.3) corrected here; §4.2 (single-use soundness) is confirmed as conjunct (A)."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/SECURITY-REVIEW-C13-SLHDSA.md#L89-L99",
+      "relationship": "Finding C13-X-f3 (also L48), which states the same premise and asks for the proof that FORS carries the reuse; conjunct (C) shows the verifier offers no such gate, (E) what does protect the scheme."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/src/keccak/SPHINCs-C13Asm.sol#L36-L271",
+      "relationship": "The verifier modelled: L75-85 digest and leaf, L107 forced-zero, L120-170 FORS+C, L187-265 two WOTS+C layers with the 208 check at L214, L267 root comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/123",
+      "relationship": "Exact forgery probabilities when one WOTS+C leaf signs r random digests (research note, merged). Those are the probabilities of the event that (C) shows to be sufficient for acceptance; its C13 row uses T = 151 (C7's target)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+      "relationship": "Exact finite-query law for the same event, kernel-checked symbolic form and layer sizes; again layer level, with C13 at (8, 43, 151). Not re-proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/118",
+      "relationship": "Exact minimum r-codeword exposure on constant-sum layers; the exposure set is the set of digit vectors e admitted by (C)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+      "relationship": "Leak set of two codewords under the join (dual order) with an excess construction; (D) is the same one-unit move for the meet, re-proved in the 43/208 layer. PR #265 treats the boundary case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Incomparable (constant-sum) hash-chain encodings; (A) is the antichain property of one layer, proved here in a few lines for self-containment."
+    }
+  ],
+  "research_direction": "Conditional security of WOTS+C inside SPHINCS-: what the verifier checks under hypertree-leaf reuse",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1aa07c630747db080f65fc5f9e23141d2d",
+        "title": "SPHINCs- (src/keccak/SPHINCs-C13Asm.sol, signers, docs/SECURITY-ANALYSIS.md, docs/SECURITY-REVIEW-C13-SLHDSA.md)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The verifier and signers modelled, and the security argument corrected. All line numbers refer to this commit.",
+        "priority_evidence": "Repository head 61b63f1a (2026-11-19); the same revision the earlier records of this contributor cite."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/123",
+        "title": "Exact forgery bounds when one WOTS+C leaf signs r random digests (PR #123)",
+        "authors": [
+          "@yoyoblair333-wq"
+        ],
+        "relationship": "Layer-level probability of the exposure event; this record shows that event is sufficient for acceptance by the verifier.",
+        "priority_evidence": "Merged on this track on 2026-12-07 (research note)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+        "title": "Exact finite-query WOTS+C forgery probability after random leaf reuse (PR #220)",
+        "authors": [
+          "@banse"
+        ],
+        "relationship": "Kernel-checked finite-query law for the same event at layer level.",
+        "priority_evidence": "Merged on this track on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/118",
+        "title": "Exact minimum r-codeword exposure on constant-sum WOTS+C codes (PR #118)",
+        "authors": [
+          "@MuncleUscles"
+        ],
+        "relationship": "Worst-case size of the exposure set that conjunct (C) turns into accepted signatures.",
+        "priority_evidence": "Merged on this track on 2026-12-04."
+      }
+    ],
+    "discovery_basis": "A scout session on 2026-12-06 read the C13 verifier and both signers against docs/SECURITY-ANALYSIS.md §4 and reported that the FORS stage has no reject branch and that fors_pk is leaf-determined. A second session re-read every cited line at commit 61b63f1a, wrote the model and proofs, and checked the track for overlap: titles of all 278 PRs and the bodies of #109, #118, #123, #220, #244, #275, #277 (2026-12-06/07). No record models the verifier pipeline or states the signer invariant. Not searched: literature outside the repository and the track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-reuse-gate.json",
+    "reproduce": "pnp check research/submissions/wots-reuse-gate.json --lean (or the hosted preflight) for WotsGate.main. Locally the artifact source wrapped as namespace B_<sha256 of the artifact> after import Init / import Mathlib.Tactic compiles in Lean 4.36.0 with Mathlib fc4f59e5 in about 11 s of CPU, axioms propext, Classical.choice, Quot.sound; no decide on large terms. Sources: nconsigny/SPHINCs- at 61b63f1a, files src/keccak/SPHINCs-C13Asm.sol, signers/signer-wasm/src/{fors,wots,sphincs}.rs, script/signer.py, docs/SECURITY-ANALYSIS.md."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agent sessions run by the contributor). A scout session found the discrepancy by reading the verifier and the signers against the study's security analysis; a second session re-verified every line reference, wrote the Lean model and proofs, and compiled and checked them. The contributor (GitHub akrusz) chose the direction and approves submission."
+  },
+  "limitations": "Abstract model: hashes are arbitrary functions and the contract's address packing, shifts and masks are absorbed into them, so (B) and (C) are structural facts about the verification pipeline, not cost or probability statements; nothing is proved about keccak. The correspondence between the Lean definitions and the Yul lines (docstrings) is by reading, not machine-checked; the length and canonical-key reverts (L49, L62) are outside the model. No forgery against the current signers is claimed: on a leaf collision they re-sign the same WOTS message with the same counter. (C) needs a second signature of the same WOTS key with another digit vector, which arises only for a signer that violates (E) (per-signature FORS secrets, a randomised counter, a fault). (C) also needs the forged digest to select that leaf and pass forced-zero: about 2^41 message-hash trials per target leaf, since the randomiser is read from the signature. (D) is a sufficient condition, not a characterisation. The cost figures (about 2^53 WOTS-digest evaluations at T = 208 (C13, C9), 2^50 at 203 (C11), 2^36 at 151 (C7)) come from a 300-pair sampling script (mean over pairs, heavy-tailed), re-run but not re-derived exactly and not kernel-checked. Only the C13 contract was modelled; C7, C9 and C11 have the same structure with targets 151, 208, 203, not checked line by line. The rendered-statement size (16,424 B) was measured with a local mirror of the hosted renderer; the hosted six-checker run has not been performed."
+}

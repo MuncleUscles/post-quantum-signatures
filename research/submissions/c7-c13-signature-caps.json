@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "C7 and C13 fall below 128 bits at their stated signature caps under the study's own FORS risk; exact 128-bit budgets under both predicates",
+  "claim": "CapSecurity.caps is a kernel-checked statement about `sigma q h a z j`, the exact rational sum over r = 0..q of C(q,r) (2^-h)^r (1-2^-h)^(q-r) (1-(1-2^-a)^r)^j / 2^z, and `secure t q h a z j`, i.e. sigma <= 2^-t (at least t bits; t = 128 is the acceptance test of security.sage L146-152). Plain k-tree predicate (costs.sage L784-786 and L843-845 send W+C_F+C to security.sage's FORS branch): z = 0, j = k. Compressed FORS+C predicate (SECURITY-ANALYSIS.md §2.3/§3, as written in the track README): z = a, j = k-1. It proves: (1) sigma is nondecreasing in q, for all h, a, z, j; (2) C7 (h=24, a=16, k=8) at q = 2^24 has at least 115 and fewer than 116 bits under the plain predicate, and [118, 119) under FORS+C; (3) C13 (h=22, a=19, k=7) at q = 2^22 has [123, 124) bits (plain) and [125, 126) (FORS+C); (4) the exact sets of q with 128 bits: q <= 1,142,418 (C7 plain), q <= 1,629,850 (C7 FORS+C), q <= 1,554,737 (C13 plain), q <= 2,316,077 (C13 FORS+C). nconsigny/SPHINCs-@61b63f1a docs/variants.md L50-51 lists signature-count caps of 2^24 (C7) and 2^22 (C13) with 'Security at the cap: 128 bit', and README L14 says the verifiers 'hold 128-bit security up to their stated limits'. Under either predicate both sets meet 128 bits at 2^16 and 2^20 and neither meets it at its stated cap: C7's 128-bit budget is 2^20.12 (plain) to 2^20.64 (FORS+C) signatures, C13's 2^20.57 to 2^21.14. Values from exact integer bounds (mirrored by the kernel checks): C7 115.985 / 118.224 bits at 2^24, C13 123.224 / 125.335 bits at 2^22. At q = 2^h the number of signatures per FORS instance is close to Poisson(1), and averaging over it costs about log2 Bell(k) (plain) or log2 Bell(k-1) (FORS+C): 12.0 / 9.8 bits for C7, 9.8 / 7.7 for C13. 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) in costs.sage conventions (verifier hashes = ops, signing = compute_signing_time with l = 43): C7 (3704, 450, 182773, 4341828, 1142418 plain / 1629850 FORS+C); C13 (3688, 335, 160184, 12037879, 1554737 / 2316077); both hold at 2^16 and 2^20 and not at 2^24 / 2^22. Method: sigma = 2^-z sum_i C(j,i) (-1)^i (1 - 2^-h (1-(1-2^-a)^i))^q (binomial theorem twice); each power is bracketed by binary powering rounded down and up at 256 bits; 16 decide +kernel checks on natural numbers. A theorem about the study's predicate, not a cryptographic reduction.",
+  "novelty": "No ledger record or upstream issue evaluates C7 or C13 above 2^20 signatures (checked on 2026-12-06: all 245 track PRs, open and merged, and the issues and PRs of nconsigny/SPHINCs- and nconsigny/EVM-SPHINCs-Parameters). Nearest: PR #153 (merged) proves the plain-predicate risk bound for k = 8, a = 16 whenever the expected hit count is at most 1/16, so C7's FORS shape passes at 2^20 with h = 24; this record gives the exact threshold (1,142,418) and shows that the bound fails at the stated 2^24 cap. PR #178 (merged) proved that the study predicate is monotone in q through the one-step identity avg(q+1) = avg(q, (1-p) g + p g(.+1)); conjunct (1) re-proves that identity in this self-contained file (no bundle dependency) and uses it to turn two adjacent certificates into an exact 'if and only if'. PR #181's binomial average and the rounded powers of PR #243 are reused in modified form; PR #109's ConditionalSec128 is the integer form of the compressed predicate. The track README lists C7 as holding at 2^16 and 2^20, which this record confirms for both predicates. New here: (a) the deployed sets miss 128 bits at their stated caps under the same formula that reproduces the study's published sec_N columns (C9 112.6, C10 104.5, C11 104.5 / 86.1, C12 127.8 / 109.1 / 95.4, all within 0.05 bit of the plain predicate); (b) the exact 128-bit budgets of C7 and C13 under both predicates; (c) a closed form of the risk sum that makes such checks cheap in the kernel (16 checks, about 0.4 s). SECURITY-ANALYSIS.md §2.3 reaches 2^133 for C13 at q <= 2^22 by taking r = 1 reveal per instance; averaging over r, as security.sage does, gives 125.3 bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+      "relationship": "Risk sum (L82-144) and acceptance rule (L146-152) formalised as sigma and secure. costs.sage L784-786 and L843-845 apply the FORS branch with all k trees to W+C_F+C, which is the plain predicate."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/variants.md#L45-L51",
+      "relationship": "States the caps 2^24 (C7) and 2^22 (C13) with 'Security at the cap: 128 bit'; its sec_10..sec_20 columns (L9-17) agree with the plain predicate to 0.05 bit. README L14: the verifiers 'hold 128-bit security up to their stated limits'."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/SECURITY-ANALYSIS.md",
+      "relationship": "§2.3 bounds C13 at 2^133 for q <= 2^22 with about one reveal per instance; §3 gives the k-1 trees plus 2^-a forced-zero accounting used for the compressed predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/178",
+      "relationship": "Proved budget monotonicity of the study predicate with the one-step identity; re-proved here inside a self-contained file and combined with two adjacent certificates per case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/153",
+      "relationship": "Proved the plain-predicate bound for k = 8, a = 16 at expected hit count <= 1/16 (C7's shape at 2^20); this record finds the exact threshold and the failure at 2^24."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/181",
+      "relationship": "Binomial average form of the study risk (mass/average), restated here as avg for the one-step identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "ConditionalSec128, the integer form of the compressed (k-1)-tree times 2^-z predicate that the track README cites; the FORS+C case here uses that form with z = a."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/243",
+      "relationship": "Contributor's earlier record; its rounded squarings are generalised here to binary powers rounded in both directions."
+    }
+  ],
+  "research_direction": "Upstream audit: security of the deployed SPHINCS- C7 and C13 sets at their stated signature-count caps under the study's FORS predicates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "EVM-SPHINCs-Parameters (security.sage, costs.sage)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The risk sum, the 128-bit acceptance rule and the plain-predicate convention formalised here.",
+        "priority_evidence": "Pinned study revision 00d42449 (2026-04-04), the revision the track README cites."
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1aa07c630747db080f65fc5f9e23141d2d",
+        "title": "SPHINCs- (docs/variants.md, README.md, docs/SECURITY-ANALYSIS.md, C7/C13 verifiers)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Source of the caps and the 128-bit claims checked here; the deployed verifiers' digest layout fixes z = a.",
+        "priority_evidence": "Repository head 61b63f1a (2026-11-19); the cited files are unchanged since 4c76aaf1 (variants.md) and 213a5539 (SECURITY-ANALYSIS.md)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/178",
+        "title": "FORS+C gas floor at every signature budget above 2^20 (PR #178)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "One-step identity for budget monotonicity, re-proved here with attribution.",
+        "priority_evidence": "Merged and credited on the research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/153",
+        "title": "Stock FORS security bound for two q20 cost witnesses (PR #153)",
+        "authors": [
+          "Hrishikesh Huilgolkar (@hrishikeshio)"
+        ],
+        "relationship": "Plain-predicate bound for C7's FORS shape at 2^20, the nearest ledger result.",
+        "priority_evidence": "Merged and credited on the research branch."
+      }
+    ],
+    "discovery_basis": "A scout session on 2026-12-06 compared docs/variants.md's 'Security at the cap' row with security.sage's sum in floating point and found the gap. This session re-derived every number with exact integer bounds, read the deployed C7/C13 verifiers and the signer (forced-zero bits, secret-keyed R), confirmed that the formula reproduces the published sec_N columns, and searched all 245 track PRs and both upstream repositories' issues and PRs; none evaluates C7 or C13 above 2^20."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/c7-c13-signature-caps.json",
+    "reproduce": "pnp check research/submissions/c7-c13-signature-caps.json --lean (or the hosted preflight) for CapSecurity.caps. Locally the artifact source wrapped as namespace B_<sha256 of the artifact> after import Init / import Mathlib.Tactic compiles in Lean 4.36.0 with Mathlib fc4f59e5, axioms propext, Classical.choice, Quot.sound, 17 s wall (the 16 decide +kernel checks take about 0.4 s). Changing any budget by one makes the kernel reject a certificate."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "An AI agent session (Claude), run by the contributor, read the upstream study and verifier sources, re-derived the numbers with exact integer arithmetic, designed the closed-form certificate and wrote the Lean file and its integer mirror. A preceding scout session spotted the gap in floating point, and a further session recomputed the four budgets independently and recompiled the bundle. The contributor chose the direction and approves any submission."
+  },
+  "limitations": "The statement is about the study's classical occupancy predicate (security.sage: per-query forgery probability with the max(2^-128, sigma) rule) in its two stated forms, not a cryptographic, multi-target or QROM reduction; it says nothing about WOTS+C reuse, which SECURITY-ANALYSIS.md §4 treats separately. The FORS+C form uses z = a, which is what the deployed verifiers enforce (C7: digest bits 112-127 must be zero; C13: bits 114-132), and assumes, as the study does, that the secret-keyed R grinding leaves the instance index (C7 bits 128-151, C13 bits 133-154) and the other tree indices uniform; these bit fields are disjoint. q counts distinct signed messages (the signer is deterministic). The signing hashes in the 5-tuples come from costs.sage's compute_signing_time evaluated outside Lean; C13's 12,037,879 is above this track's 10,000,000 signing cap (upstream quotes about 10 M), so C13 lies outside the Regime A box. No byte or gas floor is claimed. The side observations in the notes (the 'Security at the cap' row repeats the sec_20 values; C11 has about 118 bits at its own 2^16 cap) are computed in Python and are not part of the theorem. Whether 115-126 bits at the caps matters in practice depends on the authors' margin conventions; this record shows only that '128 bit at the cap' does not follow from the study's own formula. Locally the file compiles in 17 s."
+}

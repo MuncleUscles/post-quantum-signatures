@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain k-tree FORS+C with mixed hypertree layers under the 189,168-gas envelope: exact byte minima 3,032 at 2^16 queries and 3,192 at 2^20",
+  "claim": "PlainGasBytes.result proves IsLeast (sizes 65536 189168) 3032 and IsLeast (sizes 1048576 189168) 3192, where sizes q C = {b | exists k a z L v s g, forsP q k a z L b v s g, g <= C and s <= 10,000,000}: the signature-size floor N* of flagship III-C, Regime A, with the README's alternative gas envelope TotalGas <= 189,168 in place of the 450-hash verifier cap; there is no cap on verifier hashes. forsP is the mixed-layer model of PR 197 / PR 264 (forsM) with the plain k-tree predicate of costs.sage L784-786, exactly as in PR 357: 2^128 * sum_r Bin(q, 2^-h)(r) (1-(1-2^-a)^r)^k <= 1 with all k trees and no 2^-z credit, at h = sum u. Each layer of the finite list L chooses its own height u, radix w, chain count l and target sum s. With n = (k-1)(a+1) and d = length L: b = 32 + 16(n + sum u + sum l) + 4d; v = 2 + sum u + n + sum((w-1)l - s + 2), the raw study verifier count; s' = sum(2^u(lw+2) - 1 + ceil(w^l / words w l s)) + (k-1)(3*2^a - 1) + 1 + 2*2^z; g = gas(b, v+1) = max(40b, 16b + floor((361175811518324500 + 1942041884816754 (v+1) + 5*10^12) / 10^13)), the track's EIP-7623 formula as written in PR 264 (36117.58 + 194.204 per operation at high precision, rounded half-up), charging ops = v+1 operations, which is exactly the operation count of costs.sage estimate_contract_verify_gas for W+C_F+C (L702-734; the README's C7 example has ops = 450 = v+1); a <= z, w^l >= 2^128 and words w l s > 0 for every layer. Attaining configurations, kernel-checked, as (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): at 2^16, k = 7, a = z = 18, L = [(10,35,25,636), (11,27,27,520)] gives (3032, 537, 189111, 9858803, 65536), plain risk about 2^-129.29 at h = 21; at 2^20, k = 8, a = z = 16, L = [(12,35,25,636), (12,22,29,448)] gives (3192, 524, 189147, 9860839, 1048576), plain risk about 2^-128.28 at h = 24. Both witnesses need more than 450 verifier hashes, so the gas envelope, not the hash cap, is what lets the bytes fall below the capped minima 3,144 and 3,272 of PR 357. No other coordinate is optimized. The theorem is about this predicate and cost model; it is not a security reduction.",
+  "novelty": "The README states Regime A as verifier_hashes <= 450 and/or Consigny's calibrated TotalGas <= 189,168. PR 357 settled the hash-cap reading for this model; this theorem settles the gas reading, the deployment-relevant one (the 450-hash cap is a proxy for gas), as the first kernel-checked byte floor under the gas envelope. Credited prior art: PR 159's research note (hrishikeshio, section 'Adding the 189,168 modeled-gas limit') enumerates the same regime numerically and reports 3,192 bytes at 2^20 for the stock vanilla (plain k-tree) rule with gas as the only verifier limit, uniform and mixed, with a witness at 186,234 gas, 509 raw hashes and 9,922,654 signing hashes. The 2^20 part of this theorem confirms that value as an IsLeast statement; our witness is a second minimizer, not the unique one. At 2^16 PR 159 gives 2,980 (one-layer PORS+FP) and 2,984 (extended-grinding FORS+C), and for the plain rule only that nothing fits in 2,984 bytes; the plain value 3,032 is new. What is new is the exclusion certificate. It reuses PR 357's model forsP, plain security front and proof skeleton (PR 264's catalogue and pair-exclusion method) with the hash cap replaced by the gas inequality: (a) the catalogue is regenerated with tip thresholds clipped at 640 instead of 449, one merged low cell for l <= 16 and 14 extra attempt cut points for l = 24..29; (b) the stop values come from the linear relaxation of B <= goal - 1, gas(B, V+1) <= 189,168 and the counting bound 431 d <= sum(tip+2) + 10 sum l, so omega closes them; (c) each row is excluded when bytes reach the goal or the gas of its cheapest layers already exceeds 189,168, using that gas is monotone in bytes and hashes. The witnesses use PR 264's exact word counts and inclusion-exclusion security check. The same minima hold under the README's decimal calibration (36117.58, 194.204, half-up) and when gas charges v instead of v+1; both are checked by the contributor's exact search only, not in Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/159",
+      "relationship": "hrishikeshio, credited research note (research/notes/nonuniform-pors-minima.md). Its section 'Adding the 189,168 modeled-gas limit' enumerates byte minima under the gas envelope: 3,192 at 2^20 for the stock vanilla (plain k-tree) rule with gas as the only limit (witness 186,234 gas, 509 raw hashes, 9,922,654 signing hashes), and at 2^16 the joint minimum 2,980 (one-layer PORS+FP) and 2,984 for extended-grinding FORS+C; its certificate README (split-fors-gas, commit 7fcd965e) states no stock-rule profile up to 2,984 bytes. Not kernel-checked for the gas rows; this theorem proves the plain 2^20 value and adds the plain 2^16 value 3,032."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/357",
+      "relationship": "Same contributor, credited. Exact plain mixed-layer byte minima 3,144 / 3,272 (3,288) under the 450 (449) raw-hash cap. Same model forsP and plain security front; this bundle reuses its generator and proof skeleton with the gas envelope instead of the hash cap, new certificate data and new minima."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/264",
+      "relationship": "banse, credited. Compressed (k-1)-tree x 2^-z mixed-layer minima 3,044 / 3,224 under the 450 raw-hash cap; source of the model, risk enclosure, word count, catalogue and floor proofs copied or adapted here (see attribution)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/245",
+      "relationship": "banse, credited, with PR 247 (credited): plain-predicate uniform floors 3,176 / 3,288 under the hash cap, source of the plain test as written in forsP."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+      "relationship": "PowerVANO, credited. forsM for independent layers (bytes, verifier, signer and layer validity terms reused in forsP)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/150",
+      "relationship": "hrishikeshio, credited. One-tree PORS+FP cannot fit 189,168 modeled gas at 2^20; a different family under the same envelope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/158",
+      "relationship": "hrishikeshio, open. Excludes one FORS tree (k = 1) under the 450-hash or 189,168-gas limits; compatible (our minimizers have k = 7 and 8)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+      "relationship": "Track README, flagship III-C: Regime A as verifier_hashes <= 450 and/or TotalGas <= 189,168, the plain and compressed predicates, and the 5-tuple reporting rule."
+    }
+  ],
+  "research_direction": "Flagship III-C byte floor N* under Regime A's 189,168-gas envelope: plain k-tree FORS+C / WOTS+C, mixed layers, 2^16 and 2^20 queries",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/802fcbcfa0913208d7c8d1e8567eed4adc402efc/research/notes/nonuniform-pors-minima.md",
+        "title": "PR 159 note: non-uniform PORS+FP and FORS+C minima, section 'Adding the 189,168 modeled-gas limit'",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "relationship": "Credited numerical enumeration of the same regime; its 2^20 stock-vanilla gas-only value 3,192 is the value proved here.",
+        "priority_evidence": "Merged with PR 159 on 2026-12-05, before this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/802fcbcfa0913208d7c8d1e8567eed4adc402efc/research",
+        "title": "Post-quantum signatures research records and bundles",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Source of PR 264's and PR 357's bundles (copied or adapted declarations) and the survey of merged records.",
+        "priority_evidence": "Research head 802fcbcf, fetched 2026-12-08 07:40 UTC."
+      },
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "SPHINCs- parameter efficiency and size study (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "relationship": "The plain k-tree predicate (costs.sage L784-786), the byte, verifier and signer equations and the EIP-7623 calldata model (costs.sage:110-165).",
+        "priority_evidence": "Pinned revision 00d42449, cited by PRs 176, 245, 247, 264 and 357."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 (07:00-07:40 UTC) the contributor's agent listed the open and merged pull requests against research, searched PR titles and bodies for 189,168 and envelope, and read the records of PRs 150, 158, 264 and 357. An independent review on the same day found PR 159's note section on the 189,168-gas limit, which the first survey missed; it is now cited first. The minima come from the contributor's exact search, run before the proof: exact WOTS+C word counts for every radix, chain count and tip up to 640, the least plain-secure k per (h, a) by inclusion-exclusion with directed rounding at 1,400 bits, exact one- and two-layer searches over all height splits and chain counts with the gas inequality, and a Lagrangian bound excluding three or more layers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/plain-mixed-gas-envelope-byte-floor.json",
+    "reproduce": "Run the pinned pnp check research/submissions/plain-mixed-gas-envelope-byte-floor.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (protocol a5a8c6d7, scripts/verify_open.py with the pinned ghcr image open-math-full-lean-v7@sha256:ba418ed1, the one the hosted preflight uses) passed on this exact artifact in 202 s wall under amd64 emulation, with six checkers, a rendered formal statement of 12,102 bytes and axioms propext, Classical.choice and Quot.sound. The same proof skeleton (PR 357) took 220 s in its hosted preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Own and new: goal, stop, RT, rows, gas_eq, ok, ok_sound, rowOK and floor (gas-envelope versions), first, ET, extra, lowCell, lowP and catalog (regenerated), w16, w20, sizes, result, and all certificate data. From PR 357 (same contributor): forsP, plain_iff, bc, bcC, pivot, front, front_sound, goods, fronts, rowsPass, wit2 and the generator. Copied from PR 264 (banse, Apache-2.0), unchanged or with renamed namespace: mass, average, sec, sec_iff, twoPow, p01, mass_nn, g_nn, bin, jensenQ, words, gas, Layer, att, price, tip, work, Fcost, enclose, rounding, ev, atNode, part, alt, side, risks, test, insecure, word_coeff, coeffN, coeffs, count, count_exact, word_bound, product_min, ws, sec_mono, js, one, tall, secureRow, layerCert, Pair, Cell, Fits, cut_le, radices, rad, bucket, tailCell, entry_mem, cost, hiH, join, basic, total. Adapted from PR 264: scale (2^192), square (Nat.rec), enclosed, cut (abbrev), entries (List.rec), limits, member (merged low cell). PR 264's attributions (PRs 183, 197, 219, 245, 247, 250) apply to the copied parts. An AI agent session (Claude Code) did the work for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "One attaining configuration per budget; minimizers are not classified and other coordinates are not optimized. Plain k-tree predicate only; the compressed predicate and PORS+FP under the same envelope are not covered. Model as in PRs 197, 264 and 357: 16-byte digests, full-word w^l >= 2^128 per layer, a positive exact word count per layer, k-1 FORS openings in bytes and signer cost, a <= z, expected signing hashes under idealized uniform grinding, raw verifier counts, modelled EIP-7623 gas without the 21,000 transaction base and with all-nonzero calldata. Per-layer parameters must be carried by a verifier; that cost is not modelled. Only q_s = 2^16 and 2^20. Not a security reduction, no implementation-level security, no measured gas."
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prove the exact AVX-512 dispatch spectrum of leanXMSS verification",
+  "claim": "A valid 58-digit, sum-106 codeword dispatched through the pinned three AVX-512 chain-end batches has exactly one of three pairs of vector and scalar permutation dispatch counts: (8,4), (7,12), or (6,20). Each pair has an explicit accepted digit witness.",
+  "novelty": "This distinguishes vector groups from scalar tail inputs: the same 68 logical chain hashes have three different machine dispatch counts. The proof derives the count from the running-index filter and checks all feasible residue counts with explicit witnesses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/39",
+      "relationship": "Certifies aggregate logical verification cost. The additional observation is exact vector and scalar dispatch counts in the Rust implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Verifies key-generation batch results and logical work. The verifier uses different, varying-size round batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/339",
+      "relationship": "Proves signing-round batching, where ordered chain prefixes differ from the chain ends used by verification."
+    }
+  ],
+  "research_direction": "Verification cost of the deployed leanXMSS WOTS+C chain-end batches.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/wots.rs#L140-L173",
+        "title": "Pinned WOTS+C verifier and running-index filters",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Each chain-end round batches precisely the indices with digit at most the current chain position.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_xmss/src/wots.rs L140-L173."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/lib.rs#L74-L117",
+        "title": "Pinned leanXMSS parameters",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Provides radix four, 58 digits and target sum 106, binding the exact accepted-codeword conditions.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_xmss/src/lib.rs L74-L117."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lanes.rs#L464-L497",
+        "title": "Pinned Keccak vector grouping",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Complete groups use a vector permutation, and remainders are hashed individually. This is dispatched work, not a cycle count.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/keccak256/src/lanes.rs L464-L497."
+      }
+    ],
+    "discovery_basis": "Compared the fixed implementation and the cited nearest PRs. This distinguishes vector groups from scalar tail inputs: the same 68 logical chain hashes have three different machine dispatch counts. The proof derives the count from the running-index filter and checks all feasible residue counts with explicit witnesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-avx512-dispatch.json",
+    "reproduce": "Run the current pinned six-checker PnP preflight. The selected Lean 4.36.0 theorem is XmssTails.exact_dispatch."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) audited the pinned implementation, wrote the formal result and reproduced its local axiom check."
+  },
+  "limitations": "Counts dispatches for the three chain-step batches in the eight-lane backend. It excludes decoding, final public-leaf compression, Merkle authentication, dispatch overhead, and measured CPU cycles."
+}

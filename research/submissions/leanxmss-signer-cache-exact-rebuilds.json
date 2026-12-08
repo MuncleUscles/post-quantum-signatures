@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact reuse distance and bottom-tree rebuild counts for the leanXMSS signer cache",
+  "claim": "For the pinned eight-entry leanXMSS signer cache starting empty, the stored tree IDs are the eight most recently fetched distinct IDs, or all of them if fewer exist. A fetch hits exactly when the requested ID previously occurred and fewer than eight distinct IDs have been fetched since its last occurrence. The number of calls to cacheTreeWith over a finite fetch trace equals the number of requests failing that criterion. The theorem also proves that the modeled entry-level branch projects to the same ID update and count for any payload whose freshly built entry has the requested index.",
+  "novelty": "The move-to-front cache policy and standard reuse-distance interpretation are known. The incremental result is an exact Lean trace refinement of this signer implementation, including its asymmetric hit and miss branches and the exact number of bottom-tree builds. Upstream analysis gives a zero-charge hit and a per-fetch upper bound. Credited PR 283 chooses a verifier-side roster helper cache; credited PR 309 concerns batch leaf generation inside a build; pending PR 332 concerns signing-counter and leaf-index uniqueness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Sign.lean#L44-L85",
+      "relationship": "Defines the exact cache branches and which signing paths actually make a fetch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/KeyGen.lean#L43-L46",
+      "relationship": "Pins the production capacity of eight bottom trees for the signing key."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Xmss/Cost.lean#L125-L145",
+      "relationship": "Proves upstream single-fetch charge bounds. The new theorem handles reuse distance and the number of builds over arbitrary finite fetch traces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/283",
+      "relationship": "Optimizes a verifier-side Merkle roster and reused proof helpers across quorums, separate from signer bottom-tree residency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Verifies the correspondence and operation counts of batch leaf generation; the cache controls when a bottom-tree build is reached."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/332",
+      "relationship": "Addresses stateful signing counters and leaf-index uniqueness rather than cache updates or reuse distance."
+    }
+  ],
+  "research_direction": "Production conformance and exact work counts for the leanXMSS signer bottom-tree cache",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Sign.lean#L44-L85",
+        "title": "EthLib leanXMSS signing and cached bottom-tree retrieval",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Implements move-to-front on hit, truncation after building on miss, and retention of the cache even when the cached top signature reports an error.",
+        "priority_evidence": "Immutable EthLib source at 212d502f4cdecf59985e427a7c31e5a623be5416 and the upstream per-fetch cost proof."
+      }
+    ],
+    "discovery_basis": "Screened 168 accepted submission records, 95 open Signatures PR titles and the pinned upstream cache and cost source for cache traces, eviction, rebuilds and reuse distance. The claim is a production formalization of a known LRU characterization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-signer-cache-exact-rebuilds.json",
+    "reproduce": "Run the official Policy v6 hosted preflight. The version-2 bundle selects XmssCache.result. Compile the verifier-assembled source with Lean 4.36.0 --trust=0. It requires only Init and has no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "alaminvyn selected and approved the research scope. Codex formalized the projected production branches, proved the reuse-distance and build-count characterization, and prepared and locally verified the bundle."
+  },
+  "limitations": "The proof is a hand-transcribed refinement of the pinned cache control over completed fetches sharing the returned cache, starting empty. The entry projection uses the index supplied by the builder, as in the pinned constructor. Requests that return before fetchTreeWith are outside the trace. Cached top-signature errors are payloads and use the same cache update. The theorem counts builder invocations, not hash work, signing attempts, memory costs, security, elapsed time, or behavior under concurrent mutation. It changes no signature parameters."
+}

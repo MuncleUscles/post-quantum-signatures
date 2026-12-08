@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Measured EVM gas of credited SPHINCS- witnesses with PR 152's unbiased WOTS+C decoder: 121,760 track gas at the 3,044-byte 2^16 witness",
+  "claim": "Integration/measurement increment, not a security theorem. Verifiers for 11 credited SPHINCS- parameter sets were generated in the two code shapes of upstream nconsigny/SPHINCs-@61b63f1 (C7Asm, C13Asm) and executed as real verify transactions on anvil with Prague rules (EIP-7623). Non-power-of-two WOTS+C radices use PR 152's unbiased decoder (reject d >= floor(2^256/w^l)*w^l, word = d mod w^l): every one of the w^l words has exactly floor(2^256/w^l) preimages, and exact rational evaluation shows the mean counter attempts have the same integer ceiling as the credited ceil(w^l/count) for every layer used (e.g. 159,008 for (18,31,375), 1,807,935 for (20,30,423)), so the credited signer counts (9,989,400 and 9,555,062, PR 187) and the 10,000,000-hash envelope are unchanged. Traced KECCAK256 counts equal the ledger verifier-hash counts for all 11 sets; unmodified upstream C7/C13 accept the same signatures. Findings with C7-shape execution: (A) at q_s=2^16, inside PR 183's byte-floor box (B>=3,044), the track-normalized gas max(40B,16B+exec) is at least 121,760 = 40*3,044 for any implementation, and the 3,044 B witness of PR 187 attains it (measured exec 68,072 <= 73,056), versus the proxy floor 134,547 (PR 156). (B) at 2^20 the 3,224 B set of PR 201 gives an upper bound of 140,507 versus 153,705 (PR 157). (C) In real Prague transactions (5 signatures each) the byte-floor witnesses cost 146,270-146,450 (2^16) and 162,807-162,927 (2^20) versus 158,240-158,480 and 173,210-173,480 for the proxy gas-floor witnesses; the 2^16 gas-floor witness is calldata-floor bound, so for a fixed calldata string (fixed ABI framing and zero bytes) no verifier implementation can lower its cost, while different signatures vary by about 240 gas through zero bytes. (D) The proxy exceeds C7-shape execution by 16.7-29.9% and misses C13-shape execution by -13.0% to +12.1%.",
+  "novelty": "All credited gas results on this track use the calibrated proxy and several state that they are not measured gas; a search of the research branch for anvil, traces or executed verifiers found none, and upstream has no verifier for the radices 6, 7, 18, 20 the witnesses use. This note supplies executed verifiers for those sets with a decoder that matches the credited signing model, traced hash counts, and real EIP-7623 transaction gas. It revises PR 232 (rejected): the v1 decoder read only the top 128 digest bits and is replaced by PR 152's unbiased decoder with an exact grinding-cost check; the complete 3,044 B verifier, a byte-exact deterministic test-vector signer and the expected values are now inside the note; the fixed-calldata claim is restricted and zero-byte variation is measured.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/152 (credited: least unbiased prefix widths for WOTS+C; accept x<floor(2^b/M)*M, decode x mod M)",
+      "relationship": "Its unbiased one-draw decoder is the decoder used here at b=256 for all non-power-of-two radices; this note checks the resulting exact grinding ceilings for the measured layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156 and /pull/157 (credited universal FORS+C gas floors 134,547 at 2^16 and 153,705 at 2^20)",
+      "relationship": "The proxy-gas floors this note re-evaluates with measured execution. Their theorems remain correct for the proxy; this note shows the measured floor is lower and attained elsewhere."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/183 and /pull/187 (credited FORS+C byte floor 3,044 B at 2^16 and its witness)",
+      "relationship": "Provides the lower bound B>=3,044 used in finding (A) and the witness (1,13,9,17,20,18,31,375) whose measured gas attains 40*3,044."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/135 (credited note: the byte-optimal point is not the gas-optimal point)",
+      "relationship": "Its conclusion is about the proxy; with measured execution of the C7 code shape the byte-floor point is gas-optimal at 2^16."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142, /pull/162, /pull/166, /pull/197, /pull/201 (credited witnesses: pinned and z>=a gas witnesses, mixed-layer 3,224 B and 152,725 sets)",
+      "relationship": "Their parameter tuples are measured here; every proxy value in the note reproduces their credited gas fields exactly."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1 src/keccak/SPHINCs-C7Asm.sol, SPHINCs-C13Asm.sol, README gas table",
+      "relationship": "Source of both code shapes, hashing, ADRS and layout; unmodified copies are used to validate the generated verifiers (C7 96 K and C13 105 K in upstream's table)."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L703-L734",
+      "relationship": "Defines the calibrated proxy estimate_contract_verify_gas (intercept 36117.58, slope 194.204 per op) that this note compares with measured execution."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "Calldata floor rule (10/40 gas per zero/nonzero byte) active in the Prague rules used for every measured transaction."
+    }
+  ],
+  "research_direction": "Executed EVM verification gas, with the credited unbiased WOTS+C decoder, at credited SPHINCS- gas and byte witnesses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1",
+        "title": "SPHINCs- EVM verifiers (C7Asm, C13Asm) and README gas table",
+        "priority_evidence": "Read src/keccak/SPHINCs-C7Asm.sol, SPHINCs-C13Asm.sol and README.md at 61b63f1 on 2026-12-06; compiled and executed unmodified copies.",
+        "relationship": "Upstream code shapes and validation anchors for the generated verifiers."
+      },
+      {
+        "authors": [
+          "nconsigny"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "EVM-SPHINCs-Parameters costs.sage",
+        "priority_evidence": "Read estimate_contract_verify_gas and compute_total_verify_gas at 00d42449.",
+        "relationship": "Definition of the calibrated proxy compared against measurement."
+      },
+      {
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+        "title": "Credited records on the research branch",
+        "priority_evidence": "Read the claims of the gas-floor, byte-floor, pinned, mixed-layer and gas-audit records on 2026-12-06 and searched all records and open PRs for measured or executed gas; none found.",
+        "relationship": "Source of every parameter tuple and proxy value measured here."
+      }
+    ],
+    "discovery_basis": "Searched research-branch records and notes and open PRs on 2026-12-07 for anvil, debug traces, measured or executed gas: credited gas results use the proxy. Read PR 152 for the decoder, PRs 183/187 for the byte floor and word counts, and upstream verifiers and README. Method validated against unmodified upstream contracts before measuring the witnesses."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/measured-gas-unbiased-decoder.md",
+    "reproduce": "The note contains the complete measured C7-shape verifier for the 3,044 B witness, a 1.8 KB deterministic signer that reproduces its test vector byte for byte (sha256 given), the expected exec gas 68,072, 314 KECCAK256 and tx gas 146,450, and the exact EIP-7623 receipt identity. Full harness (both generators, signer, decoder_check.py, all signatures and 5-signature variants, step traces, results.json): DikaCream/post-quantum-signatures@5f7d8eb95174fe6d626c4d0580f75fcf4e79cbb7 (branch measured-gas-harness); python3 build.py, forge build, anvil --hardfork prague --steps-tracing --port 8547, ./runsign.sh, python3 report.py."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "contributions": "Wrote both verifier generators (incl. non-power-of-two radices with PR 152's decoder), the deterministic signer and test-vector script, the anvil/Prague measurement with trace and receipt checks, and the exact decoder grinding check; measured 11 credited parameter sets; wrote the note. Parameter sets, word counts, byte floor and decoder are credited work of others (PRs 152, 156, 157, 183, 187, 201 and others cited). Prepared with AI agent assistance under the contributor's direction and reviewed before submission."
+  },
+  "limitations": "Measured gas belongs to these generated implementations (solc 0.8.30 via-IR, optimizer 200, Prague on anvil); cheaper verifiers can only lower the upper bounds, and the 2^16 equality needs exec <= 73,056 on the 3,044 B witness. Track gas max(40B,16B+exec) is the normalized formula (all-nonzero calldata, no framing); real transactions depend on zero bytes and ABI framing, so (C) is stated per fixed calldata and with measured ranges. Lower-layer and FORS values come from a deterministic PRF rather than a full upstream signer; the top layer is a genuine tree. The decoder check is a cost-model statement, not a security reduction. 2^20 figures are upper bounds. PORS+FP sets are not measured. Not a security result and not a resolution of the aggregation objective."
+}

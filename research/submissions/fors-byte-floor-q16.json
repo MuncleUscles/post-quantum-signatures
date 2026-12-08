@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prove the lower half of the pure FORS+C signature-size floor at 65,536 signatures: no parameter set below 3,044 bytes within 450 verifier hashes",
+  "claim": "ByteFloor16.byte_floor is a kernel-checked universal lower bound on the signature size of FORS+C / WOTS+C (SPHINCS-) at q_s = 2^16: every parameter tuple (d, u, k, a, z, w, l, S) that satisfies the full-word study predicate `fors` with signing_hashes <= 10,000,000 and verifier_hashes <= 450 has sig_bytes >= 3,044. FORS predicate: the compressed (k - 1)-tree x 2^-z form of SECURITY-ANALYSIS.md (the exact rational occupancy sum), not the plain k-tree form of costs.sage L784-786; nothing is claimed under the plain form. The predicate `fors` is definition-for-definition the one of the credited PR 156 at q = 65536: bytes = 32 + 16((k-1)(a+1) + du + dl) + 4d, hashes = 2 + du + (k-1)(a+1) + d((w-1)l - S + 2), signing = d(2^u(lw+2) - 1 + ceil(w^l / count)) + (k-1)(3*2^a - 1) + 1 + 2*2^z, a <= z, w^l >= 2^128 and a nonzero exact word count. The quantification is over all natural numbers: every uniform hypertree h = d*u including the single tree d = 1, every FORS+C (k, a), every forced-zero count z >= a, every integer radix w and every chain count and target sum. The two caps are the track's Regime A box. How it is proved: 16 divides bytes - 32 - 4d, so the claim is A + d*l >= 188 with A = du + (k-1)(a+1). A is bounded below by security (a Jensen bound on the occupancy average, a single-collision bound for tall trees, and exact partial sums of 6 to 24 terms where the margin is thin), and l is bounded below by the signer and verifier caps: the verifier cap bounds the chain deficit t = (w-1)l - S by (448 - A)/d - 2, and a word count with deficit <= T is at most (T+l)^(T+l) / (T^T l^l) for every radix (an entropy bound), sharpened by an exact generating-function count for w < 64; a new checker `lchk` disposes of chain counts whose tree cost alone exceeds the budget. Each reduction is a Boolean checker with a soundness lemma, evaluated by the kernel (decide +kernel, no native_decide). 5-tuple: the theorem is a lower bound and certifies no parameter set. An exhaustive search of the same predicate written for this record returns the minimum 3,044 at (d,u,k,a,z,w,l,S) = (1,13,9,17,20,18,31,375), i.e. (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3044, 313, 145802, 9989400, 65536), holding at q_s = 2^16 only. That row was checked outside Lean with exact integer arithmetic (word count 5152646726186517611332281327449334, grinding 159,008, security sum * 2^128 <= 2^19.48 <= 2^20); it is not part of the theorem. So within this predicate the floor is exactly 3,044 once that witness is kernel-checked; this record proves the impossibility half. The bound is the study's predicate and cost model, not a cryptographic security reduction.",
+  "novelty": "The README lists 'the pure FORS+C byte floor' as an open target after PR 137. No record gives it at 2^16. PR 137's hosted theorems are PORS+FP single-tree bounds, and its headline 2,792 B is a minimum over the union of FORS+C and PORS+FP attained by PORS+FP, which says only that FORS+C is above 2,792. PR 159's note repeats that comparison for mixed layers and tabulates FORS+C-only minima at 2^20 under an added gas cap (3,256 B for uniform layers with z >= a), by external integer search, and gives no FORS+C-only figure at 2^16 under the 450-hash cap. The open note PR 131 reports 3,108 B at 2^16 as a computed floor, not Lean; the open PR 128 proves 3,208 B for power-of-two radices and d >= 2; PR 132's credited single-tree witness has 3,204 B. The value 3,044 appears in no record, note or PR body on the four pnp tracks (searched on 2026-12-06, with every PR title through PR 182): it is 160 B below the smallest credited FORS+C signature at this budget and 64 B below PR 131's figure, and comes from grinding z = 20 > a = 17 at a radix-18 single tree. What is new: the number, and a hosted kernel proof that nothing in the full-word predicate goes below it, over all radices, all d >= 1 and all z >= a. The proof reuses the security side of the contributor's PR 156 (same predicate, gas objective) and changes the cost side: bytes are not a linear function of the pair (l, t) priced there, so the WOTS+C checker is rebuilt around the verifier cap (deficit bound per layer, then a lower bound on l), the exact count is extended from w < 32 to w < 64, and d = 2 (within 36 B of the optimum, against a far larger margin for gas) gets its own analysis with seven exact windows. PR 125's bounds (>= 422 hashes at <= 3,100 B) are for a 2^18 grinding budget and do not apply to this box.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "The contributor's credited record: the same predicate `fors` at q = 65536 with the gas objective (134,547). Its Jensen, single-collision, window-sum, entropy and Kronecker lemmas are reused; the objective, the verifier cap, the WOTS+C checker and the d = 2 analysis are new here. Not imported as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/159",
+      "relationship": "Credited note by hrishikeshio (mixed-layer minima, external certificates): FORS+C exceeds the PORS+FP minima; tabulates FORS+C-only minima at 2^20 under a gas cap. No FORS+C-only floor at 2^16 under the 450-hash cap. It shows mixed layer shapes can beat uniform ones at 2^20, a model outside this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited record by hrishikeshio: exact 2,792 / 3,000 B minima over the union of FORS+C and PORS+FP (attained by PORS+FP); hosted part is single-tree PORS+FP. The README names the pure FORS+C floor as left open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/131",
+      "relationship": "Open research note by je26: computed FORS+C sizes 3,108 B (2^16, d >= 1) and 3,144 B (d >= 2) from a parameter sweep; not Lean. Its 3,108 B row is above this bound; the search row of this record is 64 B smaller and uses z > a."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/128",
+      "relationship": "Open PR by TheBarLab: exact floors for power-of-two radices (3,208 B at 2^16 for d >= 2, 3,272 B at 2^20). Narrower radix scope; this record covers all integer radices and d = 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Credited single-tree witness (3,204 B, 316 hashes, z = a = 16, radix 16) at 2^16 under the same compressed predicate: the previous smallest FORS+C signature on the ledger. An upper bound; consistent."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage: byte, verifier-hash and signer formulas and the signer rate behind the 10,000,000 cap."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "States the compressed (k - 1)-tree x 2^-z FORS+C risk that `fors` formalizes."
+    }
+  ],
+  "research_direction": "Flagship byte floor N*: the pure FORS+C lower half at q_s = 2^16 in Regime A (450 verifier hashes, 10^7 signer hashes), all radices and all d >= 1",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor (PR 156)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "Own credited record; source of the predicate and of the security-side lemmas.",
+        "priority_evidence": "Credited and merged on 2026-12-05."
+      },
+      {
+        "title": "Exact signature-size minima with independently chosen hypertree layers (PR 159 note)",
+        "authors": [
+          "Hrishikesh Huilgolkar"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/159",
+        "relationship": "Closest prior statement on FORS+C sizes; read in full before choosing the target.",
+        "priority_evidence": "Merged before this record; contains no FORS+C-only figure at 2^16 under the 450-hash cap."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the byte, verifier-hash and signer cost formulas.",
+        "priority_evidence": "Pinned commit 00d42449."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md; every PR title on the four pnp tracks; the claims of all 71 records on this track's research branch; the note of PR 159 in full; the bodies of the open PRs 128, 131, 142, 151, 158, 167 and 177; and a search of the research branches and of every open PR thread on this track for the figure 3,044. The search program, the checker design and the Lean are new; the security-side lemmas are adapted from the contributor's PR 156."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-byte-floor-q16.json",
+    "reproduce": "Run the pinned pnp check research/submissions/fors-byte-floor-q16.json --lean, or the hosted pnp preflight PR_NUMBER --wait, for ByteFloor16.byte_floor. Single stage, no dependencies; about 25 s of Lean on a laptop, most of it kernel evaluation of the Boolean checkers. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target from the README's open list after surveying the ledger; wrote the exhaustive search and found the 3,044-byte optimum; designed the covers and checkers; wrote the Lean. An AI agent session (Claude) performed the survey, search, proof design and Lean development under the contributor's direction."
+  },
+  "limitations": "Impossibility half only. The attaining row (3044, 313, 145802, 9989400, 65536) is found by search and checked with exact integers outside Lean; it is not kernel-checked, so this record does not prove an IsLeast statement and certifies no 5-tuple. q_s = 2^16 only; nothing is proved at 2^20 (PR 159's note reports 3,256 B there for uniform layers under an extra gas cap). Compressed FORS+C predicate only; under the plain k-tree predicate the floor is at least as high and is not determined here. Uniform hypertrees h = d*u with one (w, l, S) for all layers: mixed layer shapes, which PR 159's note shows can be smaller at 2^20, are outside the predicate; the optimum here is a single tree, where the two models coincide, but a mixed two-layer shape below 3,044 B is not excluded. FORS+C only: PORS+FP reaches 2,792 B (PR 137). Both caps are hypotheses: 450 verifier hashes and 10,000,000 signer hashes are the track's benchmark box, not costs.sage constants. The search witness uses 313 hashes, so the verifier cap is slack at the optimum, but the proof uses it to bound the chain deficit and the floor without it is not claimed. The witness spends 2^21 hashes on forced-zero grinding (z = 20 > a = 17) and 9,989,400 signer hashes in total, at the edge of the cap; with z = a pinned the minimum is higher and is not determined here. The predicate is the full-word convention of PRs 137, 142 and 156 (w^l >= 2^128, expected grinding ceil(w^l / count), two hashes per forced-zero trial, the classical occupancy sum). The gas field of `fors` is carried for compatibility and not used. The proof is a certificate checked by kernel computation; its covers were produced by a planning script that is not part of the artifact. Not a cryptographic or QROM reduction."
+}

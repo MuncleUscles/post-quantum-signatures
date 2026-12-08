@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Verify leanSPHINCS from borrowed wire fields with a 4244-byte rejection boundary",
+  "claim": "The three-stage verifier operating over fixed wire fields computes the same candidate root as the deserialize-then-verify path. On an invalid bottom codeword, bytes 4244 through 7739 can vary arbitrarily. Only the FORS region and big-endian counter can influence that rejection, so the following 3496 bytes can remain unread.",
+  "novelty": "Prior codec proofs establish unique round trips. This result proves an observable prefix noninterference property for the actual bottom-layer short circuit and gives the exact unread region when the verifier borrows payload fields.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/214",
+      "relationship": "Proves Rust and Lean serialize and parse the same complete signature. This contribution proves what can remain unread at the verifier's early exit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/62",
+      "relationship": "Audits early-exit permutation work. The new theorem concerns the observable byte prefix and exact same-root candidate under borrowed fields."
+    }
+  ],
+  "research_direction": "Deferred construction of verified leanSPHINCS signature fields from the actual wire layout.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/scheme.rs#L108-L166",
+        "title": "Pinned leanSPHINCS wire parser",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The format serializes a randomizer, 24 FORS records, and three big-endian counter plus chain and path records.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_sphincs/src/scheme.rs L108-L166."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/scheme.rs#L289-L302",
+        "title": "Pinned verifier layer loop",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The verifier rejects before reading the path if WOTS leaf recovery finds an invalid codeword.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_sphincs/src/scheme.rs L289-L302."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/wots.rs#L104-L120",
+        "title": "Pinned codeword-before-chain verifier call",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "An invalid counter returns before the first chain value is used, strengthening the prefix bound to the end of the counter.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_sphincs/src/wots.rs L104-L120."
+      }
+    ],
+    "discovery_basis": "Compared the fixed implementation and the cited nearest PRs. Prior codec proofs establish unique round trips. This result proves an observable prefix noninterference property for the actual bottom-layer short circuit and gives the exact unread region when the verifier borrows payload fields."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-borrowed-verify.json",
+    "reproduce": "Run the current pinned six-checker PnP preflight. The selected Lean 4.36.0 theorem is WireVerifier.before_chain_reads."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) audited the pinned implementation, wrote the formal result and reproduced its local axiom check."
+  },
+  "limitations": "Models the concrete slices and guard order, with the FORS computation, encode check and chain operations treated as shared functions. It does not provide a patched Rust implementation or benchmark a memory allocator."
+}

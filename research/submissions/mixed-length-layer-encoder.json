@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Verified rank and unrank for one layer of a product of hash chains of unequal lengths",
+  "claim": "Selected theorem: Contribution.main. Chain i has w i positions 0,…,w i − 1. A codeword is x : Box w = Π i, Fin (w i) in the product order; weight x = Σ x i counts the signer's steps and vcost x = Σ (w i − 1 − x i) the verifier's; layer w d is the set of codewords of weight d. count w d is the first-digit recurrence Σ_{j < w 0, j ≤ d} count (tail w) (d − j). unrank w d : Fin (count w d) → Box w skips whole first-digit blocks of those sizes until the index falls in one, fixes that digit and recurses on the suffix; rank w d x adds the blocks below x's first digit to the rank of its suffix. All are Nat.rec recursions on the number of chains; none enumerates the layer.\n\nmain states, for every k, every w : Fin k → ℕ (unequal lengths, k = 0 and w i ≤ 1 included) and every d: count w d = |layer w d|; unrank w d is a bijection from Fin (count w d) onto the layer; rank (unrank n) = n, and for x in the layer unrank n = x ↔ rank x = n; unrankSteps w d n ≤ Σ w i and rankSteps w x ≤ Σ w i. It also states, with no hypothesis, that on 66 chains with w = 16 at weight 548 n ↦ unrank (Fin.castLE capacity548 n) on Fin (2^256) is an IsIncomparableEncoding (injective, antichain image) and every codeword of weight 548 has vcost 442. capacity548 : 2^256 ≤ count (fun _ => 16) 548 is decided by the kernel (decide +kernel, no native_decide) by reading count off one big-integer polynomial evaluation.\n\nThe formal statement is this theorem's type plus the definitions it reaches: Box, weight, vcost, layer, IsIncomparableEncoding, count, blocks, scan, unrankN, unrank, rank, scanSteps, unrankSteps, rankSteps, and the types of capacity548 and unrankN_lt.",
+  "novelty": "Formalization, not discovery: the method is Cover's 1973 enumerative coding, and Perin et al. 2021 give deterministic constant-sum encoders for hash-based signatures. What is new is the machine check. We found no proof-assistant formalization of ranking or unranking a weight layer of [w]^k for w > 2, nor for chains of unequal lengths. The formal precedent is binary only: cslib-frontier's unrankCombination, rankCombination and subsetEquiv rank one layer of the Boolean cube, our w = 2 case, and its coverRank/coverDecode are Cover's coding of Boolean words of weight ≤ e. The same block scan for one base w exists as property-tested but unverified Rust, map_to_vertex/map_to_integer in b-wagn/hash-sig. leanEthereum's sig.golf plan lists formalizing codebook counting/unranking and incomparability as an unfinished milestone. In this track, merged PR #7 proves the 442-step threshold, and its record says its witness \"enumerates a finite rank and is unsuitable as a production encoder\". Open note PR #10 finds the optimal unequal layout at that cap and describes the bucket encoder only informally; its cost model excludes the encoder. Credited PR #14 (same owner) proves LYM for [w]^k and a lower bound on the average verifier cost of large incomparable encodings; this artifact imports nothing from #14 and restates none of its theorems. Both sources prove, as standard steps, the layer-size recurrence (#14 internally, for equal lengths; count = |layer| here is its mixed-length form) and read 66 × 16 layer sizes off one kernel-decided big-integer evaluation; no novelty is claimed for either. This artifact supplies the verified mixed-length encoder and its inverse, with step bounds, and states the instance at #7's parameters. capacity548 restates #7's count only to keep the artifact self-contained; no novelty is claimed for it, and neither #7's threshold nor #10's optimality is restated or formalized.",
+  "prior_art": [
+    {
+      "reference": "T. M. Cover, Enumerative source encoding, IEEE Trans. Inf. Theory 19(1), 1973, pp. 73–77. https://doi.org/10.1109/TIT.1973.1054929",
+      "relationship": "The method: a word's index is the number of words of the constrained set with a smaller prefix. This artifact formalizes its specialization to one weight layer of a product of chains, mixed lengths included, with an executable decoder, its inverse and step bounds. No priority is claimed for the method."
+    },
+    {
+      "reference": "L. P. Perin, G. Zambonin, R. Custódio, L. Moura, D. Panario, Improved constant-sum encodings for hash-based signatures, J. Cryptogr. Eng. 11(4) (2021) 329–351. https://doi.org/10.1007/s13389-021-00264-9",
+      "relationship": "Earlier deterministic constant-sum encoding algorithms for hash-based signatures. Only the abstract was read (paywalled), so no claim is made about their exact method; this artifact machine-checks such an encoder's bijectivity and step counts and does not compare with their algorithms."
+    },
+    {
+      "reference": "cslib-community/cslib-frontier at a12ac28, CslibFrontier/Foundations/Data/BitString/Combination.lean and CoverCoding.lean. https://github.com/cslib-community/cslib-frontier/blob/a12ac28e4fd7ce0d49d1272a8b7e2e7f23532c62/CslibFrontier/Foundations/Data/BitString/Combination.lean",
+      "relationship": "The nearest formal relatives, binary only. unrankCombination, rankCombination with both round trips and subsetEquiv : {S : Finset (Fin m) // S.card = k} ≃ Fin (m.choose k) rank one layer of the Boolean cube, our w = 2 case; coverRank/coverDecode with coverRank_coverDecode and coverDecode_coverRank are Cover's coding of Boolean words of weight ≤ e. This artifact generalizes from bits to bounded digits and unequal chain lengths and adds step models."
+    },
+    {
+      "reference": "b-wagn/hash-sig at b147f48, src/hypercube.rs (map_to_vertex, map_to_integer). https://github.com/b-wagn/hash-sig/blob/b147f48ed9a0daf5cb601d0af5c9186339537615/src/hypercube.rs",
+      "relationship": "map_to_vertex(w, v, d, x) and map_to_integer implement the same greedy first-digit block scan and its inverse in Rust for one base w (equal lengths), tested with proptest but not verified. This artifact is a machine-checked version that also covers unequal lengths."
+    },
+    {
+      "reference": "leanEthereum/sig.golf-dev at 7baf855, docs/OTS_STAGE1.md, next proof milestone 3. https://github.com/leanEthereum/sig.golf-dev/blob/7baf855c00d3cde49e743acfa342266f7d4a9afd/docs/OTS_STAGE1.md",
+      "relationship": "Lists as an unfinished milestone: \"Formalize codebook counting/unranking, minimality and incomparability\" for its own codebook. This artifact formalizes counting, unranking and incomparability for weight layers of products of chains; it does not address sig.golf's codebook, minimality or serialization."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #7, merged at f408031 on 2026-11-27 (head 44ae19c). https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Proves Budget.cutoff: an injective incomparable encoder of 2^256 digests into 66 chains of 16 positions with worst-case verification budget b exists exactly when 442 ≤ b, with a witness that enumerates the rank. Here the same layer gets a verified encoder and its inverse. #7 counts the verifier's remaining steps and this artifact the signer's: weight 548 ↔ cost 442, stated as vcost x = 442. Cited, not imported."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #10 (open research note) at e409110. https://github.com/MuncleUscles/post-quantum-signatures/pull/10",
+      "relationship": "Finds the optimal unequal layout at verifier cap 442 (67 chains, 52 of length 14 and 15 of length 15, signing cost 511) and describes the suffix-table bucket encoder informally, with at most Σ(h_i+1) bucket inspections; its cost model excludes the encoder. main's general part holds for every list of chain lengths, so its encoder, inverse and Σ w i bound apply at #10's lengths too (w i = h i + 1, signer coordinates); the selected statement fixes no capacity at that layout, and #10's optimality claim is not formalized here."
+    },
+    {
+      "reference": "D. Khovratovich, M. Kudinov, B. Wagner, At the Top of the Hypercube, IACR ePrint 2025/889 (https://eprint.iacr.org/2025/889); J. Drake, D. Khovratovich, M. Kudinov, B. Wagner, Hash-Based Multi-Signatures for Post-Quantum Ethereum, ePrint 2025/055 (https://eprint.iacr.org/2025/055)",
+      "relationship": "2025/889 studies verification cost and encodings into the top layers of the hypercube; its PDF was not read, and this artifact does not compare with its constructions. 2025/055's randomized target sum reaches one layer by retrying the hash; the encoder here reaches one layer deterministically in one pass, while target sum keeps the cheaper verifier check."
+    }
+  ],
+  "research_direction": "Deterministic, retry-free incomparable encodings of hash-chain signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1109/TIT.1973.1054929",
+        "title": "Enumerative Source Encoding",
+        "authors": [
+          "Thomas M. Cover"
+        ],
+        "relationship": "The source of the method: a word's index counts the constrained words with a smaller prefix. This artifact formalizes it for one weight layer of a product of chains of possibly unequal lengths, with the inverse and step bounds.",
+        "priority_evidence": "IEEE Transactions on Information Theory 19(1), 1973, pp. 73–77."
+      }
+    ],
+    "discovery_basis": "No priority is claimed for the method or the layer-size recurrence. The search for an existing formalization of ranking or unranking weight layers of [w]^k or of products of chains covered this track's research and evidence branches and all of its pull requests (read on 28 November 2026), Mathlib at fc4f59e, cslib-frontier, the AFP index, GitHub code search for Lean, Coq, Isabelle and EasyCrypt sources, leanEthereum's repositories and a web search. It found the w = 2 case in cslib-frontier and unverified implementations, and nothing for w > 2 or unequal lengths. Limits: code search returns only the top hits per query, some queries hit rate limits, and the full texts of ePrint 2025/889 and of Perin et al. 2021 were not read."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-length-layer-encoder.json",
+    "reproduce": "Run pnp check research/submissions/mixed-length-layer-encoder.json --lean with the project-pinned verifier (Lean 4.36.0, Mathlib fc4f59e, six kernels; axioms propext, Classical.choice, Quot.sound). The selected theorem is Contribution.main. Independent capacity check: start with a[0] = 1, convolve 66 times with sixteen ones; a[548] = 116447303614810365777943216526551517424194884344492365343285200720362736940186 ≥ 2^256."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd3AE61FfB0bE8781b1c32e13D0FF52C871B03188",
+    "contributions": "Formalized by AI coding agents (Claude, Anthropic) working for the owner in the owner's project: the mixed-length layer recurrence and its equality with the layer's cardinality; the block scanner with its decomposition and recomposition lemmas; the unrank/rank pair and both round trips; the step models and their bounds; the prefix-encoding lemma with its one-rank verifier check; and the carry-free kernel certificate at 66 x 16. Separate agents audited the proof and its axiom check. The signer is the owner's wallet. No credited proof bundles are imported."
+  },
+  "limitations": "Only encoding correctness is proved: nothing about one-wayness, collisions or unforgeability, classical or quantum, and no measured speedup. The step counts are models of the recursions, not measured costs: unrankSteps counts unrank's block comparisons, each followed by at most one subtraction, and rankSteps counts rank's block lookups and additions; no theorem links them to compiled execution, and they count table operations only. count is a specification; run naively its recursion is exponential, and an implementation tabulates it (about Σ_i (d+1) big-integer entries). Building and storing that table, big-integer bit complexity, hashing and digest parsing are not modelled. At 66 × 16 a direction takes at most Σ w i = 66 · 16 model steps. Inside a SNARK (e.g. leanVM) a verifier of a ranked encoding must recompute or check the codeword from the digest, O(Σ w i) multiword comparisons and lookups, more than target sum's single digit-sum check: the gain is on the signer's side (no retries, an exact count), not cheaper aggregation. The selected statement covers the general results and the 66 × 16 instance only. Also proved in the bundle, not part of the selected statement: prefix encodings checked by one rank computation, the equal-length specialization, an encoder at PR #10's layout and a checksum-code corollary. PR #10's optimality claim is not formalized."
+}

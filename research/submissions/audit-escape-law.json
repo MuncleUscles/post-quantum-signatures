@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sampling audits cannot replace verification in EIP-8288 aggregates: exact escape law and a sharp 128-bit skip budget",
+  "claim": "AuditLimit.result proves, in Lean 4.36.0 with Mathlib fc4f59e5, the exact law governing a partial verification audit of a proof-friendly hash-chain aggregate. Model: one commitment binds B claims (EIP-8288 aggregation of SPHINCS- C7 signatures at 3,704 bytes and 450 verifier hashes each); t of the B claims are invalid; the verifier re-verifies a uniformly random s-subset and accepts if the subset passes. escape B t s is the probability that the audit misses all t invalid claims. The theorems are: (1) escape B t s = C(B-t,s)/C(B,s) = prod_{i<t} (B-s-i)/(B-i), so a skip of d = B-s claims costs exactly the product of the d ratios; (2) escape is non-increasing in s and is zero once s > B-t; (3) the two-sided sandwich ((d-t+1)/(B-t+1))^t <= escape <= (d/B)^t; (4) sufficient budget: d^t * 2^lam <= B^t implies escape * 2^lam <= 1; (5) necessary budget: (B-t+1)^t < (d-t+1)^t * 2^lam implies escape * 2^lam > 1, so no audit of that size reaches lam bits. Consequences proved as corollaries at the C7 operating point: with one invalid claim escape B 1 (B-1) = 1/B, so for every B < 2^128 an audit meeting 2^-128 must re-verify all B claims; at B = 65,536 with ten invalid claims the exact knee is fourteen unaudited claims (escape * 2^128 = 2.49e-39 <= 1) and fifteen fails (7.46e-39 > 1). Full verification of 65,536 C7 claims is 29,491,200 verifier hashes, so the entire 128-bit audit saving is 6,300 hashes, 0.02% of the cost. The law is exponential in t and linear in B: for fixed t the number of claims that may be skipped at lam bits grows only like B * 2^(-lam/t), so partial verification cannot be sublinear in the aggregate size.",
+  "novelty": "The credited corpus on this track prices full verification: signature bytes and verifier hashes per signature (pr-111, pr-119, pr-132), aggregate soundness over merge DAGs with union and remove (GoalW2_2), EIP-8288 batch crossover under EIP-7623 (a research note), and fee coverage for laminar aggregates. None of them asks how many of the bound claims must actually be re-verified, and none proves a limit on partial verification. This submission proves that limit: an exact escape law for uniform audits, a two-sided budget test, and the C7 knee showing the saving is 14 claims out of 65,536 at 128 bits. The statistical antecedent is classical sampling inspection (the escape probability of a uniform sample without replacement is a hypergeometric ratio); what is new here is the law in the aggregate model, the multiplicative form in the skip count, the two-sided integer budget tests, and the instantiated C7 numbers, all kernel-checked. It is not a recombination of credited parameter tuples: no prior record on this track contains a sampling or audit statement, and the result is a negative limit rather than a cheaper parameter point.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+      "relationship": "Goal 2 of the brief asks for proof-friendly batch and recursive aggregation bounds under EIP-8288 against the C7 baseline (3,704 bytes, 450 verifier hashes, 182,773 gas). This submission bounds the cost side of that program: how many claims of such an aggregate may go unverified at a stated error target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/148",
+      "relationship": "The batch-crossover note prices EIP-8288 aggregation under full verification of every claim. This submission takes that full-verification cost as the baseline and proves that replacing it with a sampling audit is exponentially expensive in the number of invalid claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/117",
+      "relationship": "Proves the sharp adaptive-corruption threshold soundness law for C13 threshold multisig. That result bounds the forgery probability of a committee; this one bounds the probability that a verifier accepting a sampled subset admits an invalid claim, and is explicitly not a forgery bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/41",
+      "relationship": "Computes the minimum Merkle witness for a fixed query set. Sharing work between proofs of already-verified claims is a different question from deciding which claims must be verified at all; the escape law settles the latter."
+    },
+    {
+      "reference": "https://en.wikipedia.org/wiki/Hypergeometric_distribution",
+      "relationship": "The classical antecedent: the probability that a uniform sample without replacement avoids a fixed set of t marked items is C(B-t,s)/C(B,s). The contribution is its exact multiplicative form in the skip count, the two-sided integer budget tests, and the aggregate-specific consequences, not the identity itself."
+    }
+  ],
+  "research_direction": "Limits of proof-friendly verification: how much of an EIP-8288 hash-chain aggregate can be left unaudited at a stated error bound",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "post-quantum-signatures research brief, Goal 2 (EIP-8288 proof-friendly aggregation)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Supplies the aggregate model (B claims bound under one commitment, 96-byte public input per claim, C7 baseline 3,704 bytes and 450 verifier hashes) in which the escape law is stated.",
+        "priority_evidence": "The brief is the track's pinned objective and states the C7 numbers; the audit law itself is not in it."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/143",
+        "title": "Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+        "authors": [
+          "reza9133"
+        ],
+        "relationship": "The merged note fixes the EIP-8288 batch-crossover accounting against C7 under full verification, which is the baseline cost that this submission shows cannot be reduced by sampling.",
+        "priority_evidence": "PR 143 merged 2026-12-06T06:38:07Z as a research note and contains no statement about partial verification or audit error; this bundle postdates it."
+      }
+    ],
+    "discovery_basis": "Read every merged submission on the track (98 files at the merge of PR #213) plus the open PR list, and searched the corpus for sampling, audit, partial-verification, hypergeometric and lazy-verification statements. None exists. The corpus prices full verification per signature and per aggregate, so the question of which claims must be verified was open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/audit-escape-law.json",
+    "reproduce": "Run pnp check research/submissions/audit-escape-law.json --lean, or pnp preflight on the PR with the pinned Lean 4.36.0 and Mathlib fc4f59e5 toolchain. #print axioms AuditLimit.result reports propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "The aggregate model follows Goal 2 of the track brief and the C7 baseline. The Lean development (escape definition, the one-step ratio identity from Pascal's rule, the product law by induction, monotonicity, the zero and sandwich bounds, the two-sided budget tests, the single-bad-claim theorem and the C7 corollaries) was written and kernel-checked for this submission with AI assistance from Claude Code."
+  },
+  "limitations": "The model assumes the aggregate commitment binds all B claims, and that a claim is valid or invalid independently of the audit (simultaneous moves: the adversary fixes invalid claims before the sample is drawn) and that the sample is uniform without replacement. escape is an audit-failure probability under those assumptions: it is not a forgery or unforgeability bound, carries no QROM analysis, and does not claim that sampling is a sound verification mode. Only verifier-hash counts are modelled, not gas; the C7 numbers use 65,536 claims and 450 hashes per claim. The escape ratio is the classical hypergeometric sampling law; the new content is its multiplicative form in the skip count, the two-sided integer budget tests and the aggregate-specific consequences."
+}

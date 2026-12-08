@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SPHINCs-'s Lean model of its SLH-DSA-SHA2-128-24 verifier hashes R‖seed‖root‖M; the contract hashes FIPS 205's M' = 0x00‖0x00‖M",
+  "claim": "A divergence between an upstream formal model and the deployed code, not a re-proof of Yul equivalence. In nconsigny/SPHINCs- at 61b63f1a, the Verity model of the SLH-DSA-SHA2-128-24 verifier (verity/SphincsMinusVerifiers/Model.lean L269-273) writes M at memory 0x30 and hashes 0x00..0x50 for the inner H_msg call: 80 bytes R‖PK.seed‖PK.root‖M. The contract (src/sha/SLH-DSA-SHA2-128-24verifier.sol L107-112) zeroes 0x30, writes M at 0x32 and hashes 0x00..0x52: 82 bytes R‖PK.seed‖PK.root‖0x00‖0x00‖M, the message M' of FIPS 205 Algorithm 24 with empty context, as its header (L7-10) and the repo's known answer signers/slhvk-sha2-128-24/kat-counter0.json ('FIPS 205 external SLH-DSA (empty context)', message_envelope 0x0000‖M) state. Both then hash R‖PK.seed‖inner digest‖0x00000000 (MGF1, counter 0) and take idx_leaf = (dWord >> 88) & 0x3FFFFF (contract L120, L142; model L276-279). SlhDrift.main (Init only; proved by decide, so the kernel itself evaluates SHA-256; no native_decide) proves: (1) its SHA-256 on naturals returns the FIPS 180-4 example digests of 'abc' (one block) and of the 56-byte two-block example; (2) for all R, PK.seed, PK.root and M < 2^256, the contract's inner preimage is the model's with 0x00 0x00 inserted before M; (3) on the KAT, the 21-byte H_msg output is 0xd16622369b924733f41aabad3767a077b1ab6f3844 under the contract's layout and 0x3907d03a935c21b053b952265a41236b38c8a203d6 under the model's; (4) the leaf indices are 3094596 and 2229206. Reported, not kernel-checked: a Python replay of the contract's verification (L107-285, hashlib) accepts the KAT with the 82-byte inner call, recomputing PK.root, and rejects it with the 80-byte call; the KAT records verify_expected true and acceptance on Sepolia and an ethrex testnet. So the model, as written, rejects a signature the deployed contract accepts. No proved upstream theorem is falsified and there is no forgery: execSlhDsaSha2_128_24 is opaque (ProofCore.lean L62), the SHA2 primitives are an axiom (L25), and the model-to-spec bridge is the axiom slhDsaSha2_128_24_refines_byte_spec (Proofs.lean L149). But docs/SECURITY-REVIEW-2026-10.md L24-26 says this contract is 'pinned by the Lean model', and for the message encoding it is not: whatever the bridge axiom says about the model does not carry over to the deployed contract until Model.lean L272-273 hashes the 82-byte layout.",
+  "novelty": "The drift follows from the history: d46a0791 (2026-05-28) added Model.lean with the 80-byte call; a80cfc22 (2026-06-03, 'FIPS 205 external mode + pinned KAT') changed the contract to 82 bytes; upstream PR #5, which contains d46a0791, was merged on 2026-06-12, and Model.lean still has the 80-byte call at 61b63f1a (its last change: 213a5539, 2026-10-18). Not reported upstream (searched 2026-12-07): issues and pull requests of nconsigny/SPHINCs- for envelope, Model.lean, H_msg, 0x52 and Verity. Issue #10 (2026-11-18) independently checked this contract, found no defect, and says it did not check the Verity model against HEAD. On this track, no record or pull request concerns the SHA2 verifier's model (190 records and the open and closed pull requests searched by title and text for SLH-DSA, Verity, Model.lean, H_msg and envelope); PR #299 and signer-invariant model other parts of the same repository (the C-series verifier gate and signers), and the SLH-DSA bundle records (#259, #302, #319) are about signature sizes. The proofs are evaluation; the contribution is the line-referenced finding, made checkable without trusting a script: the statement fixes both layouts and the two digests, and anyone can recompute them from the KAT with any SHA-256. Reusable: a self-contained SHA-256 on naturals for the Lean kernel (about 30 ms per compression in the reference kernel, no native_decide), checked against FIPS 180-4 examples, for other known-answer checks of hash-based verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/pull/5",
+      "relationship": "Upstream 'Formal verification (Lean/Verity) of C13 and SLH-DSA-SHA2-128-24 verifiers', merged 2026-06-12, nine days after the contract moved to FIPS 205 external mode. The model it added still hashes 80 bytes at Model.lean L272-273 at 61b63f1a."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/issues/10",
+      "relationship": "Independent check of this contract at 4c76aaf (2026-11-18): a separate FIPS 205 verifier accepts the repo's KAT and Foundry tests pass; no defect found. It states that it did not review the Verity proofs or check the model against HEAD, which is the gap this record fills."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/commit/a80cfc227d76",
+      "relationship": "2026-06-03, 'SLH-DSA-SHA2: FIPS 205 external mode + pinned KAT': changed the contract's inner H_msg call to the 82-byte M' layout and added the KAT. Model.lean (from d46a0791, 2026-05-28) was not changed with it."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/SECURITY-REVIEW-2026-10.md",
+      "relationship": "L24-26: 'src/keccak/SPHINCs-C13Asm.sol and src/sha/SLH-DSA-SHA2-128-24verifier.sol are pinned by the Lean model in verity/'. For the SHA2 contract's message encoding this record shows otherwise."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 (SLH-DSA): Algorithm 24 (external verify, M' = toByte(0,1)‖toByte(|ctx|,1)‖ctx‖M), Algorithm 20 (digest split into md and idx_leaf), §11.2.1 (H_msg for SHA2, category 1: MGF1-SHA-256 over R‖PK.seed‖SHA-256(R‖PK.seed‖PK.root‖M'))."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/299",
+      "relationship": "Models the verifier gate of SPHINCs-'s C-series contracts at the same revision; a different verifier and question (WOTS+C reuse). No definitions shared."
+    }
+  ],
+  "research_direction": "Whether the formal models cited for the SPHINCS- verifier contracts describe the deployed code",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1aa07c630747db080f65fc5f9e23141d2d",
+        "title": "SPHINCs- (verity/SphincsMinusVerifiers/Model.lean, ProofCore.lean, Proofs.lean; src/sha/SLH-DSA-SHA2-128-24verifier.sol; signers/slhvk-sha2-128-24/kat-counter0.json; docs/SECURITY-REVIEW-2026-10.md)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The model, contract and known answer compared. All line numbers refer to this commit; the Lean definitions cite them.",
+        "priority_evidence": "Repository head 61b63f1a (2026-11-19), the revision PR #299 and signer-invariant cite; Model.lean last changed in 213a5539 (2026-10-18), the contract in 9feca015 (2026-07-30)."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (2024)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "H_msg (§11.2.1), external message encoding (Algorithm 24) and digest split (Algorithm 20) transcribed.",
+        "priority_evidence": "Published 2024-08-13."
+      }
+    ],
+    "discovery_basis": "Reading the SHA2 verifier's Verity model next to the contract for a review of what the upstream proofs pin. The memory writes before the inner SHA-256 call differ (mstore 0x30 message vs mstore 0x30 0; mstore 0x32 message) and so do the lengths (0x50 vs 0x52). A Python replay of the contract's verification with each length, run on the repo's own KAT, accepts with 0x52 and rejects with 0x50; git history dates the split to a80cfc22. The Lean statement was then cut down to what the kernel can evaluate cheaply."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-sha2-lean-model-hmsg-drift.json",
+    "reproduce": "pnp check research/submissions/slhdsa-sha2-lean-model-hmsg-drift.json --lean (or the hosted preflight) for SlhDrift.main. Locally, Lean 4.36.0 compiles the artifact source wrapped as lean/full_lean/bundle.py does (import Init only, no Mathlib imports) without warnings, and #print axioms B_496470e519e2ea8ac6d32d402e8ea78164c2fcbd838fc00b8b23d4ed54ab3a1a.SlhDrift.main reports [propext, Quot.sound]; decide makes the elaborator and then the kernel evaluate 11 SHA-256 compressions, each in well under a second. The digests can be recomputed from the KAT with any SHA-256: inner = SHA-256(R‖PK.seed‖PK.root‖0x0000‖M) for the contract and SHA-256(R‖PK.seed‖PK.root‖M) for the model, H_msg = first 21 bytes of SHA-256(R‖PK.seed‖inner‖0x00000000), R = first 16 signature bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agent sessions run by the contributor). A review session found the layout difference while comparing the Verity model with the contract, confirmed it with a replay on the repo's KAT and dated it in git history. Prover sessions wrote the Lean transcription and kernel SHA-256, chose the statement the hosted checkers can afford, re-read every cited line and built the bundle. The contributor (GitHub akrusz) chose the direction and approves submission. The sources are their authors'."
+  },
+  "limitations": "Kernel-checked: the H_msg outputs and leaf indices on one known answer, the SHA-256 examples, and the universal preimage relation (2), which is arithmetic on the two transcribed layouts. That the contract accepts and the model rejects the KAT is from a Python replay, not from Lean: the full verification is about 300 SHA-256 compressions per layout, kept out of the statement to stay within the hosted checkers' time. A different leaf index makes the model rebuild a different FORS message and hypertree path, so acceptance would need a hash coincidence, but this is not proved here. The correspondence between the Lean definitions and the sources is by reading (docstrings cite file and line). The Lean SHA-256 is checked on two FIPS 180-4 examples and, through the stated digests, against standard SHA-256 on the KAT inputs; it is not proved correct for all inputs. Model.lean was read, not compiled or run through Verity; the replay follows the contract's assembly, and the rest of the model (loop bounds, offsets, call lengths of FORS, WOTS and the 22-level climb) was spot-checked against it, not compared line by line. One KAT; the 128-24 set (NIST SP 800-230 ipd) has no ACVP vectors. Impact is the model's correctness as a description of the contract; the finding does not change what the deployed contract accepts, and the fix is a small change at Model.lean L272-273. A separate finding about the C13 model in the same repository (revert versus returning false) is submitted as its own record; the two share no definitions, proofs or source lines."
+}

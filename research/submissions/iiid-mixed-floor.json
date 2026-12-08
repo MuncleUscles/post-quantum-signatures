@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Every mixed-layer FORS+C configuration under 500,000 EIP-7623 gas needs at least 14,783 signing hashes at 2^16 and 19,147 at 2^20, with no verifier-hash cap",
+  "claim": "MixFloor.result proves: for all k, a, z and every list L of hypertree layers (u, w, l, s), mixed 16 k a z L and tgas (mB k a L) (mH k a L) < 500000 imply 14783 <= mS k a z L; and the same at p = 20 with 19147. In words: in SPHINCS- (WOTS+C + FORS+C) where each hypertree layer has its own height u, WOTS+C radix w, chain count l and target sum s, every configuration under 500,000 gas in the track's EIP-7623 model has expected signing cost at least 14,783 hashes at q_s = 2^16 and 19,147 at q_s = 2^20. No verifier-hash cap and no signer cap are assumed. Definitions (W-1's cost conventions, summed per layer): a layer is ok when u >= 1, w >= 2, l >= 1, w^l >= 2^128 and words w l s > 0; it costs sg = 2^u*(l*w+2) - 1 + attempts w l s signing hashes (attempts = ceil(w^l / words)), lb = 16*(u+l) + 4 bytes and vh = u + ((w-1)*l - s) + 2 verifier hashes. mS = sum sg + (k-1)*(3*2^a-1) + 1 + 2*2^z; mB = 32 + 16*(k-1)*(a+1) + sum lb; mH = 2 + (k-1)*(a+1) + sum vh. mixed p k a z L: L nonempty, every layer ok, k >= 1, 1 <= a <= z, and W-1's fsec at h = sum of u, the compressed (k-1)-tree, 2^-z FORS+C predicate 2^128 * E_{r ~ Binom(2^p, 2^-h)} (1-(1-2^-a)^r)^(k-1) <= 2^z. tgas B H = max(16*B + round(36117.58 + 194.204*H), 40*B) is W-1's function (half-up rounding). With d copies of one layer these sums are W-1's fSign, fBytes and fVer, so uniform hypertrees are a special case (by inspection of the definitions). 5-tuple context: only the signing_hashes coordinate is bounded: every (sig_bytes, verifier_hashes, eip7623_total_gas < 500,000, signing_hashes, q_s) of the family has signing_hashes >= 14,783 at q_s = 65,536 and >= 19,147 at q_s = 1,048,576. Proof: assume mS <= T (14,782 or 19,146); then every layer has u <= 12 and z <= 13. Fixed multipliers on signing hashes, bytes and (at 2^20) the execution branch of tgas weight each layer; kernel tables bound the weighted layer cost below by R(u), a function of the height alone (unless the layer alone exceeds the signing budget), for l < 200 and every radix within budget, reading all s at once from W-1's exact Kronecker word counts (larger l and w by a direct bound). A kernel check R(min(j+u, p+11)) <= R(j) + R(u) sums the layers into R(min(h, p+11)). For each FORS+C cell (h, a, z) a bisection finds the largest tree count k-1 that the remaining weighted budget allows, and W-2's one-term risk lower bound (downward-rounded binomial masses) certifies it insecure; insecurity transfers to fewer trees and lower h. Three cells per q_s, where that certificate is not available at the bisection count, are closed by an exact Pareto dynamic program over a table of layer types. The theorem concerns this predicate and cost model; it is not a security reduction.",
+  "novelty": "Goal GoalW4_HardwareWalletEnvelope (III-D, bounties.json): metric signing_hashes, maxSigningHashes 50,000, maxErc4337VerificationGas 500,000; it sets no verifier-hash cap. New: the first kernel-checked lower bound on signing cost under the 500,000-gas ceiling outside the 450-hash benchmark box, and the first over mixed hypertree layers. As far as the search in provenance shows, no record, credited or open, proves such a bound: W-2 (pr-246) states 'no lower bound without the cap is proved'; the uniform no-cap minima 15,387 / 19,481 come from the external search in pr-246's limitations, confirmed by PR 273's floating-point search; PRs 286 and 287 use the plain k-tree predicate (286 inside the box, 287 witnesses and gas bounds); PR 256 uses another ERC-4337 accounting at q_s = 2^14. Mixed layers were studied for bytes and gas (PRs 201, 206, 217, 264), not signing cost. Not a W-2 variant: W-2 is an IsLeast over uniform layers inside the box, where the gas condition reduces to a byte ceiling and its budgets come from the cap (verifier-hash deficit), the byte ceiling (chain count) and the signing target (attempts). Here the deficit is free, the execution branch of tgas binds (it enters the multipliers at 2^20) and layers may differ: the per-layer Lagrangian tables, the height-subadditivity check and the layer-type dynamic program are new; only the FORS+C risk certificate is shared. The floors are below the uniform minima 15,387 / 19,481 by 604 / 334 hashes and 47% / 57% below W-2's box minima 27,646 / 44,414; by external computation they are attained (see limitations), so they bound what any FORS+C/WOTS+C hardware-wallet profile in this model can reach.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/246",
+      "relationship": "W-2, same contributor; credited (pr-246); not a dependency. IsLeast of signing hashes inside the 450-hash box over uniform layers (27,646 / 44,414); its limitations state that no lower bound without the cap is proved. Source of the copied risk-certificate and table declarations listed in attribution; this bundle removes the box, the signer cap and the uniform-layer restriction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/237",
+      "relationship": "W-1, same contributor; credited (pr-237); the only dependency. Supplies words, attempts, fsec, tgas, gasD, wex, wn, frc, frcE and S, and seven profiles with at most 50,000 signing hashes (lowest 27,646 / 35,273). No lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/248",
+      "relationship": "Same contributor; credited (pr-248); not a dependency. The dual question: least verification gas at a 50,000-hash signer (239,840 / 280,960). fIS adapts its cert; It carries the same certificate declarations copied from pr-246."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/273",
+      "relationship": "Research note by cozicoo (merged). Exhaustive search over uniform layers (float64 with 60-digit rechecks): plain k-tree predicate no-cap minima 15,604 / 20,363, and confirmation of the compressed uniform no-cap minima 15,387 / 19,481. No proof, no mixed layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/286",
+      "relationship": "Formal record by banse (merged): IsLeast of signing hashes for the plain k-tree predicate inside the 450-hash box, uniform layers (28,705 / 45,925). Different predicate and domain; it states no minimality after removing the verifier cap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/287",
+      "relationship": "Open PR by playfaculty: two full-tree plain-predicate signers within 50,000 Keccak permutations and a lower bound on the verification price of that profile family. No lower bound on signing cost; different predicate and counting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/256",
+      "relationship": "Open research note by DeshFX on the same goal at q_s = 2^14 with its own ERC-4337 gas accounting (conservative and fitted). Witness profiles, no lower bound; not comparable in budget or gas model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited record by hrishikeshio; not a dependency. sM, aS, pw and mP are its succ_mass, avg_step, pointwise and monotone_probability (renamed, copied through pr-246), and lM is its lowerMass."
+    }
+  ],
+  "research_direction": "Challenge III-D, GoalW4_HardwareWalletEnvelope: kernel-checked floor on signing hashes for mixed-layer FORS+C under 500,000 gas, no verifier-hash cap",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "pnp.fun Ethereum post-quantum bounties: sub-pool III-D, GoalW4_HardwareWalletEnvelope",
+        "authors": [
+          "pnp.fun"
+        ],
+        "reference": "https://pnp.fun/ethereum-pq/bounties.json",
+        "relationship": "Statement of the goal addressed: metric signing_hashes, maxSigningHashes 50,000, maxErc4337VerificationGas 500,000, no verifier-hash cap.",
+        "priority_evidence": "Read on 2026-12-07; the goal is listed since the 2026-12-06 entry of https://pnp.fun/changelog.json."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the FORS+C and WOTS+C cost formulas and of the gas estimator formalized by W-1, whose per-layer terms are summed here.",
+        "priority_evidence": "Pinned commit 00d42449; read on 2026-12-06."
+      },
+      {
+        "title": "Universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 1,048,576 signatures (PR 157)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+        "relationship": "Hosted source of pos_le, copied as sle, and of the Kronecker word-count technique (GasFloor20.kron) behind W-1's wex used by the layer tables; not imported.",
+        "priority_evidence": "Credited and merged on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the contributor's agent read the goal in bounties.json, listed the track's last 120 PRs in every state (up to PR 297) and filtered titles for wallet, III-D, GoalW4, 4337, mixed, envelope, hardware, signing and signer; it read PRs 256, 273, 286 and 287 and scanned the records on the research branch (head 981990bb) for the goal name and the values 14,783 and 19,147. None proves a signing lower bound without the verifier cap or over mixed layers. The floor values come from the contributor's exhaustive dynamic program, run before the Lean proof. Each declaration of the artifact was compared (difflib ratio on whitespace-normalized text, best match over all declarations) with the hosted sources of pr-235, pr-237, pr-246, pr-248 and pr-260 on upstream/research; overlaps are in attribution. The uniform, base-inclusive and PORS+FP figures are the contributor's external searches, read from logs and not re-run. The search is not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/iiid-mixed-floor.json",
+    "reproduce": "Run the pinned pnp check research/submissions/iiid-mixed-floor.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (protocol 5c34c5d6, image sha256:0931c799) was run locally in Docker on this exact artifact (sha256 c68cfbfb): W-1 stage and candidate stage with six checkers each, then the audit. It passed in 340.7 s wall on an emulated amd64 image, with a rendered formal statement of 10,457 bytes, axioms propext, Classical.choice and Quot.sound, and proof_body_uses pr-237. The kernel tables (rck, lck, nc, ct, oc) are evaluated with decide +kernel."
+  },
+  "dependencies": [
+    {
+      "id": "pr-237-c2e0f6317b8f-b3b57a02d1b6",
+      "use": "The statement uses its words and attempts (in ok and sg), fsec (in mixed) and tgas; gasD unfolds tgas into its two branches; wex and wn give exact word counts by Kronecker read-off in the layer tables; frc, frcE and S serve the tables and the risk certificate; Wallet.result is eliminated at the head of the proof.",
+      "importance": "The model (word counts, grinding attempts, the FORS+C predicate and the gas function) is that bundle's; without it the theorem could not be stated in the credited model and the layer tables would need their own exact word counts."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "The floor search and the proof design (per-layer Lagrangian, height subadditivity, layer-type dynamic program) and the Lean. Own and new: ok, sg, lb, vh, mS, mB, mH, mixed, okE, sgE, lbE, mE, mixE, dg, dgS, dig, cdv, dD, dL, dM, T, dDp, Tle, Vx, c0, c1, a1, pc, gc, eV, pcS, GLm, rf, R, HM, rck, lck, u13, LM1, VS, ML, bd, fz, pf, par, ck, NT, fl, flS, iL, gS, lv, lvE, bl, dk, Dm, fM, fC, gM, bG, bS, RE, gN, gNS, nc, NL, LM, BD, oc, OC, OD, cc, ct, lbp, the kernel checks and result; fz, pf and cc take the roles of fz, feasQ and ccell of pr-246. Own, copied or adapted from the contributor's credited pr-246 (most also in pr-248): st, allN, allS, gH, gHS, q01, att_ge (copied), sq, sqL, lmQ, go, goS, blk, bis, fI (adapted); fIS adapts pr-248's cert; as attributed there, sq to blk, allN, allS and att_ge come from pr-224 following pr-137. Not the contributor's: sM, aS, pw, mP, lM (pr-137); sle (PowerVANO's pos_le, pr-157); everything imported from W-1, whose attributions apply. An AI agent session (Claude Code) did the work for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "Lower bound only. That 14,783 and 19,147 are attained is external computation: an exhaustive dynamic program over mixed layers, the attaining configurations re-evaluated by independent code with 80-digit risk arithmetic, and an independent brute force agreeing with the program on a restricted layer grid. Attainment is not proved here (the attaining configurations meet the predicate with about 0.01 bit of margin) and they are not described in this record. Per-layer radix model: each layer has its own w, l and s, so a verifier must carry per-layer parameters; its code cost beyond W-1's conventions is not modelled. W-1's cost conventions apply: signing_hashes is an expected count under the idealized uniform grinding model, verifier hashes are raw counts. Gas is the track's verification-gas model, without the 21,000 intrinsic cost and without ERC-4337 EntryPoint or account-validation overhead, which the goal does not define; with a 21,000 base the floors can only rise (external uniform values 15,648 / 20,853; mixed values not computed). Compressed (k-1)-tree, 2^-z FORS+C only: the plain k-tree predicate and PORS+FP are not covered; a bounded uniform PORS+FP search found nothing below 16,313 / 20,531, a heuristic, not a proof. Only q_s = 2^16 and 2^20. No XMSS profile, no security reduction, no device measurement and no on-chain benchmark."
+}

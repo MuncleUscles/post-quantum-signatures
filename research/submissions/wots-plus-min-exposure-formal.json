@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Formal WOTS+ antichain soundness, universal minimum two-time exposure = 2, and total-compromise bounds across all radices",
+  "research_direction": "Formalization of RFC 8391 / FIPS 205 WOTS+ one-time antichain soundness and extremal two-time key-reuse exposure bounds (PR #304)",
+  "claim": "This self-contained zero-import Lean 4.36 formal bundle (`WotsPlusReuseExposure.result`) machine-checks the core structural and extremal two-time key-reuse theorems for RFC 8391 / FIPS 205 base-`w` checksum WOTS+, formalizing the prose theorem of credited research note PR #304 and extending it with full one-time antichain soundness and worst-case total compromise across all valid parameterizations: (1) **One-time WOTS+ antichain soundness (`wots_plus_antichain`)**: for every radix `w >= 2` and lengths `l1, l2` satisfying `l1 * (w - 1) < w ^ l2`, if valid base-`w` message `m` dominates valid message `z` componentwise on all `l1` data chains and all `l2` base-`w` checksum chains (`csumDigit w l1 m j <= csumDigit w l1 z j`), then `m i = z i` for every `i < l1`. (2) **Universal minimum two-time exposure = 2 (`wots_plus_min_exposure_two`)**: for every `w >= 2`, `l1 >= 2`, and `l2 >= 1`, the explicit distinct valid witness pair `wit1 = (0, w-1, w-1, ..., w-1)` and `wit2 = (1, w-2, w-1, ..., w-1)` exposes ZERO unseen messages: a valid message `z` is in `Exposed2 w l1 l2 (wit1 w) (wit2 w)` if and only if `z` agrees with `wit1 w` or `wit2 w` on all `l1` positions. The proof formalizes the exact base-`w` checksum carry barrier: the sole candidate `(0, w-2, w-1, ..., w-1)` has integer checksum `w`, whose least-significant base-`w` digit wraps to `0 < w - 1 = min(csumDigit wit1 0, csumDigit wit2 0)`. This formally separates checksum-based WOTS+ (`min |Exp| = 2`) from constant-sum WOTS+C (PR #101 `Goal2_GeneralMinExposure`, where every distinct pair exposes strictly more than 2 words). (3) **Universal worst-case two-time total compromise (`wots_plus_total_compromise`)**: for every `w >= 2`, `l1`, `l2`, signing `zeroMsg = (0,...,0)` and `maxMsg w = (w-1,...,w-1)` (whose checksum is `0`) exposes EVERY valid base-`w` message `z` (all `w^l1` messages). (4) **Concrete FIPS 205 / RFC 8391 capacities (`fips205_param_capacities`)**: verifies `l1 * (w - 1) < w ^ l2` for SLH-DSA-128 `(16, 32, 3)`, SLH-DSA-256 `(16, 64, 3)`, radix-4 `(4, 64, 4)`, and radix-2 `(2, 128, 8)`. No SPHINCS- parameter tuple is proposed and no cost/gas formula is claimed.",
+  "novelty": "All existing formal reuse/exposure bundles on `post-quantum-signatures` (PR #101, PR #244, PR #265, PR #290, and open PRs #292, #296, #308, #324, #325) treat constant-sum WOTS+C layers only; none formalizes base-`w` checksum WOTS+. Credited PR #304 (`research/notes/wots-plus-vs-wotsc-reuse.md`, merged 2026-12-07) is a prose research note without any machine-checked Lean artifact. This submission provides the first zero-import Lean 4.36 formalization of (a) general base-`w` WOTS+ one-time antichain soundness via base-`w` digit domination, (b) PR #304's universal `min |Exp(m1, m2)| = 2` theorem with the explicit carry-wrapping witness across all `w >= 2, l1 >= 2, l2 >= 1` (tightening PR #304's `l2 >= 2` prose hypothesis down to `l2 >= 1` since only checksum digit 0 is needed to block the carry candidate), and (c) universal two-time total compromise (`zeroMsg`, `maxMsg`). Verified zero overlap with upstream `research` and open PRs on 2026-12-07.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/304",
+      "relationship": "Credited prose research note introducing the `wit1 = (0, w-1, ..., w-1)`, `wit2 = (1, w-2, w-1, ..., w-1)` minimum-exposure witness for WOTS+; this bundle formally proves the universal theorem in Lean 4.36 with zero imports and weakens `l2 >= 2` to `l2 >= 1`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/101",
+      "relationship": "Credited formal theorem (`Goal2_GeneralMinExposure`) proving strictly larger minimum two-time exposure lower bounds for constant-sum WOTS+C; this bundle provides the contrasting formal `min |Exp| = 2` theorem for checksum-based WOTS+."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Standardizes SLH-DSA and its WOTS+ base-`w` checksum construction for `(16, 32, 3)` and `(16, 64, 3)` verified here."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "Standardizes XMSS / WOTS+ general base-`w` checksum parameterization `(w, l1, l2)` formalized in `WotsPlusReuseExposure`."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/304",
+        "title": "Worst-case vs. average-case two-time reuse inversion between RFC 8391 / FIPS 205 WOTS+ and constant-sum WOTS+C",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "Prose research note whose `min |Exp| = 2` witness construction for WOTS+ is formally verified here in Lean 4.36 alongside one-time antichain soundness and total-compromise bounds.",
+        "priority_evidence": "Merged into MuncleUscles/post-quantum-signatures research branch on 2026-12-07 (`e1cfc997`)."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "A. Huelsing",
+          "D. Butin",
+          "S. Gazdag",
+          "J. Rijneveld",
+          "A. Mohaisen"
+        ],
+        "relationship": "Specifies the WOTS+ base-`w` checksum encoding formalized here.",
+        "priority_evidence": "Published IETF RFC 8391 (May 2018)."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Specifies SLH-DSA WOTS+ parameter sets `(16, 32, 3)` and `(16, 64, 3)`.",
+        "priority_evidence": "Published NIST FIPS 205 (August 2024)."
+      }
+    ],
+    "discovery_basis": "Read credited PR #304 (`research/notes/wots-plus-vs-wotsc-reuse.md`) and audited all credited and open PRs on `post-quantum-signatures` on 2026-12-07. Confirmed no Lean formalization of checksum-based WOTS+ antichain soundness or two-time exposure exists; wrote and locally verified the zero-import Lean 4.36.0 proof (`--trust=0 -DmaxHeartbeats=2000000`, axioms `[propext, Classical.choice, Quot.sound]`)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-min-exposure-formal.json",
+    "reproduce": "Run `pnp check research/submissions/wots-plus-min-exposure-formal.json` or `lean --trust=0` on the extracted code; selected theorem is `WotsPlusReuseExposure.result` with axioms `[propext, Classical.choice, Quot.sound]`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Formalized WOTS+ base-`w` checksum encoding, one-time antichain soundness, PR #304's universal minimum two-time exposure = 2 theorem (weakened to `l2 >= 1`), universal total-compromise theorem, and FIPS 205 / RFC 8391 parameter capacities in zero-import Lean 4.36.0."
+  },
+  "limitations": "This bundle formalizes deterministic chain-domination and extremal two-time exposure (`min |Exp| = 2` and worst-case `w^l1`) of RFC 8391 / FIPS 205 checksum-based WOTS+ over arbitrary base-`w` message functions `Nat -> Nat`. It does not formalize PR #304's probabilistic random-digest exposure moments (`p_2`) or 2D-NTT/CRT numerical approximations, nor does it model hash-function preimage/second-preimage hardness beyond the chain-index domination abstraction."
+}

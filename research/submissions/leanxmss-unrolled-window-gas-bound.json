@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS window execution budgets with a measured reusable-buffer batch adapter",
+  "claim": "For a known consecutive uint32 leaf range, Lean characterizes the exact inclusive frame budget in the pinned leanXMSS affine cost model with explicit caller overhead. A new single-buffer adapter enforces the range and dispatches the unchanged Ethereum verifier once per item. For valid leaves 128–159, inclusive measured frame gas falls from 531919 to 451346 against our conventional two-call wrapper. The scratch adapter succeeds at the prescribed nested call cap 456857 (456345 model plus 512), while the same adapter on a high-index window and the conventional adapter on the same low window do not. Two points fit the caller residual 4153+527n; 22 held-out measurements match exactly. Foundry 8/8 pass; a decoded four-item trace verifies the repeated 527-gas warm iteration.",
+  "novelty": "The upstream repository supplies the single-call gas coefficients, independent global maximum, and signature fixtures. This contribution ties a sharp arbitrary-window execution upper bound to a concrete same-key batch adapter and verifies that it changes nested call admission in the EVM. Fixed-buffer reuse and periodic bit counting are not themselves new. The 80573 observed frame reduction comes from combined local index checking and buffer reuse versus the named two-call comparison, not versus every deployed verifier; the independent 9120 budget difference is not execution saved.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/leanxmss-evm-verifier/blob/d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7/contracts/README.md",
+      "relationship": "Supplies the upstream fixed coefficients and the individual global execution bound; the artifact derives the sharp bound for a known consecutive range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/225",
+      "relationship": "Studies transaction partition under a calldata floor. This work concerns the sum of execution frames of one pinned verifier, without receipt gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/168",
+      "relationship": "Counts minimum r-word exposure; it does not estimate verifier execution over intervals of known leaves."
+    }
+  ],
+  "research_direction": "LeanXMSS hash-chain signature verification: exact execution work against a named pinned EVM verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/leanxmss-evm-verifier/blob/d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7/contracts/README.md",
+        "title": "Gas of one-tree leanXMSS verification",
+        "authors": [
+          "Ethereum leanXMSS verifier contributors"
+        ],
+        "relationship": "Supplies the upstream fixed coefficients and the individual global execution bound; the artifact derives the sharp bound for a known consecutive range.",
+        "priority_evidence": "Public source inspected before publication of this draft; upstream verifier is pinned to d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/225",
+        "title": "Capped EIP-7623 proof batches",
+        "authors": [
+          "PR #225 contributors"
+        ],
+        "relationship": "Studies transaction partition under a calldata floor. This work concerns the sum of execution frames of one pinned verifier, without receipt gas.",
+        "priority_evidence": "Public source inspected before publication of this draft; upstream verifier is pinned to d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/168",
+        "title": "LeanXMSS exposure histogram",
+        "authors": [
+          "PR #168 contributors"
+        ],
+        "relationship": "Counts minimum r-word exposure; it does not estimate verifier execution over intervals of known leaves.",
+        "priority_evidence": "Public source inspected before publication of this draft; upstream verifier is pinned to d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7."
+      }
+    ],
+    "discovery_basis": "Compared upstream gas conformance and 266 public track pull-request titles plus targeted public search for the combined leaf-range gas bound. The general periodic bit-count arithmetic is not claimed new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-unrolled-window-gas-bound.json",
+    "reproduce": "The Lean source includes the complete Foundry harness and commands under BEGIN REPRODUCIBLE BENCHMARK. Pin ethereum/leanxmss-evm-verifier at d5b0ac067c99ce57bd3b14dbc06e34271ed8ffe7, its forge-std submodule, Foundry 1.9.0 and solc 0.8.38. Generate 4x64 signatures using the pinned upstream Rust sweep with published deterministic test labels. Run forge test --match-contract LeanXmssBatchBudgetTest -vv; all 8 tests pass. Compare inclusive frame and child totals, and reproduce tested nested cap. No wallet or network execution."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "contributions": "Buster Call directed research scope. ChatGPT assisted with the proof, replay, and writeup. Authors of the pinned upstream verifier retain attribution for the model, implementation and fixture corpus."
+  },
+  "limitations": "Lean proves the accounting model, not EVM/compiler equivalence. Caller coefficients are tied to the pinned successful cold-start path by measurements and opcode trace, not proved universal. Actual cap is for a nested EVM call in the harness, not a transaction limit or receipt. The cutoff does not account for outer forwarding, payload calldata, intrinsic gas, receipt fees or other builds. Codeword sharpness is over independently admissible histograms. The wrapper uses ephemeral public test fixtures, not a production verifier change."
+}

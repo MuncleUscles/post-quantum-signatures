@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "counterexample",
+  "title": "The Verity Lean model that pins the SPHINCS- C13 verifier reverts where the contract returns false: local-model theorem, witness, same accept set",
+  "claim": "A divergence finding about the upstream Lean (Verity) model of the C13 verifier, not a re-proof of Yul equivalence. Lines refer to nconsigny/SPHINCS-@61b63f1a. The contract src/keccak/SPHINCs-C13Asm.sol ends the call with mstore(0x00, 0) return(0x00, 0x20), a normal return of false, when the FORS+C forced-zero field and((digest >> 114), 0x7FFFF) is non-zero (L107) and when a WOTS+C digit sum differs from 208 (L214); it has done so since 16732a73 (2026-06-03, review C13-V-f2). The model verity/SphincsMinusVerifiers/Model.lean uses revert0, revert(0, 0), at both tests (L121, L184), and the specification it is proved to refine (c13_refines_byte_spec, Proofs.lean L12143, with three residual axioms upstream lists as proof debt) returns none, 'the contract reverts', for both (Spec.lean L321-323, L290-291, L329). Drift.main is a kernel-checked statement about our own transcriptions of the two sides: sol, the contract's control flow over 256-bit words (length and key guards, digest, both gates, root comparison); spc, the control flow of verifyParsed and foldHypertreeAux at the C13 primitives of C13Concrete.lean. Keccak-256 on memory words (K), the FORS stage (F) and the per-layer WOTS/Merkle stage (W) are arbitrary functions. It proves: (W) The forced-zero field of 0xfa9e9703...065780ef, keccak256 of four zero words and 0xFF..FF (the digest preimage for pkSeed = pkRoot = message = 0 and 3,688 zero signature bytes; hashed outside Lean), is 0x47ec6. (A) For all K, F, W and inputs, sol reverts exactly on a bad length or a non-canonical key. (D) For every input of length 3,688 with canonical keys: if the forced-zero gate fails, sol = some false and spc = none; in every case sol = spc or (sol, spc) = (some false, none); hence sol = some true iff spc = some true. (B) verifyParsed as transcribed is none whenever the forced-zero test or the layer-0 target-sum test fails (where sol returns false, L214), for all its other arguments. (C) On that input, for every K that maps the preimage to 0xfa9e9703...065780ef, as keccak256 does, and all F and W: sol = some false and spc = none. (E) The field is 0 exactly when digest mod 2^133 < 2^114, so a digest that is not ground fails the gate with probability 1 - 2^-19: in particular, a signature presented for a message other than the one signed is rejected on the diverging path with that probability. Consequence: no security impact (the accept sets agree), but the upstream refinement theorem is about a model whose observable behaviour differs from the contract's. A caller that distinguishes a revert from false sees the difference: src/SphincsFrameAccount.sol L162-171 relies on false here ('invalid SPHINCS+ signature' rather than 'verify call failed'). README L71 and docs/variants.md L62 give 'pinned by the Lean model' as the reason C13 lacks the loop optimisations that took the other variants down about 22-24%.",
+  "novelty": "Not new to the model's author: PR #4 on nconsigny/SPHINCS- (2026-06-04, 'Sync C13 Verity model with hardened Solidity') lists 'forced-zero and WOTS checksum failures return false' among its changes and was closed unmerged on 2026-06-09. What this record adds: b6028c7f (2026-06-11) then wired the key guard from the same hardening commit into the model 'so the model matches src/SPHINCs-C13Asm.sol', but kept revert0 at both gates; that model was merged with #5 (2026-06-12) and is unchanged at both sites on main (61b63f1a, 2026-11-19), while the README and docs/variants.md describe C13 as pinned by it. verity/README.md says model-to-code correspondence 'rests on the transcription itself being reviewed against the assembly'; neither it, #5's description nor any issue or PR title on the repository (read 2026-12-07) mentions the difference. The divergence is stated as a theorem with a concrete input (its Keccak digest computed outside Lean and assumed in (C)), together with the matching accept sets and the rate at which unground digests hit the diverging gate. On this track, searched 2026-12-07 (190 records and the contributor's own PRs): no record concerns the Verity model. #299 (wots-reuse-gate, same contributor) models the C13 verifier's accept condition with abstract hashes to study WOTS+C reuse; it says nothing about the Lean model, and this bundle reuses none of it. The track README notes that single-signature Yul equivalence of SPHINCs-C13Asm.sol is covered upstream by Verity Labs; this record does not re-prove it but reports where that model and the current contract differ. A separate finding about the SLH-DSA-SHA2-128-24 model in the same verity/ workbench (a different contract and a different kind of divergence) is being prepared as a separate record; the two share no theorem. The proofs here are short; the contribution is the line-referenced comparison and the witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/pull/4",
+      "relationship": "By the Verity model's author, 2026-06-04: proposed updating the C13 model and spec for the hardened contract, including false returns at both gates and the key guard; closed unmerged 2026-06-09. This record shows the change never landed."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/pull/5",
+      "relationship": "Merged 2026-06-12: brought in the verity/ workbench with c13_refines_byte_spec, whose model keeps revert0 at both gates. Its description notes the key guard but not the gate behaviour."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/commit/16732a73874bc541a2980a6fcce7fe2a5663915e",
+      "relationship": "2026-06-03, 'C13 verifier + accounts: hardening (review C13-V-f1/f2, ...)': changed both gates of the contract from revert(0, 0) to return false, the behaviour this record compares against the model."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/SECURITY-REVIEW-C13-SLHDSA.md",
+      "relationship": "Review item C13-V-f2 (L303-312) rated the old revert-at-gate behaviour Info, diagnosability only, and proposed returning false; C13-evm-f2 (L279) is the frame-account view. The same assessment of impact applies to this divergence."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/verity/SphincsMinusVerifiers/SegmentRejectSpec.lean",
+      "relationship": "L436-444, c13_revert_on_forced_zero_false_of_parse: upstream proves that its model reverts and its byte spec returns none when the forced-zero test fails, i.e. the model side of conjunct (C) on every parsed input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/299",
+      "relationship": "wots-reuse-gate (same contributor): abstract-hash model of the C13 verifier's accept path for WOTS+C reuse. Different question; no definitions or proofs are shared."
+    }
+  ],
+  "research_direction": "Faithfulness of the Lean models that SPHINCS- verifier code and gas decisions rely on, checked against the deployed contracts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/SPHINCS-/tree/61b63f1aa07c630747db080f65fc5f9e23141d2d",
+        "title": "SPHINCS- (src/keccak/SPHINCs-C13Asm.sol; verity/SphincsMinusVerifiers and verity/SphincsMinusVerifierSpec)",
+        "authors": [
+          "Nicolas Consigny",
+          "Th0rgal (lfglabs-dev)"
+        ],
+        "relationship": "The contract and the Verity model and specification compared. Contract: L47-68 (guards), L70-85 (digest, htIdx), L107, L185-214, L264-269. Spec.lean L195-199, L238-332, L375-386; C13Concrete.lean L71-76, L375-385, L790-838; Model.lean L49-56, L121, L184. Transcribed into Lean with these citations.",
+        "priority_evidence": "Commit 61b63f1aa07c630747db080f65fc5f9e23141d2d (2026-11-19). The gates return false since 16732a73 (2026-06-03); Model.lean's last content change before a path-comment edit is b6028c7f (2026-06-11), with revert0 at both gates."
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCS-/pull/4",
+        "title": "Sync C13 Verity model with hardened Solidity",
+        "authors": [
+          "Th0rgal"
+        ],
+        "relationship": "Prior recognition of the divergence by the model's author; closed unmerged.",
+        "priority_evidence": "Opened 2026-06-04, closed 2026-06-09, merged_at null."
+      }
+    ],
+    "discovery_basis": "A session reading verity/ against the contract at 61b63f1a saw revert0 at Model.lean L121 and L184 where the contract, whose comments cite C13-V-f2, returns false (L107, L214). The commit history (16732a73, b6028c7f) and PR #4 confirmed the timeline; #5, verity/README.md, the README and the repository's issue and PR titles were read for any acknowledgement. A Python script found the all-zero witness; its Keccak agrees with an independent lane-array implementation on 12 lengths and with keccak256('') and keccak256('abc'), and a second implementation, whose permutation matches hashlib's SHA3-256 on the same 160-byte preimage, gives the same digest."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/c13-lean-model-revert-drift.json",
+    "reproduce": "pnp check research/submissions/c13-lean-model-revert-drift.json --lean (or the hosted six-checker preflight) for Drift.main. Locally, Lean 4.36.0 compiles the bundle assembled as lean/full_lean/bundle.py does (import Init only, no Mathlib imports, namespace B_58cc1c7573213e6ea59928f0d34b72628de16f171e197dad1bd378176eb794f2) in about 5 s wall time, with no warnings, and #print axioms reports [propext, Classical.choice, Quot.sound]. No decide, native_decide or large kernel evaluation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agent sessions run by the contributor). One session found the divergence while reading the verity/ workbench against the contract and wrote the witness script; a prover session wrote the transcriptions and the proofs; a finishing session re-checked every cited line against 61b63f1a, compiled the bundle and wrote this record. The contributor (GitHub akrusz) chose the direction and approves submission. The contract, model and specification are their authors' work."
+  },
+  "limitations": "A local model theorem, not a checked refinement of the implementation and not a check of the upstream Lean text: sol and spc are our transcriptions, and their fidelity to the sources is by reading, with file and line citations in the docstrings. The upstream development (Lean v4.22.0) was not built. sol abstracts the FORS stage and the per-layer WOTS and Merkle stage as arbitrary functions (they contain no exit) and does not model gas, the ABI decoder or calldata beyond sig. spc takes the spec's shape test as true and both reconstructions as some, as the C13 primitives give on a parsed 3,688-byte signature, and is run only on canonical keys (the byte spec has no key test for C13); it uses the contract's digest and W in place of the primitives' byte-level computation, which is what C13Concrete.lean computes, read but not proved here. The witness was not executed on an EVM. Its digest is a hypothesis of (C), not computed in Lean: two Python implementations agree on it (see discovery_basis), and anyone can re-hash the 160 bytes. In (E) the count 2^237 of 2^256 is a direct consequence of the stated characterisation, not formalised separately. (D) states the forced-zero case explicitly; for the target-sum gates it gives only that any difference is (false, none), with (B) for the spec side. No forgery and no accept-invalid: the two sides accept the same inputs. The observable effect is the revert-versus-false distinction (rated Info in C13-V-f2) and the accuracy of the 'pinned by the Lean model' statement; whether the C13 optimisations are safe to apply is not addressed."
+}

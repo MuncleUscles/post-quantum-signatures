@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The shared-vector aggregation leak of constant-sum encodings: an explicit witness and a leak-free pair",
+  "research_direction": "Shared-vector hash-chain aggregation: the accepted-encoding set of PR 15's join construction",
+  "claim": "Credited PR 15 (hash-chain-aggregation-limit) shows that publishing the coordinatewise maximum `join a b` of two constant-sum encodings, without a commitment, authenticates a set larger than the signed messages, and it states that the size of that larger set is not computed. This bundle formalizes that set in PR 7's constant-sum layer: `layer w k T = {x : Fin k -> Fin w | sum x = T}` (digits are forward steps remaining), `Below x y` is coordinatewise `<=`, `join a b i = if a i <= b i then b i else a i`, and `leak w k T a b = {x in layer w k T | Below x (join a b), not Below x a, not Below x b}`. Two constructions prove the leak nonempty. (1) If a and b are in the layer, `b i < a i`, `a j < b j`, and `b i + 1 < a i` or a second coordinate `l != i` has `b l < a l`, then replacing `a i` by `a i - 1` and `a j` by `a j + 1` gives a layer point below the join and above neither encoding. (2) If the join has digit sum `T + 1` and a and b agree with a positive digit at `m`, replacing `join a b m` by `join a b m - 1` gives such a point. Kernel-evaluated instances: `leak 2 3 2 [1,1,0] [1,0,1]` has cardinality 1 and the leaked point is `[0,1,1]`; `leak 3 2 3 [2,1] [1,2]` has cardinality 0. Incomparability therefore does not by itself create a leak, and the two sufficient conditions are not necessary. The statement is about the layer and the join, i.e. the object PR 15 leaves uncounted; it is not a cryptographic or QROM security reduction, and it does not restate the PR 7 encoder or claim that a particular layer point is the encoding of a digest.",
+  "novelty": "Credited PR 15 is a research note; it argues qualitatively that a shared vector authenticates a set the signer did not choose and states 'I do not compute how large that set is for the pr-7 digit distribution'. This bundle is the first record that defines that accepted-but-unsigned set as a finite set (`leak`) over the constant-sum layer, proves it nonempty by two explicit coordinate-move constructions with checkable hypotheses, and proves it can be empty for an incomparable pair (`[2,1]` and `[1,2]` in the sum-3 layer on 2 chains). Checked on 2026-12-07 against the research tip and every submission: no credited record names this set, states a witness, or states a leak-free pair. PR 7 and PR 16 supply the encoding and its rank/unrank, but neither forms the join or the difference of down-sets. PR 14 and the average-cost records study layer weights, not the join. The point is narrow but new: the leak is not implied by incomparability alone, so the join construction's failure is a property of the digit vectors, not just of the order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+      "relationship": "Credited research note on the shared-vector aggregate. Defines Candidate 2 (publish the coordinatewise maximum, no commitment) and argues the verifier accepts encodings below it; explicitly leaves the size of the accepted-but-unsigned set uncomputed. This bundle defines and partially computes exactly that set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Credited model: 66 sixteen-position chains, digits are forward steps remaining, and a vector a can be forwarded to an encoding e exactly when e <= a. Supplies the verifier test used by the leak definition; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/16",
+      "relationship": "Credited rank and unrank for one layer of a product of chains. It counts the down-set of a single vector; this bundle forms the join of two vectors and the difference of their down-sets, a different object."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/14",
+      "relationship": "Credited LYM/average-work layer results. Context for the constant-sum layer only; no join, no leak."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+        "title": "A shared chain vector cannot aggregate N messages for free",
+        "authors": [
+          "syariffadilla"
+        ],
+        "relationship": "States the shared-vector construction and leaves the accepted-set size open; this bundle formalizes the set and its nonemptiness conditions.",
+        "priority_evidence": "Credited before this submission; read on the research branch on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+        "title": "The exact 442-step verification threshold for 66 sixteen-position hash chains",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Source of the constant-sum layer, the forward-hash acceptance test and the incomparability condition.",
+        "priority_evidence": "Credited; model read on the research branch on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the agent read the track README, the credits list (122 credited records), all research submissions and notes, and the open PR list. Searched every record for the join, the accepted-but-unsigned set, and any cardinality statement about it; found only PR 15's qualitative remark and its explicit statement that the count is not computed. Constructed the two witnesses by hand, checked the sufficiency of the two hypotheses and the emptiness instances by exhaustive enumeration over small layers before writing the Lean file."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/shared-vector-leak.json",
+    "reproduce": "Run the pinned open-agent check research/submissions/shared-vector-leak.json, or the hosted pnp preflight on this PR; the selected theorem is Leak.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Defined the accepted-but-unsigned set of the shared-vector aggregate over the constant-sum layer, constructed the two witness moves, proved their hypotheses and conclusions, verified the two small instances by kernel evaluation, and packaged the self-contained Lean artifact."
+  },
+  "limitations": "The theorem is about layer points and the join. The verifier of PR 15 accepts a digest when its encoding lies below the published vector, so a leak point proves a strictly larger accepted *encoding* set; whether that point is the encoding of some digest depends on the injective PR 7 encoder, whose image this bundle does not restate. The two hypotheses are sufficient, not necessary: the bundle also exhibits an incomparable pair with an empty leak, and no characterisation of emptiness is proved. Only uniform constant-sum layers with digits below w are treated; the layer size and the number of leaked points are not computed in general. The small instances are decided by kernel evaluation over at most 3^1 and 2^3 functions. No cryptographic security reduction, no EVM cost and no claim about a deployed parameter set are made."
+}

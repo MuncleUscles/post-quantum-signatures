@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C leaf reuse in the QROM: after r random signatures a q-query forger wins with probability at most (2q+1)^2 x grinding density x #220's exact exposure law",
+  "claim": "What neither dependency states: a QROM bound for forging after one WOTS+C leaf signs r times. #460 (QromSearch.result, using-system) bounds a q-query quantum search for a FIXED target. #220 (Contribution.result, another account) gives the exact classical probability that a uniform word of the constant-sum layer is exposed by r uniform signed words, with no quantum adversary. #475 (ours) composed #460 with a FORS occupancy law; its targets are products of revealed-leaf sets and do not cover this one. Both dependencies are declared and the proof applies their selected theorems.\n\nQromWotsReuse.result. For every radix b, chain count v, target sum T and r >= 1, every finite digest group D with a partial decoder dec : D -> Option (Fin v -> Fin b) that sends exactly m digests to each word of the layer L = {z : Sum z_i = T} (any encoding; other digests are rejected and the signer grinds), r distinct signing inputs, and every family of q-query adversaries (U s, a s) that may depend on the whole transcript s: avgForge <= (2q+1)^2 * (m N / |D|) * p_r, N = |L|. avgForge averages #460's avgSuccess over s, uniform on the valid digests (those decoding into L) independently per signature: H is s on the signing inputs and uniform elsewhere, and the adversary wins when its measured query input is not a signing input and its digest decodes to a layer word z exposed by s: on every chain i, z_i is at or above the position some signature revealed (the forger hashes forward). p_r is #220's closed form at Q = 1 and D = L, Sum_a M(a) C(a) / N^(r+1). m N / |D| = 1/G, G the signer's expected grinding work.\n\nNumbers at r = 2, identity encoding (m = 1, |D| = b^v), p_2 evaluated off-kernel from #220's law (qrom-wotsc-reuse-exponents.py): leanXMSS (4,58,106) p_2 = 2^-35.24, bound (2q+1)^2 * 2^-43.25; leanSPHINCS (4,64,128) 2^-40.52, (2q+1)^2 * 2^-54.36; C13 (8,43,151) 2^-31.43, (2q+1)^2 * 2^-36.67. The bound reaches 1 near q = 2^20.6, 2^26.2 and 2^17.3: one reuse leaves that much quantum security.\n\nProof. (a) #460 clause 1 for each transcript s at density |target(s)| / |D|. (b) (Transcript, target digest) pairs are counted through the decoder, m^(r+1) per (signed tuple, exposed word) pair, and identified with #220's wins(L, L, r, 1). (c) #220's result at Q = 1 turns wins / N^(r+1) into its closed form. No new quantum argument and no new reuse law.",
+  "novelty": "No record on post-quantum-signatures or pq-evm-blueprints gives a quantum bound for WOTS+C leaf reuse (merged and open PRs searched 2026-12-09 for QROM, quantum, reuse, WOTS+C QROM, exposure, forgery). #220 and the #123 note are classical; open #296 is classical. #460 bounds a search for a target fixed before H is drawn. #475 (ours, credited) averages #460 over a FORS signing transcript; its theorem cannot be instantiated to give this one: its target is a product of per-field revealed-leaf sets read through a total parser, while a WOTS+C reuse target is a dominance cone, the layer words at or above the signed words' coordinatewise minimum, which no product of revealed sets describes and #419's count does not reach. New here beyond #460, #220 and #475: the reuse target in the QROM, counted through #220's law; a partial decoder balanced only on the layer, so the honest transcript is the grinding output and the bound carries the grinding density m N / |D| as a factor; and the first QROM reuse numbers for leanXMSS, leanSPHINCS and C13 (off-kernel). On pq-evm-blueprints, #284 (this account, rejected) was a chain-inversion extractor, not a reuse-target bound; #160/#112/#223 bound database masses for fixed FORS targets. Same-author prior work is declared: this record adds no classical count and no quantum argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Dependency (using-system, credited): QromSearch.result, clause 1, the search bound (2q+1)^2 p for a fixed target; its query model (Amp, nsq, Adversary, avgSuccess, qBound) is the statement's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+      "relationship": "Dependency (another account, credited): Contribution.result, the exact finite-query WOTS+C reuse law; at Q = 1 and D = L it gives p_r. Its definitions layer, wins, mass, box and score are used as stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+      "relationship": "Ours, credited: the same averaging of #460 over a signing transcript, for FORS/FORS+C through #419. Different target (revealed-leaf products), different classical law, total parser. Not a dependency; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/123",
+      "relationship": "Credited note: classical numerical reuse probabilities. Read only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/296",
+      "relationship": "Open: a classical unseen-message reuse variant. No QROM. Read only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/284",
+      "relationship": "This account's, rejected: a WOTS+C chain-inversion extractor ('direct specialization of credited bounds'). Not a reuse-target bound; nothing of it is used."
+    }
+  ],
+  "research_direction": "Signature QROM: WOTS+C few-time reuse degradation as a quantum forgery-target bound over the random signing transcript.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+        "title": "Machine-checked QROM search bound (2q+1)^2 p with FORS/FORS+C forgery-target and tweak-separated multi-target second-preimage bounds",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The imported dependency whose selected theorem gives the quantum step.",
+        "priority_evidence": "Credited on the ledger as pr-460-0afac5ac887d-4d5b8fdfbf39 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+        "title": "Exact finite-query WOTS+C forgery probability after random leaf reuse, with three verified layer sizes",
+        "authors": [
+          "0x887b86B6B6957F7bbeA88B8CEfD392f39236A88C"
+        ],
+        "relationship": "The imported dependency whose selected theorem gives the classical reuse law.",
+        "priority_evidence": "Credited on the ledger as pr-220-24187100e7f2-424cc19f0d55 before this submission."
+      },
+      {
+        "reference": "https://doi.org/10.1137/S0097539796300933",
+        "title": "Strengths and weaknesses of quantum computing",
+        "authors": [
+          "C. H. Bennett",
+          "E. Bernstein",
+          "G. Brassard",
+          "U. Vazirani"
+        ],
+        "relationship": "The hybrid argument behind #460's search bound; not re-proved here.",
+        "priority_evidence": "SIAM J. Comput. 26(5):1510-1523, 1997."
+      }
+    ],
+    "discovery_basis": "#460 bounds a quantum search for a fixed target and #220 is the exact classical law of the set r signatures of one WOTS+C leaf expose. Averaging #460's bound over the transcript leaves Sum_s |target(s)|, which a fibre count through the decoder turns into #220's wins(L, L, r, 1). Merged and open PRs of post-quantum-signatures and pq-evm-blueprints were searched on 2026-12-09: none gives a QROM reuse bound; #475 (ours, FORS) is the nearest and is cited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-wotsc-reuse-forgery.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/qrom-wotsc-reuse-forgery.json --lean (Policy v7 image; dependencies pr-460-0afac5ac887d-4d5b8fdfbf39 (#460) and pr-220-24187100e7f2-424cc19f0d55 (#220); six-kernel check of QromWotsReuse.result). Imports Mathlib.Analysis.InnerProductSpace.PiL2 and QuantumFoundations.Oracle.Unitary."
+  },
+  "dependencies": [
+    {
+      "id": "pr-220-24187100e7f2-424cc19f0d55",
+      "use": "Contribution.result is a hypothesis of main and is passed to it in result. Its first clause at Q = 1, D = layer turns the pair count wins(L, L, r, 1) / N^(r+1) into the closed form Sum_a mass * score; the definitions layer, wins, mass, box and score are used as stated.",
+      "importance": "The classical reuse law the bound is stated against."
+    },
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "QromSearch.result is a hypothesis of main and is passed to it in result. Its clause 1 is applied once per signing transcript s, with programmed inputs the signing inputs, target the transcript's exposed digests and p = |target(s)| / |D|.",
+      "importance": "The whole quantum step: this record adds no quantum argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. The QROM search bound and its query model are using-system's (#460); the exact WOTS+C reuse law is #220's (0x887b86); QuantumFoundations supplies the oracle unitary behind #460."
+  },
+  "limitations": "(1) A bound on hitting the exposed codewords with the message hash, not a QROM SUF-CMA reduction of leanXMSS or SPHINCS-: chain-value second preimages and inversion, the Merkle path and the signature values themselves are not modelled. (2) Exposure patterns covered: r honest signatures of one leaf on fixed distinct signing inputs whose digests are uniform on the valid set and independent (random-message, non-adaptive signing). The adversary's algorithm may depend on the whole transcript; it may not choose the signed messages. (3) Grinding is modelled by its output distribution; the rejected grinding attempts are also oracle points and are left uniform. (4) Adversary class: #460's, pure states, steps that increase neither norms nor distances, one final measurement of the query register. (5) A composition of credited results: the quantum step is #460's and the reuse law #220's; the composition pattern is #475's. (6) Upper bound only. A hit on an already signed codeword counts (as in #220). (7) The r = 2 numbers are off-kernel floating-point evaluations of #220's law for the identity encoding; a deployed encoding enters only through m and |D|. (8) The random-oracle heuristic for the message hash is an assumption."
+}

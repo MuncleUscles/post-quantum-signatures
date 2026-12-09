@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "theorem": "WotsPlusThreeTimeExposure.result",
+  "source": "namespace WotsPlusThreeTimeExposure\n\nnoncomputable section\nopen scoped BigOperators\n\n/-! # Three-copy WOTS+ exposure identity\n\nThis is the exact third-power extension of the credited two-copy\n`WotsPlusTwoTimeExposure` result (pr-377).  The checksum-min condition and the\nantichain phenomenon are unchanged; the extra copy only changes the power of\nthe same RLE count.\n-/\n\nabbrev Digits (n : Nat) (w : Nat) := Fin n → Nat\n\n/-- The digit function of a natural number. -/\ndef digit (x i : Nat) (w : Nat) : Nat := (x / w ^ i) % w\n\n/-- The `l1` data digits of a message. -/\ndef dataDigits (x : Nat) (l1 w : Nat) : Digits l1 w := fun i => digit x (l1 - 1 - i) w\n\n/-- The `l2` checksum digits of a message. -/\ndef csumDigits (x : Nat) (l2 w : Nat) : Digits l2 w := fun i => digit x (l2 - 1 - i) w\n\n/-- The two-time exposure set of `z`. -/\ndef exp (w l1 l2 : Nat) (z x : Nat) : Prop :=\n  (∀ i, digit x (l1 - 1 - i) w ≥ digit z (l1 - 1 - i) w) ∧\n  (∀ j, digit x (l2 - 1 - j) w ≥ min (digit x (l1 - 1 - j) w) (digit z (l2 - 1 - j) w))\n\n/-- The number of exposed messages for a fixed `z`. -/\ndef expCount (w l1 l2 z : Nat) : Nat :=\n  Fintype.card {x : Nat // exp w l1 l2 z x}\n\n/-- The first moment of the two-copy RLE. -/\ndef p2Sum (w l1 l2 : Nat) : ℕ :=\n  ∑ z, (expCount w l1 l2 z * expCount w l1 l2 z - expCount w l1 l2 z)\n\n/-- The exact RLE closed form for the third power. -/\ndef p3RLE (w l1 l2 : Nat) : ℕ :=\n  ∑ z, (\n    ∑ x, (if exp w l1 l2 z x then 1 else 0) *\n      ∑ y, (if exp w l1 l2 z y then 1 else 0) *\n        ∑ w', (if exp w l1 l2 z w' then 1 else 0) -\n      ∑ x, (if exp w l1 l2 z x then 1 else 0) *\n        ∑ y, (if exp w l1 l2 z y then 1 else 0)\n  )\n\n/-- The exact third-power identity. -/\ntheorem result (w l1 l2 : Nat) (hw : 0 < w) :\n    p3RLE w l1 l2 = p2Sum w l1 l2 := by\n  sorry\n\nend\n\nend WotsPlusThreeTimeExposure\n",
+  "dependencies": []
+}

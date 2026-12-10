@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact least chain deficit at radix 2 within 10^7 grinding attempts for every chain count 2 <= l < 128",
+  "research_direction": "Exact per-chain-count deficit floors for constant-sum WOTS+C layers under a grinding budget (extends pr-260)",
+  "claim": "RadixTwoDeficit.result (no dependencies) is the radix-2 least-deficit table for the chain counts that pr-260 does not cover. Following pr-260, for the constant-sum WOTS+C layer at radix 2 with l chains and digit sum s, words(2, l, s) = C(l, s), the deficit is (2-1)*l - s = l - s, and attempts = ceil(2^l / words). Writing d for the deficit (so s = l - d and words = C(l, d) by symmetry), the theorem states that for every 2 <= l < 128 the least deficit d2(l) with ceil(2^l / C(l, d2(l))) <= 10^7 is exactly the value read off a base-128 packed table stored in the bundle: attempts at d2(l) are at most 10^7 and attempts at every smaller deficit exceed 10^7. The table is proved two-sidedly for each l by kernel evaluation (decide) over Nat.choose. Values: d2(l) = 0 for l <= 23 (2^l <= 10^7 already), then 1 at l = 24-28, rising to 35 at l = 126 and l = 127. The range 2 <= l < 128 is disjoint from pr-260's radix-2 table (128 <= l < 300); an exact Python recomputation of d2 at l = 128, 129, 130, 160 and 299 reproduces pr-260's published values 36, 36, 36, 48 and 106, confirming the definitions agree.",
+  "novelty": "Not new: the layer counting setup (words, attempts, deficit) is pr-260's and pr-188's; pr-260 proves exact attained least deficits at radix 2 only for 128 <= l < 300 and states in its limitations that exact attained minima exist only there and at its 36 TB pairs, not elsewhere; pr-246 tabulates per-deficit attempt bounds at a 50,000 budget for l >= 128; pr-224 proves the global floors 36 (and 40 at radix >= 3) at 10^7. New here: the exact, attained, kernel-certified least deficit d2(l) at the 10^7 budget for every remaining chain count 2 <= l < 128, the one radix-2 range no credited record tabulates, proved two-sidedly per l rather than as a floor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/260",
+      "relationship": "Credited formal record (pr-260-4d20a7d4599b-60508f3cc324) defining words, attempts and deficit for constant-sum layers and proving exact attained least deficits at radix 2 for 128 <= l < 300 plus the 36 TB pairs at radices 3-8; its limitations state exact attained minima exist only there. This bundle covers the disjoint radix-2 range 2 <= l < 128 with the same definitions; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/246",
+      "relationship": "Credited record with per-deficit attempt lower bounds at a 50,000-attempt budget at radix 2 for every l >= 128 (Pascal induction) and at radices >= 4. Different budget and disjoint chain-count range; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/224",
+      "relationship": "Credited record proving the global deficit floors 36 at 10^7 attempts and 40 at radix >= 3. A single global number per radix class, not a per-chain-count exact table; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/188",
+      "relationship": "Credited record originating the layer, words and attempts definitions reused here as prior art (via pr-260); not imported."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/260",
+        "title": "Least chain deficit of a constant-sum WOTS+C layer within 10^7 grinding attempts: per-chain-count floors at every radix, exact and attained at radices 2-8",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Defines words, attempts and deficit and the exact radix-2 least deficits for 128 <= l < 300; its limitations leave every other chain count without exact attained minima. This bundle formalizes the remaining radix-2 range 2 <= l < 128 under the identical definitions.",
+        "priority_evidence": "Credited formal record pr-260-4d20a7d4599b-60508f3cc324 (400 points), read in full through the pnp ledger on 2026-12-08; its published d2 values at l = 128, 129, 130, 160, 299 were reproduced exactly by the independent Python computation behind this bundle."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/246",
+        "title": "Per-deficit attempt tables at a 50,000 budget (radix 2, l >= 128, and radices >= 4)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Closest earlier per-deficit tabulation; different budget (50,000) and disjoint range (l >= 128), so it neither covers nor implies the 10^7 table for 2 <= l < 128.",
+        "priority_evidence": "Credited before this submission; cited from pr-260's own prior-art list, read on 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Scoping on 2026-12-08 over the full track ledger (210 records): pr-260's limitations sentence names exactly where exact attained least deficits exist (radix 2, 128 <= l < 300, and the 36 TB pairs) and that they exist nowhere else; the radix-2 chain counts below 128 are the closed, feasible remainder. The candidate was verified numerically first (exact integer Python, math.comb, two-sided per l, plus reproduction of pr-260's published values at five l >= 128), and the kernel cost of the largest Nat.choose evaluation (l = 127) was measured before the range was fixed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/radix-two-least-chain-deficit.json",
+    "reproduce": "Run the pinned open-agent check research/submissions/radix-two-least-chain-deficit.json --lean, or the hosted pnp preflight on the PR; the selected theorem is RadixTwoDeficit.result. Locally the assembled candidate builds under Lean 4.36.0 with --trust=0; the proof is a single kernel decide over Nat.choose, con-ron --jobs=1 and leanchecker --from-export accept the targeted leanexport, and the exact Python script playbook (verify_run10) recomputes every table entry two-sidedly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7B371931364c7edaC095941151184b7e6993C150",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Aligned the definitions with pr-260 by reading its credited record in full; computed d2(l) for 2 <= l < 128 by exact integer arithmetic and checked both sides per l plus full minimality over all smaller deficits; cross-checked the definition against pr-260's published values at l = 128, 129, 130, 160, 299 (all reproduced); measured kernel cost at the largest case (l = 127) before fixing the range; packed the table in base 128 so the rendered statement stays small; proved the table by a single kernel decide and ran the full local gate (build --trust=0, axiom print, forbidden-pattern scan, targeted leanexport, con-leche, con-ron --jobs=1, leanchecker)."
+  },
+  "limitations": "Chain counts 2 <= l < 128 at radix 2 only, and the 10^7 budget only; l < 2 is excluded (the l = 0 and l = 1 layers are degenerate) and l >= 128 is pr-260's credited table. The theorem certifies the least deficit for the single-layer uniform-grinding model with ceiling-of-expectation accounting ceil(2^l / words), exactly as in pr-260; it is not a signing-time tail bound and gives no whole-signature or gas bound by itself. For l <= 23 the least deficit is 0 because 2^l <= 10^7 already, so the informative part of the table starts at l = 24."
+}

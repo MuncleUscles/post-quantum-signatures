@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS opening in 165 Keccak permutations and a sharper one-time signing bound",
+  "claim": "On the pinned LeanVM XMSS one-time signer, a successfully decoded opening uses exactly 165 Keccak permutations on every path. The instrumented OracleComp preserves the output and pairs it with this count. The canonical one-time signer uses at most randomizerAttemptLimit + 166 permutations, or 4,294,967,462 at the configured cap.",
+  "novelty": "The implemented one-time signer has a deterministic per-path bound and an exact output-preserving opening count. The proof composes 32 pair-secret derivations and the 133 required signer-side chain steps through actual OracleComp sequencing. It rechecks for the signer the block-length and digit-sum facts shared with the verification-side analysis and the documented one-permutation trial charge.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/XmssCost.lean",
+      "relationship": "Uses the pinned upstream query-cost algebra and adapts the signer case split. Upstream charges eight permutations per tweakable hash and up to three steps per digit of the opening."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/QueryCost.lean",
+      "relationship": "Uses the upstream counted, counted_bind and counted_map APIs to expose exact cost while preserving the original output."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines the signer, byte layout, and constant-sum decoder being analyzed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Credited #514 accounts for at most 100 verifier permutations and exactly 100 on acceptance. It already establishes the hash-prefix length, one padded block for chain and digest inputs, generic sequencing and walking costs, and the constant digit sum giving 59 verifier-side chain steps. The present theorem extends this cost accounting to the actual one-time signing interface and its decoded opening."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "The pinned leanXMSS design note already states that each signing trial uses one Keccak permutation. The present Lean theorem checks that charge on the actual one-time signing interface and establishes its cumulative per-path bound."
+    }
+  ],
+  "research_direction": "Deterministic Keccak permutation accounting for the pinned LeanVM leanXMSS signer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/XmssCost.lean",
+        "title": "LeanVM XMSS permutation bounds",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Uses the pinned upstream query-cost algebra and adapts the signer case split. Upstream charges eight permutations per tweakable hash and up to three steps per digit of the opening.",
+        "priority_evidence": "Pinned LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48, Common.XmssCost."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/QueryCost.lean",
+        "title": "LeanVM OracleComp query instrumentation",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Uses the upstream counted, counted_bind and counted_map APIs to expose exact cost while preserving the original output.",
+        "priority_evidence": "Pinned LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48, Common.QueryCost."
+      }
+    ],
+    "discovery_basis": "Show each actual signer hash fits one padded rate block, add exact costs through sequencing, and use decoded digit validity to sum the chain lengths."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-exact-opening-permutation-cost.json",
+    "reproduce": "Run the pinned Policy v7 verifier on research/submissions/leanxmss-exact-opening-permutation-cost.json. The selected theorem is XmssOpeningCost.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex proved the per-path exact opening and the sharper one-time signing bound on the pinned OracleComp implementation.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "codex",
+      "effort": "high"
+    }
+  },
+  "limitations": "Counts calls of the Keccak permutation in the pinned one-time signing oracle program. It covers the randomizer base, attempted digests and decoded opening. It does not cover Merkle authentication-path construction, wall-clock time, randomness assumptions, acceptance probability, or end-to-end cryptographic security."
+}

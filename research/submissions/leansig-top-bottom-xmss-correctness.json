@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig top-bottom generalized XMSS is correct across advance_preparation, and its window covers every requested epoch (formal)",
+  "claim": "Proves leanSigTopBottomCorrect (Lean 4.36 core, no imports; axioms propext, Classical.choice, Quot.sound; 6 kernels) for leanEthereum/leanSig@c08a3ba, the Devnet-4 signature scheme. The model transcribes GeneralizedXMSS with the top-bottom tree: key_gen, expand_activation_time, bottom_tree_from_prf_key, new_subtree with HashTreeLayer::padded, new_top_tree, new_bottom_tree (truncation to the bottom root), path, combined_path, advance_preparation, sign (activation and prepared asserts, left/right bottom choice, MAX_TRIES encoding loop, chain walks) and verify (epoch and length checks, encode, chain completion, hash_tree_verify). The structure G bundles the types and primitives. treeHash p l pos xs is apply(p, tree_tweak(l, pos), xs) and chainHash p e i pos x is apply(p, chain_tweak(e, i, pos), [x]); both, the PRF and the encoding are arbitrary functions. The top tree's random padding and the bottom trees' dummy RNG are arbitrary functions of the level. Hypotheses: LOG_LIFETIME is even and 4 <= L <= 32 (the key_gen and new_bottom_tree asserts). encode meets the IncomparableEncoding contract: a returned codeword has DIMENSION chunks, each below BASE. For every such scheme and every requested activation [a, a+n) with n > 0 and a+n <= 2^L: (1) key_gen returns some (pk, sk); (2) for every i, the key after i calls of advance_preparation has public key pk; (3) for every i, epoch e, message m and signature s, if sign on that key returns s then verify(pk, e, m, s) = true; (4) for every requested epoch e there is an i such that, after i advances, sign at e returns none exactly when all MAX_TRIES encoding attempts fail. So the sliding two-bottom-tree window reaches every epoch, and no assert panics there. The proof bridges each loop (fold) to a recursive form. new_subtree keeps a layer invariant under any padding: each parent of an in-range pair is the tree hash of the two children at its global (level, position). hash_tree_verify rebuilds the stored nodes along the path, with pos^1 as the sibling. The truncated bottom path is the first L/2 steps, and its root sits at index (j % 2) of level L/2. The top path takes bottom index j to the root. chain(x, w-1-x) after chain(0, x) is chain(0, w-1). expand_activation_time is solved in units of C = 2^(L/2) and meets its five documented properties. The key invariant (top tree fixed, left = bottom(idx), right = bottom(idx+1), s <= idx <= t-2) survives advance_preparation, with idx = s + min(i, t-s-2). No 5-tuple applies: no signature profile is proposed.",
+  "novelty": "No credited record or open PR on any ETHPQ track proves leanSig's correctness. I searched all 515 post-quantum-signatures PR titles plus the verified-ethereum and pq-evm-blueprints titles. The track's leanSig records cover parameters (#282), retry caps (#373), decoder fibers (#372, open) and our hashing-layer records (#505 packing and domains, #509 sponge). None models the tree, the keys or sign/verify. leanSig itself checks this only with randomized tests (test_commit_open_verify_*_top_bottom, proptest_expand_activation_time_invariants, test_target_sum_poseidon). VCVio's HashSig covers SLH-DSA only. The leanVM analogue, correctness of the pinned leanXMSS (one full tree, no window), was the enrolled lv-xmss-correctness milestone (#433). New here: correctness of the deployed leanSig key lifecycle. That covers the sparse padded top tree, truncated bottom trees, combined paths and the sliding preparation window, for every primitive. It also proves that the window covers every requested epoch, with no assert panic on prepared epochs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs",
+      "relationship": "key_gen (L657), sign (L847), verify (L937), get_public_key (L1006), advance_preparation (L513), get_prepared_interval (L504), expand_activation_time (L551) and bottom_tree_from_prf_key (L599), transcribed as keyGen, sign, verify, getPublicKey, advancePreparation, expandActivationTime and bottomTree."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash_tree.rs",
+      "relationship": "HashTreeLayer::padded (L106), new_subtree (L352), new_top_tree (L414), new_bottom_tree (L443), root (L499), path (L512), combined_path (L552) and hash_tree_verify (L597), transcribed one-to-one."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash.rs",
+      "relationship": "compute_tree_layer (L71) and chain (L114), transcribed as computeTreeLayer and chain. compute_tree_leaves_naive (tweak_hash/poseidon.rs L1175) is the leaf spec."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake, Khovratovich, Kudinov, Wagner: generalized XMSS and its correctness lemma for one Merkle tree. This record proves correctness for leanSig's top-bottom implementation with sparse padding and key preparation, which the paper does not model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "acastellana's lv-xmss-correctness proof for leanVM's leanXMSS: one full 2^32 tree over Keccak, no top-bottom split, no window. A different scheme and codebase; nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/505",
+      "relationship": "Our leanSig packing and tweak-domain record (hashing layer). Disjoint: no tree, key or sign/verify statement."
+    }
+  ],
+  "research_direction": "Machine-checked correctness of deployed hash-based signature implementations: leanSig key lifecycle, trees and verification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs",
+        "title": "leanSig generalized XMSS with top-bottom tree (leanEthereum/leanSig c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The scheme transcribed as keyGen, advancePreparation, sign and verify. Its tests check correctness on random instances. This record proves it for every primitive.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (leanSig main, Devnet 4)."
+      }
+    ],
+    "discovery_basis": "Read key_gen's top-bottom comment and the window invariant it states, then traced combined_path through padded layers and the bottom-tree truncation. The proof relies on a parent/child layer invariant that tolerates padding, plus exact shapes of the aligned bottom layers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-top-bottom-xmss-correctness.json",
+    "reproduce": "pnp check research/submissions/leansig-top-bottom-xmss-correctness.json (format), then pnp check --lean or pnp preflight PR --wait (6 checkers). The bundle has no imports (Lean core only). The rendered formal_statement is 31,361 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed leanSig's generalized XMSS key lifecycle, sparse tree construction, paths and verification. Proved the padded layer invariant, the bottom/top path walks, chain completion, expand_activation_time's properties, the window invariant and end-to-end correctness in Lean.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "This is correctness, not security: nothing is assumed about Poseidon, SHAKE or the encoding beyond the codeword contract. Leaves follow compute_tree_leaves_naive. The SIMD compute_tree_leaves is equal to it only by leanSig's own test. Integers are Nat. leanSig's const asserts (BASE, DIMENSION <= 256, L <= 32) keep chain positions within u8 and epochs within u32, so for valid parameters the Nat model agrees with the Rust widths. x & c_mask is written as x / c * c, which is equal for c a power of two. The defs use Nat.add/Nat.blt and raw literals to keep the rendered statement under 32 KB. A Rust panic and an Err both become none. debug_assert is not modelled. Each layer draws at most one front and one back padding node, so every real RNG run is a padding function of the level. SSZ (de)serialization, PRF key generation and parameter sampling are outside the model. Keys deserialized from bytes are not covered. Statement (4) does not bound how often encoding fails; #498 and #373 study that."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig SIMD key generation: leaves equal the scalar spec iff NUM_CHUNKS >= 3, for every SIMD width (formal; divergence below 3; tree layers too)",
+  "claim": "Proves LS.result (Lean 4.36 core, no imports) for leanEthereum/leanSig@c08a3ba (Devnet 4). key_gen builds the bottom-tree leaves with the SIMD override PoseidonTweakHash::compute_tree_leaves (poseidon.rs L532), not with the scalar code verify uses. That override packs W epochs into lanes (pack_array). It walks the packed chains with packed chain tweaks (pack_fn_into) and hashes the chain ends with the packed replacement sponge. It then unpacks the lanes and finishes the remainder epochs with scalar code. Model: poseidon_compress, poseidon_replacement_sponge, apply and chain are transcribed generically over a type with zero/one/add. apply dispatches on the block count: 1 block uses width-16 compression, 2 blocks width-24 compression, more the sponge. A packed value is Fin W -> F with lane-wise operations, and a packed permutation applies the scalar one in each lane (Plonky3's Algebra<F>-generic code). The permutations (widths 16, 24), PRF, tweak encodings, parameter, capacity value and epochs are arbitrary; u8 casts are mod 256. Statement: (1) for every W (including W = 1, the non-SIMD build) and every NUM_CHUNKS >= 3, the SIMD leaves equal compute_tree_leaves_naive, the leaf spec. Production uses NUM_CHUNKS = 46. (2) for NUM_CHUNKS = 1 or 2 they differ. The scalar apply hashes one or two chain ends in compression mode, but the SIMD path always uses the sponge. Over KoalaBear with H = 8, T = 2, nine capacity cells and identity permutations, every W >= 1 gives a batch of W epochs whose SIMD leaves differ from the scalar leaves. The bundle also kernel-checks two lemmas that are not in the selected statement. simdLayer_eq: the SIMD compute_tree_layer (L456) equals the scalar compute_tree_layer for every W, including u32 position wrap. batched_eq: an exact formula giving sponge leaves on full batches and scalar leaves on the remainder, for every NUM_CHUNKS. Rust cross-check with real Poseidon1 (37 epochs): at W = 1, 8 (AVX2) and 16 (AVX-512) the leaves differ on every batched epoch and agree on every remainder epoch for NUM_CHUNKS = 1, 2. They agree on all epochs for NUM_CHUNKS = 3 and 46. Official scripts/verify_open.py (protocol 18e5ad97, Policy v7): pass, production_verified, all six kernels, axioms propext / Classical.choice / Quot.sound, dependencies [], formal_statement 27,421 B, statement_hash bf286242dedd479308652b103e851800190501f2bb06518679b1fd321c808929. No new parameter tuple is claimed.",
+  "novelty": "No PR on any ETHPQ track covers leanSig's SIMD kernels. Searched all 519 post-quantum-signatures PR titles for SIMD / packed / batched / vectorized / compute_tree on 2026-12-10. leanSig checks them only with tests against the naive version at a few sizes, all with NUM_CHUNKS = 128. #309 (alaminvyn, merged) shows that leanXMSS batched public-leaf generation equals its scalar reference, which is a different scheme, code base and hash. Our #519 proves leanSig correctness with the leaves modelled as compute_tree_leaves_naive. Clause (1) shows the deployed SIMD code computes exactly that, so it is the bridge from the model to the binary. Clause (2) is new: a latent inconsistency. Nothing in leanSig rejects NUM_CHUNKS <= 2: GeneralizedXMSS only asserts DIMENSION >= 1. With such a DIMENSION, key generation commits to sponge leaves while verify rebuilds the leaf with compression mode.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+      "relationship": "poseidon_compress (L103), poseidon_safe_domain_separator (L141), poseidon_replacement_sponge (L197), apply (L310), SIMD compute_tree_layer (L456) and compute_tree_leaves (L532), transcribed as compress, capacityValue, sponge, apply, simdLayer and simdLeaves; compute_tree_leaves_naive (L1175) is scalarLeaf."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash.rs",
+      "relationship": "The scalar default compute_tree_layer (L71) and chain (L114), transcribed as scalarLayer and chain."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/simd_utils.rs",
+      "relationship": "pack_array, pack_even_into, pack_odd_into and pack_fn_into, plus PackedF::unpack_into, are the lane transpositions inlined in simdLeafBatch and simdLayer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Batched leanXMSS public-leaf generation equals its scalar reference: the same kind of statement for a different scheme (leanVM leanXMSS, Keccak). Nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/519",
+      "relationship": "Our leanSig top-bottom correctness record, which models leaves as compute_tree_leaves_naive. This record proves the SIMD kernels meet that model when NUM_CHUNKS >= 3, and only then; it imports nothing from #519."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Generalized XMSS (DKKW25): the leaf is Th applied to the chain ends. This record checks that the vectorized key generation computes that leaf."
+    }
+  ],
+  "research_direction": "Machine-checked conformance of deployed hash-based signature code: leanSig's SIMD key generation versus its scalar spec",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+        "title": "leanSig PoseidonTweakHash, SIMD compute_tree_leaves / compute_tree_layer (Devnet 4, c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The kernels transcribed and proved equal to the scalar spec, or shown to diverge from it.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb."
+      }
+    ],
+    "discovery_basis": "Read the SIMD overrides in leanSig c08a3ba. The leaf path always calls the sponge, while the scalar apply dispatches on message length. Confirmed the divergence with a Rust test at W = 1, 8, 16."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-simd-keygen-kernels.json",
+    "reproduce": "pnp check research/submissions/leansig-simd-keygen-kernels.json for format. Then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest; it runs Lean 4.36.0 and the six kernels on the bundle (no imports, theorem LeanSigSimd.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed leanSig's Poseidon compress, replacement sponge, apply, chain and both SIMD keygen kernels. Proved lane naturality of compress and sponge, the chain-walk lane lemma and the batch/remainder reassembly. Derived the exact leaf formula, the N >= 3 equality and the N <= 2 counterexample, and ran the Rust cross-check.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "The packed Poseidon1 is modelled as the scalar permutation in each lane. That is Plonky3's design, but its AVX2, AVX-512 and NEON code is not verified here. The Rust test checks it only on samples. Integer casts follow release builds (wrapping); a debug build panics where u32 positions overflow, which needs 2^32 nodes. The divergence in (2) is shown for one explicit instance (identity permutations), not for Poseidon1 in Lean; the Rust test shows it for Poseidon1 on samples. Deployed instantiations use DIMENSION 46 (and 64 or 128 elsewhere), so (1) covers them and (2) affects only parameter sets leanSig does not ship. new_subtree, padding and sign/verify are not re-proved here; see #519."
+}

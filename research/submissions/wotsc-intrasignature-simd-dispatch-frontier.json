@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact intra-signature SIMD dispatch bounds for constant-sum WOTS+C chains",
+  "claim": "For a WOTS+C verifier with chain depths d_i bounded by m and a vector permutation processing at most p>0 independent chain states per dispatch at the same depth, the exact minimal dispatch count in the depth-synchronous model is V=sum_{r=0}^{m-1} ceil(n_r/p), where n_r counts d_i>r. Lean proves optimality against every legal per-depth dispatch allocation, constructibility of the allocation, and S<=pV<=S+(p-1)m for S=sum d_i. For the 144-bit radix-16 example (36 chains, sum 270, maximum depth 15), every codeword needs between 34 and 46 optimal 8-lane dispatches and between 17 and 30 optimal 16-lane dispatches, and all four endpoint bounds are attained. A concrete fixed-order codeword requires 75 or 45 respective dispatches with fixed contiguous grouping. Sorting chain jobs by nonincreasing depth, retaining each chain's original ADRS identity, attains the per-depth allocation without migrating chain states.",
+  "novelty": "The model minimizes total SIMD dispatches within one WOTS+C signature, not scalar hash operations, parallel deadline, or padding across multiple signatures. It gives a reusable arbitrary-lane theorem and sharp finite workload bounds for a 144-bit design, independent of hash outputs. Existing lockstep schedules #33/#35 assign one signature per vector lane; #364 analyzes a pinned fixed leanXMSS dispatch schedule; #411 computed only a single constant-sum layer size (rejected), whereas this theorem quantifies every bounded depth list and every positive lane width. The general invariant explains the rounding overhead caused by depth barriers while preserving the constant-sum WOTS+C work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/33",
+      "relationship": "Across-signature lockstep padding for one signature per lane, not grouping different chains of the same signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/364",
+      "relationship": "Credited fixed leanXMSS AVX-512 dispatch spectrum; the present theorem changes the scheduling model to selectable within-signature groups and all lane widths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/411",
+      "relationship": "Prior numeric example at radix 16, length 36, target 270; no claim of novelty in layer parameters or capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/24",
+      "relationship": "Prior scalar-lane parallel deadline model potentially permits movement between lanes; this study instead minimizes total vector dispatches with explicit depth barriers."
+    }
+  ],
+  "research_direction": "144-bit WOTS+C signature encoding: exact vector-chain verification resource bounds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/364",
+        "title": "Exact AVX-512 dispatch spectrum of leanXMSS verification",
+        "authors": [
+          "Contributors to PR 364"
+        ],
+        "relationship": "Prior fixed batch spectrum; not the same resource optimization.",
+        "priority_evidence": "Public PR #364 and the evidence index record it as credited before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/33",
+        "title": "Determine exact lockstep padding on 71, 72 and 73 hash chains",
+        "authors": [
+          "Contributors to PR 33"
+        ],
+        "relationship": "Prior sorted-stage scheduling across signatures; same general motivation, different within-signature allocation model.",
+        "priority_evidence": "Existing public PR #33 describes one-signature-per-lane stage synchrony."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/411",
+        "title": "144-bit WOTS+C constant-sum capacity and grinding",
+        "authors": [
+          "Contributors to PR 411"
+        ],
+        "relationship": "Provides the illustrative radix-16 36-chain central target; no new capacity claim.",
+        "priority_evidence": "Public PR #411 prior to this work; evidence index marks it rejected, so not represented as a credited result."
+      }
+    ],
+    "discovery_basis": "Reviewed current track territory and 144-bit WOTS+C goals, public credited index and open PR searches for WOTS, SIMD, AVX, lockstep, sorted and vector dispatch. Compared prior #24/#33/#35/#364/#411. The search is not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-intrasignature-simd-dispatch-frontier.json",
+    "reproduce": "Use pinned pnp check on the submission with --lean. WotsSimd.result gives the general allocation optimum and sharp 144-bit witnesses; no native_decide, custom axioms or external dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex developed the exact round-count bound and constructed the Lean proof and sharp witnesses for the submitting account. Earlier studies supply the codeword and vector-scheduling context."
+  },
+  "limitations": "Resource model only: a vector dispatch costs one unit independent of active lanes; a barrier separates depths; routing, sorting, memory and hash implementation costs are not counted. Lean certifies counts and allocations, not SIMD code, cryptographic security, or measured gas. No new complete SPHINCS parameter profile is claimed: the illustrative WOTS leaf has 36 x 18 = 648 chain-value bytes (+ a counter if used), 270 scalar chain steps, and no whole-signature gas, signing-hash or q_s claim. The depth-sorted construction is a mathematical schedule argument; it assumes independent hash-chain jobs with original addresses preserved."
+}

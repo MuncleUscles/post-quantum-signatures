@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Share leanSPHINCS tree construction and upper-layer WOTS+C openings across a batch",
+  "claim": "The Lean theorem instantiates requested operations with the pinned Statement.LeanSphincs definitions and returns exactly the same optional signature bytes as its scalar sign for every finite list of messages. A fixed expanded key and top tree are shared. With b = floor(idx/256) and m = floor(idx/65536), middle WOTS+C signs the root of tree b at key (m,b mod 256), and top WOTS+C signs the root of tree m at key (0,m). Every reached bottom tree build and middle opening is counted once per distinct b, and every reached middle tree build and top opening once per distinct m. The proof covers arbitrary request order, repeated requests, and failed WOTS+C searches, preserving a failed opening as a cached result. For a nonempty successful q-request batch spanning B bottom trees and C middle trees, the fixed tree-build work changes from 396285q to 264191 + 66047(B+C) tweakable hash calls, and the number of upper-layer WOTS+C openings from 2q to B+C.",
+  "novelty": "Factors both tree construction and deterministic upper-layer opening work through the two child-tree identifiers of the pinned leanSPHINCS signer. Prior leanSPHINCS results prove canonical counters or change how one FORS computation traverses a tree. The prior leanXMSS cache result models an existing stateful LRU. Here the new per-batch algorithm and its proof preserve the scalar signing output and characterize precisely the reached keys whose tree or opening operation is evaluated.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L793-L848",
+      "relationship": "Defines the three-layer deterministic scalar signer, its lower-tree construction order, and the effect of an unsuccessful encoding search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Proves that a scalar LeanVM signature verifies. This contribution concerns producing the same signatures using shared signing work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/bcb5d31dd98e69a8ae63954004bd1ceca9f32/research/submissions/leansphincs-canonical-ots-signer.json",
+      "relationship": "Formalizes the deterministic least-counter property of leanSPHINCS's scalar WOTS+C signer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/bcb5d31dd98e69a8ae63954004bd1ceca9f32/research/submissions/leanxmss-signer-cache-exact-rebuilds.json",
+      "relationship": "Counts rebuilds in leanXMSS's existing eight-entry stateful bottom-tree cache. The present cache keys come from both child layers in the leanSPHINCS hypertree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/bcb5d31dd98e69a8ae63954004bd1ceca9f32/research/submissions/leansphincs-fors-streaming-tree.json",
+      "relationship": "Bounds memory for a single FORS opening. The present algorithm concerns shared work across separate signing requests above and after FORS."
+    }
+  ],
+  "research_direction": "Proof-checked reuse of deterministic hypertree signer work in leanSPHINCS",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Policy v7 LeanVM leanSPHINCS specification",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the index coordinates, least-counter search, sequential layer wiring, and signature assembly used in the refinement.",
+        "priority_evidence": "Track Policy v7 pins LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs#L204-L273",
+        "title": "leanVM Rust signer and tree construction",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Shows that each scalar call generates the top tree and reconstructs lower levels after successful layer signing.",
+        "priority_evidence": "Repository snapshot at LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48, Rust implementation corresponding to the pinned Lean specification."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/wots.rs",
+        "title": "leanVM WOTS+C scalar openings and public leaves",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Fixes each opening's deterministic parameters and the PRF, chain, and endpoint compression operations charged to each leaf build.",
+        "priority_evidence": "Repository snapshot at LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48; parameter values also appear in Statement.LeanSphincs."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned treeOfIndex, leafOfIndex, keygenInternal and signLayer. Each upper layer signs the stable root of the child tree, so both the signing key and signed message factor through the same child-tree ID. A table per reached phase preserves search failures and recovers the original request order. Checked the canonical research tree and public open PR titles for overlapping formal claims."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lean-sphincs-batch-signing.json",
+    "reproduce": "Run pnp check for this submission with the pinned Policy v7 tools at 18e5ad97. The formal bundle selects SphincsBatch.Pinned.certificate. The platform preflight on its eventual PR runs the isolated Lean 4.36.0 six-checker audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe3ec0Db260B72355b05dC9a05f2743fFEb87135f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor used a Codex agent to derive the two cache keys, model the reached stages, and write the Lean replay and cost analysis. The source signer and prior formalizations are credited separately."
+  },
+  "limitations": "The result concerns a fixed key and a pure deterministic permutation, independent of any randomness model. The pinned scheme has 7740-byte signatures and uses plain FORS. The work metric is tree build calls and attempted upper WOTS+C openings. The batch's exact signing hashes vary with the encoding counters, and the result is independent of an EIP-7623 gas estimate, a new security level, and an implementation's elapsed time or memory consumption."
+}

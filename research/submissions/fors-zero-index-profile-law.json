@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS zero-index profile: C(k,j)(t-1)^(k-j) tuples with j zero indices, accepted count strictly between t^(k-1) and k*t^(k-1)",
+  "claim": "ForsZeroProfile.result proves, in core Lean 4.36.0 with imports [], the exact zero-index profile of FORS/FORS+C digest index tuples. For k trees with t=2^a leaves each, prof t k j counts the index tuples in [0,t)^k with exactly j zero coordinates, defined by the last-tree split recurrence (last index zero: 1 choice; nonzero: t-1 choices). For all t>=2, k>=2: (1) prof t k j = binom k j * (t-1)^(k-j) for every j (Pascal binom, zero for j>k); (2) the profile sums to t^k; (3) the first moment sum_j j*prof t k j = k*t^(k-1), the total zero incidences; (4) accepted tuples with at least one zero index plus all-nonzero tuples exhaust the space: sum_{j>=1} prof t k j + (t-1)^k = t^k; and (5) the strict sandwich t^(k-1) < accepted < k*t^(k-1): any-zero acceptance strictly exceeds last-tree-only FORS+C acceptance (exactly t^(k-1) tuples have the last index zero) and is strictly below the union bound / first moment, because tuples with two or more zero indices are counted with multiplicity in the moment. Instances: SPHINCS- C13 FORS shape (k,a)=(7,19), t=524288: accepted = 145383480145913294009690356103774209, which is 6.99996 times the last-tree count 20769187434139310514121985316880384, and the conditional mean zero count given acceptance is k*t^(k-1)/accepted = 1.0000057; C7 shape (k,a)=(8,16), t=65536: accepted = 41536156547426776268887903955320831, 7.99957 times last-tree, conditional mean 1.0000534. So grinding for at least one omittable zero-index tree succeeds about k times as often as grinding the designated last tree, while the expected number of omittable trees given acceptance stays within 0.006% of one at these parameters.",
+  "novelty": "Checked 2026-12-12 against all 783 post-quantum-signatures PR titles and the research-branch tree (779 paths): zero hits for zero-index, any-zero, zero profile, or zero-tree. Credited pr-345/pr-517/pr-593 prove last-tree omission dominance and the z>=a threshold for the designated last tree; none counts tuples by their number of zero indices or compares any-zero acceptance against last-tree acceptance. Credited pr-489 (grinding prefix moments) and pr-498 (WOTS+C counter grinding uniformity) are stopping-time laws, not FORS index profiles. Credited pr-418/pr-427/pr-475 give FORS occupancy forgery probabilities over signing transcripts; they do not give the zero-count distribution of a single digest tuple. This is not a parameter sweep: the profile, total, moment, accepted identity and both strict bounds hold for every t>=2 and k>=2, with the two SPHINCS- shapes as instances.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #593: Exact FORS/FORS+C multi-query vs keygen-work frontier law and sharp last-tree omission grinding condition",
+      "relationship": "Nearest omission result: last-tree grinding condition. It does not count zero indices per tuple or bound any-zero acceptance between t^(k-1) and k*t^(k-1)."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #517: FORS+C last-tree omission below threshold: exact dominance index r0 with 2^{a-z} <= r0 <= 2^{a-z+1} and sum-level bit-loss sandwich",
+      "relationship": "Security-predicate sandwich for designated-last-tree omission; no zero-index profile or accepted-tuple count."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #489: Exact Prefix-Failure Counts, Truncated First & Second Work Moments, Conditional Accepted Work, and Exponential Halving for Hash-Based Signature Grinding",
+      "relationship": "Generic grinding stopping-time moments. The present first moment is over zero coordinates of one FORS tuple, with the exact profile behind it."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #418: The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law from the signing transcript",
+      "relationship": "Multi-signature occupancy forgery law; distinct from the single-tuple zero-index distribution proved here."
+    }
+  ],
+  "research_direction": "Exact FORS/FORS+C zero-index profile and any-zero vs last-tree acceptance",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Splitting FORS index tuples on the last tree gives the profile recurrence prof(k+1,j) = (t-1)*prof(k,j) + prof(k,j-1), whose closed form is the binomial profile. Summing gives t^k and the first moment k*t^(k-1); the accepted count is t^k-(t-1)^k, which lies strictly between the last-tree count t^(k-1) (since (t-1)^k + t^(k-1) < t^k) and the union bound k*t^(k-1) (induction: t^k < (t-1)^k + k*t^(k-1)). Verified by brute force over all tuples for t=2..4, k=0..5 in Python, then formalized in core Lean with a Pascal binomial and explicit finite sums.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- FORS+C parameter shapes (C13: k=7, a=19; C7: k=8, a=16) instantiated in the claim; the zero-index profile law itself is new combinatorics on the index tuple.",
+        "priority_evidence": "The (k,a) tuples are taken from this study as recorded in the track README; no zero-index profile or any-zero acceptance law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-zero-index-profile-law.json",
+    "reproduce": "pnp check research/submissions/fors-zero-index-profile-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 3s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all index tuples for t=2..4, k=0..5 confirms the profile, total, moment, accepted identity and both strict bounds."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact FORS zero-index profile with total, first moment, accepted identity and strict any-zero vs last-tree/union-bound sandwich, Python brute-force verification, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Combinatorial digest-tuple law only: prof is defined by the last-tree split recurrence, whose counting interpretation is the number of tuples with exactly j zero coordinates. It does not prove a security predicate for an any-zero omission variant (which would need to encode which trees are omitted, e.g. a bitmap, and re-derive the forgery bound with a variable number of revealed trees), and claims no signature byte/gas floor or 5-tuple. Indices are modeled as uniform independent coordinates in [0,t); hash grinding, tweak separation and hypertree structure are outside the statement. The strict sandwich needs k>=2 and t>=2; at k=1 any-zero and last-tree acceptance coincide."
+}

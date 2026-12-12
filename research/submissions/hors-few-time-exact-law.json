@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact HORS few-time law: revealed-secret distribution, unrevealed-subset moments, full-compromise threshold",
+  "research_direction": "HORS/HORST few-time signatures: exact distribution of distinct revealed secrets after q signatures of k indices each.",
+  "claim": "For a HORS/HORST-style key of t secret elements, a signature reveals the secrets at k message-derived indices (with repetition), so q signatures make n = q*k index draws and a transcript revealing exactly r distinct secrets makes exactly r^k ordered index tuples forgeable. Let occ t n r count the transcripts of n draws revealing exactly r distinct secrets, defined by peeling one draw: occ t 0 r = 1 if r = 0 else 0, occ t (n+1) r = r * occ t n r + (t+1-r) * (0 if r = 0 else occ t n (r-1)); sumTo f N = f 0 + ... + f (N-1); fall t n = t*(t-1)*...*(t-n+1). Then for all t, n, r, m, q, k and every weight f: (1) support iff: occ t n r > 0 iff (n = 0 and r = 0) or (1 <= r <= n and r <= t); in particular full compromise occ t (q*k) t > 0 iff t <= q*k (t >= 1), so fewer than t total index draws can never reveal the whole key and t draws can; (2) weighted one-draw step sum_{r<=n+1} occ t (n+1) r * f r = sum_{r<=n} occ t n r * (r * f r + (t-r) * f (r+1)); (3) total transcripts sum_{r<=n} occ t n r = t^n; (4) first moment in additive form (t >= 1): sum_r occ t n r * r + t*(t-1)^n = t*t^n, i.e. the mean revealed count is t*(1-((t-1)/t)^n); (5) second moment (t >= 2): sum_r occ t n r * r^2 + (2t^2-t)*(t-1)^n = t^(n+2) + t*(t-1)*(t-2)^n, which at n = 2q is the total number of forgeable ordered index pairs over all q-signature transcripts; (6) unrevealed-subset moment (m <= t): sum_r occ t n r * C(t-r, m) = C(t, m) * (t-m)^n, the exact count of (transcript, m-subset of unrevealed secrets) pairs; (7) extremal counts occ t n 1 = t for n >= 1 (all draws equal), occ t n n = fall t n (all draws distinct), occ t n 0 = 1 iff n = 0. Instantiation at HORST parameters t = 65536, k = 32, one signature: total transcripts 65536^32, all-distinct count fall 65536 32, exactly-one-revealed count 65536, full compromise count 0. No new parameter set or 5-tuple is claimed; this is the exact few-time degradation law of the HORS scheme underlying FORS/PORS.",
+  "novelty": "Deduped 2026-12-12 against all 420 research-branch submissions and 926 PR titles (open and closed, through #926) in post-quantum-signatures: keyword searches for hors, horst, revealed, coupon, surject, biba: zero hits. The initially considered WOTS checksum distribution was abandoned on dedupe: checksum already has 8 PRs (#185/#306/#341/#396/#490/#662/#869/#890) and the constant-sum layer-size distribution is covered by log-concavity (#874) and reflection symmetry (#693). Nearest neighbours are FORS distinct-instance reuse (#817, falling-factorial Stirling law for stateless instance selection, not revealed secrets of one HORS key), FORS occupancy forgery (#418, hypertree instance mixture), PORS without-replacement exposure moments (#488, distinct-index sampling without repetition, not HORS with-repetition draws), Lamport few-time law (#923, both-secret-value coordinates of a one-time key), and cover-free few-time codes (#23, code limits, no transcript distribution). None states the HORS revealed-secret distribution occ t n r, its support/full-compromise threshold t <= q*k, its first and second moments, or the unrevealed-subset moment C(t,m)*(t-m)^n. This is not a FORS/XMSS instance-reuse statistic or a parameter step: it is the few-time law of the predecessor scheme in this track's territory.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/817",
+      "relationship": "FORS distinct-instance reuse profile (falling-factorial Stirling law). Counts touched stateless instances, not distinct revealed secrets of a single HORS key or unrevealed-subset moments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "FORS occupancy sum as exact forgery probability (binomial hypertree mixture). Stateless instance reuse, not HORS few-time key revelation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/488",
+      "relationship": "PORS without-replacement exposure moments and with-replacement dominance. Distinct-index sampling, not the with-repetition HORS draw distribution, its support threshold, or subset moments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/923",
+      "relationship": "Lamport few-time law: both-secret-value coordinate distribution. Different one-time scheme and revealed object; no HORS index-draw occupancy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Few-time limit for hash-chain encodings via r-cover-free families. Code existence/limits, no random-transcript distribution or moments."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature context (FORS generalizes the HORS/HORST scheme formalized here); no text or code copied.",
+        "priority_evidence": "FIPS 205, published 2024."
+      }
+    ],
+    "discovery_basis": "Peeling one index draw gives the occupancy recursion and the weighted one-draw step for arbitrary weights; support iff by induction; total, first/second moments and the unrevealed-subset moment by instantiating the weight (1, r, r^2, C(t-r,m)) and solving the resulting recurrences in additive form; extremal counts by direct induction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hors-few-time-exact-law.json",
+    "reproduce": "Verify HorsFewTime.exact_hors_few_time_law under Lean 4.36 Policy v7; locally compiled lean --trust=0 -DwarningAsError=true exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5699664f94Bc006a1C693951a1DdB84e1c60aB2B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Muse"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0, axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "limitations": "Uniform independent index draws only: no adaptive chosen-message signing, no hash-function modelling, and no Merkle-tree authentication of the t public elements (HORST/FORS tree structure is outside the model). occ is defined by the one-draw peeling recursion counting transcripts by distinct revealed secrets; the forgeable-tuple count r^k enters through the interpretation and the k = 1, 2 moment totals, not as a separate formalized forgery game. Moments are stated in additive subtraction-free form. No parameter set, byte/gas floor, or 5-tuple claimed."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact multi-chain WOTS+C checkpoint budget: v chains, length L, t steps iff K >= v*(L/(t+1))",
+  "claim": "For v hash chains of length L (positions 0..L), storing alloc i checkpoints on chain i (plus the always-available chain start) keeps every target within t forward hashes iff (t+1)*(alloc i+1) >= L+1 for all i. The theorem proves the exact total-budget law: an allocation with total at most K exists iff v*(L/(t+1)) <= K (natural division), so the per-chain minimum L/(t+1) and the balanced allocation are optimal, and the budget v*(L/(t+1)) is exactly minimal (one checkpoint less is infeasible when positive). Example: radix-16 chains (L=15) with t=7 need exactly 1 checkpoint per chain; t=3 needs exactly 3 per chain. This is a signer storage/work law for WOTS+/WOTS+C-style chains, relevant to hardware-wallet signing budgets.",
+  "novelty": "The single-chain checkpoint tradeoff (optimal worst case ceil((L+1)/(k+1))-1) is known and is the subject of open PR #893 on this track; this contribution does not reclaim it. The new content is the multi-chain allocation law: exact total budget across v chains, optimality of balanced allocation, the dual threshold in closed form v*(L/(t+1)), and exact minimality of that budget, formalized for all v, L, t in Lean 4.36/Mathlib.",
+  "prior_art": [
+    {
+      "reference": "Open PR #893, MuncleUscles/post-quantum-signatures: Exact Winternitz hash-chain checkpoint tradeoff (single chain)",
+      "relationship": "Closest prior art: proves the one-chain optimal worst case and dual threshold. This result extends the question to allocation of a total checkpoint budget across v chains and proves balanced allocation optimal; it does not depend on or reuse that PR's proof."
+    },
+    {
+      "reference": "FIPS 205 (SLH-DSA), WOTS+ hash chains with chain length w-1",
+      "relationship": "Defines the WOTS+ chains whose signer storage/work tradeoff is modeled here; no result is imported from the standard."
+    }
+  ],
+  "research_direction": "Signer storage/work laws for hash-based signatures under hardware-wallet budgets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched open PRs on MuncleUscles/post-quantum-signatures (base research) for checkpoint/allocation results on 13 Dec 2026; found open PR #893 covering the single-chain tradeoff, and no multi-chain total-budget allocation law. The underlying arithmetic is elementary and may be known folklore; the contribution claimed is the exact formalized multi-chain law and its minimality, not discovery of new mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-checkpoint-budget.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-checkpoint-budget.json --lean, or pnp preflight on the PR. Source also compiles locally with Lean 4.36.0 + pinned Mathlib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa605bd33f333c7f95cb33693454be56c45dfce8e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Formulated the multi-chain checkpoint budget law, proved it in Lean (checkpoint_budget_iff, checkpoint_balanced, checkpoint_budget_minimal), and prepared this submission. No credited dependency bundles are reused."
+  },
+  "limitations": "This is a storage/work counting law for abstract hash chains, not a signature scheme, security proof, or parameter set; it therefore has no signature 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) and uses no FORS predicate. It assumes checkpoints can be placed to realize the gap condition (t+1)*(alloc i+1) >= L+1, which is the standard balanced placement; placement construction itself is the single-chain result of prior art. It does not address grinding, checksum chains, or side channels."
+}

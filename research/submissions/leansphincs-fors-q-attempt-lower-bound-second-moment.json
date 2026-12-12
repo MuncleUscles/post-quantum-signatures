@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS FORS forgery over q fresh messages: second moment of the exposure and a q-attempt lower bound within 0.444 bits of the proved bound (formal)",
+  "claim": "ForsAttempts.result (Lean 4.36.0; one dependency, #551, whose View, view, Covered, exposure and forsCount are used by name) for leanSPHINCS as pinned in leanVM b813e67: 24 FORS trees of height 10, 26 index bits, signatureLimit N = 1,182,000,000. A forger who tries q fresh messages against the FORS layer succeeds, averaged over the signing transcript at the signature limit, with probability at least q * 1.4725 * 2^-128 - C(q,2) * 1.201 * 2^-254, for every q. So for q <= 2^117 the success is at least 0.999 * q * 1.4725 * 2^-128, and leanSPHINCS's proved bound (LeanSphincsStronglyUnforgeable: (q + 2^19) * 2^-127 for q permutation calls) is tight within 0.444 bits on this route.\n\nModel, as in #551: H_msg is a random oracle, so the digests of the N signed and the q fresh messages are independent and uniform. A transcript T is the N signed views. A view is exposed (Covered) when each of its 24 leaves was opened at its index by a returned signature; the copied openings then verify (#524).\n\nClauses. (a) For every N and T, anyHit q T (one of q independent uniform digests is exposed) = 1 - (1 - exposure T)^q. (b) At the limit the average of exposure^2 over the 2^(266 N) transcripts is at most m2 = 1.201 * 2^-254. (c) avg(anyHit q) >= q * m1 - q(q-1)/2 * m2, with m1 = 1.4725 * 2^-128 from #551 (e). (d) For q <= 2^117, avg(anyHit q) >= 0.999 * q * m1. (e) The forger makes q + 2N permutation calls (one per attempt, two to read each signed digest); for 2^43 <= q <= 2^117, (q + 2 * signatureLimit + securitySlack) / 2^127 <= 1.36 * avg(anyHit q).\n\nNo hypotheses. Not a parameter result: the pinned leanSPHINCS at its own limit (q_s = 1,182,000,000), with the plain 24-tree FORS predicate of #551 (b).",
+  "novelty": "#551's limitations say: \"A q-attempt lower bound averaged over transcripts would need a second moment and is not proved\". New here:\n1. The second moment of the FORS exposure over transcripts: at most (m24^2 + 2^-26 * m48) / 2^480 for every N, with m_k = sum_a S(k,a) (N / 2^26)^a (second_moment, in the bundle), evaluated in the kernel at the limit (clause (b)). It is within 1.15 bits of the truth, which is at least the squared mean 2^-254.88.\n2. The q-attempt lower bound averaged over transcripts (clause (c)), and from it the first bound over q queries that matches a term of leanSPHINCS's end statement, within 0.444 bits for q up to 2^117 with the setup calls counted. #551 compares one attempt.\n\nReused: #551's model, definitions and clauses (b) and (e). Proved again in ten lines, not new: the step from two moments to a q-query bound, which #296 has as a generic bracket for WOTS+C reuse. #551's claim quotes 2^0.56 for the per-attempt ratio; 2^-127 / (1.4725 * 2^-128) is 1.358 = 2^0.44.",
+  "limitations": "Classical random-oracle model for H_msg only, as in #551: the end statement's random-permutation model is not re-derived, and there is no QROM. Only the FORS-exposure route is priced. The average is over transcripts of N independent uniform signed views; for one fixed transcript only clause (a) applies. No game adversary against the deployed signer is built: anyHit is the probability of the exposure event for q independent uniform digests, and that an exposed view gives a verifying forgery is #524. Clause (e) charges one permutation call per attempt; the second H_msg call, needed with probability below 2^-111 per attempt on average (#551 (d)), is left out. The second-moment bound is an upper bound, so 0.999 and the range q <= 2^117 are not optimal. Pinned parameters only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned scheme: signatureLimit (line 79), securitySlack (line 888) and the end statement LeanSphincsStronglyUnforgeable (line 898), (q + 2^19) * 2^-127 for q permutation calls. Used by name; nothing is restated."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/FORS.lean",
+      "relationship": "Upstream's proof of the bound, FORS.Lifetimes.h26_layered_adversary (line 68). This record is a lower bound over q queries that matches its FORS term within 0.444 bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "misaka-eth, credited: the model, the deployed parse, the exact first moment of the exposure and the one-call accounting. Declared dependency; its limitations name the q-attempt bound and the second moment as not proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "misaka-eth, credited: FORS recombination forgery on the pinned verifier. It is why an exposed view is a forgery; cited, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/296",
+      "relationship": "Shahin021, credited: a generic bracket from the mean and the second moment to a Q-query success bound, applied to WOTS+C reuse. The same step is proved here inline as a two-term inclusion-exclusion; its second moments are for WOTS+C, not FORS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "acastellana, credited: the exact FORS/FORS+C exposure law (first moment) for general hypertree shapes. No second moment there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "misaka-eth, credited: the tightness attack for leanXMSS. This record is the counterpart for the FORS term of leanSPHINCS, by a probabilistic argument over q attempts instead of one deterministic forgery."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanSPHINCS: matching attacks for the terms of its proved 127-bit bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+        "title": "leanSPHINCS FORS via the deployed H_msg: uniform parse, exact exposure law, one Keccak call per attempt",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Extends its per-attempt result to q attempts averaged over transcripts, by proving the second moment its limitations ask for.",
+        "priority_evidence": "Credited record pr-551-2bed9e6912db-9c8015a03637, artifact 0dd5b1638e23107a7fedbf792ceab6e51bf82798bae230abe9fbd91b0c30463f."
+      }
+    ],
+    "discovery_basis": "The limitations of #551 name the q-attempt bound as open. The proof bounds the second moment by a union bound over pairs of signatures per tree and falling-factorial moments of the index counts, then applies two terms of inclusion-exclusion. The inequalities were checked by brute force on small parameter sets before the Lean proof. Credited records and PR titles and bodies up to #854 were searched on 2026-12-12 for a q-attempt bound or a second moment of the leanSPHINCS FORS exposure."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-q-attempt-lower-bound-second-moment.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-fors-q-attempt-lower-bound-second-moment.json --lean on the pinned Policy v7 verifier. The selected theorem is ForsAttempts.result; its parts are pair_count, index_moment, second_moment, tch_val, any_of_q, bonferroni and avg_hit_ge."
+  },
+  "dependencies": [
+    {
+      "id": "pr-551-2bed9e6912db-9c8015a03637",
+      "use": "The statement is over its View, view, Covered, exposure and forsCount. Clause (b) of LeanSphincsFors.result gives the sum of the exposures and clause (e) the first moment 1.4725 * 2^-128 at the signature limit; its lemmas exposure_eq and card_view turn the exposure into a count.",
+      "importance": "The model and the first moment; this record adds the second moment and the q-attempt bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, paper proof (union bound per tree, falling-factorial moments, Stirling rows, two-term inclusion-exclusion), numerical checks and Lean proof made with Claude (Anthropic). The model, the definitions and the first moment are misaka-eth's #551."
+  }
+}

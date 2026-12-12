@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Chebyshev covering radius of the constant-sum WOTS+C layer is ceil(max(S, v*c-S)/v), with exact per-word movement feasibility",
+  "claim": "WotsCChebyshevCovering.result proves, in core Lean 4.36.0 with imports [], the exact Chebyshev (L-infinity) covering geometry of the constant-sum WOTS+C layer inside the capped cube. Words are digit functions on v coordinates with digits in [0,c]; the layer is digit sum exactly S (1<=c, 1<=v, S<=v*c), and Within t y z means every coordinate moves by at most t (z i <= y i + t and y i <= z i + t for all i<v). The theorem has three parts. (1) Exact per-word feasibility at every budget t: a capped word y is within per-coordinate movement t of some layer word iff sum_i (y i - t) <= S <= sum_i min(c, y i + t), where y i - t is truncated subtraction. The forward direction clamps each layer digit; the reverse direction is a general interval-assignment lemma: if lo i <= hi i on every coordinate, every target sum between sum lo and sum hi is realized by a word between lo and hi coordinatewise. (2) Hence every capped word is within movement R = ceil(max(S, v*c-S)/v), written (max S (v*c-S) + v - 1)/v, of the layer: the clamped lower sum is at most v*(c-R) <= S and the clamped upper sum is at least v*min(c,R) >= S. (3) R is sharp: the farther constant corner word (all-0 when v*c-S <= S, all-c otherwise) is at Chebyshev distance at least R from every layer word, since movement R-1 bounds the reachable digit sum by v*(R-1) < S, resp. forces digit sum at least v*c - v*(R-1) > S. Instances: leanXMSS (c,v,S)=(3,58,106) has Chebyshev covering radius ceil(106/58)=2; SPHINCS- C13 (7,43,151) has radius ceil(151/43)=4. So any capped digest word can be moved to a valid constant-sum encoding moving each hash chain by at most 2 steps (leanXMSS) resp. 4 steps (C13), and no smaller uniform per-chain movement budget works.",
+  "novelty": "Checked 2026-12-12 against all 853 post-quantum-signatures PR titles and the research-branch tree: zero hits for Chebyshev, L-infinity, sup norm, per-coordinate, worst-chain, or digit movement. Credited pr-819 (Hamming covering radius v - min(S, v*c-S)/c) counts how many coordinates change, with unbounded movement per coordinate; this result bounds the movement of each coordinate with no limit on how many coordinates change, a different metric whose radius ceil(max(S, v*c-S)/v) is not determined by the Hamming radius (e.g. leanXMSS: Hamming 36 vs Chebyshev 2; C13: Hamming 22 vs Chebyshev 4). Open pr-821 states a pairwise Hamming/L1 law between layer words; it does not measure distance from ambient capped words to the layer and has no L-infinity statement. Credited pr-621/pr-669 (one-swap distance/diameter) are internal transfer-graph quantities. The per-word feasibility characterization at every budget t, via the interval-assignment lemma, is also new here and is reusable for any clamped-digit reachability question on the layer. This is not a parameter sweep: the characterization and radius hold for every cap c>=1, chain count v>=1, and layer sum S, with matching extremal corner witnesses.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #819: Exact covering radius of the constant-sum WOTS+C layer in the capped cube is v - min(S, v*c-S)/c",
+      "relationship": "Hamming covering radius: number of coordinates that must change, movement per coordinate unbounded. Chebyshev radius bounds per-coordinate movement instead; different metric, different formula, neither determines the other."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #821: Exact pairwise Hamming and L1 distance law for constant-sum WOTS+C layers",
+      "relationship": "Pairwise distances between layer words in Hamming/L1. This result is ambient-to-layer Chebyshev distance with a per-word feasibility characterization; no overlap in metric or quantifier shape."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #669: Exact diameter of the constant-sum WOTS+C one-swap graph",
+      "relationship": "Internal one-swap transfer distance between layer words. Chebyshev covering measures per-coordinate digit movement from arbitrary capped words to the layer."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Defines one-swap adjacency inside the layer; does not bound per-coordinate movement from non-layer words to the layer."
+    }
+  ],
+  "research_direction": "Exact Chebyshev covering radius and per-word movement feasibility of constant-sum WOTS+C layer in capped cube",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute-force Chebyshev covering radii for c=1..4, v=2..5, every layer sum S in Python fit R=ceil(max(S, v*c-S)/v) exactly, with constant corner words extremal, and the per-word characterization (distance <= t iff clamped lower sum <= S <= clamped upper sum) held for every capped word and budget t in that range. The key step is the interval-assignment lemma: coordinatewise intervals [lo i, hi i] realize every sum between sum lo and sum hi, proved by induction choosing the last digit as low as the residual allows. Formalized in core Lean with explicit finite sums and ceil-division specification lemmas.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C13 WOTS+C shape (radix 8, 43 chains, target sum 151) instantiated in the claim; the Chebyshev covering law itself is new combinatorics on the constant-sum layer.",
+        "priority_evidence": "The C13 tuple (8,43,151) is taken from this study as recorded in the track README; no Chebyshev/L-infinity covering radius or per-coordinate movement feasibility law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-layer-chebyshev-covering-radius.json",
+    "reproduce": "pnp check research/submissions/wots-c-layer-chebyshev-covering-radius.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 2s, zero sorry, axioms exactly propext/Quot.sound, imports []. Python brute force for c=1..4, v=2..5, all layer sums S and all capped words confirms R=ceil(max(S,v*c-S)/v) and the per-word feasibility characterization."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact Chebyshev covering radius with per-word movement-feasibility characterization via a general interval-assignment lemma, Python brute-force discovery over small parameters, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Encoding-geometry law only: it does not prove unforgeability, a QROM bound, a grinding-work estimate, or any gas/byte floor, and claims no new signature parameters or 5-tuple. Words are digit functions on the first v coordinates with digits in [0,c] and fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure. Chebyshev movement counts the largest single-coordinate digit change, not the number of changed coordinates (Hamming, pr-819), total digit movement (L1), or one-swap transfer distance inside the layer (pr-621/pr-669)."
+}

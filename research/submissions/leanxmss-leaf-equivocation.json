@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS leaf binding: two accepted signatures at one leaf with different one-time leaves give a Merkle-node collision, and a collision gives the key (formal)",
+  "claim": "LeafEquiv.result, over the pinned Statement.LeanXmss (leanVM@b813e679), for every permutation pi in the identity monad; only pinned definitions in the statement (verifyFields, otsLeaf, treeFold, tweakableHash, nodePayload, SignatureFields, PublicKeyFields). Two parts.\n\n(A) Let a public key pk accept (verifyFields = true) a message m1 with signature s1 and a message m2 with signature s2, both at leaf index e, and let the one-time leaves otsLeaf recovers from them differ. Then there are leaves L1 != L2 and a level l < 32 such that the two walks up the tree (treeFold) differ at level l and agree at level l + 1, and two different payloads x != y, the fold's inputs at level l (the walk's value and the signature's sibling, in the order bit l of e gives), have the same digest under the one node address (.node (l + 1) (e / 2^(l + 1))).\n\n(B) Conversely, let two one-time signatures at e be accepted by otsLeaf (= some L1, = some L2) with L1 != L2, let their paths agree above a level l < 32, and let their payloads at l collide under that address. Then the public key whose root is the first walk's root accepts both signatures (verifyFields = true for both).\n\n(A) and (B) are two separate implications, not an equivalence: (A) does not say the two paths agree above l, which (B) assumes, and (B) takes two accepting one-time signatures as hypotheses. Read together: for the pinned verifier, two accepted signatures at one leaf that recover different one-time leaves always contain a node-payload collision at one address, and such a collision, with two accepting one-time signatures (which a key owner builds from its own chain values) and equal siblings above it, gives a public key that accepts both. No chain preimage and no codeword collision is involved. The proof is an induction on the tree fold (the first level where two different walks agree) and the injectivity of nodePayload (append injectivity and injectivity of the 16-byte little-endian encoding). Standard axioms only; no sorry.",
+  "novelty": "No record states leaf (position) binding of the pinned leanXMSS tree. #547 (credited) forges after an honest signer reuses a leaf; #568 and #558 (credited) show leanXMSS binds neither message nor key; #645 and #507 (credited) extract a located event from an accepted signature against an honest key and its signing oracle, while this holds for any public key and has no signer; #520 attacks the verifier with a chain preimage, not a tree collision; #435 (credited) is correctness, #606 (credited) streams treeFold, #685 (credited) is leanSPHINCS key binding: each reads verifyFields, otsLeaf or treeFold and none states two accepted signatures at one leaf. #585 (merged) is collision-based binding of the RFC 8391 L-tree, a different tree; #650 and #656 (open) bound Merkle collisions generically and for honest-key paths; #716, #751 and #757 (open) are bandwidth, replay and multicast cost budgets of the treeFold verifier, with no binding statement. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/547",
+      "relationship": "Credited: k signatures at one leaf forge, an honest signer that reuses a leaf. Here the owner never reuses a one-time key. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+      "relationship": "Credited: leanXMSS message binding fails at about 2^72.5 Keccak calls. Not leaf binding. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "Credited: leanXMSS key substitution. Not leaf binding. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited: forgery extraction from an accepted signature against an honest key and its signing oracle. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited: a chain-preimage forgery against the verifier (tightness); not a tree collision. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited: correctness of leanSPHINCS and its dependency lemmas on otsLeaf and verifyFields. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Credited: streams the whole leanXMSS verifier, a schedule over treeFold; not a binding property. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/685",
+      "relationship": "Credited: leanSPHINCS signatures bind the public key, in the RP model; another scheme and property. Not a dependency."
+    }
+  ],
+  "research_direction": "Leaf (position) binding of the pinned leanXMSS tree: two accepted signatures at one leaf and node-hash collisions.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statement library: Statement.LeanXmss",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanXMSS's verifyFields, otsLeaf, treeFold, tweakableHash and nodePayload (HashSignatures).",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "A sweep of the track's PR titles and bodies on 2026-12-12 (docs/candidates/sweep-post-quantum-signatures.md, Batch 3, in the submitter's repository) found no record that states leaf or position binding of the pinned leanXMSS tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-equivocation.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-leaf-equivocation.json --lean (Policy v7 image; no dependencies; six-kernel check of LeafEquiv.result). Imports Statement.LeanXmss."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Sonnet 5.5. leanVM's Statement.LeanXmss supplies the verifier; the lemmas and the statement are the submitter's."
+  },
+  "limitations": "(1) Deterministic: no probability and no bound. A node hash is a 128-bit truncation, so by the generic birthday count a collision costs about 2^64 permutation calls; that figure is a remark, not a theorem here. (2) Part (B) takes two accepting one-time signatures as hypotheses (otsLeaf = some L): the key owner builds them from its own chain values, with about 2^17 digest trials each, which this record does not prove. (3) A key owner can already sign two messages at one leaf by reusing the one-time key; the statement concerns two different one-time leaves at one leaf index. (4) It is the property of a malicious key owner (binding), not unforgeability against an adversary without the key."
+}

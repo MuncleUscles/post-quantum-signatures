@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Salted hash-then-sign keeps SUF-CMA in the random-permutation game with a linear N·T·2^-256 hashing loss instead of the birthday 2T²·2^-256 (formal)",
+  "claim": "Proves Salted.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), whose SUF-CMA game signs 32-byte messages only. Statement definitions: Msgs L = byte lists of length <= L; Salt = Vector UInt8 32; saltedScheme base toMsg mkF L = the scheme on Msgs L whose signer draws a fresh salt r from the game's coins, computes d = Keccak-256(r ++ M) over the model's own permutation (keccak256With queryPermutation), signs toMsg d with base and returns (r, signature); the verifier recomputes d from the forgery's salt; a forgery wins unless the signer returned its (salt, signature) for its message (SignerReturnedForgery). Statement: for every SufCma.Scheme base with requests Msg, answers Option Sig and winning condition on mkF m s exactly 'not SignerReturnedForgery', injective toMsg, key generation / signing / verification within K / S / V permutation calls (QueryCostAtMost), if base is StronglyUnforgeable with N signatures, slack and bits, then every adversary on Msgs L with at most q own calls of pi / pi^-1 and N signing requests wins the salted game with probability at most (q + (N+1) h + slack) 2^-bits + (3 + 2^-98) N T 2^-256 + T (T+1) 2^-510, h = floor((L+32)/136) + 1, for every T >= K + q + N(h+S) + h + V with T <= 2^1500. At T = 2^100 and N = 2^20 the hashing loss is about 2^-134, where deterministic prehashing (our merged #534) pays 2T^2 2^-256 = 2^-55. Proof: the reduction draws salts from its own coins and hashes r ++ M itself; both games are exact images of one joint game; a salted win that is not a base win is a second preimage of one of the N signed digests. A final lazy-permutation log is good when no edge is capacity-bad and each signed digest is answered by at most one chainable edge; sponge chains in a good log are injective, so it has no such second preimage. Union bound: each call keeps the log good except with probability ((2T+2) 2^1088 + N 2^1344)/(2^1600 - T) (a fresh answer hits one of the N targets or a capacity); a signing keeps it good and adds its digest except with probability T 2^-256 (the salt fills the first 32 bytes of the first block, so its first call is new) plus h such terms plus T 2^1344/(2^1600 - T) for the last digest. Official scripts/verify_open.py at protocol 27216811, track policy: pass, production_verified, six kernels, axioms propext / Classical.choice / Quot.sound, dependencies [], formal_statement 26,752 bytes, statement_hash 36423d305c0ab05db6dc88411c6859cf0d8e1d6f8f492b3ea07e6cf0241bb5cb. No parameter tuple claimed.",
+  "novelty": "This is the randomized-hashing (Halevi-Krawczyk) counterpart of our merged deterministic prehash result #534 (Prehash.result), with a different construction (signer-drawn salt), a different bad event (multi-target second preimage of the signed digests, not a collision) and a different proof: salt freshness from the game's coins, signed digests tracked as targets through the run, and a good-log union bound whose digest fibre is the N targets instead of all T older answers. The result is the linear term N T 2^-256 instead of the birthday term 2 T^2 2^-256, uniformly over every scheme of the pinned SUF-CMA game. Checked post-quantum-signatures PR titles (open and merged) on 2026-12-12 for salt / randomized / second preimage / prehash / hash-then-sign: Lord-Bogdanoff #673 bounds adaptive multi-target preimages and collisions of the pinned Keccak signature sponge (a hashing lemma, no signature reduction, open, not used here); #690 concerns salted leanSPHINCS FORS subset resilience (scheme-specific); acastellana #542 is the key-prefixed WOTS+C message hash (scheme-specific, ROM). No generic salted hash-then-sign reduction exists. The sponge-chain lemmas (namespace KeccakCollision) are reused from our #534 bundle (same authors), with the forward-bad condition narrowed to capacities; the target-tracking good-log invariant, the signer-chain freshness lemma, the salt-guess bound and the linear accounting are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game and StronglyUnforgeable ('one key and 32-byte messages'); used unchanged as the base and the salted game."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation runWithRandomPermutation, uniformAvoiding and QueryCostAtMost, over which every probability and cost here is stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Our deterministic Keccak-256 prehash reduction (merged), loss 2T^2 2^-256; this result replaces it by a linear loss with a salted signer. Its sponge-chain lemmas are reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/673",
+      "relationship": "Lord-Bogdanoff, adaptive multi-target preimage and collision bounds for the pinned Keccak sponge (open): related hashing lemma, no signature reduction; not a dependency."
+    },
+    {
+      "reference": "S. Halevi, H. Krawczyk, Strengthening Digital Signatures via Randomized Hashing, CRYPTO 2006",
+      "relationship": "The randomized-hashing paradigm (signer-chosen salt turns collision resistance into target second-preimage resistance) formalized here for the pinned game."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned hash-based SUF-CMA games: randomized (salted) message hashing with a linear multi-target loss",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game whose 32-byte-message restriction this reduction lifts with a salted hash.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Our merged #534 bounds deterministic Keccak-256 prehashing by a birthday term; randomized hashing (Halevi-Krawczyk) should make it linear. Checked PR titles on post-quantum-signatures on 2026-12-12."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/salted-hash-then-sign-linear-suf-cma.json",
+    "reproduce": "pnp check research/submissions/salted-hash-then-sign-linear-suf-cma.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 27216811 with the track policy and an empty dependency manifest (imports Statement.SufCma, Mathlib.Data.List.GetD; theorem SaltedPrehash.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the salted hash-then-sign reduction for every SufCma scheme: salted reduction adversary, augmented signing handler and exact joint-game coupling, second-preimage extraction, good-log invariant with signed digests as targets, signer-chain freshness and salt-guess bounds, query budgets and the closed-form bound; reused our sponge-chain lemmas from #534.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "The salt is fixed at 32 bytes (a uniform Vector UInt8 32 from the game's coins), placed before the message; other salt lengths or positions are not covered. Messages are bounded by L bytes (the reduction pays for hashing); the bound needs T <= 2^1500. The base scheme's key generation, signing and verification costs K, S, V are hypotheses, not computed for leanSPHINCS or leanXMSS. The generic shape (requests = messages, winning condition = not SignerReturnedForgery) fits leanSPHINCS; leanXMSS requests carry a leaf index and are not covered. The term T(T+1) 2^-510 is the 512-bit capacity and is not improved. No matching lower bound (generic multi-target attack) is proved here. Classical adversaries only, as in the pinned model; Keccak-f[1600] is modelled as a random permutation."
+}

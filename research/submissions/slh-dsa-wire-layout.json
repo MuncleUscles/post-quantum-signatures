@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 SLH-DSA signature wire layout: exact component offsets, parse/pack roundtrip and injectivity for all six parameter sets",
+  "claim": "For arbitrary parameters, fixed-width block packing is length-exact, unpack(pack(blocks))=blocks, any byte string of canonical length k*w re-packs to itself after unpacking (non-malleability), and packing is injective on equal-count fixed-width block lists, with byte-range (<256) preservation. Instantiated to the FIPS 205 signature SIG = R || SIG_FORS || SIG_HT (Algorithm 19): parseSig at exact offsets 0, n, n+k*(a+1)*n inverts packSig, packSig inverts parseSig at canonical length, the three-component serialization is injective, SIG_FORS recovers as k blocks of (a+1)*n bytes and SIG_HT as d blocks of (len+h')*n bytes. Exact Table 2 instantiations for all six parameter sets (h=d*h', len=2n+3): 128s FORS 2912, HT 4928, total 7856, HT offset 2928; 128f 3696/13376/17088/3712; 192s 6120/10080/16224/6144; 192f 7128/28512/35664/7152; 256s 10560/19200/29792/10592; 256f 11200/38624/49856/11232; plus 128s nested blocks FORS tree 208=16+12*16 and hypertree layer 704=35*16+9*16. Core-only Lean 4.36, no imports, no sorry.",
+  "novelty": "Credited track work covers the 32-byte ADRS address encoding and domain separation for leanSPHINCS (leansphincs-adrs-domain-hypertree-spec), direct wire slices of the leanXMSS signature (leanxmss-wire-component-slices), and FIPS 205 signature sizes inside batch-payload accounting (slh-dsa-bundle-fips205-table). This bundle is the complementary serialization core for the standardized SLH-DSA signature itself: a reusable fixed-width block pack/unpack roundtrip with injectivity and re-pack identity, the three-component R/FORS/HT parse at exact offsets for arbitrary parameters, nested FORS-tree and hypertree-layer block recovery, and the exact component sizes and HT offsets of all six FIPS 205 parameter sets in one kernel-checked statement. A verifier or aggregator parser can slice R, each FORS tree opening, and each hypertree layer at these proven offsets without decoding preceding fields, and distinct component triples never serialize to the same byte string.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), Table 2 and Algorithm 19 (slh_sign_internal)",
+      "relationship": "Defines the six parameter sets and the signature concatenation R || SIG_FORS || SIG_HT formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-adrs-domain-hypertree-spec.json",
+      "relationship": "Credited ADRS address-encoding injectivity and domain separation for leanSPHINCS; this bundle formalizes the distinct signature-component serialization, not the address tweak."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-wire-component-slices.json",
+      "relationship": "Credited leanXMSS component slices; this bundle proves the full FIPS 205 SLH-DSA three-component parse/pack roundtrip and all-six-parameter-set offsets."
+    }
+  ],
+  "research_direction": "SLH-DSA signature serialization conformance: exact component offsets and parse/pack roundtrip as the reusable foundation for verifier and aggregation parsers.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "NIST FIPS 205 (2024), Table 2 parameter sets; Algorithm 19 signature concatenation",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Parameter tuples (n,h,d,h',a,k,lg w=4) and SIG = R || SIG_FORS || SIG_HT layout formalized here; len=2n+3 at lg w=4.",
+        "priority_evidence": "FIPS 205 published August 2024; parameter values and signature sizes cross-checked 2026-12-12."
+      }
+    ],
+    "discovery_basis": "Track research-branch submissions and open PR titles were scanned 2026-12-12 for ADRS, wire, layout, parse, offset, slice, and serialization work; the closest credited results are the ADRS, leanXMSS-slice, and bundle-table items cited in prior_art, none of which states the SLH-DSA signature parse/pack roundtrip. Internal lemmas inside credited bundles cannot be fully excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-wire-layout.json",
+    "reproduce": "Run pnp check research/submissions/slh-dsa-wire-layout.json, then hosted preflight Open-Mathematics-Check on the PR; source also checks locally with Lean 4.36.0 core only (no imports), headline theorem slh_dsa_wire_layout_bundle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x96752Dd43ac89b0F2C9CC7C31F13A11f0DADD6d9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent-authored Lean formalization, locally kernel-checked with Lean 4.36.0 before submission."
+  },
+  "limitations": "Delimited byte-list model of the FIPS 205 concatenation layout: component contents (hash values, chain endpoints, authentication nodes) are opaque fixed-width blocks, so this proves serialization conformance, offsets, roundtrip, and injectivity, not hash-function or unforgeability properties. SHA2 and SHAKE variants share these structural parameters and sizes."
+}

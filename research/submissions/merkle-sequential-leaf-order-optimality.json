@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact optimality of sequential leaf order for Merkle authentication-path updates",
+  "claim": "MerkleLeafOrder.result proves, in core Lean 4.36.0 with imports [], that sequential leaf order is exactly optimal for authentication-path sibling updates in a perfect binary Merkle tree of height h (XMSS/FORS signer state). The sibling at level l of leaf i is determined by the block index i / 2^l, so cost h i j = #{l < h : i / 2^l != j / 2^l} counts authentication-path nodes changing between leaves i and j. Every list of leaves visiting every leaf < 2^h at least once (repeats allowed, any length) has total sibling-change cost at least 2^(h+1) - h - 2, and the sequential order 0,1,...,2^h-1 (formalised by halves as seq h, proved length 2^h, Nodup, containing every leaf) attains exactly 2^(h+1) - h - 2. So no signing/visiting schedule touching every leaf can beat sequential order, and the exact lifetime minimum is known in closed form. Auxiliary theorems in the artifact characterise the pairwise cost: cost h i j <= t iff i / 2^t = j / 2^t for t < h, hence the ultrametric inequality cost h i k <= max (cost h i j) (cost h j k), and shared h i j + cost h i j = h. Concrete instances proved: height 10 (1024 leaves) minimum exactly 2036; height 32 (leanXMSS authentication-path length) minimum exactly 8589934558 = 2^33 - 34.",
+  "novelty": "Checked 2026-12-12 against open+merged PR titles and upstream research submission contents on post-quantum-signatures: no hits for ultrametric, visiting order, leaf visiting, or optimal leaf order; no submission proves optimality over all visiting orders. Nearest prior art: PR #487 gives the per-step sibling refresh law and amortised <2 cost for the sequential order only (d-ary) - it never compares other orders, so it cannot yield the all-orders lower bound or exact minimum proved here. PR #825 proves optimality of tree shape/profile (Kraft defect), not of leaf visiting order. PR #193 and octopus/dedup multi-proof results are set-based sharing sizes, not pairwise transition cost over an order. The new content is the layer-cake lower bound over ALL orders (including repeats), exact attainment, and the ultrametric characterisation of the pairwise sibling-change cost.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #487: Exact Per-Step Sibling Refresh Law, Universal < 2 Amortized Sequential XMSS Cost, and Batch-Equivalence Theorem for d-ary Merkle Trees",
+      "relationship": "Closest prior art: analyses the sequential order's per-step refresh and amortised cost. It does not consider other visiting orders, prove sequential optimal, or characterise pairwise cost; the all-orders exact minimum here is new."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #825: Exact authentication-path optimality for generalized XMSS/FORS Merkle trees (Kraft defect identity)",
+      "relationship": "Optimality of tree shape/profile, not of leaf visiting order. Different optimisation variable; neither result implies the other."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #193: Exact byte and hash savings from adjacent signer paths; octopus/dedup multi-proof results (e.g. PR #485)",
+      "relationship": "Set-based multi-opening sharing sizes/expectations for a roster, not pairwise sibling-change transition cost summed over a visiting order."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #609: dyadic subtree classification",
+      "relationship": "Ancestry/interval containment classification; no visiting-order cost or optimality statement."
+    }
+  ],
+  "research_direction": "Exact signer-state combinatorics: optimal leaf visiting order for XMSS/FORS Merkle authentication-path updates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Layer-cake argument: total cost equals the sum over levels t < h of adjacent changes of block label i / 2^t; along any visiting order all 2^(h-t) labels occur, so they change at least 2^(h-t)-1 times (dedup length <= changes + 1); summing gives 2^(h+1)-h-2. Sequential attainment by induction on height (two halves plus one boundary step of cost h+1). Verified by Python brute force before formalising: sibling-node cost equals block-index cost and layer-cake sum for all leaf pairs h<=6; cost<=t iff same block and ultrametric inequality for all triples h<=6; sequential total = 2^(h+1)-h-2 for h<=6; exhaustive permutation minimum h=1,2,3 equals 1,4,11; Held-Karp DP minimum h=4 equals 26. Prior-art search 2026-12-12: open+merged PR titles and upstream research submission contents for ultrametric, visiting order, leaf order, sequential/optimal order, Hamiltonian; nearest records #487, #825, #193, #609 as listed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-sequential-leaf-order-optimality.json",
+    "reproduce": "pnp check research/submissions/merkle-sequential-leaf-order-optimality.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true, zero sorry/admit/native_decide/axiom, imports []. Python brute force (h<=6 pairs/triples, exhaustive permutations h<=3, Held-Karp h=4) confirms the bound and attainment."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x77062f55ab6b685f79145bd3c3e8b2a43c723c6a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: layer-cake all-orders lower bound, ultrametric characterisation of pairwise sibling-change cost, sequential attainment by induction on height, height-10/32 instances, Python brute-force verification (pairs/triples, exhaustive permutations, Held-Karp), core-Lean formalization with no imports, and duplicate check against open/merged track PRs and upstream submission contents."
+  },
+  "limitations": "Perfect binary trees only (XMSS/FORS deployment shape); the d-ary generalisation is not proved here, unlike PR #487's sequential analysis. Cost counts changed sibling nodes only - not hash recomputation, node retention/caching policy, batching, or byte/gas floors - and no equality-case characterisation of all optimal orders is proved (sequential attainment only). Combinatorial signer-state law; it does not prove unforgeability or a QROM bound."
+}

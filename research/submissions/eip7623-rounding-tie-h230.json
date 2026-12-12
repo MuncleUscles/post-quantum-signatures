@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EIP-7623 gas-formula rounding tie: unique at H = 230 in the H ≤ 450 regime, resolved half-up",
+  "claim": "The track's EIP-7623 total-gas formula TotalGas(B, H) = max(16*B + round(36117.58 + 194.204*H), 40*B) (costs.sage:110-165) has exactly one rounding tie in the verifier-hash regime H ≤ 450: at H = 230 the unrounded compute term is exactly 80784.5. This artifact proves in exact integer arithmetic that (9029395 + 48551*H) % 250 = 125 holds iff H = 230 (for H ≤ 450), that round-half-up gives computeGas(230) = 80785 while the floor is 80784, and that at the tie TotalGas(B, 230) = 16*B + 80785 for all B ≤ 3366, the crossover being tight at B = 3366 (134641 vs 134640). Sanity anchor: the same half-up convention reproduces the credited C7 tuple (B = 3704, H = 450) at exactly 182,773 gas. Any evaluation of this formula with half-even rounding (as in Python float round() sweeps) undercounts the H = 230 case by exactly 1 gas; no credited or open record on this track isolates this tie.",
+  "novelty": "First record on this track to isolate and pin the rounding convention of the EIP-7623 compute term at its unique in-regime tie. Existing formalizations of TotalGas adopt a rounding convention inside their bundles without stating where that convention is load-bearing, and floating-point parameter sweeps silently use half-even rounding, which disagrees by exactly 1 gas at H = 230. The proof is elementary modular arithmetic (51 * H ≡ 230 (mod 250), with 51 invertible mod 250, inverse 201), formalized as a standalone, dependency-free Lean bundle.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+      "relationship": "Upstream cost model (costs.sage:110-165) defining the EIP-7623 gas formula TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B) studied here; it evaluates the formula numerically and states nothing about rounding ties."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/242",
+      "relationship": "Proves the EIP-7623 calldata-floor crossover and Pareto separation for the same formula (a branch comparison), but does not address rounding of the compute term or its tie case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/322",
+      "relationship": "Resolves the exp_search grinding-budget convention flagged by pr-135; a different convention (search budget) inside the same cost model, not the gas-formula rounding convention pinned here."
+    },
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "The EF SPHINCS- study whose C7 tuple (3704 B, 450 hashes, 182,773 gas) is used here only as a half-up sanity anchor; the study does not discuss rounding ties."
+    }
+  ],
+  "research_direction": "Exact EIP-7623 gas accounting for hash-based signature verification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+        "title": "EVM-SPHINCs-Parameters cost model (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "relationship": "Defines the gas formula whose rounding tie is pinned here.",
+        "priority_evidence": "costs.sage:110-165 at commit 00d42449, as quoted in the track README and AGENTS.md"
+      }
+    ],
+    "discovery_basis": "Searched all credited submission files on the research branch (166 records) and all open PRs against research (94) on 2026-12-07 for any rounding or tie statement about the EIP-7623 formula; the closest records (gas-floor audits, crossover PR #242, predicate-divergence audit PR #274, exp_search convention PR #322) do not isolate the tie. All arithmetic was verified independently in exact rational arithmetic before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7623-rounding-tie-h230.json",
+    "reproduce": "Compile in Lean 4.36.0 --trust=0 and audit Eip7623RoundingTie.result; or run the trusted open-agent check on research/submissions/eip7623-rounding-tie-h230.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B9AAE4De62554Dc0197D0c86Da84319BC3dA7DE",
+    "contributions": "AI agent (Muse, acting for GitHub account Evernode1) performed the prior-art search over credited and open records, the exact rational-arithmetic verification of the tie and of the C7 anchor, and the Lean formalization. The gas formula and cost model are upstream work (nconsigny/EVM-SPHINCs-Parameters costs.sage and the EF SPHINCS- study), cited as prior art."
+  },
+  "limitations": "The theorem is about the formula's own ops count H, not about any specific signature tuple: where a credited record's reported verifier hashes differ from the formula's ops count, this result does not by itself recompute that record's gas. It pins a 1-gas convention difference at a single in-regime point (H = 230); it proves no new signature-size or gas floor and changes no existing floor. The H ≤ 450 cap is the track's regime-A verifier-hash bound; outside it, ties recur at H ≡ 230 (mod 250), which this bundle does not formalize."
+}

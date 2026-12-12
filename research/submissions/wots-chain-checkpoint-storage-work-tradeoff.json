@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Winternitz hash-chain checkpoint tradeoff: k stored values give optimal worst-case ceil((L+1)/(k+1))-1 steps, with dual threshold",
+  "claim": "WotsChainCheckpoint.result proves, in core Lean 4.36.0 with imports [], the exact storage-work tradeoff for checkpointing a Winternitz hash chain. A chain of length L has positions 0..L with the secret start at position 0 always available to the signer; storing k intermediate chain values splits the chain into k+1 segments of lengths g 0..g k (each at least 1, summing to L+1, stored positions at the segment starts). Signing digit d costs the forward hash steps from the nearest stored position at or before d. The theorem has four parts for every L and k<=L. (1) Exact feasibility characterization at every budget t: a placement reaches every digit d<=L within t forward steps iff every segment length is at most t+1; the worst digit of a segment is its last one, and no stored position past that segment can serve it. (2) Hence the optimal worst-case signing work with k checkpoints is exactly ceil((L+1)/(k+1))-1, written ((L+1)+k)/(k+1)-1: the balanced placement with segment lengths floor/ceil of (L+1)/(k+1) attains it, and the counting bound L+1<=(k+1)(t+1) shows no placement beats it. (3) Dual threshold: the minimum number of checkpoints guaranteeing worst-case budget t (for t<=L) is exactly ceil((L+1)/(t+1))-1, attained and sharp. (4) Instances: SLH-DSA WOTS+ radix 16 (L=15) drops worst-case chain steps 15 -> 7 with 1 checkpoint and -> 3 with 3 checkpoints; SPHINCS- C13 radix 8 (L=7) drops 7 -> 3 with 1 checkpoint; leanXMSS radix 4 (L=3) drops 3 -> 1 with 1 checkpoint; a radix-256 chain (L=255) needs only 15 checkpoints for worst-case 15 steps. Per chain the storage is k hash values, so a v-chain signer trades v*k stored values against the exact worst-case per-chain step bound above.",
+  "novelty": "Checked 2026-12-12 against all 890 post-quantum-signatures PR titles and the 833-path research-branch tree: zero hits for chain cache, stored chain, chain storage, intermediate chain, signing latency, storage-work, or time-memory, and no checkpoint slug in the tree. The nine checkpoint-titled PRs concern Merkle-node checkpoint placement for height-32 leanXMSS verifier batches (e.g. open #766, closed #779), a different object: batch verifier state, not intermediate values inside one Winternitz hash chain. Credited pr-564 (TreeHash retained stack is the bit positions of the leaf count) and pr-588 (dynamic Merkle-traversal space-time frontier), and open pr-728/pr-761 on TreeHash traversal costs, all concern authentication-path tree nodes retained across signatures; none bounds the forward hash steps inside a single chain as a function of stored intermediate chain values, and none gives the dual minimum-checkpoint threshold. This is not a parameter sweep: the characterization, optimum, and dual hold for every chain length L and checkpoint count k<=L, with matching extremal balanced placements.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #564: Exact XMSS treehash signer state law: retained stack is the bit positions of the leaf count, at most h nodes",
+      "relationship": "Retained Merkle authentication-path nodes in the signer TreeHash stack across leaf indices. This result stores intermediate values inside one Winternitz hash chain and bounds forward signing steps per digit; different stored object, different cost."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #588: Exact dynamic Merkle-traversal space-time frontier for leanXMSS",
+      "relationship": "Space-time frontier for Merkle tree traversal/authentication paths. No statement about checkpointing positions within a hash chain or the exact dual checkpoint count for a step budget."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #728: Exact leanXMSS signer TreeHash traversal costs with internal carry and overlap-discounted stack repair",
+      "relationship": "TreeHash traversal cost accounting for tree nodes. This result is the per-chain storage-work law for stored intermediate chain values, independent of tree height or leaf index."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #766: Loss-tolerant fork recovery for height-32 leanXMSS batches: exact checkpoint memory and Keccak replay dual",
+      "relationship": "Checkpoint memory for verifier batches of height-32 trees. Here checkpoints are intermediate hash-chain values held by the signer; the exact optimum ceil((L+1)/(k+1))-1 and its dual are new."
+    }
+  ],
+  "research_direction": "Exact Winternitz hash-chain checkpoint storage-work tradeoff with dual minimum-checkpoint threshold",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python over all checkpoint placements (compositions of L+1 into k+1 positive segment lengths) for L<=12 and every k<=L confirmed: worst-case forward steps equal max segment length minus 1, the optimum is ceil((L+1)/(k+1))-1, feasibility at budget t is equivalent to all segments <= t+1, and the dual minimum checkpoint count for budget t is ceil((L+1)/(t+1))-1. Formalized in core Lean with explicit segment sums, a segment-existence lemma, and ceil-division specification lemmas.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C13 WOTS+C shape (radix 8, chain length 7) and leanXMSS radix-4 chains instantiated in the claim; the checkpoint storage-work law itself is new combinatorics on a single hash chain.",
+        "priority_evidence": "Chain lengths L=7 (C13) and L=3 (leanXMSS) are taken from this study as recorded in the track README; no hash-chain checkpoint storage-work tradeoff or dual threshold appears there."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA WOTS+ uses radix w=16, i.e. hash chains of length 15, instantiated in the claim.",
+        "priority_evidence": "The radix-16 chain length is standard parameter data; FIPS 205 states no checkpoint storage-work optimum or dual threshold."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-chain-checkpoint-storage-work-tradeoff.json",
+    "reproduce": "pnp check research/submissions/wots-chain-checkpoint-storage-work-tradeoff.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 3s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all placements for L<=12, every k<=L and budget t, confirms the characterization, optimum ceil((L+1)/(k+1))-1, and dual threshold ceil((L+1)/(t+1))-1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact hash-chain checkpoint storage-work tradeoff with feasibility characterization and dual threshold, Python brute-force discovery over all small placements, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Single-chain signer-side law only: it bounds forward hash steps from stored intermediate chain values and does not model TreeHash/authentication-path traversal, FORS, hypertree layers, gas or byte floors, or unforgeability. Stored checkpoints are assumed distinct positions in [1,L] with the secret start at 0 always available; average-case digit distributions, grinding, and multi-chain checkpoint allocation under a shared storage budget are not claimed. It does not help a verifier, who hashes forward from the revealed digit to the chain endpoint and cannot use signer checkpoints."
+}

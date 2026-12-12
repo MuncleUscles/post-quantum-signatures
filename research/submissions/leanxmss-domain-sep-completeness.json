@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Formal (leanXMSS): 7-domain tweakable-hash separation, WOTS+C chain & Merkle path recovery, and end-to-end honest completeness",
+  "claim": "Machine-checked proof directly over `Statement.LeanXmss` and `Statement.HashSignatures` (`leanEthereum/leanVM@b813e679`, zero custom definitions in the headline statement) establishing both complete tweakable-hash domain separation and end-to-end honest completeness for Ethereum's leanXMSS signature scheme (1556-byte signatures, height-32 Merkle tree over 2^32 WOTS+C keys with v=64, w=2, T=133): (1) **Exact address & `thInput` injectivity**: `addressBytes` is injective on `TweakFields` and `thInput` is injective in `(parameter, fields, payload)`; (2) **Complete 7-domain separation**: all 7 leanXMSS hash domains (`oneTimeChainPair` tag 0, `chain` tag 1, `leaf` tag 2, `node` tag 3, `parameter` tag 5, randomizer-base `R0` tag 7, `message` tag 12) are injective on valid bounds and produce pairwise disjoint 16-byte addresses; (3) **WOTS+C chain & Merkle path recovery**: for any deterministic permutation `π : KeccakState → Id KeccakState`, `recoverChain` completes `chainWalk` to the exact 3-step public-key endpoint and `treeFold` with `treePath` recovers `treeNode π P seed l (key.val / 2 ^ l)` for every `l ≤ 32`; (4) **End-to-end byte-level honest completeness**: for any deterministic `π` and for deployed `verifyWithKeccak` over `keccakF1600`, `sign π sk idx msg = some sig` implies `verify π (keygen π sk) msg sig = true`. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-09): audited all merged `research/submissions` and open PRs in `MuncleUscles/post-quantum-signatures` as well as `leanEthereum/leanVM@b813e679` (`Statement/Theorems.lean`, `LeanXmss/Scheme.lean`, `LeanXmss/Codec.lean`). While `leanVM` proves SUF-CMA unforgeability and byte-codec roundtrips, neither `leanVM` nor any merged/open submission in `post-quantum-signatures` proves end-to-end byte-level honest completeness (`sign → verify = true` for arbitrary `π` and `verifyWithKeccak`) together with complete 7-domain tweakable-hash address/`thInput` separation directly over `Statement.LeanXmss`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines the leanXMSS scheme (`TweakFields`, `addressBytes`, `thInput`, `HashDomain`, `KeygenDomain`, `chainWalk`, `recoverChain`, `otsLeaf`, `treeFold`, `verify`, `verifyWithKeccak`, `otsSign`, `treeNode`, `treePath`, `keygen`, `sign`); imported directly without modification."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Defines shared byte codecs (`littleEndianBytes`, `ofLittleEndianBytes`, `digestsPayload`, `digestsOfPayload`) and `walkChain`/`foldPath`/`buildTree`; imported transitively."
+    }
+  ],
+  "research_direction": "End-to-end honest completeness and complete 7-domain tweakable-hash separation for Ethereum's leanXMSS signature scheme over LeanVM@b813e679.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanXMSS Formal Specification in leanVM",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned leanXMSS specification proved complete and domain-separated in this contribution.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 in Policy v7."
+      }
+    ],
+    "discovery_basis": "Audited Statement/Theorems.lean and Statement/LeanXmss.lean in LeanVM@b813e679 on 2026-12-09, observed that LeanXmss honest completeness (sign → verify) is absent from Statement.Theorems, and proved complete 7-domain separation plus end-to-end byte-level completeness directly over Statement.LeanXmss."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-domain-sep-completeness.json",
+    "reproduce": "Run `pnp check research/submissions/leanxmss-domain-sep-completeness.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; headline theorem `LeanXmssCompletenessSpec.leanxmss_domain_separation_and_completeness`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBA802D56beAA5C51a18f5e78b032ee33EB439f7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI agent (Antigravity / Gemini) run by the PR author (contributor of record and credit recipient). Upstream LeanVM Statement definitions are imported directly without copying."
+  },
+  "limitations": "Proves conditional honest completeness (whenever `otsSign` finds an admissible randomizer within `randomizerAttemptLimit = 2^32` trials, `verify` and `verifyWithKeccak` accept the serialized 1556-byte signature) and deterministic 7-domain tweakable-hash separation; does not bound the randomizer-grinding failure probability or prove SUF-CMA unforgeability (already proved in `XmssSecurity`)."
+}

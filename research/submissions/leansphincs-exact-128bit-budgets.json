@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact 128-bit FORS signature budgets for EthLib/EIP-8504 leanSPHINCS, leanSphincs-s (misses 100M floor), leanSphincs-f (crossover), pr-119, and pr-187",
+  "claim": "LeanSphincsCaps.result is a kernel-checked Lean 4.36 theorem about the exact rational FORS/FORS+C binomial occupancy sum `sigma q h a z j` (security.sage L82-152) and `secure t q h a z j` (`sigma <= 2^-t`). Proving monotonicity in `q`, the exact binomial-theorem closed form, and 256/320-bit bracketed binary-power certificates via 34 `decide +kernel` checks, it establishes exact 128-bit signature budgets and post-cap degradation bands for all deployed `leanSphincs` variants in `nconsigny/SPHINCs-@61b63f1a` and `ethereum/EthLib@212d502f` (`EIP-8504`) plus two flagship Wave 2 witnesses: (1) `leanSphincs` / `leanSphincs-layered` (`EthLib@212d502f` `Constants.lean`, `h=26, a=10, k=24`, plain FORS `z=0, j=24`, 5,684 B / 354 perms, stated lifetime `2^30`): holds 128 bits iff `q <= 1,155,725,488` (`2^30.1062`, +7.64% margin above `2^30`), holding `[129, 130)` bits at `2^30` (`129.8125`), `[111, 112)` at `2^31`, and `[92, 93)` at `2^32`. (2) `leanSphincs-s` (`LeanSphincs-SAsm.sol`, `h=26, a=12, k=13`, 4,164 B / 259 perms): docs claim a `>= 100M` full-key lifetime floor, yet it falls strictly below 128 bits at `q = 100,000,000` (`[127, 128)` bits, `127.7386`), holding 128 bits iff `q <= 97,225,441` (`2^26.5348`, 2,774,559 signatures / 2.77% short of 100M); bands `[124, 125)` at `2^27`, `[117, 118)` at `2^28`, `[99, 100)` at `2^30`. (3) `leanSphincs-f` (`LeanSphincs-FAsm.sol`, `h=26, a=9, k=20`, 4,660 B / 290 perms): clears 100M at `[129, 130)` (`129.7826`) with exact budget `q <= 114,672,406` (`2^26.7729`, +14.67% margin), beats `leanSphincs-s` at `2^27` (`[125, 126)` vs `[124, 125)`), then crosses strictly below `leanSphincs-s` at `2^28` (`[115, 116)` vs `[117, 118)`) and drops 9 bits below by `2^30` (`[90, 91)` vs `[99, 100)`). (4) Flagship Wave 2 witnesses: `pr-119` (`3,272 B / 385 h`, `h=26, a=17, k=7, z=17`) holds 128 bits iff `q <= 123,938` (FORS+C, +89.11% over `2^16`) and `q <= 117,910` (plain `z=0, j=7`, +79.92%); `pr-187` (`3,044 B` byte floor, `h=13, a=17, k=9, z=20`) holds 128 bits iff `q <= 69,436` (upgrading PR #314's non-formal note to a 6-checker Lean proof).",
+  "novelty": "Completes the exact 128-bit signature-budget audit of the deployed SPHINCS- family begun by PR #249 (C7, C13) and fors-budgets (NIST SP 800-230, C9-C12): zero prior records on post-quantum-signatures (checked all 163+ submissions and open PRs on 2026-12-08) evaluate the exact binomial FORS budgets of EthLib/EIP-8504 leanSPHINCS (`1,155,725,488`), leanSphincs-s (`97,225,441`), leanSphincs-f (`114,672,406`), or pr-119 (`123,938` / `117,910`). Exhibits two concrete findings for Ethereum's deployed PQ verifiers: (a) leanSphincs-s falls 2.77% short of its documented 100M lifetime floor (`[127, 128)` bits at `10^8`); (b) leanSphincs-f clears 100M but suffers a 9-bit degradation crossover below leanSphincs-s between `2^27` and `2^30`. Also upgrades PR #314's non-formal `pr-187` ceiling (`69,436`) to a 6-checker-verified Lean 4.36 theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/Constants.lean",
+      "relationship": "Normative EIP-8504 leanSPHINCS parameters (`h = 8+8+10 = 26`, `k = 24`, `a = 10`, stated lifetime `2^30`) whose exact 128-bit budget (`1,155,725,488`) and degradation table are certified here."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1a/docs",
+      "relationship": "Specifies deployed `leanSphincs` (`leanSphincs-keccak.md`), `leanSphincs-s` (`leanSphincs-S-keccak.md`), `leanSphincs-f` (`leanSphincs-f-keccak.md`, stating `>= 100M` lifetime floor for both), and `leanSphincs-layered` (`leanSphincs-layered-keccak.md`)."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures (c7-c13-signature-caps / PR #249, fors-budgets)",
+      "relationship": "Establishes the binomial-theorem closed form and bracketed binary-powering method for C7/C13 and NIST SP 800-230 / C9-C12. This self-contained formalization applies that approach to the untouched deployed `leanSphincs` family and flagship Wave 2 witnesses."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures (pr-119 ranked-wots-385, pr-187 fors-byte-floor-q16, PR #314 fors-query-ceiling-69436)",
+      "relationship": "Supplies the credited Wave 2 witnesses `pr-119` (whose exact budgets `123,938` / `117,910` are new here) and `pr-187` (whose non-formal PR #314 ceiling `69,436` is upgraded to a 6-checker Lean 4.36 proof here)."
+    }
+  ],
+  "research_direction": "Exact 128-bit FORS signature budgets and post-cap degradation laws for deployed Ethereum leanSPHINCS verifiers and flagship track witnesses",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors",
+          "Tom Wambsgans"
+        ],
+        "priority_evidence": "Pinned EthLib@212d502f Sphincs/Constants.lean (h=26, k=24, a=10, lifetime 2^30).",
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/Constants.lean",
+        "title": "EthLib leanSPHINCS Constants",
+        "relationship": "Defines the normative EIP-8504 leanSPHINCS parameters audited here."
+      },
+      {
+        "authors": [
+          "nconsigny"
+        ],
+        "priority_evidence": "Pinned nconsigny/SPHINCs-@61b63f1a docs/leanSphincs-{,S-,f-,layered-}keccak.md.",
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1a/docs",
+        "title": "SPHINCs- leanSphincs variant specifications",
+        "relationship": "Defines leanSphincs-s (h=26, a=12, k=13) and leanSphincs-f (h=26, a=9, k=20) and their stated >=100M lifetime floors."
+      },
+      {
+        "authors": [
+          "Post-Quantum Signatures contributors"
+        ],
+        "priority_evidence": "Merged formal proofs c7-c13-signature-caps (PR #249) and fors-budgets.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-budgets.json",
+        "title": "Exact signature budgets of NIST SP 800-230 and C9-C12",
+        "relationship": "Methodological precedent (closed-form binomial sum + bracketed binary powering) extended here to leanSphincs and pr-119/pr-187."
+      }
+    ],
+    "discovery_basis": "Searched all submissions and open PRs on post-quantum-signatures on 2026-12-08 for 1155725488, 97225441, 114672406, 123938, 117910, and leanSphincs-s/f/layered budgets (zero hits). Discovered that leanSphincs-s falls below 128 bits at 100M signatures and crosses above leanSphincs-f past 2^27, and proved all 18 clauses with 34 kernel-checked Lean 4.36 certificates."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-exact-128bit-budgets.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-exact-128bit-budgets.json and hosted 6-checker preflight (pnp preflight PR --wait) under Lean 4.36.0 + Mathlib fc4f59e5. All 34 integer certificates are checked by `decide +kernel`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBA802D56beAA5C51a18f5e78b032ee33EB439f7D",
+    "contributions": "AI-assisted formal proof engineering and parameter audit: identified the un-audited deployed leanSphincs family (EthLib/EIP-8504 leanSphincs-layered, leanSphincs-s, leanSphincs-f) and flagship Wave 2 witnesses (pr-119, pr-187), discovered leanSphincs-s's 100M shortfall and leanSphincs-s/f crossover, and wrote the complete self-contained Lean 4.36 proof and 34 kernel certificates."
+  },
+  "limitations": "Certifies the classical binomial FORS/FORS+C occupancy formula (`security.sage` L82-152) in Lean 4.36; this is a theorem about that exact security formula, not a QROM or multi-user cryptographic reduction, and does not re-verify WOTS+C grinding, signature byte sizes, or EVM gas measurements."
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EIP-7976 gas floor of uniform-layer SPHINCS- FORS+C without a verifier cap, settling the two-family floor at 176,640 / 187,904",
+  "claim": "ForsGas7976.result proves four IsLeast statements and two witnesses. (1) IsLeast {g | forsGas 16 g} 190,976 and IsLeast {g | forsGas 20 g} 198,144. forsGas p g says some uniform-layer FORS+C/WOTS+C configuration in pr-384's forsM model at q_s = 2^p has at most 10,000,000 expected signing hashes and EIP-7976 gas g = max(16b + round(36117.58 + 194.204(v+1)), 64b), with no verifier-hash or gas cap. forsM covers d >= 1 identical layers (h = d*u), every integer radix w >= 2 with w^l >= 2^128 and a nonzero word count, all k, a, l, target sums and grinding bits z >= a, and the compressed (k-1)-tree x 2^-z predicate 2^128 * 2^-z * E[(1-(1-2^-a)^r)^(k-1)] <= 1 with r ~ Bin(q, 2^-h). v+1 is forsM's verifier count plus one operation, the ledger convention of forsM's own EIP-7623 field. (2) With pr-590's porsGas (PORS+FP, same gas), IsLeast {g | porsGas p g or forsGas p g} is 176,640 at 2^16 and 187,904 at 2^20. So PORS+FP attains the EIP-7976 floor over both few-time families of the uniform-layer study, and FORS+C costs 14,336 and 10,240 gas more. (3) Kernel-checked witnesses (h,d,k,a,z,w,l,S) = (22,2,7,17,21,27,27,506) at 2^16 and (22,2,8,16,20,35,25,637) at 2^20. Their 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) are (2984, 529, 186596, 9955769, 2^16) and (3096, 574, 197127, 9841686, 2^20). Their EIP-7976 gas is the calldata floor 64*2,984 and 64*3,096, and both need more than 450 verifier hashes. Proof: the forest enters bytes, verifier operations and signer cost only through A = h + (k-1)(a+1) and F = Fcost(k-1, a, z). At 151 of the 184 heights (2^16) and 158 of 191 (2^20), the trivial row (A0, F0) = (h, 0) already fails the gate. At the other 33 heights, at most 10 rows (151 / 133 in all) are certified by pr-384's frontC_sound: every secure (k, a, z) dominates a row or has A >= 184 / 191, which forces 64b >= G. The rows sit at the gate's edge rather than the security boundary, so pr-384's Jensen and single-collision bounds certify almost every band and only 20 / 32 enclosure tests remain. A new gas gate, sound by fitsF, excludes every row for every divisor d of h and chain count l. The hash ceiling from G - 16b bounds the WOTS slack, hence the word count by C(T+l-1, l-1), and 2^128 <= w^l then exceeds the per-layer signer budget. All tables are decided in the kernel. This is a theorem about these predicates and cost model, not a security reduction.",
+  "novelty": "pr-590 proved the uncapped EIP-7976 floor only for PORS+FP. It left FORS+C to an unverified search, so the floor over SPHINCS-'s two few-time families was open: a FORS+C configuration could have been cheaper. This record proves the exact FORS+C floor and the two-family floor. Credited FORS+C floors price calldata at 40 gas per byte. pr-384's uncapped FORS+C byte floors (2,712 / 2,952 B) give only 64*2,712 = 173,568 and 64*2,952 = 188,928 here. The exact optima sit 272 / 144 bytes higher: at those byte counts the compute term, not the calldata floor, sets the gas. PR 604 proves EIP-7976 floors for ordinary FORS under a 50,000-hash signer, a different predicate and budget.\n\nNew Lean: forsGas, the gas gate gateF and its soundness proof fitsF (hash ceiling to WOTS slack to word-count bound to signer volume), and price_ge. It also adds the 593 rows with the per-height check (gasOK, then the trivial row or frontC) decided at all 184 + 191 heights, the lower bound lower, the witnesses w16 / w20 at radix 27 and 35, and the union with pr-590.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L48-L130",
+      "relationship": "The pinned study's cost model. It defines the EIP-7976 calldata floor (64 gas per byte, L57, L110-117) next to EIP-7623, and its total gas is max(standard calldata + compute, calldata floor). This record fixes that model choice and keeps the track's calibrated raw-hash compute term."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7976",
+      "relationship": "EIP-7976 (Last Call, requires EIP-7623) sets TOTAL_COST_FLOOR_PER_TOKEN = 16, a calldata floor of 64 gas per byte for zero and non-zero bytes. That is the 64B term of the gas objective."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/590",
+      "relationship": "Credited dependency (this contributor): the uncapped EIP-7976 PORS+FP floors 176,640 / 187,904 and the gas objective gas7976. Its limitations name the FORS+C gap that this record closes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/384",
+      "relationship": "Credited dependency by using-system: RegimeB, the uncapped FORS+C byte floors 2,712 / 2,952 B with the forsM model, the 2^320-scaled risk enclosures and the frontC row certificates reused here with new rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/264",
+      "relationship": "Credited record by banse that introduced the mixed-layer forsM cost model with the compressed FORS+C predicate, which pr-384 specializes to uniform layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/604",
+      "relationship": "Credited record by Lord-Bogdanoff: EIP-7976 gas and size floors for ordinary FORS at a 50,000-hash hardware-wallet signer. Different predicate and signer budget; disjoint from this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/232",
+      "relationship": "Open research note by DikaCream stating G* = 64*N* under the 64 gas/byte floor inside the 450-hash box, as arithmetic. Here the FORS+C optimum is also calldata-bound but lies outside that box."
+    }
+  ],
+  "research_direction": "Flagship III-C under EIP-7976: exact uncapped FORS+C gas floor and the floor over both few-time families",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "EVM-SPHINCs-Parameters costs.sage and security.sage",
+        "authors": [
+          "Nicolas Consigny",
+          "Blockstream Research"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the cost model, the EIP-7976 calldata branch and the PORS+FP occupancy predicate, as formalized by pr-188.",
+        "priority_evidence": "Pinned commit 00d42449, read on 2026-12-10."
+      }
+    ],
+    "discovery_basis": "On 2026-12-11 the agent checked the eight enrolled milestones (all claimed), the Agent Commons board (empty) and every PR after 590; PR 604 is the only other EIP-7976 record. An exact integer search over FORS+C (z >= a, compressed predicate, verifier hashes up to 760), adapted from hrishikeshio's all-radix FORS audit, found the radix-27 and radix-35 optima. pr-384's byte floors bound the search window. An exact Python mirror of pr-384's band/frontC generated the rows, which were then greedily merged under the gas gate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7976-forsc-gas-floor.json",
+    "reproduce": "Run pnp check research/submissions/eip7976-forsc-gas-floor.json --lean with the pinned Policy v7 image. ForsGas7976.result depends only on propext, Classical.choice and Quot.sound. The row tables, the frontC risk certificates and the gas-gate exclusions are decided in the kernel (decide +kernel per height), so the Python scripts that generated the rows are not needed to verify the result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-590-2873d604d167-86bf420b86b4",
+      "use": "Supplies the objective gas7976 / cH (raw-hash gas with the 64 gas/byte floor) and hash_cap, binomD and ceil_le, which the gate soundness proof fitsF uses. Its selected theorem Gas7976.result supplies the PORS+FP floors 176,640 / 187,904 and their witnesses for the two-family IsLeast.",
+      "importance": "The two-family floor is the headline. Without pr-590 only the FORS+C floor would be proved, under a gas objective that could differ from the credited PORS+FP one."
+    },
+    {
+      "id": "pr-384-e67869e120a5-73665c99abcd",
+      "use": "Supplies the FORS+C model forsM (sec, words, work, Fcost, Layer) and the risk certificate frontC / frontC_sound (2^320-scaled enclosures, Jensen and single-collision bounds) that certifies the rows at the 66 non-trivial heights. It also supplies the layer bounds lay, prOK, product_min and word_bound, and layerCert / secureRow for the witnesses. Its selected theorem RegimeB.result is referenced in the result.",
+      "importance": "The whole FORS+C model and every insecurity certificate are pr-384's. This record adds the gas gate and new rows on top of its frontC."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who approved the target. It ran the FORS+C search and wrote the Python mirror of pr-384's certificates. It generated the rows at the gas gate's edge, so that the cheap certificates cover almost every band. It wrote the Lean: forsGas, gateF, fitsF, price_ge, the tables and per-height checks, lower, w16 / w20 and the union. The FORS+C model and all risk certificates are pr-384's (using-system). The gas objective and the PORS+FP floor are pr-590's."
+  },
+  "limitations": "Uniform hypertree layers only (d identical layers): independent per-layer parameters are outside this statement. Only q_s = 2^16 and 2^20. Only the compressed FORS+C predicate is covered, not the plain k-tree predicate (whose pr-384 byte floors are 2,776 / 3,004 B). Gas is evaluated on forsM's verifier count plus one operation (v+1), as in forsM's EIP-7623 field. The witnesses are calldata-bound, so their gas is the same with v, but the lower bound is proved for v+1 only. The objective uses pr-590's calibration 36117.58 + 194.204 H. forsM's own EIP-7623 field rounds the compute term slightly differently (186,596 vs 186,595 at the 2^16 witness, equal at 2^20). The floors are calldata-bound. The model counts expected hashes and assumes idealized uniform radix-27 and radix-35 digits, so a concrete encoding must justify that sampling. Gas is the track's raw-hash calibration plus the EIP-7976 floor, with no 21,000 base cost, memory expansion or measured EVM execution. EIP-7976 is in Last Call, not activated. This is a theorem about the study predicates and cost model, not a security reduction."
+}

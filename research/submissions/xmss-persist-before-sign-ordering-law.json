@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Persist-before-sign ordering for stateful XMSS: crash safety, one-leaf burn bound, and the indistinguishability lower bound",
+  "claim": "PersistOrder.result, core-only. A stateful XMSS signer has a durable next-leaf watermark (the only state surviving a crash), a volatile next leaf, and a log of released (leaf, message) pairs; a crash reverts the volatile counter to the durable watermark. Two protocols are formalized as transition systems over this state: persist-before-sign (durably reserve leaf n, then release its signature) and sign-before-persist (release first, persist after). Proved: (1) safety -- every reachable persist-before-sign state has no leaf released twice and every released leaf below the durable watermark, so recovery can never reallocate a released leaf; (2) bounded burn -- the watermark is at most one ahead of the volatile counter, so each crash burns at most one reserved-but-unreleased leaf; (3) necessity -- sign-before-persist has an explicit crash trace releasing leaf 0 for two different messages; (4) indistinguishability lower bound -- recovery sees only the watermark, and any recovery allocator that never reallocates a released leaf when the watermark reads d+1 must allocate at or above d+1, because allocating below the watermark reuses a leaf in the twin history where that leaf was released before the crash, which recovery cannot distinguish from a crash before release; hence the one-leaf burn is unavoidable for every crash-safe recovery rule, and allocating exactly the watermark, as persist-before-sign recovery does, is safe and attains the bound.",
+  "novelty": "Credited signer-state work assumes the ordering rather than proving it: #465 assumes atomic durable reservations with no rollback and exclusive ownership, #413 models persist/sign/crash/restart with a watermark guard against backup rollback, and #840 bounds aggregate reserved volume under durable rollback. None proves that the persist-before-sign ordering itself is necessary, that its crash cost is exactly one burned leaf, or that no recovery rule depending only on durable state can do better. This work proves the ordering law as a transition-system invariant, gives the sign-first reuse trace, and proves the matching indistinguishability lower bound for every safe recovery allocator, so the burn bound is exact in both directions. The method (protocol transition invariant plus twin-history indistinguishability) is distinct from the watermark rate cap, the parallel-reservation uniqueness argument and the aggregate lease cap. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "Credited parallel checked leaf reservations; atomic durable reservation is an explicit assumption, the ordering necessity and burn lower bound are outside it. No theorem of #465 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited watermark rollback recovery over a persist/sign/crash/restart signer; guards against stale-record rollback, not the release-versus-persist ordering window. No theorem of #413 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/840",
+      "relationship": "Credited aggregate watermark cap under durable rollback for parallel leases; bounds reserved volume, not the single-signer ordering law or its exact burn. No theorem of #840 is used."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer crash safety: persist-before-sign ordering, leaf burn bounds and recovery indistinguishability.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+        "title": "Credited parallel XMSS checked leaf reservations bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "States atomic durable reservation as a model assumption; this work formalizes why that ordering is necessary and what it costs.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited signer-state bundles (#413, #465, #840) and open PR titles for persist-before-sign, ordering, crash recovery and leaf burn topics; none proves the ordering necessity or the recovery lower bound. Persist-before-sign is standard stateful-signer practice; the transition-system formalization, reuse trace and indistinguishability bound are this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-persist-before-sign-ordering-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit PersistOrder.result (axioms: propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the persist-before-sign ordering law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "A single-signer transition model: the durable watermark update is atomic, a crash loses exactly the volatile counter, and messages are abstract identifiers, so torn writes of the watermark word, concurrent signers, lease reassignment, backup rollback to stale records and the WOTS+ forgery consequence of leaf reuse are outside the theorem -- the theorem supplies the ordering guarantee those models assume, with leaf reuse for two distinct messages as the safety violation. The lower bound covers recovery allocators depending only on the durable watermark; a signer with an external monotonic service or fresh randomness at recovery is a different model. The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a signer state-ordering law with no signature parameters, FORS trees or secret-key predicates in scope."
+}

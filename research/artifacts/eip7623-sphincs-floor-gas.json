@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace Contribution\n\n/-- EIP-7623 calldata floor gas with the zero-byte count explicit:\n    floor gas = 21000 + 10 * (zeros + 4 * (len - zeros)). -/\ntheorem eip7623_floor_gas_eq (len zeros : Nat) (h : zeros ≤ len) :\n    21000 + 10 * (zeros + 4 * (len - zeros)) = 21000 + 40 * len - 30 * zeros := by\n  omega\n\n/-- Length-only bound: floor gas is at least 21000 + 10 * len. -/\ntheorem eip7623_floor_gas_ge_length (len zeros : Nat) (h : zeros ≤ len) :\n    21000 + 10 * len ≤ 21000 + 10 * (zeros + 4 * (len - zeros)) := by\n  omega\n\n/-- At the proved 2,804-byte single-tree PORS+FP floor (2^16 queries),\n    calldata length alone forces at least 49,040 floor gas; at the\n    3,012-byte floor (2^20 queries), at least 51,120. -/\ntheorem result (len zeros : Nat) (hzero : zeros ≤ len) :\n    (2804 ≤ len → 49040 ≤ 21000 + 10 * (zeros + 4 * (len - zeros))) ∧\n    (3012 ≤ len → 51120 ≤ 21000 + 10 * (zeros + 4 * (len - zeros))) := by\n  constructor <;> intro h <;> omega\n\n/-- Tightening handle: a cap z on zero bytes improves the floor by\n    30 gas per forced-nonzero byte. -/\ntheorem eip7623_floor_gas_ge_of_zero_cap (len zeros z : Nat)\n    (hzero : zeros ≤ len) (hcap : zeros ≤ z) :\n    21000 + 40 * len - 30 * z ≤ 21000 + 10 * (zeros + 4 * (len - zeros)) := by\n  omega\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

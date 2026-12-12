@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Erase-capable XMSS leaf-index counter: Gray code attains 2^b capacity with one-bit increments and torn-write safety",
+  "claim": "For a stateful hash-based signer persisting its next leaf index in a b-bit word, XmssGrayCounter.result proves the reflected Gray code is length b, decodes by ungray, is injective on indices below 2^b, flips exactly one bit per increment, and every torn write (bitwise mix of the old and new words) is the old or new word and decodes to n or n+1, never reusing a consumed index or skipping more than one. Any injective b-bit code has at most 2^b indices, Gray attains 2^b distinct words, and total flips over the full cycle are exactly 2^b-1. Some increments clear a bit (gray 2 2=[true,true] to gray 2 3=[true,false]), so storage must allow bit clearing. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Credited signer-state work models whole-word rollback and treehash stacks; open PR #917 proves the no-erase thermometer frontier (b bits, exactly b increments, torn-safe). This is the complementary erase-capable frontier: optimal capacity 2^b with one-bit increments and the same torn-write safety, quantifying exactly what bit clearing buys (exponential capacity) and costs (some increments clear). A sweep of 344 open PR titles and credited research slugs on 2026-12-12 found no Gray leaf-index counter; the only Gray open PR (#894) is a WOTS+C one-swap Hamiltonian path, a different object.",
+  "prior_art": [
+    {
+      "reference": "Frank Gray, Pulse code communication, US Patent 2,632,058 (1953), binary reflected Gray code",
+      "relationship": "Classical code; the contribution is the signer leaf-index frontier formalization: capacity optimality, one-bit increments, torn-write decode safety and total flip count in one kernel-checked bundle."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #917, Flash thermometer XMSS leaf-index counter",
+      "relationship": "Complementary no-erase frontier (b increments). This result proves the erase-capable capacity frontier 2^b and states the clearing tradeoff; no theorem of #917 is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #894, WOTS+C one-swap Gray code Hamiltonian path",
+      "relationship": "Different object: constant-sum digit words and one-swap moves, not persisted leaf-index words, torn writes, or capacity optimality."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer index persistence under torn writes and flash erase constraints",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://patents.google.com/patent/US2632058A/en",
+        "title": "Pulse code communication (binary reflected Gray code)",
+        "authors": [
+          "Frank Gray"
+        ],
+        "relationship": "Classical code being formalized for the signer leaf-index counter frontier; capacity, one-bit increment and torn-write laws are proved here.",
+        "priority_evidence": "US Patent 2,632,058, filed 1947, granted 1953; long prior art, disclosed as such."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+        "title": "Flash thermometer XMSS leaf-index counter",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Complementary no-erase frontier (b increments) that this erase-capable 2^b frontier contrasts with; no theorem of #917 is used.",
+        "priority_evidence": "Open PR #917 opened 2026-12-12 before this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 344 open PR titles to research and credited research/submissions slugs on 2026-12-12 for gray/counter/torn/flash/thermometer/erase; only #917 thermometer, #894 WOTS+C Gray path, and unrelated counter laws matched. Title/slug sweep only, not full-text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-gray-leaf-index-counter.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to GrayCounter.lean and run lean GrayCounter.lean (compiles, no warnings); #print axioms XmssGrayCounter.result gives [propext, Classical.choice, Quot.sound]. Then pnp check research/submissions/xmss-gray-leaf-index-counter.json and hosted pnp preflight on the PR for the 6-checker suite."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the reflected Gray code, decoder, Hamming and torn-mix definitions and all proofs in core Lean; ran the open-PR and credited-slug novelty sweep; compiled locally with Lean 4.36.0 and checked axioms."
+  },
+  "limitations": "Encoding law only: no hash function, signature scheme, security reduction, or storage-device model beyond bitwise torn mixes and bit clearing. Persist-before-sign ordering is assumed, as in #917. Gray code itself is classical (1953); novelty is the exact signer-counter frontier bundle and its contrast with the no-erase thermometer bound. Novelty sweep was titles/slugs, not full text of all credited bundles."
+}

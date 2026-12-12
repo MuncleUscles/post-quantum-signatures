@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle root binding is exactly domain separation: leaf/node disjointness is necessary and sufficient, untagged digest leaves collapse every height",
+  "claim": "MerkleBind.result machine-checks the exact frontier for Merkle root binding in XMSS/FORS-style hash trees, over an abstract leaf hash L and node hash N (the injective-hash idealisation the credited tagged-term line assumes). A tree is a leaf or a node of two subtrees; eval is its root digest. The theorem proves: (i) sufficiency - if L is injective, N is injective on pairs of reachable digests, and leaf and node digest ranges are disjoint on reachable inputs, then eval is injective, so the root determines the tree, its height, its ordered leaf list and its leaf count; (ii) necessity - injectivity of eval forces all three conditions, so none can be dropped or weakened; (iii) sharp failure - a single range overlap L m = N (L x) (L y) makes a one-leaf tree and a two-leaf tree share a root, and grafting that overlap under any context changes the leaf count by exactly one without changing the root; (iv) untagged digest leaves (L = id, the 32-byte-digest leaf convention) collapse completely: every root is already a one-leaf root and every internal root is already a two-leaf root, so heights 0, 1 and any h >= 1 collide and an authentication path truncates to length zero by presenting the root as a leaf; (v) the one-bit tagged repair always binds - leaf digests tagged false, node digests tagged true with the node hash seeing tagged children - at zero extra hash evaluations and zero extra signature bytes, one tag bit per hash input; (vi) leaf-hash and node-hash collisions on reachable digests each identify distinct trees. 5-tuple framing: this is a root-binding dichotomy for the tree layer, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s are unchanged by the tag, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies to this layer.",
+  "novelty": "Credited Merkle work either counts helpers/packets in perfect trees or assumes the tagged, domain-separated model outright: the credited L-tree promotion-root result and the open authentication-path position-binding work both state disjoint leaf/node tagged ranges as a hypothesis, and the credited Merkle batch-signing SUF-CMA results fix one height h and one leaf count 2^h. None asks whether the separation hypothesis is necessary, or what exactly breaks without it. This bundle settles that: separation on reachable digests is necessary and sufficient for the root to bind height and leaf count, a single overlap already destroys leaf-count binding under any grafting context, untagged digest leaves collapse all heights, and a one-bit tag is a complete repair. It is the exact dichotomy underpinning the tagged-term assumption, not a restatement of any single credited root-commitment result.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution xmss-ltree-promotion-root-injectivity (PR #886)",
+      "relationship": "Proves the L-tree promotion root determines the ordered endpoint list over tagged hash-tree terms, assuming disjoint leaf/node ranges and injective node hash. This bundle proves that assumption is necessary and sufficient in general and prices its failure; no theorem of #886 is used."
+    },
+    {
+      "reference": "Accepted track contribution merkle-batch-signing-suf-cma",
+      "relationship": "Merkle batch signing at fixed height h with exactly 2^h messages. Height and leaf-count binding of the root itself is outside its statement; part (iv) shows why the fixed-height convention is load-bearing for untagged digest leaves."
+    },
+    {
+      "reference": "RFC 6962 Certificate Transparency Merkle tree hash (0x00 leaf / 0x01 node prefixes)",
+      "relationship": "The deployed one-bit-prefix domain separation whose necessity and sufficiency parts (ii) and (v) formalise abstractly. No code or text is copied."
+    }
+  ],
+  "research_direction": "Exact domain-separation frontier for Merkle root binding in hash-based signatures",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-ltree-promotion-root-injectivity.json",
+        "title": "XMSS L-tree odd-node rule: promotion root determines the ordered WOTS+ endpoint list",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited tagged-term root-commitment result whose disjoint-range hypothesis this bundle proves necessary and sufficient. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the tagged-range idealisation in its limitations."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (second preimage Merkle, leaf node domain separation, duplicate leaf Merkle, tree size binding, root binding Merkle, authentication path ambiguity, odd leaf, padding leaf) returned no root-binding dichotomy; the 442 credited submissions on research contain no leaf/node separation necessity result, and near neighbours #886 (merged) and #944 (open) assume tagged ranges. Topic chosen to close that stated assumption with an exact necessary-and-sufficient frontier rather than extend a credited counting law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-root-binding-domain-separation-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-root-binding-domain-separation-dichotomy.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The tagged-term model follows the credited line cited in prior_art; the necessity direction, grafting collision, untagged height collapse and tagged-repair injectivity are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Abstract injective-hash model only: L and N are arbitrary functions and binding is exact injectivity of eval, the same idealisation the credited tagged-term line uses. It does not prove collision or second-preimage resistance of a concrete hash (Keccak/SHA-2), byte-level tweakable-hash inputs, ADRS derivation, or a full SUF-CMA reduction, and in a finite digest space no node hash is literally injective, so the theorem should be read as the term-level frontier that computational collision resistance then instantiates. Perfectness of the tree is not assumed and not needed. No new parameter set is proposed; byte, gas and hash figures are inherited unchanged from the scheme whose tree layer adopts the tag."
+}

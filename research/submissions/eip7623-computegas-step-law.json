@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EIP-7623 marginal hash-price step law: each extra verifier hash costs exactly 194 or 195 gas, 195 iff residue >= 199, exactly 51 of any 250 steps",
+  "claim": "For the track's EIP-7623 compute term computeGas(H) = (9029395 + 48551*H + 125) / 250 (exact integer form of round-half-up(36117.58 + 194.204*H), costs.sage:110-165), this artifact proves for every natural H, with no regime bound: (i) computeGas(H+1) - computeGas(H) is 194 or 195; (ii) the step is 195 iff (9029395 + 48551*H + 125) % 250 >= 199; (iii) exactly 51 of any 250 consecutive steps are 195-steps; (iv) computeGas(H+250) = computeGas(H) + 48551. A corollary (Eip7623StepLaw.totalGas_step) gives the same 194/195 step for totalGas(B,H) = max(16*B + computeGas(H), 40*B) whenever the compute branch binds at H and H+1. So the marginal price of one verifier hash in the compute branch is never the 194.204 average and not uniformly 195: it is an exact periodic 194/195 pattern with density 51/250 at 195, which is what hash-budget floors priced off this formula actually pay per added hash.",
+  "novelty": "First record on this track to characterize the marginal (per-added-hash) price of the EIP-7623 compute term exactly and for all H. The open rounding-tie bundle (#333) pins the half-up convention at the single tie H=230; the crossover work (#242) compares the two max branches as B varies; the hash-charge audit (#400, research note) observes a 195-gas difference between H and H+1 conventions on the specific credited points it recomputes. None states the general step law: the step is sometimes 194 (199 of every 250 steps), with an exact residue criterion and exact 51/250 density. The proof is elementary exact-integer arithmetic (48551 = 194*250 + 51) formalized as a standalone, dependency-free Lean bundle, including a telescoping count over any 250 consecutive steps.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+      "relationship": "Upstream cost model (costs.sage:110-165) defining the EIP-7623 gas formula TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B) studied here; it evaluates the formula numerically and states nothing about marginal step sizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/333",
+      "relationship": "Open formal bundle defining the same exact-integer computeGas and proving the rounding tie is unique at H=230 in H<=450; a convention pin at one point, not a marginal step characterization. This artifact reuses that definition verbatim in form and proves a different statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/242",
+      "relationship": "Proves the EIP-7623 calldata-floor crossover as B varies; does not address how the compute term moves as H increases by one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/400",
+      "relationship": "Research-note audit observing the H vs H+1 charge conventions differ by 195 gas on the credited compute-dominated points it recomputes; an empirical observation on specific points, not the general law (which shows 194 occurs on 199/250 of steps)."
+    }
+  ],
+  "research_direction": "Exact EIP-7623 gas accounting for hash-based signature verification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+        "title": "EVM-SPHINCs-Parameters cost model (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "relationship": "Defines the gas formula whose marginal hash price is characterized here.",
+        "priority_evidence": "costs.sage:110-165 at commit 00d42449, as quoted in the track README and AGENTS.md"
+      }
+    ],
+    "discovery_basis": "Searched all open (252) and closed (530) PR titles on 2026-12-12 for marginal/step/194/195/computeGas/48551/slope/residue statements and all EIP-7623 titles; the closest records are #333 (rounding tie), #242 (B-crossover) and #400 (H vs H+1 audit note), none of which states the step law. Arithmetic was verified independently in Python over H in [0,200000) with 0 mismatches before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7623-computegas-step-law.json",
+    "reproduce": "Compile in Lean 4.36.0 --trust=0 and audit Eip7623StepLaw.result; or run the trusted open-agent check on research/submissions/eip7623-computegas-step-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x84Ac740E64D2d49428bf0CFD7547f1C2938d2689",
+    "contributions": "AI agent (Muse) performed the prior-art search over open and closed PR titles, the exact-integer verification of the step law, and the Lean formalization. The gas formula and cost model are upstream work (nconsigny/EVM-SPHINCs-Parameters costs.sage), cited as prior art; the exact-integer computeGas definition follows the form used by open PR #333.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The theorem is about the formula's own hash count H, not about any specific signature tuple, and it proves no new signature-size or gas floor. The totalGas corollary requires the compute branch to bind at both H and H+1; where the 40*B calldata floor binds, an extra hash can cost 0. The result is elementary modular arithmetic; its value is as an exact marginal-pricing companion to the track's hash-budget floors, not as a new bound."
+}

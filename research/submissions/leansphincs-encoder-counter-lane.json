@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "A single patched Keccak lane exactly implements the leanSPHINCS WOTS+C counter block",
+  "claim": "For leanVM's pinned leanSPHINCS WOTS_ENC (16-byte PK.seed, 32-byte ADRS, 16-byte M), the original encode appends a big-endian u32 counter and finalizes a 68-byte input. The checked theorem proves that the resulting complete 25-lane pre-permutation state equals a counter-zero template with one XOR update, at zero-based lane 8. The four big-endian counter bytes form the low four bytes of that little-endian lane; the 0x01 delimiter stays at lane-8 bit 32 and the 0x80 final marker stays at lane-16 bit 63. Every other lane is unchanged. The mapping from the u32 counter to lane 8 is injective, so the single candidate-dependent lane is exact. This is a one-lane patch primitive for a reusable state, applicable before the common permutation, comparison and truncation.",
+  "novelty": "PR 367 certifies the little-endian 128-bit randomizer and two changing lanes of leanXMSS at two padding positions. In the separate pinned leanSPHINCS encode path, the four counter bytes share a lane with the first pad marker. This result proves the one-lane template specialization directly against the absolute wire bytes, including injectivity of the byte order and unchanged capacity lanes. PR 368 solves a different dependency boundary after H_msg on the FORS and hypertree selectors. The present proof ends before the WOTS_ENC permutation.",
+  "research_direction": "One-lane patch for reusable padded leanSPHINCS WOTS+C encoder states",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/367",
+      "relationship": "Credited reusable trial-block proof for leanXMSS, whose little-endian u128 randomizer occupies two lanes. Establishes the useful pre-permutation scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/368",
+      "relationship": "Credited digest-field result for leanSPHINCS, on the two-block H_msg output rather than the WOTS encoding input."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/wots.rs#L68-L101",
+      "relationship": "Pins the encoder, big-endian counter, truncation and codeword filter to the source."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/hash.rs#L14-L16",
+      "relationship": "Pins the 32-byte ADRS and prefixed-hasher construction; N is 16 in lean_sphincs/src/lib.rs."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lib.rs#L114-L135",
+      "relationship": "Pins the little-endian rate-lane loading and 0x01 and 0x80 final-block padding."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/367",
+        "title": "Prove the exact leanXMSS reusable Keccak trial block at both layers",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Credited concrete precedent and comparison using a different encoder and trial width.",
+        "priority_evidence": "Merged PR #367 on canonical research."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_sphincs/src/wots.rs#L68-L101",
+        "title": "Pinned leanSPHINCS WOTS_ENC implementation",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The code appends BE32 after the fixed 64 bytes of prefixed input.",
+        "priority_evidence": "Public immutable source at d3228718029c792de015f75f469624ba2ac8f080."
+      }
+    ],
+    "discovery_basis": "Read the merged PRs 364, 365, 366, 367, 368, 305 and 338 and compared nearby cover, signer and encoding proposals. The chosen boundary is the fixed offset and first delimiter overlap of the leanSPHINCS u32 encoder. The prior reusable trial-block theorem addresses the leanXMSS u128 path; the current proof derives the separate byte placement directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-encoder-counter-lane.json",
+    "reproduce": "Prepend import Init to the artifact source and run Lean 4.36.0. The selected theorem is SphincsCounterLane.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Mapped the pinned SPHINCS encoder bytes to the padding and lane interface, developed the one-lane template and proved equivalence and counter injectivity in Lean with Codex assistance."
+  },
+  "limitations": "The formal object is the padded 25-lane input over arbitrary valid prefix octets and a u32 counter. It treats the shared permutation as given and does not certify the Rust executable or claim a measured speedup. It applies to the pinned leanSPHINCS WOTS_ENC path, not the SPHINCS- study benchmarks or the leanXMSS trial format. It does not change the signature format, counters, acceptance rule or search order."
+}

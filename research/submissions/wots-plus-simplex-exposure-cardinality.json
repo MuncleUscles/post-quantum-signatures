@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact cardinality of k-signature simplex exposure in WOTS+: k unit-zero basis signatures expose exactly w^(k-1) messages",
+  "research_direction": "Exact exposure theory of RFC 8391 / FIPS 205 base-w checksum WOTS+ key reuse on the constant-checksum simplex (the general-k cardinality left open by pr-341)",
+  "claim": "Contribution.result proves GoalSimplexExposureCardinality in Lean 4.36.0. Main component: for every radix w >= 2, every 1 <= k, every tail length m (so l1 = k + m) and every checksum length l2 >= 1, the number of messages exposed by the k unit-zero basis signatures (digit 0 at position j, w-1 elsewhere, integer checksum w-1) is exactly w^(k-1), counted as Fintype.card of the exposed subtype of Msg w (k+m) = Fin (k+m) -> Fin w. Exposure is the chain-domination notion of pr-326/pr-341: every data chain and every checksum chain is dominated by some basis signature. The proof characterizes exposed messages exactly (tail digits all w-1 and checksum congruent to w-1 mod w, the carry-wrap condition), then counts first-k digit tuples by the forced-first-digit bijection: given digits 1..k-1 the first digit is uniquely determined modulo w. Corollary component: three basis signatures expose exactly w^2 messages for all w, m, l2 (so w^2 - 3 unseen, since the three basis messages themselves are exposed and distinct). Kernel-checked instances by decide: (w,k,l1,l2) = (2,3,3,2) gives 4, (3,2,4,1) gives 3, (4,3,5,2) gives 16. Formula verified by brute-force Python enumeration for w=2..6, k=2..5 before formalization.",
+  "novelty": "pr-341 (credited formal, 300 points) characterizes the 3-signature simplex exposure set exactly as the union of the C = w-1 and carry-wrapped C = 2w-1 layers, and states verbatim in its limitations: 'Does not compute cardinalities or random-digest exposure probabilities for general k-signature subsets'. This record computes exactly that cardinality, for every k at once: w^(k-1). It is not a parameter instantiation of pr-341 (which has no counting argument and only k=3): the new content is the general-k exposure characterization, the reduction to the carry-wrap congruence on the first k digits, and the forced-first-digit bijection (via ZMod w) showing the exposed count is a pure power of w, independent of l1 beyond k and of l2. The k=3 case w^2 quantifies pr-341's layer union (C(w+1,2) + C(w,2) = w^2) and gives the exact unseen-forgery count w^2 - 3 for three same-checksum basis signatures, complementing pr-335's zero-unseen theorem for two-coordinate reuse. Evidence index and open PR titles checked 11 Dec 2026: no simplex/basis exposure cardinality record exists.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/341",
+      "relationship": "Credited formal bundle (pr-341) characterizing 3-signature simplex exposure exactly; its limitations leave general-k cardinalities uncomputed, which this record proves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/335",
+      "relationship": "Credited formal bundle (pr-335): r-time zero-unseen-exposure for r <= w on two coordinates; the k=2 case here (exactly w exposed, w-2 unseen for basis signatures) sits at that boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/326",
+      "relationship": "Credited formal bundle defining WOTS+ antichain soundness and minimum two-time exposure; source of the chain-domination exposure model used here."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/341",
+        "title": "Exact 3-signature WOTS+ constant-checksum simplex exposure and off-simplex C = 2w - 1 carry-wrap forgery",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Credited formal record pr-341-92cf19745441-000bc43b4346; characterizes the k=3 exposure set and states verbatim in its limitations that cardinalities for general k-signature subsets are not computed.",
+        "priority_evidence": "Credited formal record pr-341-92cf19745441-000bc43b4346 (300 points) in the evidence index; submission limitations read from research branch 2026-12-11."
+      }
+    ],
+    "discovery_basis": "Read pr-341's limitation statement verbatim on 2026-12-11 ('Does not compute cardinalities ... for general k-signature subsets'); checked evidence index titles and open PR titles the same day and found no simplex/basis exposure cardinality. The w^(k-1) formula was verified by exact Python enumeration for w=2..6, k=2..5 before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-simplex-exposure-cardinality.json",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5, no dependencies. Compile the artifact source; #print axioms Contribution.result gives exactly [propext, Classical.choice, Quot.sound]. Local gate: lean --trust=0 exit 0, 0 errors; source 12,280 B, artifact 12,977 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1CE6505AA38252Dea76271B6fBE5660ecF8e4c5E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Scoped the candidate from pr-341's limitation statement, verified the w^(k-1) formula by exact Python enumeration (w=2..6, k=2..5), designed the general-k characterization and forced-first-digit bijection, wrote the Lean proof (exposedK_iff, checksum_of_tail, cond_iff_zmod, card_cond, card_exposedK), and ran the local gate (compile exit 0, axioms exactly the standard three). Duplicate check 11 Dec 2026: evidence index and open PRs contain no simplex exposure cardinality."
+  },
+  "limitations": "The count is for the specific k unit-zero basis signatures on the C = w-1 simplex (1 <= k <= l1, stated with l1 = k + m), not for arbitrary k-signature subsets or random digests; the exposure notion is the deterministic chain-domination abstraction of pr-326/pr-341, not a hash-function security theorem. The theorem counts exposed messages including the k basis signatures themselves (unseen count w^(k-1) - k follows since basis messages are distinct and exposed, stated in the claim but not a separate goal component). Random-digest exposure probabilities and general k-signature subset cardinalities remain open, as in pr-341."
+}

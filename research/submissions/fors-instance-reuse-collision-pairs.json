@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS/XMSS instance-reuse collision-pair law: mean, variance, pairwise uncorrelatedness",
+  "claim": "For L FORS instances (dually XMSS leaves) and q signatures, a transcript is the list of chosen instances and C(f) counts unordered signature pairs sharing an instance, defined recursively: prepending a signature at instance c adds occ f c new pairs. Summing over the explicitly enumerated L^q transcripts (S1 = sum C, S2 = sum C^2, tri q = C(q,2)), the theorem proves for all q,L: S1 L (q+2) = tri (q+2) * L^(q+1) and S2 L (q+2) = tri (q+2) * L^(q+1) + tri (q+2) * (tri (q+2) - 1) * L^q. Cross-multiplied, E[C] = C(q,2)/L and Var(C) = C(q,2) * (1/L) * (1 - 1/L): the variance is exactly the sum of the individual pair-indicator variances, so distinct pair-collision indicators are pairwise uncorrelated even when the pairs share a signature. Also: the no-reuse count C = 0 is exactly the falling factorial L*(L-1)*...*(L-q+1), positive iff q <= L; S1 and tri are monotone in q; C(f) <= C(q,2) with equality for a constant transcript; q = 2 is Bernoulli with S1 = S2 = L. Instantiation SPHINCS- C13 (h = 24, d = 2, L = 4096, q = 2^16): E[C] = 524280 exactly, and E[C] crosses 1 between q = 91 (C(91,2) = 4095 < 4096) and q = 92 (C(92,2) = 4186 > 4096). No new parameter set is claimed.",
+  "novelty": "The headline is the exact variance/uncorrelatedness law for the collision-pair count C itself, a different statistic from the distinct-instance count profile of merged PR #817 (which gives the distribution and mean of how many distinct instances are touched, not sum C or sum C^2), from open PR #834 (index collisions inside one signature's k-tuple, with a union bound), and from merged PR #659 (joint path occupancy of two disjoint digest batches). Self-contained core Lean, imports [], no dependencies: transcripts are explicitly enumerated and both moment sums are derived from the occupancy recurrences sum_c occ = q and sum_c occ^2 = q + 2C, giving closed forms for all L and q plus the no-reuse falling factorial, support bound, monotonicity, and the C13 mean and threshold.",
+  "prior_art": [
+    {
+      "reference": "PR #817 fors-distinct-instance-profile (merged 2026-12-12)",
+      "relationship": "Exact distribution, mean, and no-reuse threshold for the number of distinct FORS instances touched. Different statistic: it does not give sum C, sum C^2, the variance of the collision-pair count, or pairwise uncorrelatedness of pair indicators."
+    },
+    {
+      "reference": "open PR #834 fors-index-collision-count",
+      "relationship": "Counts colliding index k-tuples inside one FORS signature and proves a union bound C(k,2) * t^(k-1). This result is across q signatures over L instances and gives exact first and second moments, not a within-signature tuple count or a bound."
+    },
+    {
+      "reference": "PR #659 leansphincs-disjoint-fors-occupancy (merged 2026-12-11)",
+      "relationship": "Joint weighted FORS path occupancy for two globally disjoint digest batches. No single-batch collision-pair moment law, variance, or uncorrelatedness statement."
+    },
+    {
+      "reference": "pr-109-5ff65687b88d-8cb8c4b00e52 SPHINCS- C13 baseline",
+      "relationship": "Source of the C13 parameters h = 24, d = 2, q = 2^16 used for the 4096-instance instantiation and the q = 91/92 mean-crossing threshold."
+    }
+  ],
+  "research_direction": "FORS/XMSS few-time reuse: exact collision-pair moments, variance, and reuse thresholds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art and race search on 2026-12-12 immediately before building: listed all 299 open PRs against research and the 300 most recent merged PRs via gh, and keyword-searched titles for collision, variance, reuse, occupancy, birthday, pair, distinct, instance, uncorrelated, and moment. Open hits were #834 (within-signature index collisions), #833/#488/#405/#395 (PORS/bundle moments), and #650 (adaptive birthday bound); merged hits included #817 (distinct-instance profile) and #659 (disjoint-batch path occupancy). No open or merged title claims the collision-pair count moments, its variance, or pairwise uncorrelatedness. Search limits: PR titles plus the claim text of #817, #834, and #659 only, so a result buried inside a differently titled bundle could be missed; the jury related_contributions check is the backstop."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-instance-reuse-collision-pairs.json",
+    "reproduce": "Run pnp format on both JSON files, then pnp check research/submissions/fors-instance-reuse-collision-pairs.json, and hosted pnp preflight on the PR for the isolated 6-checker verification. Locally the source compiles under Lean 4.36.0 core with imports [] and axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the exact collision-pair moment statement, wrote the self-contained core-Lean proof over explicitly enumerated transcripts, checked it compiles under Lean 4.36.0 with only the allowed axioms, and performed the open-PR and merged-PR duplication search described in provenance."
+  },
+  "limitations": "Combinatorial transcript-counting law only: instances are modelled as equally likely labels with no hash, tweak, address, or Merkle structure, so it does not prove unforgeability, a QROM bound, or any gas or byte floor, and it claims no new signature parameters. Mean and variance are stated as exact cross-multiplied integer identities rather than rational probabilities. Local verification was Lean 4.36.0 core compilation plus axiom check; the production 6-checker run happens through hosted preflight or the worker."
+}

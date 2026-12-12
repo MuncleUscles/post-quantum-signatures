@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.Order.Field.Rat",
+    "Mathlib.Data.Nat.Choose.Basic",
+    "Mathlib.Tactic"
+  ],
+  "source": "namespace Ots91AttackBudget\n\ndef patternClasses : ℕ := Nat.choose 130 42\n\ndef successFactor : ℚ := ((99 : ℚ) / 100) ^ 2 * ((128 : ℚ) / 129)\n\ntheorem patternClasses_exact :\n    patternClasses = 24814850720852765697767473612782000 := by\n  norm_num [patternClasses, Nat.choose]\n\ntheorem success_slope_below :\n    successFactor * (2 ^ 115 : ℚ) < 2 * (patternClasses : ℚ) := by\n  norm_num [successFactor, patternClasses, Nat.choose]\n\n/-- The published origin-pattern envelope cannot beat its own trial-cost term\nfor any positive nonce-trial budget at the 91-compression threshold. -/\ntheorem envelope_below_trial_cost (T : ℚ) (hT : 0 < T) :\n    successFactor * (2 ^ 115 : ℚ) * T /\n        ((patternClasses : ℚ) * (2 ^ 128 : ℚ) + (2 ^ 115 : ℚ) * T) <\n      T / (2 ^ 127 : ℚ) := by\n  have hden :\n      0 < (patternClasses : ℚ) * (2 ^ 128 : ℚ) + (2 ^ 115 : ℚ) * T := by\n    positivity\n  rw [div_lt_div_iff₀ hden (by positivity : 0 < (2 ^ 127 : ℚ))]\n  have hs := mul_lt_mul_of_pos_right success_slope_below hT\n  have hscaled :\n      successFactor * (2 ^ 115 : ℚ) * T * (2 ^ 127 : ℚ) <\n        (2 * (patternClasses : ℚ) * T) * (2 ^ 127 : ℚ) := by\n    calc\n      successFactor * (2 ^ 115 : ℚ) * T * (2 ^ 127 : ℚ) =\n          (successFactor * (2 ^ 115 : ℚ) * T) * (2 ^ 127 : ℚ) := by ring\n      _ < (2 * (patternClasses : ℚ) * T) * (2 ^ 127 : ℚ) :=\n        mul_lt_mul_of_pos_right hs (by positivity)\n  have hpower : (2 ^ 128 : ℚ) = 2 * (2 ^ 127 : ℚ) := by norm_num\n  have hbase :\n      (2 * (patternClasses : ℚ) * T) * (2 ^ 127 : ℚ) =\n        T * ((patternClasses : ℚ) * (2 ^ 128 : ℚ)) := by\n    rw [hpower]\n    ring\n  have hextra : 0 < T * ((2 ^ 115 : ℚ) * T) := by positivity\n  nlinarith\n\nend Ots91AttackBudget\n",
+  "theorem": "Ots91AttackBudget.envelope_below_trial_cost",
+  "dependencies": []
+}

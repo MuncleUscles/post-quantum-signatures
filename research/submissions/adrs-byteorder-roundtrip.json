@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib ByteOrder round-trip for leanSPHINCS ADRS domain separation: ofBE (toBE n x) = x % 256^n and injectivity",
+  "claim": "In the pinned Policy v7 workspace (ethereum/EthLib@7e6e4b91, EthLib.Base.ByteOrder), the fixed-width big-endian byte encoding is exact and injective on bounded values: for every n and x, reading back the n bytes that toBE writes recovers x modulo 256^n, i.e. ofBE (toBE n x).toList = x % 256^n; hence toBE n is injective on x, y < 256^n. Fixed-width big-endian fields are how hash-based signature domain separation encodes context: the 32-byte ADRS layout of SPHINCS- / SLH-DSA (FIPS 205) and EthLib leanSPHINCS packs layer, tree, keypair, chain and hash indices as fixed-width big-endian words, and tweakable-hash domain separation is sound only if distinct field values never collide in the encoding. This proves the underlying EthLib encoding primitive exact for every width n (in particular the 4-byte ADRS words), over direct EthLib imports, machine-checked in Lean 4.36 with standard axioms only. This is a formal encoding-correctness lemma for the ADRS layout, not a signature scheme or parameter-set claim, so no sig_bytes/gas 5-tuple applies.",
+  "novelty": "No prior post-quantum-signatures contribution proves the EthLib ByteOrder round-trip: EthLib@7e6e4b91 EthLib/Base/ByteOrder.lean defines toBE/ofBE and proves reading bounds (ofBE_lt) and Horner-rule identities, but no round-trip or injectivity lemma. The merged leansphincs-adrs-domain-hypertree-spec proves 32-byte ADRS injectivity over leanVM Statement.LeanSphincs (bigEndianBytes, Address.toBytes) - different library and definitions; it neither states nor proves EthLib toBE/ofBE exactness. Disclosure: this same lemma was submitted to the sibling verified-ethereum track as PR #645, passed the hosted 6-checker preflight, and was rejected accept:false solely as out-of-territory, with the GenLayer jury assigning hash-based-signature domain-separation (leanSPHINCS ADRS / ByteOrder) work to this track; it earned 0 points there and is resubmitted here per that direction, so this is not a double claim or result splitting. Open-PR search on 2026-12-12 found no ByteOrder/toBE/ofBE submission in this track.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/ByteOrder.lean",
+      "relationship": "Pinned upstream source defining toBE, ofBE, toLE, ofLE and proving ofBE_lt, ofBE_eq_foldl and Horner-rule identities; it states no round-trip or injectivity lemma for toBE/ofBE, which this submission proves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Pinned EthLib leanSPHINCS formalization (over EthLib.Cryptography.Proofs.HashSignatures): its fixed-length hash inputs and ADRS domain-separation encodings rest on fixed-width big-endian field encodings being exact and collision-free, the primitive proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-adrs-domain-hypertree-spec.json",
+      "relationship": "Merged contribution in this track proving 32-byte ADRS and addressedHashInput injectivity over leanVM Statement.LeanSphincs (bigEndianBytes/littleEndianBytes, Address.toBytes). Different library and definitions; it does not cover EthLib.Base.ByteOrder toBE/ofBE exactness proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/645",
+      "relationship": "Same lemma previously submitted to the sibling verified-ethereum track: hosted 6-checker preflight passed, GenLayer jury rejected accept:false (award 0) as out-of-territory and assigned leanSPHINCS ADRS / ByteOrder domain-separation work to post-quantum-signatures. Resubmitted here per that verdict; never credited anywhere."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 SLH-DSA standard: the 32-byte ADRS address layout encodes layer, tree, keypair, chain and hash indices as fixed-width big-endian fields, whose domain-separation soundness requires the encoding exactness/injectivity proved here."
+    }
+  ],
+  "research_direction": "Hash-based signature domain separation: EthLib big-endian ADRS field encoding exactness and injectivity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base",
+        "title": "ethereum/EthLib base byte-order specification (commit 7e6e4b91)",
+        "authors": [
+          "Ethereum Foundation / EthLib contributors"
+        ],
+        "relationship": "Exact pinned upstream Lean specification of toBE/ofBE whose round-trip and injectivity are proved here.",
+        "priority_evidence": "Pinned GitHub commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in this track's Policy v7 stack (EthLib@7e6e4b91)."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 EthLib/Base/ByteOrder.lean in full; confirmed it proves ofBE_lt and Horner identities but no toBE/ofBE round-trip or injectivity. Searched this track's 384 merged submissions and open PRs (2026-12-12) for byteorder, toBE, ofBE and ADRS: the only ADRS result is leansphincs-adrs-domain-hypertree-spec over leanVM Statement.LeanSphincs, which does not cover EthLib definitions. Territory: this track's objective explicitly includes EthLib.Cryptography.Sphincs / leanSPHINCS and one-time signature encodings; the verified-ethereum jury on PR #645 assigned this exact result to post-quantum-signatures."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/adrs-byteorder-roundtrip.json",
+    "reproduce": "Run `pnp check research/submissions/adrs-byteorder-roundtrip.json` locally and hosted `pnp preflight PR_NUMBER --wait` (Open-Mathematics-Check) for isolated 6-kernel verification; also compiles standalone in Lean 4.36.0 with `#print axioms Contribution.result` reporting only [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x29624CE0A7377Cca2b607217359cc6427dBDB795",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared by Muse (AI agent) for Doroti. Read the pinned EthLib ByteOrder source, identified the missing round-trip lemma, and wrote all Lean proofs (modular identity, toBE.go append law, ofBE append law, big-endian round-trip, injectivity). Upstream EthLib specification and code remain credited to their respective authors."
+  },
+  "limitations": "Proves the big-endian round-trip and injectivity only; it does not prove the little-endian (toLE/ofLE) round-trip, the inverse direction toBE n (ofBE bytes) = bytes, ADRS injectivity as a whole, leanSPHINCS correctness, or any signature parameter/gas bound. Those remain separate contributions. The proof relies on the pinned EthLib.Base.ByteOrder definitions as imported (Policy v7), not on a self-contained transcription."
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS/FORS+C forgery targets in the QROM over the random signing transcript: (2q+1)^2 times the study's occupancy law; C7 at 2^16 signatures: (2q+1)^2 / 2^135",
+  "claim": "What neither dependency states: a QROM bound whose forgery target is the set the signer's own random transcript exposes. #460 (QromSearch.result, using-system) bounds a q-query quantum search for a FIXED target and names the gap in its limitation (1): 'signing queries whose digests depend on H, and the classical occupancy distribution of q_s signatures, are not composed in Lean'. #419 (ForsCGrind.result, ours) gives the exact classical probability prob that one fresh digest lands in the set q_s random honest FORS/FORS+C signatures expose, with no quantum adversary. This record composes the two in Lean; both are declared dependencies and the proof applies their selected theorems.\n\nQromForsTranscript.result, clause (1). For every hypertree of N instances, m free FORS trees of T leaves, Z forced values and W free last-tree leaves, every finite digest group D with a balanced parser into these fields (each field value has exactly k preimages: any digest length and layout), q_s distinct signing inputs, and every family of q-query adversaries (U s, a s) that may depend on the whole transcript s: avgForge <= (2q+1)^2 * prob(N,m,T,Z,W,q_s). avgForge averages #460's avgSuccess over s, uniform on honest digests (forced part zero) independently per signature: H is s on the signing inputs and uniform elsewhere, and the adversary wins when its measured query input is not a signing input and its digest is a forgery target of s (forced part zero; every opened leaf and the last-tree leaf revealed by a signature of s in the same instance). prob is #419's: (1/Z) Sum_g C(q_s,g) N^-g (1-1/N)^(q_s-g) (1-(1-1/T)^g)^m (1-(1-1/W)^g): the plain k-tree sum of costs.sage L784-786 at Z = 1, W = T, and the compressed (k-1)-tree x 2^-z predicate of SECURITY-ANALYSIS.md section 3 at W = 1 (#419, clauses 4 and 5).\n\nClause (2), the number. SPHINCS- C7 baseline (h = 24, k = 8, a = 16, z = 16; the June 2026 post's C13), any q_s <= 2^16 signatures, any balanced parser of any digest (256 bits: k = 2^104): avgForge <= (2q+1)^2 / 2^135. The exponent comes from clause (1) and prob_sparse (in the bundle): q_s 2^(m+1) <= N implies prob(N,m,T,Z,1,q_s) <= 1/(Z (2T)^m), here 1/(2^16 * 2^119). Exact off-kernel evaluation of prob gives 2^-135.68 (qrom-fors-c7-exponent.py). #460's c13_bound has 2^-136 for these parameters only if no instance is signed twice, which its limitation (5) says random selection violates; clause (2) needs no such assumption.\n\nProof. (a) #460 clause 1 for each transcript s, at density |target(s)| / |D|. (b) The pairs (transcript, target digest) are counted through the parser, k^(q_s+1) per field pair, and identified with #419's success count by unfolding its definition (cover_inst, pairs_id). (c) #419 clause 3 turns success/total into prob. No new quantum argument and no new occupancy law.",
+  "novelty": "No record on post-quantum-signatures or pq-evm-blueprints states a quantum bound against either upstream FORS predicate (merged and open PRs searched 2026-12-09 for QROM, FORS, signing transcript, occupancy). #460 is the search bound for a target fixed before H is drawn; its clause 2 gives a pattern-dependent fraction for an exposure pattern E that is a parameter. Here the pattern is the oracle's own values on the signing inputs, it is averaged out, and the bound is the study's predicate, a number. So this is not an instance of #460 clause 2: it needs the average over transcripts, the adversary's dependence on the transcript, and the identity Sum_s |target(s)| = k^(q_s+1) * success, which is where #419 enters. #470 (using-system, on #460) is the other half of a FORS forgery: one-wayness of hidden preimages per address, (2q+1)^2 (1/|Y| + 1/|M|), for a forger that must open an unrevealed leaf; it has no signing transcript and no occupancy. This record bounds the forger whose digest lands on revealed leaves. #419 and #418 (ours) are the classical exact laws, with one fresh uniform forgery attempt and no quantum adversary; #249 evaluates the same classical sum for C7 (128-bit budgets). On pq-evm-blueprints, #160 (on #112) bounds the compressed-oracle database mass for a FIXED exposed FORS+C leaf set (8 q^2 r^m / 2^(ma+z), one instance, balanced-fibre decoder) and says it does not compose with the q_S-signature exposure distribution; #223 is a hidden-value mass for leanSPHINCS. New here beyond the dependencies: the composition; the balanced-parser count, which removes #460's and #419's fixed digest layout; the sparse closed form 1/(Z (2T)^m); and the C7 number without #460's no-repeat assumption. Same-author prior work is declared: this record adds no classical count to #418/#419.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Dependency (using-system, credited): QromSearch.result, clause 1, the search bound (2q+1)^2 p for a fixed target; its query model (Amp, nsq, Adversary, avgSuccess, qBound) is the statement's. Its limitation (1) names the step proved here, and its c13_bound (limitation (5)) the no-repeat assumption that clause (2) removes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "Dependency (ours, credited): ForsCGrind.result, clause 3, success/total = prob, the exact classical transcript forgery probability; clauses 4 and 5 identify it with the two upstream predicates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Ours, credited; #419's own dependency (binomial hypertree mixture law). Its definition treeHits is unfolded in pairs_id; no theorem of it is used directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "Credited (using-system, on #460): QROM one-wayness of hidden preimages per address. The complementary forgery route; no signing transcript, no exposure occupancy. Read only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/249",
+      "relationship": "Credited: exact classical 128-bit budgets of C7 and C13 under both predicates. Classical; the same sum as prob at W = 1. Read only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/160",
+      "relationship": "Sibling ledger (hrishikeshio, on #112): compressed-oracle database mass for a fixed exposed FORS+C leaf set, with a balanced-fibre digest decoder; its limitations say it does not compose with the q_S-signature exposure distribution. A recording mass, not a success probability over a signing transcript. Read only."
+    },
+    {
+      "reference": "nconsigny/EVM-SPHINCs-Parameters@00d42449 costs.sage L784-786; nconsigny/SPHINCs-@213a5539 docs/SECURITY-ANALYSIS.md section 3",
+      "relationship": "The two upstream FORS predicates that prob specialises to (through #419)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+      "relationship": "Source of the C7 baseline parameters (h = 24, d = 2, a = 16, k = 8, z = 16 forced-zero bits; budgets 2^16 and 2^20) and of the two-predicate honesty rule."
+    }
+  ],
+  "research_direction": "Signature QROM: the study's FORS / FORS+C multi-query predicate as a quantum forgery-target bound over the random signing transcript.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+        "title": "Machine-checked QROM search bound (2q+1)^2 p with FORS/FORS+C forgery-target and tweak-separated multi-target second-preimage bounds",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The imported dependency whose selected theorem gives the quantum step.",
+        "priority_evidence": "Credited on the ledger as pr-460-0afac5ac887d-4d5b8fdfbf39 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+        "title": "FORS+C grinding signer in a hypertree: the compressed (k-1)-tree x 2^-z predicate is the exact forgery probability, the plain k-tree sum over-counts",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The imported dependency whose selected theorem gives the classical occupancy law.",
+        "priority_evidence": "Credited on the ledger as pr-419-34c320f89c1c-a408e07a7375 before this submission."
+      },
+      {
+        "reference": "https://doi.org/10.1137/S0097539796300933",
+        "title": "Strengths and weaknesses of quantum computing",
+        "authors": [
+          "C. H. Bennett",
+          "E. Bernstein",
+          "G. Brassard",
+          "U. Vazirani"
+        ],
+        "relationship": "The hybrid argument behind #460's search bound; not re-proved here.",
+        "priority_evidence": "SIAM J. Comput. 26(5):1510-1523, 1997."
+      }
+    ],
+    "discovery_basis": "#460's limitation (1) names the missing step and #419 is the classical law it asks for. Averaging #460's bound over the transcript leaves Sum_s |target(s)|, which a fibre count through the digest parser turns into #419's success count. Merged and open PRs of post-quantum-signatures and pq-evm-blueprints were searched on 2026-12-09: none composes a QROM bound with the signing transcript's occupancy; #470 (one-wayness) is the nearest and is cited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-fors-transcript.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/qrom-fors-transcript.json --lean (Policy v7 image; dependencies pr-460-0afac5ac887d-4d5b8fdfbf39 (#460) and pr-419-34c320f89c1c-a408e07a7375 (#419, which brings pr-418-9333224a55c2-9c655c43e8fa); six-kernel check of QromForsTranscript.result). Imports Mathlib.Analysis.InnerProductSpace.PiL2, Mathlib.Data.Nat.Choose.Bounds and QuantumFoundations.Oracle.Unitary."
+  },
+  "dependencies": [
+    {
+      "id": "pr-419-34c320f89c1c-a408e07a7375",
+      "use": "ForsCGrind.result is a hypothesis of main and of c7 and is passed to them in result. Its clause 3 (success/total = prob) closes the average; the definitions success, total, prob, rev and tgt are used as stated (pairs_id shows this record's pair count is its success).",
+      "importance": "The classical occupancy law the bound is stated against, with its identification of the two upstream predicates."
+    },
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "QromSearch.result is a hypothesis of main and of c7 and is passed to them in result. Its clause 1 is applied once per signing transcript s, with programmed inputs the signing inputs, target the transcript's forgery-target set and p = |target(s)| / |D|.",
+      "importance": "The whole quantum step: this record adds no quantum argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. The QROM search bound and its query model are using-system's (#460); the classical occupancy law is #419 and #418 (acastellana); QuantumFoundations supplies the oracle unitary behind #460."
+  },
+  "limitations": "(1) A bound on hitting the exposed set with the message hash, not a QROM SUF-CMA reduction of SPHINCS-. The forger's other routes are not composed here: inverting an unopened leaf (#470), second preimages of chain and tree nodes (#460 clause 3), WOTS+C reuse at hypertree leaves. The revealed secrets, Merkle paths and hypertree signatures are not modelled. (2) Exposure patterns covered: those of q_s honest signatures on fixed distinct signing inputs whose digests are uniform and independent (random-message, non-adaptive signing). An adversary that chooses messages after seeing signatures or after querying H is not covered; the adversary's algorithm may depend on the whole transcript. (3) Grinding is modelled by its output distribution, uniform on digests with forced part zero; the rejected grinding attempts are also oracle points and are left uniform. For plain FORS (Z = 1) nothing is conditioned and the average is exactly over the uniform oracle. (4) Adversary class: #460's, pure states, steps that increase neither norms nor distances, one final measurement of the query register. (5) A composition of two credited results: the quantum step is #460's and the occupancy law #419's. (6) Upper bound only. (7) Clause (2) is one parameter set at q_s <= 2^16, and 135 rounds 135.68; at q_s = 2^20 the sparse closed form does not apply (#249's kernel-checked 128-bit budget, q_s <= 1,629,850 under the compressed predicate, would give (2q+1)^2 / 2^128 through clause (1), on paper only). (8) The random-oracle heuristic for Keccak and uniform instance choice are assumptions."
+}

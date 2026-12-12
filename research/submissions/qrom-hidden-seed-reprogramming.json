@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Secret-seed key derivation in the QROM: a hidden seed's slice costs a q-query forger at most 4q/sqrt|S|, so derived keys keep #460's (2q+1)^2 p bound",
+  "claim": "QromSeed.result, in #460's query model (QromSearch: amplitude vectors on X x Y x W, the XOR oracle |x, y, w> -> |x, y + H x, w>, adversary steps that increase neither norms nor distances, start state of norm at most 1). A labelling seed : X -> Option S marks the PRF inputs of each seed s (seed x = some s) and the other hashes' inputs (none).\n\n(1) For every oracle H and every family G with G s = H outside the slice of s, the q-query final states satisfy Sum_s ||run^H_q - run^(G s)_q|| <= 2 q sqrt|S|. (2) Hence for every measurement event E s (it may depend on the seed), Sum_s |Pr^H[E s] - Pr^(G s)[E s]| <= 4 q sqrt|S|. (3) For a 128-bit seed and q <= 2^56 the seed-average change is at most 2^-6. (4) The derived-key forgery game, composed with #460's selected theorem: the oracle is uniform outside programmed inputs X0 (h0 there), and for each seed it is reprogrammed on that seed's slice by any G R s; if the targets T avoid seeded inputs and have density at most p outside X0, then the forger's success, averaged over the seed and the oracle, is at most (2q+1)^2 p + 4q / sqrt|S|.\n\nWhy this is the key-derivation step. SLH-DSA (FIPS 205) derives every WOTS+ and FORS secret as PRF(PK.seed, SK.seed, ADRS); leanSPHINCS and leanXMSS derive theirs from a secret seed. With PRF as part of the random oracle and K the derived values, the real game is the oracle reprogrammed to K on the hidden seed's slice; the ideal game, secrets independent of the oracle, is the unreprogrammed oracle. What the adversary is given (public key, signatures, PK.seed) is a function of K and public data, so its steps do not depend on s, and (2) holds pointwise in H and K. (4) then charges 4q / sqrt|S| on top of #460's search bound: 4q/2^64, 4q/2^96, 4q/2^128 for 128-, 192- and 256-bit seeds.\n\nProof. #460's hybrid (run_hybrid, oracle_diff) against H, whose states do not depend on s, bounds each seed's drift by Sum_t 2 ||proj_s psi_t||; the slices are disjoint, so Sum_s ||proj_s psi_t||^2 <= 1 and Cauchy-Schwarz gives Sum_s ||proj_s psi_t|| <= sqrt|S|. (2): |a^2 - b^2| = |a - b| (a + b) <= 2 ||v - w||. (4): the target event is the same under H and G s, (2) per oracle, then the oracle average is #460's avgSuccess and QromSearch.result clause 1 bounds it.",
+  "novelty": "No record on post-quantum-signatures or pq-evm-blueprints bounds secret-key derivation in the QROM (evidence index titles grepped for PRF, seed, key deriv, distinguish, hiding, reprogram; merged and open PRs searched 2026-12-09 for QROM, quantum, PRF, seed). The credited QROM records are search bounds: #460 (a fixed target, FORS targets, tweak-separated multi-target), #470 (multi-target one-wayness), #475 (ours, FORS targets over the signing transcript). Each bounds the probability that the adversary's output hits a target against an oracle that holds no secret, and takes the signer's secrets as given. This record bounds the distance between two runs whose oracles differ on a hidden slice, averaged over the hidden seed and pointwise in the oracle (clauses 1-3), which no search bound yields, and uses it to carry #460's bound to an oracle that also derives the secrets (clause 4). The mathematics is the one-way-to-hiding argument (Ambainis-Hamburg-Unruh) for an unknown slice: what is new is its kernel-checked form in the track's shared query model, composed with #460.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Dependency (using-system, credited): its query model (Amp, nsq, dist2, run, Adversary, prog, avgSuccess, qBound) is the statement's; the proof applies its hybrid lemmas (run_hybrid, oracle_diff) for clauses 1-3 and its selected theorem QromSearch.result (clause 1, the search bound) in clause 4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "Credited (using-system): QROM multi-target one-wayness, a search bound for public targets. Different event; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+      "relationship": "Ours, credited: FORS forgery targets over the signing transcript; takes the signer's secrets as given. This record is the key-derivation step such bounds assume. Not a dependency; nothing of it is used."
+    },
+    {
+      "reference": "https://doi.org/10.1007/978-3-030-26951-7_10",
+      "relationship": "Ambainis, Hamburg, Unruh, 'Quantum security proofs using semi-classical oracles', CRYPTO 2019: the one-way-to-hiding lemma this specialises; not in Lean."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 (SLH-DSA) §11: PRF(PK.seed, SK.seed, ADRS), the key derivation the claim covers."
+    }
+  ],
+  "research_direction": "Signature QROM: the secret-seed key-derivation step of SLH-DSA / leanSPHINCS / leanXMSS reductions, as a hidden-slice reprogramming bound.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+        "title": "Machine-checked QROM search bound (2q+1)^2 p with FORS/FORS+C forgery-target and tweak-separated multi-target second-preimage bounds",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The imported dependency: its query model, hybrid lemmas and selected theorem.",
+        "priority_evidence": "Credited on the ledger as pr-460-0afac5ac887d-4d5b8fdfbf39 before this submission."
+      },
+      {
+        "reference": "https://doi.org/10.1007/978-3-030-26951-7_10",
+        "title": "Quantum security proofs using semi-classical oracles",
+        "authors": [
+          "A. Ambainis",
+          "M. Hamburg",
+          "D. Unruh"
+        ],
+        "relationship": "The one-way-to-hiding argument this record formalises for a hidden slice.",
+        "priority_evidence": "CRYPTO 2019, LNCS 11693, pp. 269-295."
+      }
+    ],
+    "discovery_basis": "QROM unforgeability proofs of SLH-DSA first replace the PRF-derived secrets by uniform ones. With PRF as a random oracle, the two games differ only on the hidden seed's slice; #460's hybrid run against the seed-independent oracle, averaged over the seed with Cauchy-Schwarz, bounds the switch, and #460's search bound then applies to the derived-key oracle. Merged and open PRs of both tracks were searched on 2026-12-09: none states a QROM key-derivation or reprogramming bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-hidden-seed-reprogramming.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/qrom-hidden-seed-reprogramming.json --lean (Policy v7 image; dependency pr-460-0afac5ac887d-4d5b8fdfbf39 (#460); six-kernel check of QromSeed.result). Imports Mathlib.Analysis.InnerProductSpace.PiL2 and QuantumFoundations.Oracle.Unitary."
+  },
+  "dependencies": [
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "Its definitions Amp, nsq, dist2, run, Adversary, prog, avgSuccess and qBound are the statement's, used as stated. QromSearch.result is a hypothesis of forge_bound and is passed to it in result: its clause 1 bounds the oracle-averaged success in clause 4. Clauses 1-3 apply its lemmas run_hybrid and oracle_diff (the hybrid against the seed-independent oracle), norm_run_le, run_bridge, adv_bridge, nsq_proj, nsqE, nsq_toLp, dist2_nsq and le_of_sq_le.",
+      "importance": "The query model, the hybrid argument and the search bound clause 4 composes with."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. The query model and the hybrid lemmas are using-system's (#460); QuantumFoundations supplies the oracle unitary behind #460."
+  },
+  "limitations": "(1) One hidden seed: several users' seeds need a union over them. (2) The adversary's steps and start state may depend on anything except the seed (in SLH-DSA: K, PK.seed, the public key and every signature); a game that leaks s otherwise is not covered. (3) PRF is modelled as part of the random oracle; the standard-model PRF assumption is not addressed. (4) Tightness is not addressed: neither the q / sqrt|S| order nor the constant 4 is shown optimal. (5) Adversary class: #460's, pure states, steps that increase neither norms nor distances, one final measurement. (6) Clause 4 is a forgery-target bound in #460's sense, not an SUF-CMA theorem for SLH-DSA: the targets must avoid the seeded inputs, and the signing transcript is modelled as in #460 (programmed inputs), not derived. (7) Clause 3 is one numeric instance; the 192- and 256-bit numbers follow from clause 2 by arithmetic. (8) Upper bound only."
+}

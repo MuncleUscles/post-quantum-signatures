@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C message hash, U users, ROM: unprefixed, replay hits w.p. exactly 1-(1-|D|/w^l)^q; key-prefixed, any q-query adversary hits its own codeword w.p. <= q/w^l",
+  "claim": "RomKeyPrefix.result, in VCVio's classical random-oracle model. The WOTS+C digit oracle H : input -> (Fin l -> Fin w) is VCVio's lazy random oracle (OracleSpec.randomOracle, run by simulateQ from any cache). U users have each signed; D is the set of their distinct signed codewords (|D| <= U) and d u is user u's codeword. A replay forger queries points and stops at the first answer in its target set; the signature carrying that codeword then verifies for the new point, since WOTS+C verification reads only the digits and the chain values.\n\n(1) The replay attack, exactly, at any oracle input type: at q distinct points the cache has not answered, it misses its target set D with probability exactly ((w^l - |D|)/w^l)^q. With no key prefix (input (message, counter)) and D the signed codewords it forges for some user with probability 1 - (1 - |D|/w^l)^q; with a key prefix and D = {d u}, against user u with probability 1 - (1 - 1/w^l)^q.\n(2) No key prefix, every adversary: a computation with at most q queries installs a fresh entry equal to some signed codeword with probability at most q|D|/w^l, from any cache (no collision-freeness assumed).\n(3) Key prefix (input ((user, message), counter), the shape of C13's H_wots(PK.seed, ADRS, node, counter)), every adversary: at most q queries install a fresh entry equal to the codeword of the user named in that entry's own input with probability at most q/w^l.\n\nSo the prefix removes exactly the factor |D|, and both sides are tight to first order: 1 - (1-x)^q >= qx(1 - qx/2). The upper bounds (2)-(3) come from one lemma, prob_fresh_hit_le: for input-dependent target sets tgt x of size at most k, an n-query run installs a fresh hit with probability at most n k / |Y|, by induction on the computation with cache monotonicity. The exact law (1) reduces the oracle run at distinct uncached points to fresh uniform draws, then solve the loop.",
+  "novelty": "No record on the track, and no VCVio file, states the multi-user separation for the WOTS+C message hash. VCVio's SLH-DSA proof binds PK into H_msg (SignatureAlg/CountedExperiment fullExperiment_keyPrefix, Security/KeyReconstruction) and proves upper bounds only; its C13/WotsC has no security theorem. Clause (1)'s single-user case is the r = 1 case of #220 (credited): its exact law sum_a M(a)[d^Q - (d - C(a))^Q] gives 1 - (1 - 1/d)^Q at r = 1, as a count over independent uniform queries. Here it is an oracle computation, with |D| users' codewords as targets. VCVio's Unpredictability bounds fresh hits on one fixed target set from a collision-free cache; prob_fresh_hit_le follows that induction for input-dependent targets (which the prefixed game needs) from any cache. New: the cross-user gap, with its exact size and both sides in one oracle model. The mathematics is the standard key-prefixing argument; the record is its kernel-checked form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+      "relationship": "Credited: exact finite-query WOTS+C forgery probability after r random signatures, as a count over independent uniform queries. At r = 1 it is 1 - (1 - 1/d)^Q, clause (1)'s single-user replay law; this record states that law as a random-oracle computation, with the U users' codewords as the target set, and adds the adaptive bounds (2)-(3). Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/296",
+      "relationship": "Credited: unseen-message WOTS+C reuse forgery. It counts unsigned codewords exposed by reuse and excludes replay onto signed codewords, the event this record studies. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "Credited: QROM multi-target one-wayness of address-separated chain hashes. This record is classical and about the message hash's key prefix; not a dependency."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio",
+      "relationship": "The framework (Policy v7 image): OracleComp, simulateQ, OracleSpec.randomOracle, randomOracle.run_eq, QueryImpl.le_snd_of_mem_support_run_simulateQ_withCaching (cache monotonicity), prEvent_bind_le_prEvent_add_of_support, isTotalQueryBound_query_bind_iff. Unpredictability.prEvent_cache_has_value_le_of_unique_preimage is the fixed-target fresh-hit bound whose induction prob_fresh_hit_le follows. HashSig/SLHDSA binds PK into H_msg."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2015/1256",
+      "relationship": "Hulsing, Rijneveld, Song (PKC 2016), mitigating multi-target attacks in hash-based signatures: the multi-target degradation and keyed/prefixed hashing this record makes exact for WOTS+C's message hash."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2203",
+      "relationship": "WOTS+C (ePrint 2025/2203): the scheme whose message hash H_wots(PK.seed, ADRS, node, counter) is modelled."
+    }
+  ],
+  "research_direction": "Multi-user ROM query bounds for WOTS+C: what the key prefix of the message hash buys, with matching attack laws.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio",
+        "title": "VCVio: a formal framework for reasoning about oracle computations",
+        "authors": [
+          "D. Tuma",
+          "Q. Dao",
+          "VCVio contributors"
+        ],
+        "relationship": "The random-oracle semantics, cache monotonicity and the probability calculus the proof uses.",
+        "priority_evidence": "Pinned in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/1256",
+        "title": "Mitigating Multi-Target Attacks in Hash-based Signatures",
+        "authors": [
+          "A. Hulsing",
+          "J. Rijneveld",
+          "F. Song"
+        ],
+        "relationship": "The multi-target attack and its mitigation by keyed hashing.",
+        "priority_evidence": "PKC 2016; ePrint 2015/1256, published before this submission."
+      }
+    ],
+    "discovery_basis": "A scout of the track (docs/candidates/pqs-2026-12-09-next4.md in the submitter's repository) found no multi-user or lower-bound statement for WOTS+C's message hash on the track or in VCVio. The replay law follows the oracle run at distinct uncached points down to fresh uniforms (randomOracle.run_eq); the adaptive bound adapts VCVio's fresh-hit induction to targets that depend on the query's input. Merged and open PRs were searched on 2026-12-09 through #496."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rom-hmsg-key-prefix-multiuser-separation.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/rom-hmsg-key-prefix-multiuser-separation.json --lean (Policy v7 image; no dependencies; six-kernel check of RomKeyPrefix.result). Imports six VCVio modules (random oracle, CachePartial, Unpredictability, SimulateQ, EvalDist.Sum, SampleableType.Measure)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. VCVio supplies the random-oracle semantics, the cache-monotonicity lemma and the probability calculus."
+  },
+  "limitations": "(1) Classical random oracle only. (2) The digest event only: a full forgery in the prefixed game also needs chain values, which (3) does not price; the replay forger needs none because it re-uses a signature. (3) That a replayed signature verifies is by inspection of WOTS+C verification (C13 wotsPkFromSig reads only digits and chain values), not stated in the theorem. (4) The unprefixed oracle is a variant of C13, whose H_wots already takes PK.seed and ADRS; the record shows what that prefix buys. Users are named by an index, i.e. distinct keys. (5) One signature per user; the oracle's range is the digit vector (C13 slices it from a 256-bit hash, uniform since l*lgw <= 256). (6) The upper bounds are union bounds, not the exact 1 - (1-x)^q."
+}

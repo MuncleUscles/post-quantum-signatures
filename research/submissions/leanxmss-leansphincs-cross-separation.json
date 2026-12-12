@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS's verification and parameter hash inputs never equal a leanSPHINCS addressed input; its chain-pair seed derivation can, at one layer key (formal)",
+  "claim": "CrossSep.result, over the pinned Statement.LeanXmss and Statement.LeanSphincs (leanVM@b813e679); no hypothesis, only pinned definitions (LeanXmss.thInput, hashDomainFields, keygenDomainFields, addressBytes, Sphincs.addressedHashInput, Address.toBytes, bigEndianBytes, littleEndianBytes, HashSig.hasherInput). Both schemes hash prefix || address || payload under one Keccak-256 (leanXMSS: a 16-byte address, leanSPHINCS: a 32-byte Address.toBytes), so an input of one scheme could be an input of the other. For every pair of 16-byte prefixes P, P', every pair of payloads px, ps and every leanSPHINCS Address a:\n\n(1) no leanXMSS verification hash input (chain, leaf, node, message: thInput P (hashDomainFields d) px) equals addressedHashInput P' a ps, for any d (including the unreduced Nat indices the constructors take);\n(2) the leanXMSS parameter derivation (keygenDomainFields .parameter) never equals it;\n(3) the leanXMSS chain-pair seed derivation at key k and pair t equals it if and only if P = P', a.tree = 0, t = 0, the 4 little-endian bytes of k are the 4 big-endian bytes of a.layer, and px = a.toBytes.drop 16 ++ ps (the type, key-pair, chain and hash words of a, 16 bytes, then ps).\n\nOf the leanXMSS hash inputs the theorem covers (the four verification domains, the parameter derivation and the chain-pair seed derivation; not the signer's randomizer-base and scheme-seed hashes, nor leanSPHINCS's message digest and PRF hashes, which do not go through addressedHashInput), the statement names the one meeting point: a leanXMSS secret-seed derivation is a leanSPHINCS addressed hash input only for keys that share a 16-byte prefix and whose 32-byte seed begins with an address-shaped half. The proof compares the byte layouts (append injectivity, injectivity of the two byte encodings, one 256-case decide on the packed step and tag byte). All lemmas and the statement are new.",
+  "novelty": "No record compares the two leanVM schemes. #508 (credited) separates the 9 domains of leanSPHINCS's own address and #505 (credited) the tree and chain tweak domains of leanSig's message hash; #500 (open) the 7 domains of leanXMSS's own tweakable hash; #667 (open) a probabilistic delayed domain-separation advantage for the signature permutation. None says whether a leanXMSS hash input can be a leanSPHINCS hash input, although they share Keccak-256, the 16-byte truncation, hasherInput and a 16-byte prefix. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+      "relationship": "Credited: injectivity and 9-domain separation of leanSPHINCS's own address, within one scheme. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/505",
+      "relationship": "Credited: leanSig's tree and chain tweak domains: the shape of the question for another scheme. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/500",
+      "relationship": "Open: the 7 hash domains of leanXMSS's own tweakable hash, within one scheme. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/667",
+      "relationship": "Open: a probabilistic delayed domain-separation advantage over the signature permutation, a bound; this is an exact byte-layout characterization. Not a dependency."
+    }
+  ],
+  "research_direction": "Cross-scheme domain separation of the two pinned hash-based schemes' Keccak hash inputs.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statement library: Statement.LeanXmss",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanXMSS's thInput, hashDomainFields, keygenDomainFields and addressBytes.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM formal statement library: Statement.LeanSphincs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "leanSPHINCS's addressedHashInput, Address and Address.toBytes.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "A sweep of the pinned functions of the track on 2026-12-11 (docs/candidates/sweep-post-quantum-signatures.md in the submitter's repository) found no record that compares the hash inputs of the two pinned schemes; the separation records are within one scheme."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leansphincs-cross-separation.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-leansphincs-cross-separation.json --lean (Policy v7 image; no dependencies; six-kernel check of CrossSep.result). Imports Statement.LeanXmss and Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanXmss and Statement.LeanSphincs supply the hash inputs; the lemmas and the statement are the submitter's."
+  },
+  "limitations": "(1) A byte-layout statement: no probability and no security reduction. (2) The payloads are arbitrary byte lists, not the schemes' fixed payload shapes: clause (3) states what a payload must be for a match, and does not say a real leanSPHINCS hash has such a payload. (3) Only the hash inputs named in the claim are covered, not the signers' other hashes (leanXMSS's randomizer base and scheme seed, leanSPHINCS's message digest and PRF_msg). (4) It matters only when the two keys share a 16-byte prefix."
+}

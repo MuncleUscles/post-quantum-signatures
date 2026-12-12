@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS correctness lifted to leanVM's random-permutation game: Pr[sign = none or verify] = 1 (leanVM@b813e679, on #435)",
+  "claim": "A lift of leanSPHINCS correctness from \"for every function pi\" to leanVM's own random-permutation game, the model its unforgeability end statement LeanSphincsStronglyUnforgeable is stated in. It is not the correctness statement itself: that is the lv-sphincs-correctness milestone, credited to #435 (leanSphincs_correct, statement_hash 26cd21ee), which this record imports and uses. Proved in Lean against the imported Statement.LeanSphincs at leanVM@b813e679, the track pin.\n\nLeanSphincsRpm.result: for every secret key sk and 32-byte message msg, Pr{let o <- runWithRandomPermutation (correctnessExperiment sk msg)}[o.1 = none \\/ o.2 = true] = 1. correctnessExperiment runs sufCmaScheme's algorithms (Statement/LeanSphincs.lean L869, the scheme of the SUF-CMA game): generateKeys sk (keygen over queryPermutation), sign on msg, and, if the signer returned a signature, verify on it under the public key; its outcome is the signer's answer and the verdict. runWithRandomPermutation (Statement/RandomPermutation.lean) answers pi with the lazily sampled random permutation from no edge; Pr{..}[..] is VCVio's prEvent. The conditional form Pr[verify | sig != none] = 1 follows without division.\n\nProof. (1) keygen, sign and verify are generic in the monad: every monad morphism F carries each to the same algorithm over F . pi (keygen_nat, sign_nat, verify_nat; through Keccak-256's absorb loop, sequenceFin, List.mapM, the chains, Merkle levels and paths, the WOTS+C counter search and the layer walk). (2) Replay: take a game whose pi-calls every function f agreeing with the recorded edges answers (no coin, no pi^-1); every value of its lazy-permutation run, with the edges it ends with, is its value with any such f answering it; the recorded edges never give one state two images, so such an f exists. (3) The experiment answered by f is, by (1) at two morphisms (simulateQ into Option, and Id into Option), the deterministic experiment over pure . f, where #435's leanSphincs_correct (every pi in Id) gives the event. So every possible outcome satisfies it, and VCVio's prEvent_eq_one_of_forall_mem_support gives probability 1.",
+  "novelty": "The step from the deterministic correctness statement to leanVM's game form, which no record or PR has: leanSPHINCS's security end statement is a game over runWithRandomPermutation, and #435 (using-system, the lv-sphincs-correctness milestone) proves correctness for every function pi in Id, not in the game. #433 (lv-xmss-correctness) is the same deterministic form for leanXMSS, another scheme, also not in the game. No merged or open PR on post-quantum-signatures, verified-ethereum or leanVM states leanSPHINCS correctness in the random-permutation model (searched 2026-12-09): leanVM#1054 is leanXMSS and deterministic; leanVM#945 and #893 relate leanSPHINCS's verifier to EthLib and to its Rust. New here, beyond #435: the transfer, generic in the scheme: naturality of the algorithms under monad morphisms, and the replay of a forward-only game's lazy-permutation run by a function, proved once over VCVio's OracleComp.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "The dependency (using-system, credited, milestone lv-sphincs-correctness, statement_hash 26cd21ee): leanSphincs_correct, for every pi in Id, sign = some sig implies verify under keygen. Same scheme and event, deterministic; this record lifts it to the random-permutation game and uses it as its step (3)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited lv-xmss-correctness: leanXmss_correct, the same deterministic for-every-pi form for leanXMSS (plus the leaf index). Another scheme and not the game form."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The specification imported, not copied: sufCmaScheme (L869), keygen (L800), sign (L847), Verification.verify (L649), and the end statement LeanSphincsStronglyUnforgeable, whose game this experiment uses."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The model imported: lazyRandomPermutation, lazyRandomPermutationOracles, queryPermutation, runWithRandomPermutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1054",
+      "relationship": "Open: leanXMSS correctness, deterministic (for every pi in Id), and not an end statement. Another scheme and not the game form."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/EvalDist/Measure.lean",
+      "relationship": "Used: prEvent_eq_one_of_forall_mem_support, OracleComp.inductionOn, simulateQ's laws (the Policy v7 VCVio pin)."
+    }
+  ],
+  "research_direction": "leanSPHINCS correctness in leanVM's own random-permutation game, the model of its unforgeability end statement.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement",
+        "title": "leanVM formal statement library at b813e679 (Statement.LeanSphincs, Statement.RandomPermutation)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The definitions the theorem is about, imported from the track's Policy v7 image; their code and license (MIT OR Apache-2.0) remain upstream's.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+        "title": "post-quantum-signatures#435: leanSPHINCS correctness (milestone lv-sphincs-correctness)",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The imported dependency whose selected theorem leanSphincs_correct gives the deterministic step.",
+        "priority_evidence": "Credited on the ledger as pr-435-fb4124f462b6-b9e31b288fa6 before this submission."
+      }
+    ],
+    "discovery_basis": "leanVM states leanSPHINCS security as a random-permutation game, and #435 settles correctness for every function pi; the game form was left open. Searched post-quantum-signatures', verified-ethereum's and leanVM's merged and open PRs on 2026-12-09: none states leanSPHINCS correctness in the random-permutation model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-correctness-rpm.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-correctness-rpm.json --lean (Policy v7 image, LeanVM@b813e679, dependency pr-435-fb4124f462b6-b9e31b288fa6 (#435); six-kernel check of LeanSphincsRpm.result)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-435-fb4124f462b6-b9e31b288fa6",
+      "use": "Its selected theorem leanSphincs_correct is applied in correct_rpm (the proof of this record's theorem) to the function answering the experiment: it gives verify = true whenever sign returned a signature, which is the event for that function.",
+      "importance": "The deterministic correctness of the whole signer (FORS, three WOTS+C layers, the counter search, the byte encodings) is #435's; this record adds only the transfer to the game."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Specification and model: leanVM (leanEthereum contributors); probability library: VCVio."
+  },
+  "limitations": "Pr[sign = none] is not bounded: a signer that always returned none would satisfy the statement. A maintainer would want that bound too (each of the three WOTS+C searches fails only if all 2^32 counters do); an unconditional correctness, Pr[verify] >= 1 - eps, needs it. The probability adds nothing beyond \"for every function pi\" (#435's statement): the experiment draws no coin and asks no pi^-1, and the replay lemma covers only such games, not a sampled-key or adversarial variant. The key is every secret key, which is stronger than the game's sampled one. The signer is the Lean specification's (Statement/LeanSphincs.lean), not the Rust signer in crates/lean_sphincs. All of the signer's deterministic correctness (FORS, the WOTS+C layers, the codecs) is #435's. Pinned to LeanVM@b813e679."
+}

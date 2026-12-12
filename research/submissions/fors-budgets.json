@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact signature budgets of NIST SP 800-230's limited-signature SLH-DSA sets and of the study's C9-C12 under the study's FORS occupancy formula",
+  "claim": "ForsBudgets.table is a kernel-checked statement about `sigma q h a z j`, the exact rational sum over r = 0..q of C(q,r) (2^-h)^r (1-2^-h)^(q-r) (1-(1-2^-a)^r)^j / 2^z (the SPHINCS- study's classical FORS occupancy formula, security.sage L82-152), and `secure t q h a z j`, i.e. sigma <= 2^-t. It proves: (1) sigma is nondecreasing in q. (2) For the limited-signature sets of NIST SP 800-230 ipd (April 2026, Table 1; SHA2 and SHAKE share the parameters), plain k-tree predicate (z = 0, j = k), target 8n bits: SLH-DSA-128-24 (n=16, h=22, a=24, k=6), -192-24 (n=24, h=21, a=25, k=9) and -256-24 (n=32, h=21, a=25, k=12) hold 128 / 192 / 256 bits at q = 2^24; they hold them exactly for q <= 18,512,655 (2^24.142), q <= 19,856,782 (2^24.243) and q <= 17,935,619 (2^24.096); and at q = 2^25, 2^26, 2^28, 2^30 they have [123,124), [118,119), [107,108), [95,96) bits (128-24), [186,187), [178,179), [161,162), [143,144) (192-24) and [247,248), [237,238), [215,216), [191,192) (256-24). (3) The remaining sets of the study's table at 128 bits: plain k-tree budgets q <= 69,559 for C9 (h=20, a=12, k=11), 70,402 for C10 (18, 11, 13), 17,602 for C11 (16, 11, 13) and 15,787 for C12 (plain SPHINCS+, 20, 7, 20); FORS+C predicate (z = a, j = k-1) budgets 100,064 (C9), 99,376 (C10), 24,845 (C11). The plain predicate is the one the study's published sec_N columns use; C7 and C13 are in PR #249. Exact values (two-sided integer bounds): 128.6297 / 193.6902 / 256.8390 bits at 2^24; 123.97, 118.85, 107.68, 95.92 (128-24), 186.46, 178.59, 161.61, 143.90 (192-24), 247.65, 237.52, 215.29, 191.82 (256-24) at 2^25, 2^26, 2^28, 2^30. NIST's document states security categories 1 / 3 / 5 and the 2^24 limit, not bit figures; 8n is the target its cited design tool (slh-dsa-rls) uses, and that tool evaluates the same family of formula with a Poisson approximation, under which the three budgets are 2 to 4 signatures lower (18,512,653 / 19,856,779 / 17,935,615; Python, not kernel-checked). 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): the track lists none for these sets; only sig_bytes are known from the sources (3,856 / 7,752 / 14,944 B for the NIST sets; 3,816 / 4,008 / 3,976 / 6,592 B for C9-C12), with q_s the budgets above; the other three entries are not established here. None of C9-C12 holds 128 bits at 2^20 under either predicate; C9 and C10 hold it at 2^16, C11 and C12 do not. Method: PR #249's closed form and rounded binary powers (PR #249, merged), with the precision E (here 384) and the number of binary digits of q (17 to 31) as parameters; 47 decide +kernel checks. A theorem about this formula, not a cryptographic reduction.",
+  "novelty": "Extends PR #249's method from the two deployed sets to a comparison against named prior art and completes the study's table. No ledger record (all 250 track PRs, checked 2026-12-06) evaluates the SP 800-230 sets, the 192-24 or 256-24 parameters, or C9-C12 budgets; the scout's float values for the NIST sets are confirmed and made exact. New here: (a) kernel-checked exact signature budgets for NIST's three limited-signature sets at their 8n-bit targets, showing margins of about 7 to 18% above the 2^24 limit under the binomial occupancy formula; (b) a kernel-checked degradation table past the limit (from about 4.7 bits per doubling of q for 128-24 to about 11.7 for 256-24; 256-24 keeps 191 bits at 2^30); (c) exact 128-bit budgets of C9, C10, C11, C12 under the predicate their published sec_N columns use, and of C9-C11 under FORS+C, so the study's sets and NIST's can be compared under one formula. PR #178's one-step identity, PR #181's binomial average and PR #249's closed form and certificates are re-proved in this self-contained file (no bundle dependency), generalised in E and in the bound on q; binomial coefficients in the certificates are computed from factorials so that j = 20 (C12) stays cheap in the kernel (47 checks, about 5 s of kernel time in total).",
+  "prior_art": [
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-230.ipd.pdf",
+      "relationship": "Table 1 (n, h, d, a, k for SLH-DSA-{SHA2,SHAKE}-{128,192,256}-24) and the 2^24 signature limit; the parameters are used as published. It states categories 1 / 3 / 5, not bit figures."
+    },
+    {
+      "reference": "https://github.com/chrisfenner/slh-dsa-rls/blob/375c69e638b079fdf4bb8ef10c9c3549f08e05f9/pkg/slhdsa/param.go#L88-L170",
+      "relationship": "The design tool NIST cites ([5]); it evaluates the FORS occupancy formula with a Poisson number of signatures per leaf and target 8n bits. Its budgets are 2-4 below the binomial ones proved here."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+      "relationship": "Risk sum (L82-144) and acceptance rule (L146-152) formalised as sigma and secure; costs.sage L784-786 and L843-845 apply it with all k trees (plain predicate)."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/61b63f1aa07c630747db080f65fc5f9e23141d2d/docs/variants.md#L9-L17",
+      "relationship": "Parameters of C10, C11, C12 and their sec_N columns (plain predicate); C9 is in CLAUDE.md L211 at the same commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/249",
+      "relationship": "Same method for C7 and C13 (closed form, rounded powers, adjacent certificates); generalised here in the precision E and the bound on q, and applied to the NIST sets and C9-C12."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/178",
+      "relationship": "Proved monotonicity of the study predicate in q by the one-step identity; re-proved here and used to turn two adjacent certificates into an exact budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/181",
+      "relationship": "Binomial average form of the study risk, restated here as avg for the one-step identity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/153",
+      "relationship": "Proved the plain-predicate risk bound for one FORS shape at 2^20; this record gives exact budgets for the remaining sets of the table."
+    }
+  ],
+  "research_direction": "Comparison of the SPHINCS- study's parameter sets with NIST's limited-signature SLH-DSA sets under one FORS formula",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-230.ipd.pdf",
+        "title": "NIST SP 800-230 ipd: Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases",
+        "authors": [
+          "Quynh Dang",
+          "Dustin Moody"
+        ],
+        "relationship": "Source of the three limited-signature parameter sets and the 2^24 limit compared here.",
+        "priority_evidence": "Initial public draft, April 2026 (comment period April 13 - June 12, 2026); PDF sha256 62d092f7..."
+      },
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "EVM-SPHINCs-Parameters (security.sage, costs.sage)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The risk sum and the plain-predicate convention formalised here.",
+        "priority_evidence": "Pinned study revision 00d42449, the revision the track README cites."
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCs-/tree/61b63f1aa07c630747db080f65fc5f9e23141d2d",
+        "title": "SPHINCs- (docs/variants.md, CLAUDE.md)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Parameters and published sec_N columns of C9-C12.",
+        "priority_evidence": "Repository head 61b63f1a (2026-11-19)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/249",
+        "title": "C7 and C13 at their stated signature caps (PR #249)",
+        "authors": [
+          "@akrusz"
+        ],
+        "relationship": "The method extended here: closed form, rounded binary powers and adjacent certificates.",
+        "priority_evidence": "Merged on this track on 2026-12-06 after the hosted six-checker run passed."
+      }
+    ],
+    "discovery_basis": "A scout session on 2026-12-06 evaluated SP 800-230's sets under the study's formula in floating point and proposed the comparison. This session confirmed the parameters against the PDF, recomputed every value with exact integer bounds, compared with the Poisson form of the design tool NIST cites, and checked all 250 track PRs for overlap (none)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-budgets.json",
+    "reproduce": "pnp check research/submissions/fors-budgets.json --lean (or the hosted preflight) for ForsBudgets.table. Locally the artifact source wrapped as namespace B_<sha256 of the artifact> after import Init / import Mathlib.Tactic compiles in Lean 4.36.0 with Mathlib fc4f59e5, axioms propext, Classical.choice, Quot.sound (kernel type checking of the theorem and its 47 decide +kernel checks about 5 s in total). Raising any budget by one makes the kernel reject its certificate."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "An AI agent session (Claude), run by the contributor, confirmed the parameters against the NIST draft, re-derived every value with exact integer arithmetic, generalised the PR #249 certificate and wrote the Lean file and its integer mirror; a preceding scout session proposed the comparison in floating point, and a further session spot-checked six budgets independently and recompiled the bundle. The contributor chose the direction and approves any submission."
+  },
+  "limitations": "About the study's classical occupancy formula (per-query forgery probability, averaged over the number of signatures on one FORS instance), not a cryptographic, multi-target or QROM reduction; WOTS / XMSS reuse and hash-function attacks are outside it. For the NIST sets the targets 128 / 192 / 256 are the convention of the cited design tool; NIST SP 800-230 ipd states categories 1 / 3 / 5, so these figures are not NIST's claims, and the draft may change. The plain k-tree predicate is used for the NIST sets and for C12 (no forced-zero bits); C9-C11 are given under both predicates, the FORS+C one assuming, as the study does, that grinding leaves the instance and tree indices uniform. The Poisson-approximation budgets and the exact decimals are from exact Python integer arithmetic, not part of the theorem (the 2^16 / 2^20 statements in (3) follow from the proved budgets). Only sig_bytes of the 5-tuples are known; verifier hashes, EIP-7623 gas and signing hashes for these sets are not established here. C9's parameters are taken from the study repository's CLAUDE.md table (L211), since docs/variants.md does not list C9. Locally the file compiles in about 23 s of CPU time."
+}

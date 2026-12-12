@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Machine-checked QROM search bound (2q+1)^2 p with FORS/FORS+C forgery-target and tweak-separated multi-target second-preimage bounds",
+  "claim": "QromSearch.result (Lean 4.36 + Mathlib; the oracle is the permutation of QuantumFoundations' Quantum.oracleEquiv) has three clauses. Model: amplitude vectors on X x Y x W (query input, response in any finite additive group Y, workspace) with squared norm nsq and squared distance dist2; an adversary is any sequence U 0..U q of maps that increase neither nsq nor dist2 (every linear contraction, in particular every unitary), run from a start state with nsq <= 1; a query moves the amplitude of (x, y, w) to (x, y + H x, w) (lemma oracle_perm; XOR for Bits n = Fin n -> ZMod 2); avgSuccess averages, over H uniform outside an input set X0 and programmed to arbitrary values h0 on X0, the probability that measuring the query register after the last step gives some x not in X0 with H x in S x. (1) Search bound: avgSuccess <= (2q+1)^2 p whenever |S x| <= p |Y| for every x not in X0. (2) FORS / FORS+C forgery target: a digest is (instance i, the m opened tree indices, remaining bits Z); the target of an exposure pattern E (leaves E i j of tree j of instance i revealed by earlier signatures) is the union over i of {i} x prod_j E i j x Zt, with Zt the remaining-bit condition (FORS+C: forced-zero bits zero; plain FORS: Zt = univ); avgSuccess <= (2q+1)^2 (sum_i prod_j |E i j|) |Zt| / (|I| |L|^m |Z|), i.e. (2q+1)^2 times the single-query hit fraction. Plain k-tree FORS (costs.sage L784-786) is m = k, Zt = univ; compressed (k-1)-tree x 2^-z FORS+C (SECURITY-ANALYSIS.md section 3) is m = k-1 with z forced-zero bits in Z: per-query hit events, not a security reduction. (3) Multi-target second preimages: inputs are (address, payload), the oracle is programmed on the targets, success = a new input whose hash equals that of a target with the same address; with at most k targets per address, avgSuccess <= (2q+1)^2 k / |Y|: address-separated (tweakable) hashing (k = 1) pays nothing for the number of targets. Also proved in the bundle, outside the selected statement (kept under the 32 KB render limit): c13_bound, SPHINCS- C7 baseline (h = 24, k = 8, a = 16, z = 16, 256-bit digest; the June-2026 post's C13, not the Oct-2026 C13 h = 22, a = 19, k = 7), at most 2^16 exposed instances with at most one leaf per tree (illustrative: random instance choice repeats about 2^7 instances at q_s = 2^16): <= (2q+1)^2 / 2^136; leanSphincs_bound, leanVM leanSPHINCS (26-bit index, 24 FORS trees of height 10, 34-byte digest): <= (2q+1)^2 (sum_i prod_j |E i j|) / 2^266; tweak144_bound, 144-bit outputs, k = 1, q <= 2^63: <= 2^-15. Proof: BBBV hybrid against a baseline oracle that never hits a target, made independent of the targets by the coupling H x = (f x ? g1 x : g0 x), f x Bernoulli(|S x|/|Y|), g1 x uniform in S x, g0 x uniform outside (proved to give exactly the uniform oracle), then E_f ||P_f phi||^2 <= p ||phi||^2 and Cauchy-Schwarz over the 2q+1 hybrid terms. No parameter set is claimed (no 5-tuple).",
+  "novelty": "First machine-checked quantum (QROM) theorem on this ledger: no merged artifact has Hilbert-space or quantum code, no open PR title mentions QROM, and the only QROM statement we found in its credited records is the informal, conditional ROM/QROM 1-EUF-CMA discussion (Theorem 4) of the note average-cost-dominance-security-limits. leanVM b813e679 LIMITATIONS.md: 'Classical adversaries only, no quantum security'. The pinned VCVio de1c84d6 formalizes the compressed-oracle framework of ePrint 2025/2166 (indistinguishability, square-root hybrids, database-event and collision bounds, Merkle commitment extraction) but states no search or preimage bound on an adversary's output (only the zero-query qromEvalDistMap_guess_zero) and nothing on signature targets; QuantumFoundations supplies the oracle unitary. On the sibling ledger pq-evm-blueprints, pr-112 bounds the mass of compressed-oracle databases holding a target (8 q^2 k / N, per-input targets), and #160 (W3C.ForsPlusCMultiTargetBound) and #175 apply it to the FORS+C event of a fixed exposed leaf set (C13: 8 q^2 / 2^128, one instance) and to Merkle tweaks; by pr-112's own limitations these are database masses, not success probabilities. This bundle bounds the adversary's actual success probability in the standard QROM with a uniform H, by a different route (BBBV hybrid plus an exact Bernoulli coupling of the uniform oracle), with the first-order Grover constant (2q+1)^2 (about 4 q^2) instead of 8 q^2, programmed inputs (second preimages of targets with known hashes) and the hypertree instance index in the FORS target. The search bound itself is classical (BBBV 1997, Zalka 1999); what is new is its machine-checked, self-contained form in the pinned stack and its signature instances.",
+  "prior_art": [
+    {
+      "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5), 1997; C. Zalka, Grover's quantum searching algorithm is optimal, Phys. Rev. A 60, 2746 (1999)",
+      "relationship": "BBBV hybrid argument: two runs with oracles that differ on a set D drift apart by at most twice the sum of the query weights on D; formalized here (run_hybrid, oracle_diff) for norm- and distance-non-increasing steps. Zalka: Grover's success sin^2((2q+1)t), sin^2 t = p, is optimal, and (2q+1)^2 p is its first-order term; only the upper bound is formalized."
+    },
+    {
+      "reference": "D. Boneh, O. Dagdelen, M. Fischlin, A. Lehmann, C. Schaffner, M. Zhandry, Random oracles in a quantum world, ASIACRYPT 2011",
+      "relationship": "The quantum random-oracle model: a uniform H queried in superposition through |x,y> -> |x, y + H x>; the model of this bundle."
+    },
+    {
+      "reference": "A. Huelsing, J. Rijneveld, F. Song, Mitigating multi-target attacks in hash-based signatures, PKC 2016",
+      "relationship": "QROM bounds showing that address-separated (tweakable) hashing removes the multi-target loss; clause (3) is a machine-checked form of that phenomenon for second preimages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/compressed-oracle-recording-bounds.json",
+      "relationship": "pr-112 (sibling ledger): compressed-oracle database-mass bounds 8 q^2 k / N for per-input target sets. Different technique and quantity (database mass, no step to the adversary's output, no compressed/standard equivalence); record read only, no code reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/w3c-fors-plus-c-multi-target-bound.json",
+      "relationship": "pq-evm-blueprints #160 (sibling ledger), W3C.ForsPlusCMultiTargetBound on pr-112: database mass of the FORS+C forced-zero event of a fixed exposed leaf set, 8 q^2 F r^m / |Y| (C13: 8 q^2 / 2^128, one instance). Same target shape as clause (2); here an output success probability in the standard QROM, with the instance index and (2q+1)^2. Record read only."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum/Oracle/Model.lean",
+      "relationship": "Pinned VCVio: QROM experiment and the compressed-oracle development of ePrint 2025/2166 (indistinguishability, hybrids, collision and Merkle-extraction bounds); no search or preimage bound on adversary outputs (only the zero-query guess). This bundle does not use VCVio; it proves the q-query bound in an explicit query-algorithm model."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "leanSPHINCS parameters of the corollary leanSphincs_bound: indexBits 26, forsTreeCount 24, forsTreeHeight 10, and the 34-byte digest prefix of the module docstring. LIMITATIONS.md of the same commit lists the missing quantum security."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Section 3 (C13-X-f1): the compressed (k-1)-tree x 2^-z FORS+C predicate, k - 1 opened trees plus z forced-zero digest bits, the target of clause (2) and of the corollary c13_bound, whose (h, k, a, z) = (24, 8, 16, 16) set this document calls C13 and the track README the C7 baseline. The plain k-tree predicate is costs.sage L784-786 (https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L784-L786). The risk sums of both predicates are the expectation of clause (2)'s single-query hit fraction over the classical exposure distribution of q_s signatures; that averaging is not formalized."
+    }
+  ],
+  "research_direction": "Machine-checked quantum (QROM) security bounds for hash-based signature components: grinding, FORS targets, tweakable hashes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1137/S0097539796300933",
+        "title": "Strengths and weaknesses of quantum computing",
+        "authors": [
+          "C. H. Bennett",
+          "E. Bernstein",
+          "G. Brassard",
+          "U. Vazirani"
+        ],
+        "relationship": "The hybrid argument formalized in run_hybrid and oracle_diff.",
+        "priority_evidence": "SIAM J. Comput. 26(5):1510-1523, 1997."
+      },
+      {
+        "reference": "https://doi.org/10.1103/PhysRevA.60.2746",
+        "title": "Grover's quantum searching algorithm is optimal",
+        "authors": [
+          "C. Zalka"
+        ],
+        "relationship": "Tightness context for the (2q+1)^2 constant.",
+        "priority_evidence": "Phys. Rev. A 60, 2746 (1999)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2010/428",
+        "title": "Random oracles in a quantum world",
+        "authors": [
+          "D. Boneh",
+          "O. Dagdelen",
+          "M. Fischlin",
+          "A. Lehmann",
+          "C. Schaffner",
+          "M. Zhandry"
+        ],
+        "relationship": "Definition of the QROM used here.",
+        "priority_evidence": "Published at ASIACRYPT 2011, LNCS 7073, pp. 41-69."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/1256",
+        "title": "Mitigating multi-target attacks in hash-based signatures",
+        "authors": [
+          "A. Huelsing",
+          "J. Rijneveld",
+          "F. Song"
+        ],
+        "relationship": "Tweakable-hash multi-target QROM phenomenon formalized in clause (3).",
+        "priority_evidence": "Published at PKC 2016, LNCS 9614, pp. 387-416."
+      }
+    ],
+    "discovery_basis": "Known mathematics, formalized from scratch. Search before building (2026-12-09): all merged post-quantum-signatures artifacts (no EuclideanSpace, InnerProductSpace or unitary), open PR titles (no QROM), the pinned VCVio Quantum tree (QROM experiment, compressed-oracle indistinguishability, hybrids, collision and Merkle-extraction bounds; no search bound on outputs) and the QuantumFoundations Oracle module, leanVM b813e679 LIMITATIONS.md, and the merged QROM records of pq-evm-blueprints (records only). The Bernoulli coupling, the fiber identity and the per-input/programmed generalization were written for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-search-signature-targets.json",
+    "reproduce": "pnp check research/submissions/qrom-search-signature-targets.json --lean on the pinned 8-library Policy v7 verifier (image ba418ed1), or pnp preflight PR_NUMBER --wait. No dependencies. Imports Mathlib.Analysis.InnerProductSpace.PiL2 and QuantumFoundations.Oracle.Unitary. Selected theorem QromSearch.result; axioms propext, Classical.choice, Quot.sound; bundle sha256 2a3d1a026b3019f9aa949b8bbd466b5ac686d66db5ab20174186a6e544c1468a; statement_hash 1d1af4425c99417be5cd4c7917fe2a167099e345f868f9285663ed4c63552ca8 (rendered statement 27,482 B); a local run of the six-checker pipeline takes 138 s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the target, wrote the model, the whole proof (oracle and projection lemmas, the hybrid argument, Bernoulli weights, the coupling and fiber identity, the degenerate-target reduction, the bridge from amplitude functions to EuclideanSpace, the FORS/FORS+C, tweak, C7-baseline (c13_bound), leanSPHINCS and 144-bit corollaries) and this record. QuantumFoundations' Quantum.oracleEquiv (MIT OR Apache-2.0) is imported, not copied; Mathlib supplies the Hilbert-space and finite-sum lemmas."
+  },
+  "limitations": "(1) A query bound for target search, not a QROM SUF-CMA reduction of SPHINCS-, leanSPHINCS or leanXMSS: the exposure pattern E and the targets are fixed, independent of H outside X0; signing queries whose digests depend on H, and the classical occupancy distribution of q_s signatures, are not composed in Lean. (2) Pure-state adversaries whose steps increase neither norms nor distances, with one final measurement of the query register; intermediate measurements and mixed states (covered in principle by purification) and a bridge to VCVio's qromEvalDistMap are not formalized. (3) Upper bound only; that Grover attains it to first order is a remark, not a theorem here. (4) Digests are product types of bit fields under XOR; the encoding of real Keccak outputs into these fields and the random-oracle heuristic for Keccak are assumptions. (5) The concrete corollaries are outside the selected statement; c13_bound (C7 baseline parameters, the June-2026 post's C13) assumes at most 2^16 exposed instances, none signed twice, which random instance selection violates at q_s = 2^16 (about 2^7 repeats expected); leanSphincs_bound is relative to the exposure pattern."
+}

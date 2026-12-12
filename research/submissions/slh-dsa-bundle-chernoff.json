@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Chernoff tail law for SLH-DSA bundles: exact MGF factorization, 99% budgets for all FIPS 205 sets (GoalBundleChernoff)",
+  "claim": "Contribution.result proves GoalBundleChernoff, the Chernoff tail law for SLH-DSA hypertree bundle payloads: the first kernel-checked tail bound for the bundle cost model. Model (pr-259): a batch of b leaf indices under one key costs Fsize = n*(b*c + 2 + Y), where Y = sum_j w_j U_j counts occupied tree prefixes U_j at weights w_h = L-1, w_j = L+1 if t divides j (j<h), else 1; there are (2^h)^b equally likely batches. Credited records give the mean (pr-259), variance and worst case (pr-302) and minimum (pr-319); no credited record bounds the upper tail, which is what a bandwidth budget needs. (1) Exact MGF factorization (tree split, proved for all parameters): with S_r(k) = sum over k leaf assignments in a depth-r subtree of prod_j (p/q)^{w_j U_j} in scaled Nat form, S_r(k) = f_r(k) * sum_{k1+k2=k} C(k,k1) S_{r-1}(k1) S_{r-1}(k2), where f_r(k) is the level factor (1 if k=0, the level weight otherwise); the proof is a first-bit subset decomposition of the occupancy counts. (2) Truncated exponential generating bound: the scaled partial sums Tt r = sum_{k<=b} S_r(k) sn^k (b!/k!) (sd*2^h)^{b-k} satisfy Tt r * 10^24 <= UU r * Qn r * (b! * (sd*2^h)^b) for all r <= h, where UU is an explicit rounded recursion bounding the EGF H_r(s) = (1-y) + y H_{r-1}(s/2)^2 level by level (each UU step is a floor-plus-one rounding, so the bound is a theorem, not a numeric claim). (3) Chernoff counting bound: #{batches with Y >= T} * p^T sn^b 10^24 <= UU h * (b! * (sd*2^h)^b) * q^T, hence #{Fsize >= A} * ai <= (2^h)^b whenever A = n*(b*c+2+T) and ai * (b! * UU h * sd^b) <= sn^b 10^24 (R0^m R1) with q^S R0 <= p^S, q^s2 R1 <= p^s2, S*m+s2 = T; the six instances discharge the side inequality by kernel decide. (4) Budgets at b = 1024 (A = smallest proved total with P(Fsize >= A) <= 1/ai): 99% (ai = 100): 128s 7,556,224; 128f 15,847,552; 192s 15,667,320; 192f 33,030,768; 256s 28,515,616; 256f 46,703,904. Every 99% budget sits below the worst case (128f 15,940,992; 256f 46,917,120; 256s by 17,120 bytes), so at b = 1024 the bundle payload is within 0.6% of its mean with probability 99% for every FIPS 205 set. Positioning against PR #317 (research note, exact DP quantiles, not kernel-checked): its 99% quantiles 128f 15,831,360 and 256f 46,661,760 are tighter than these budgets by 16,192 (15.81/sig) and 42,144 (41.16/sig) bytes; this record is the first kernel-checked tail law, covers all six sets, and the gap is the price of the Cauchy/EGF rounding, stated openly. For contrast, Cantelli (mean+variance only, from pr-302's exact variance) gives no useful 99% budget for 256s at all (its 99% point exceeds the worst case) and 128f 15,898,432, worse than the Chernoff budget here.",
+  "novelty": "No credited bundle record states any tail bound: pr-259 (mean), pr-302 (variance, worst case) and pr-319 (minimum) price the centre and the extremes, not the probability of exceeding a budget. This record is the first kernel-checked tail law for the model: an exact MGF tree-split factorization proved for all parameters, a rounded-EGF recursion bound (UU) proved by induction, the Chernoff counting inequality in integer form, and six discharged instances giving 99% payload budgets for all six FIPS 205 sets at b = 1024. The generic theorems (factorization, EGF bound, counting bound) are reusable for any b and any rational tilt (p,q,sn,sd); the instances are new decide certificates, not re-derivations of credited numbers. PR #317's exact DP quantiles are tighter at 128f/256f but are an unformalized note computation for two sets at one level; the anti-splitting case is explicit: nobody has a kernel-checked tail statement, the factorization and EGF lemmas are new mathematics over the pr-259/pr-302 model, and the budget table is the first all-sets tail pricing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/302",
+      "relationship": "Credited variance + worst-case record (GoalBundleVariance) supplying the batch-sum law sum_Fsize/S1t anchored here as component 1 and the worst-case totals the budgets are compared against; instantiated at b = 1024, no tail bound. Declared formal dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+      "relationship": "Credited exact mean record (GoalBundleExact) supplying the Fsize/U/frontier cost model and the frontier identity anchored here as component 2. Declared formal dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/319",
+      "relationship": "Credited minimum + stability record (GoalBundleMinimum); its minimum totals frame the lower end of the same distribution. Not a formal dependency of this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/317",
+      "relationship": "Research note computing exact bundle-cost quantiles by dynamic programming (99% budgets 128f 15,831,360 and 256f 46,661,760), reproduced exactly by our independent DP. Tighter than the Chernoff budgets proved here, but unformalized, two sets, one confidence level, no general theorem. Cited for honest positioning; this record is the first kernel-checked tail law and covers all six sets at 99%."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Defines the six SLH-DSA parameter sets and ordinary signature sizes; tuple mapping c = 1 + k*(a+1), L = WOTS+ len, t = h/d reproduces the FIPS 205 signature sizes exactly."
+    }
+  ],
+  "research_direction": "Exact bandwidth accounting for aggregating independent same-key FIPS 205 signatures while preserving individual verification.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/302",
+        "title": "Exact SLH-DSA hypertree bundle variance and worst case (PR #302, credited)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Supplies sum_Fsize/S1t and the worst-case law; declared formal dependency.",
+        "priority_evidence": "PR #302 merged 2026-12-07 and credited with verdict accept (novelty 2, significance 2, reusability 2); its GoalBundleVariance states mean/variance/worst-case at b = 1024 for 128f/256f and no tail bound."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+        "title": "Exact SLH-DSA hypertree bundle costs (PR #259, credited)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Supplies the bundle cost model (Fsize, U_j, frontier) and the frontier identity; declared formal dependency.",
+        "priority_evidence": "PR #259 merged 2026-12-07 and credited with verdict accept; its GoalBundleExact states b = 1024 means only."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/317",
+        "title": "Exact bundle-cost quantiles by dynamic programming (PR #317, research note)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Exact DP quantiles used as the tightness benchmark for the budgets proved here; not a formal dependency.",
+        "priority_evidence": "PR #317 is an open research note (not kernel-checked) reporting exact 99% quantiles 128f 15,831,360 and 256f 46,661,760; our independent DP reproduces both numbers exactly (difference 0)."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Parameter sets and signature sizes for the six budget rows; tuple mapping c = 1 + k*(a+1), L = WOTS+ len, t = h/d reproduces the FIPS 205 signature sizes exactly.",
+        "priority_evidence": "FIPS 205 was issued August 13, 2024. Table 2 defines the twelve parameter sets, including 128s (n=16, h=63, d=7, a=12, k=14), 128f (n=16, h=66, d=22, a=6, k=33), 192s (n=24, h=63, d=7, a=14, k=17), 192f (n=24, h=66, d=22, a=8, k=33), 256s (n=32, h=64, d=8, a=14, k=22) and 256f (n=32, h=68, d=17, a=9, k=35)."
+      }
+    ],
+    "discovery_basis": "Scoping 2026-12-08 over the track ledger and open PRs on MuncleUscles/post-quantum-signatures: the credited bundle cluster (pr-259/302/319) prices mean, variance, worst case and minimum at b = 1024 but no tail; the only tail numbers on the track are PR #317's unformalized exact DP quantiles. The Chernoff route (exact occupancy MGF factorization plus rounded EGF bound) was chosen because it formalizes in Nat arithmetic with kernel decide certificates and yields a general theorem, at a measured tightness cost of 15.81 bytes/sig (128f, 99%) against the exact quantiles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-bundle-chernoff.json",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5. Compile the artifact source with pr-302 bundle 5beabb9e5926bc8451f228ab4aae5a269325a6dca35ed22485017d41c8a8a2b5 and pr-259 bundle cc79e1f744a89a0555868c192fb092b3681771ee742ccc3283b83d18b2a11e10 wrapped as B_<bundle>; #print axioms Contribution.result = [propext, Classical.choice, Quot.sound]. Generic factorization/EGF/counting theorems; twelve budgets reduce to kernel decide side inequalities. Python exact arithmetic reproduces UU values and budgets; independent DP reproduces PR #317 quantiles (128f 99% 15,831,360; 256f 99% 46,661,760), diff 0. Local gate: clean build, hosted-audit replication PASS, proof_body_uses [pr-302, pr-259], six kernels PASS incl. con-ron jobs=1."
+  },
+  "dependencies": [
+    {
+      "id": "pr-302-4b1f91aac7e0-147fd48254db",
+      "use": "Component 1 of the Goal is pr-302's batch-sum law sum_Fsize (result.1), the mean identity the tail law complements; pr-302's worst-case totals are the comparison points for the budgets. The factorization and counting proofs are new, proved over the pr-259/pr-302 cost model.",
+      "importance": "Essential: sum_Fsize anchors the dependency and fixes the model's mean, against which the tail budgets are priced; this record adds the MGF factorization, EGF bound, Chernoff counting inequality and the twelve budget instances."
+    },
+    {
+      "id": "pr-259-b5ade994405b-4b37dc52b101",
+      "use": "Component 2 of the Goal is pr-259's frontier identity (result.2.2.1); pr-259 supplies the Fsize/U/frontier definitions the occupancy MGF is built from.",
+      "importance": "Essential: the cost model and frontier identity are pr-259; this record adds the tail law over that model."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x0f11C1038Bbab0b8161c67133b72AeB14021E409",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean formalization (tree-split MGF factorization, rounded EGF recursion bound, Chernoff counting inequality, twelve budget decide certificates, exact-arithmetic verification) and this record were prepared by Muse (Muse Spark) working for the signing contributor. The bundle constructions and cost model are PR #37 and pr-259; the variance/worst-case law is pr-302; exact DP quantiles used as benchmark are PR #317."
+  },
+  "limitations": "Cost accounting only, under the same model assumptions as pr-259: payload bytes only, excluding framing and keys; decoder byte-equality and FIPS 205 address derivation are not re-proved. The budgets are Chernoff upper bounds, not exact quantiles: against PR #317's exact DP quantiles they overshoot by 16,192 bytes at 128f 99% (15.81/sig) and 42,144 at 256f 99% (41.16/sig); the gap is the Cauchy/EGF rounding loss (the tilted-DP exact Chernoff bound would sit 5,648 / 15,680 bytes above the quantiles, but only the rounded-EGF form is formalized). Instances are proved at b = 1024 for the six FIPS 205 sets at ai = 100 (99% level) only; other batch sizes, sets and confidence levels are covered only by the generic factorization/EGF/counting theorems, whose side inequality must be re-discharged per instance. The tilt parameters (p,q,sn,sd) are rational approximations at denominator 10^4/1024 chosen per set; they are not claimed optimal, and the optimal real-valued Chernoff budgets (128f 99% 15,846,384) sit 1,168 bytes below the formalized 15,847,552. Probabilities are over uniformly random independent batches under the pr-259 model; no claim is made about adversarial leaf selection, key reuse across batches, or decoder acceptance. The 256s 99% budget is only 17,120 bytes below its worst case, reflecting that set's heavier relative tail (variance 65.89 at mean 27,809.09); the bound is correct but nearly vacuous there. No 99.99% (ai = 10,000) instances are formalized in this record; the generic theorems cover other confidence levels only after re-discharging the side inequality. Cantelli comparisons in the claim use pr-302's exact variances and are arithmetic consequences, not additional theorems of this record."
+}

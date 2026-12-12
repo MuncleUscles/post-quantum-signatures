@@ -1,0 +1,82 @@
+{
+  "attribution": {
+    "contributions": "Thesa (Muse) designed the distribution law, proved it in Lean from pr-259's sum_U law, and verified the numbers exactly in Python; no co-authors.",
+    "wallet": "0x1CE6505AA38252Dea76271B6fBE5660ecF8e4c5E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Contribution.result proves GoalBundleDistB2, the first exact payload distribution on the pr-259 bundle model. For a batch of b=2 independent uniform leaves, let D be the first depth where the two leaves differ (D in 1..h, D=infinity if identical). (1) #{D=j}=2^(2h-j) for every 1<=j<=h, from pr-259's sum_U law at b=2 (result.2.2.2.1, used directly) plus the U_pair prefix-counting lemma, so P(D=j)=2^-j. (2) #{D=infinity}=2^h, so P(D=infinity)=2^-h. (3) Fsize at D=j is exactly Fmin(2)+n*suffix(j), with Fmin(2)/n=2c+L*d+h and suffix(j) the alpha-weight sum from depth j. (4) Fsize at D=infinity is exactly Fmin(2). (5) Median: #{Fsize<=Fmin(2)+n*suffix(2)}=2^(2h-1), so the CDF at the median atom is exactly 1/2, and the median is a distinct atom (suffix(2)<suffix(1)). (6) Quantiles: #{Fsize<Fmax(2)}=2^(2h-1), so half the pairs lie strictly below the maximum; since Fsize<=Fmax(2) always (proved auxiliary lemma Fsize_le_max in the same file) and the maximum is attained at D=1, the 99% and 99.9% quantiles are both the b=2 maximum Fmin(2)+n*suffix(1) (CDF 1). (7) The six FIPS 205 instantiations (128s, 192s, 192f, 256s, 128f, 256f) are kernel-checked as exact Nat equalities in the formal statement. The mean matches pr-259's Method-1 mean at b=2 exactly for all six sets, verified in Python (brute force at h=4/h=6, exact rationals); the mean is cross-checked only, not re-proved in Lean.",
+  "dependencies": [
+    {
+      "id": "pr-259-b5ade994405b-4b37dc52b101",
+      "importance": "Essential: the bundle cost model (Fsize, U_j, frontier), telescope identity, and sum_U law are pr-259's; without sum_U the atom counts have no closed form.",
+      "use": "The proof uses pr-259's `result` theorem directly: its sum_U component (result.2.2.2.1) at b=2 gives the total sum of U_j over all leaf pairs, which with the U_pair lemma yields the D=j atom counts. The Fsize values use pr-259's frontier_add_U, parent_prefix, telescope, and U_zero lemmas. Local profiler confirms proof_body_uses is non-empty (uses_dep259_result=True)."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/slh-dsa-bundle-distb2.json",
+    "kind": "formal",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5. Compile the artifact source with dependency pr-259-b5ade994405b-4b37dc52b101 (bundle cc79e1f7...) wrapped as namespace B_<bundle_hash>; #print axioms Contribution.result gives exactly [propext, Classical.choice, Quot.sound]. Atom counts reduce via pr-259's sum_U law at b=2 and the U_pair prefix-counting lemma to exact Nat identities; Fsize values reduce via the telescope identity and the alpha-weight sum; the six-set numbers are kernel-checked by chunked decide calls. Pair counts use a factored `filt` helper (Classical instance) so the true rendered statement is 26,524 B (< 32,768). Local gate: compile exit 0 in 41.0s (peak 1,883 MB), export exit 0 in 7.2s (27,405,709 B proof.ndjson), export walk 88,350/200,000 ticks (verifier-style 27,633; uses_dep259_result=True)."
+  },
+  "kind": "lemma",
+  "limitations": "Batch b=2 only: the exact kernel-feasible prototype for the b=1024 distribution problem, which is future work and not claimed. The mean is cross-checked against pr-259's mean exactly in Python (brute force at small scales, full-scale exact rationals) but not re-proved in Lean; the Lean theorem states the atom counts, Fsize values, and quantile counts, from which the mean identity follows by finite summation. Cost accounting only, under the same model assumptions as pr-259: expectations and probabilities are over independent uniform leaf indices (a stated model assumption, not a proved property of the hash); payload bytes only, excluding framing and keys. No tail bounds beyond the exact CDF are claimed. Six sets at b=2 only.",
+  "novelty": "No merged record and no open PR claims any payload distribution or quantile at any batch size on the bundle model. pr-259 kernel-checked only means and cost identities; pr-302 only variance as unit intervals; pr-319 only the bundle minimum. Open PR #317 claims quantiles only at b=1024, in note form, unformalised, and is disjoint from this b=2 formalization. This record is the first exact distribution on the model: the full h+1-atom CDF at b=2, from which the first exact quantiles follow (median CDF exactly 1/2 at a distinct atom; 99% and 99.9% quantiles both equal to the b=2 maximum). The atom counts are proved from pr-259's sum_U law, not by brute-force enumeration, so the argument generalizes in shape to larger batches.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+      "relationship": "Credited mean bundle costs (GoalBundleExact): Fsize/U/frontier, telescope identity, sum_U law. This record depends on it and proves the first exact distribution on its model, using result.2.2.2.1 (sum_U at b=2) directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/302",
+      "relationship": "Credited bundle variance as unit intervals via the pair-counting second-moment law. States variance only; no distribution or quantile. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/319",
+      "relationship": "Credited exact bundle minimum (GoalBundleMinimum). States the minimum only; no distribution or quantile. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/317",
+      "relationship": "Claims quantiles only at b=1024, in note form, unformalised. Disjoint: different batch size (1024 vs 2), no formalization, no distribution."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Defines SLH-DSA parameter sets (128s, 192s, 192f, 256s, 128f, 256f) used in the instantiation."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Gap found by reading the credited records: pr-259 proves means only, pr-302 variance only, pr-319 the minimum only; no merged record or open PR claims any distribution or quantile at any batch size. PR #317 claims quantiles only at b=1024 in unformalised note form. The b=2 distribution was verified exactly in Python (brute force at h=4/h=6, exact rational mean cross-check vs pr-259) before any Lean was written.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "PR #259 merged 2026-12-07, credited (320 points); GoalBundleExact states means and cost identities only.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+        "relationship": "Supplies the bundle cost model (Fsize, U_j, frontier), the telescope identity, and the sum_U law whose result.2.2.2.1 this record uses directly.",
+        "title": "Exact SLH-DSA hypertree bundle costs (PR #259, credited)"
+      },
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "PR #317 open, unmerged; quantiles only at b=1024 in note form, unformalised.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/317",
+        "relationship": "Nearest quantile claim; disjoint by batch size (1024 vs 2) and by form (note vs formalized distribution).",
+        "title": "Quantiles at b=1024 (PR #317, open note)"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 205 Table 2 parameter sets.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "relationship": "Defines the SLH-DSA parameter sets instantiated here (128s, 192s, 192f, 256s, 128f, 256f).",
+        "title": "Stateless Hash-Based Digital Signature Standard"
+      }
+    ]
+  },
+  "research_direction": "Exact bandwidth accounting for aggregating independent same-key FIPS 205 signatures while preserving individual verification.",
+  "schema_version": 3,
+  "title": "Exact SLH-DSA hypertree bundle payload distribution at batch b=2: first exact quantiles on the bundle model (GoalBundleDistB2)"
+}

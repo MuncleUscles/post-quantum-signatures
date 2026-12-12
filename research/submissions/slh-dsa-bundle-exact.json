@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact SLH-DSA hypertree bundle costs: frontier identity, occupancy expectations, and kernel-checked 128f/256f sizes (GoalBundleExact)",
+  "claim": "Contribution.result proves GoalBundleExact, the exact cost accounting of the frontier (Octopus) bundle format for same-key SLH-DSA signatures: one WOTS+ signature per occupied hypertree prefix at layer depths t, 2t, ..., h, plus frontier authentication siblings. (1) For every batch of leaf indices and every depth 1 <= j <= h, frontier siblings at depth j plus occupied prefixes at depth j equals twice the occupied prefixes at depth j-1. (2) The dictionary sibling count at every depth equals the occupied count, by the sibling-flip bijection. (3) Telescoping: total frontier siblings + 2u = total dictionary siblings + 2, where u is the number of distinct bottom indices, so the dictionary-frontier payload gap is exactly 2n(u-1) bytes for every batch shape. (4) Exact occupancy expectation: summed over all (2^h)^b batches, occupied prefixes at depth j total 2^j ((2^h)^b - (2^h - 2^(h-j))^b). (5) Instantiated at b = 1024 independent uniform indices, the expected frontier payload per signature lies in (15440.96, 15440.98) bytes for SLH-DSA-128f (ordinary 17088) and in (45514.74, 45514.76) bytes for SLH-DSA-256f (ordinary 49856), with the ordinary sizes 16(232+35*22+66) = 17088 and 32(351+67*17+68) = 49856 checked in the same theorem.",
+  "novelty": "PR #37's research note specifies the dictionary and frontier bundle layouts, derives these exact costs mathematically, and tests both decoders against OpenSSL for all twelve FIPS 205 profiles, but the note is uncredited and its cost derivation is not machine-checked. No credited bundle formalizes hypertree bundle accounting. This record kernel-checks the exact cost theorems in Lean 4 with no dependencies: the per-depth frontier identity for arbitrary batches, the shape-independent 2n(u-1) dictionary-frontier gap, the closed-form occupancy expectations, and the instantiated 128f/256f expected payloads as exact integer inequalities. Formalizing a note's claims has precedent in this track (pr-66 proves Theorem 1A of note pr-17; pr-91 formalizes pr-17's encoder optimality).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+      "relationship": "Research note specifying the dictionary and frontier bundle constructions, the occupied-prefix cost model, and OpenSSL round-trip tests. This record formalizes its exact cost accounting; the codec constructions and byte-equality of its decoders remain the note's, not re-proved here."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Defines SLH-DSA parameter sets (128f: n=16, h=66, d=22, a=6, k=33; 256f: n=32, h=68, d=17, a=9, k=35), WOTS+ length 2n+3, FORS size k(a+1), and ordinary signature sizes used in the instantiation."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2017/933",
+      "relationship": "Aumasson-Endignoux Octopus rule: drop authentication siblings reconstructible from other paths. The frontier format applies this rule per hypertree depth; the per-depth count 2U_{j-1} - U_j proved here is its exact occupancy form."
+    },
+    {
+      "reference": "https://www.preprints.org/manuscript/202603.0442",
+      "relationship": "Palaniswamy TRUST-Court section 16.2 proposes sharing hypertree authentication paths across same-signer SLH-DSA signatures. This record prices the frontier variant of that sharing exactly."
+    }
+  ],
+  "research_direction": "Exact bandwidth accounting for aggregating independent same-key FIPS 205 signatures while preserving individual verification.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+        "title": "Lossless bundles for independently generated SLH-DSA signatures (PR #37)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Supplies the bundle format definitions (occupied prefixes U_j, one WOTS+ per occupied prefix at layer depths, frontier siblings) and the unformalized exact-cost derivation formalized here.",
+        "priority_evidence": "PR #37 was opened 2026-11-30 and remains open and uncredited at the 2026-12-07 crowding check (track ledger 117 records, 50 open PRs reviewed); no credited bundle formalizes hypertree bundle accounting."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Parameter sets and signature sizes for the 128f/256f instantiation.",
+        "priority_evidence": "FIPS 205 was issued August 13, 2024. Table 2 defines the twelve parameter sets, including 128f (n=16, h=66, d=22, a=6, k=33) and 256f (n=32, h=68, d=17, a=9, k=35)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2017/933",
+        "title": "Improving Stateless Hash-Based Signatures",
+        "authors": [
+          "Jean-Philippe Aumasson",
+          "Guillaume Endignoux"
+        ],
+        "relationship": "Octopus sibling-elimination rule underlying the frontier format.",
+        "priority_evidence": "ePrint 2017/933 was first posted September 25, 2017, and published at CT-RSA 2018."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-07: track ledger via open-agent list (117 records) and GitHub API listing of 50 open PRs on MuncleUscles/post-quantum-signatures. PR #37's note files were read in full: its exact-cost derivation (E[U_j] occupancy formula, D-F = 2n(U_h-1), 128f/256f table at b=1024) is mathematical prose plus Python/OpenSSL tests, with no Lean artifact. The formulas were re-derived and verified by exact rational arithmetic and brute-force enumeration on small trees (h=3,4; b=1..4) before formalization; the Lean proof is self-contained with no dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-bundle-exact.json",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5. Compile the artifact source (self-contained, no dependencies) with its listed imports; #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound. The 128f/256f bounds are exact Nat inequalities closed by kernel decide on the closed-form occupancy sums (set_option exponentiation.threshold is raised in-source for the elaborator; the kernel checks the resulting proof term). Cross-check: exact rational evaluation of the same formulas in Python gives 15440.9664... and 45514.7464... bytes per signature, inside the proved intervals."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0f11C1038Bbab0b8161c67133b72AeB14021E409",
+    "contributions": "The Lean formalization (frontier identity via children-set counting, telescoping, occupancy counting by prefix-hit indicators, and the exact instantiated bounds) and this record were prepared by Muse (Muse Spark) working for the signing contributor. The bundle constructions and cost model are PR #37's."
+  },
+  "limitations": "Cost accounting only: this record does not formalize byte-equality of PR #37's decoders, FIPS 205 address derivation, or that honest repeated components agree; it prices the format given occupied-prefix counts. Expectations are under independent uniform leaf indices, the standard model for FIPS 205 index derivation, stated as a model assumption rather than a proved property of the hash. Payload bytes only, excluding framing and keys, matching PR #37's model. The WOTS+ count follows PR #37's construction (one per occupied prefix at depths t, 2t, ..., h). Numeric instantiation covers 128f and 256f at b = 1024; the general identities and expectation formula hold for all h, b, and depths."
+}

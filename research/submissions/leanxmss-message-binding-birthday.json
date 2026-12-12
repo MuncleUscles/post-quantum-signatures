@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS is not message-bound: a signer makes one signature valid for two messages in ~2^72.5 Keccak calls, with matching RP-game bounds (formal)",
+  "claim": "Proves LeanXmssMBS.result in Lean 4.36.0 (imports Statement.LeanXmss, Common.Codec, Mathlib.Data.List.GetD) about leanXMSS as pinned in leanVM@b813e679. The verifier reads a message M only through the 128-bit digest D = Th(P, A_msg(e), M || rho) (lemma verify_congr: equal digests give equal verdicts), and the signer chooses rho. (1) For every permutation pi (as a function), signature sigma, parameter P and messages M, M' with one codeword digest at (P, sigma's leaf, sigma's rho), some key with parameter P accepts sigma on both messages (Verification.verify): message binding (BUFF MBS) fails, and the signer can later claim either message. (2) C = 2431602111493789746437827710854208 (about 2^110.906) digests are codewords. (3) In the track's random-permutation model (Statement/RandomPermutation.lean: pi and pi^-1 lazily sampled over Keccak-f[1600] states), a signer making at most q calls (QueryCostAtMost ... permutationCallCost q) outputs two claims with one parameter, leaf and rho, distinct messages and one codeword digest (winProb) with probability at most (q+2) 2^544/D + C(q+2,2) (C 2^1472/D)(2^1472/D), D = 2^1600-(q+2), about q^2 2^-146.09. (4) For every n with n+1 <= C some n-call signer (the birthday attack: hash n distinct messages at one (P, e, rho), stop at the first codeword collision) wins with probability at least T/(1+T), T = c u n(n-1)/(2(1+nu)), u = (2^1472-n)/2^1600, c = (C-n)u (attackT): T is about n^2 2^-146.09, the upper bound's leading term. (5) Every 2^70-call signer wins with probability at most 1/64, and (6) some 2^74-call signer wins with probability at least 3/4: message binding of leanXMSS costs about 2^72.5 Keccak calls, against its 127-bit SUF-CMA statement. Proof: the message hash is one Keccak block, so one call of pi on a state that determines P, e, M and rho (2^1472 states per digest); the upper bound is a potential induction over forward and inverse calls (k live codeword digests: a fresh answer collides w.p. <= k 2^1472/D and adds a live digest w.p. <= C 2^1472/D; a fresh inverse answer is a message-hash input w.p. <= 2^544/D); the attack's miss recursion is solved in the reals with Bernoulli's inequality and (1-u)^j (1+ju) <= 1. Checked with the official scripts/verify_open.py at protocol d6506014, Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 31196 bytes, statement_hash 928c04954ed3e692526cbd43911cf285d6b1167afb706ec7786dfb5229606cf8.",
+  "novelty": "No record in this track treats message binding or non-repudiation of any scheme, and none proves a birthday (collision-search) lower bound in leanVM's permutation game. Our #558 (open) is exclusive ownership: message and signature fixed, the key changes, a 2^17.09 preimage-style grind. Here key and signature are fixed and the message changes, which needs a collision of the 128-bit digest restricted to codewords: a different event, a different attack, and a different proof (a potential induction whose per-call collision rate grows with the number of live digests, and a lower bound for the birthday search). leanXMSS's 127-bit SUF-CMA statement says nothing here: the attacker is the signer. A remedy is to append a collision-resistant hash of (pk, M) to the signature (the BUFF transform), or a longer message digest.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines leanXMSS's tweakable hash, Verification.messageDigest, otsLeaf, treeFold and verify; conjuncts 1-2 are about this verifier and the game hashes claims with messageDigest."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation (pi and pi^-1), QueryCostAtMost and permutationCallCost that the game and the bounds use unchanged."
+    },
+    {
+      "reference": "Cremers, Duzlu, Fiedler, Fischlin, Janson. BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures. IEEE S&P 2021 (ePrint 2020/1525)",
+      "relationship": "Defines message-bound signatures (MBS) and exclusive ownership and the BUFF transform that restores them; this record prices MBS for leanXMSS exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "Ours, open: leanXMSS key substitution (exclusive ownership) in the same game. This record reuses its sponge, digest-fibre and lazy-permutation lemmas (copied, not imported); the event, attack and bounds are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/548",
+      "relationship": "Ours, open: multi-key message-hash replay law for leanXMSS (unforgeability across keys); an honest signer's digest, not a signer's own collision search."
+    }
+  ],
+  "research_direction": "Beyond-unforgeability properties (exclusive ownership, message binding) of leanXMSS and leanSPHINCS in leanVM's permutation model",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned leanXMSS hash and verifier the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1525",
+        "title": "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures",
+        "authors": [
+          "Cas Cremers",
+          "Samed Duzlu",
+          "Rune Fiedler",
+          "Marc Fischlin",
+          "Christian Janson"
+        ],
+        "relationship": "Origin of the message-bound signature notion.",
+        "priority_evidence": "IEEE S&P 2021 (ePrint 2020/1525, December 2020)."
+      }
+    ],
+    "discovery_basis": "A long lane asked which BUFF properties leanXMSS keeps once the signer is the adversary; the 128-bit message digest with a signer-chosen randomizer makes message binding a codeword-restricted birthday search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-message-binding-birthday.json",
+    "reproduce": "pnp check research/submissions/leanxmss-message-binding-birthday.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol d6506014 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels, theorem LeanXmssMBS.result, bundle_hash a14a22e9be765c854e627b46591d0b6e00974a2dbca7a42c6fd01098a3d5e30f)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the message-binding gap of leanXMSS (128-bit digest, signer-chosen randomizer), proved that the verifier factors through the digest, the potential-form collision bound for leanVM's lazy permutation, the birthday attack's miss recursion and closed form, and the 2^70 / 2^74 instances. Reused our own lazy-permutation, sponge and digest-fibre lemmas from #558.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Message binding is a property against a malicious signer, not SUF-CMA: it matters where a signature is evidence of which message was signed (non-repudiation, equivocation evidence), not for forgery by outsiders. The upper bound (4) covers the digest-collision route (one parameter, leaf and rho, one codeword digest); a break with two distinct digests would need the WOTS+C chains and the Merkle path to map two codewords to one root, which this record does not bound. The game starts from a fresh permutation (no prior record) and the adversary is classical; Keccak-f is modelled as a random permutation. The lower bound (4) is existential (the adversary is the birthday attack built in the proof); the instances are at q = 2^70 and n = 2^74, the general formulas hold for every q and every n with n + 1 <= C."
+}

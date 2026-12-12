@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig Devnet 4 SSZ limb aliasing: each signature has >= 2^631 accepted encodings, breaking byte-level SUF-CMA; the canonical check restores it (formal)",
+  "claim": "Proves LeanSigSsz.result in Lean 4.36.0 (imports Mathlib.Data.ZMod.Basic, Mathlib.Data.Set.Card). The statement transliterates leanSig@c08a3ba's (Devnet 4) SSZ decoders: FieldArray<n>::from_ssz_bytes reads limb i as F::new(u32 of bytes[4i..4i+4]), which Plonky3's MontyField31::new reduces mod p = 0x7f000001 (decodeArray false); Vec<FieldArray<8>> in 32-byte chunks; HashTreeOpening (offset 4, co-path); GeneralizedXMSSSignature (offset 36, rho, hashes offset o with 36 <= o <= len, opening, hashes). decodeArray true adds the check limb < p proposed in leanSig PRs #56/#65. Results: (1) a field element y has exactly aliasCount y u32 encodings: 3 if y < 2^32 - 2p = 33554430, else 2. (2) FieldArray<n> bytes decoding to ys number exactly prod aliasCount (rho, a hash, the public key's root and parameter); with the check only the canonical bytes decode. (3) For a well-formed signature s (7 rho limbs, 8 per hash, co-path < 2^26): b decodes to s iff b is the SSZ layout of s with every limb written as any u32 in its residue class; the fibre has exactly prod aliasCount >= 2^(number of limbs) elements; with the check, b decodes to s iff b = encodeSignature s (to_bytes). At Devnet 4 (co-path 32, 46 chains) s has 631 limbs and 2536 bytes, so >= 2^631 accepted encodings. (4) For every verifier that reads the decoded signature (leanSig's verify after from_bytes) and every transcript of signer outputs returned as to_bytes, each signed (m, s) has an encoding b != to_bytes(s); every such b verifies exactly when s does and (m, b) is not in the byte transcript: a byte-level SUF-CMA forgery from one signing request, no hashing, probability 1 whenever the signature verifies. (5) With the check, (m, b) is in the byte transcript iff (m, decode b) is in the transcript, so byte-level and object-level SUF-CMA forgeries coincide (exact, both ways). A Rust test against c08a3ba (research/rust) confirms it on a production Devnet-4 key: to_bytes is 2536 B; lifting one or all 631 limbs by p decodes and verifies; a lifted public key verifies too. Checked with the official scripts/verify_open.py at protocol 18e5ad97, Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 29,505 bytes, statement_hash 0609e4ae28a5e845b38c0515f3c46c6170c621cd030c17c607b35574c9bbd7fa.",
+  "novelty": "The aliasing itself is reported upstream: leanSig PR #56 (aryaethn, 2026-07-05) and PR #65 (2026-12-03) add the limb < p check with a regression test of one alias; both are open and unmerged, and c08a3ba is leanSig's main head. Neither states how many encodings exist or what the aliasing does to unforgeability, and nothing on this track does: a title/body search of post-quantum-signatures, pq-evm-blueprints and verified-ethereum PRs (all states, 2026-12-10) for malleable, malleability, non-canonical and SSZ finds no leanSig serialization result. The closest are verified-ethereum's non-malleability of the leanVM proof wire reader (#68, #194) and the leanSPHINCS 7740-byte serialization bijection (#510), for other formats. This result gives the exact fibre of every Devnet-4 signature and public key, turns it into a byte-level strong-unforgeability break with probability 1, and proves that the proposed check is enough: with it byte-level and object-level SUF-CMA forgeries are the same set, so the object-level security of leanSig (e.g. our open #536) transfers to bytes without loss. Lean consensus gossips and hashes SSZ signatures, so two encodings of one signature can give two different message ids and roots.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/array.rs",
+      "relationship": "FieldArray::from_ssz_bytes decodes limbs with F::new; transliterated as decodeArray false. The signature, opening and public-key decoders (generalized_xmss.rs, tweak_hash_tree.rs) are transliterated too."
+    },
+    {
+      "reference": "https://github.com/Plonky3/Plonky3/blob/369449ef12ffd68d780cb7539a24d5ba8f657aa9/monty-31/src/utils.rs",
+      "relationship": "to_monty(x) = (x << 32) % P: MontyField31::new reduces any u32, the source of the aliasing. The serde path checks < PRIME, the SSZ path does not."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/pull/56",
+      "relationship": "Upstream report and fix (reject limbs >= p) by aryaethn, open. Our canonical flag is this check; we prove it makes decoding injective and byte-level SUF-CMA equal to object-level SUF-CMA."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/pull/65",
+      "relationship": "Second upstream fix of the same check, open. Same relationship as #56."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Ours, open: leanSig forgery extraction on decoded signatures. That result is about objects; this one shows the byte layer adds forgeries unless the check is applied, and that with it nothing is lost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/194",
+      "relationship": "Non-malleability of the leanVM proof wire framing (merged, others). Same property for a different format; complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/510",
+      "relationship": "Canonical 7740-byte serialization bijection for EthLib leanSPHINCS (open, others). Analogous canonicity for another scheme; complementary."
+    }
+  ],
+  "research_direction": "Byte-level (SSZ) unforgeability of leanSig and leanXMSS signatures as gossiped and hashed by lean consensus",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs",
+        "title": "leanSig Devnet 4 (c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The SSZ decoders and verify that the statement transliterates and the Rust test exercises.",
+        "priority_evidence": "Pinned commit c08a3ba (Devnet 4, 2026-04-29), leanSig main head on 2026-12-10."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/pull/56",
+        "title": "fix: reject non-canonical field elements in FieldArray SSZ decoding",
+        "authors": [
+          "aryaethn"
+        ],
+        "relationship": "First public report of the aliasing and of the fix whose effect we prove.",
+        "priority_evidence": "Opened 2026-07-05, open."
+      }
+    ],
+    "discovery_basis": "A long lane read leanSig's serialization while looking for an unclaimed security statement and found the F::new aliasing; the upstream PRs were found afterwards and are credited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-ssz-limb-malleability.json",
+    "reproduce": "pnp check research/submissions/leansig-ssz-limb-malleability.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels, theorem LeanSigSsz.result, bundle_hash 3bf941ea8c3b9fba660fcc85766e6fda9800a32df7a490b787e90026383d0f40). Rust: copy research/rust/plong6_ssz_malleability.rs into leanSig@c08a3ba/tests and run cargo test --release --test plong6_ssz_malleability."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transliterated leanSig's SSZ decoders, proved the exact limb, FieldArray and signature fibres (counting via injective layouts and products of lift sets), the byte-level SUF-CMA break, the canonical-check equivalence and the Devnet-4 sizes; wrote the Rust confirmation test.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "The Rust decoders are transliterated by reading c08a3ba, Plonky3 369449e and ethereum_ssz 0.10.1, not extracted; the Rust test checks the key claims on one production key. verify is any function of the decoded signature and message, which is how leanSig's verify consumes from_bytes; no property of Poseidon is used. The co-path bound 2^26 in WellFormed only keeps offsets inside a u32 (leanSig co-paths have 32 hashes). Secret-key encodings (also FieldArrays) are not treated. Whether a client re-encodes signatures before hashing or deduplicating, which would hide the aliasing, is outside the statement; the byte-level game models clients that keep the received bytes. The fix is the upstream proposal, not merged at c08a3ba."
+}

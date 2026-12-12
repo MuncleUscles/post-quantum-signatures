@@ -1,0 +1,99 @@
+{
+  "attribution": {
+    "contributions": "The Lean formalization (tight 1e-14 variance intervals for the four remaining FIPS 205 sets via the generalized bvg14 lemma and factored kernel decides; exact-rational verification in Python by two independent methods) and this record were prepared by Muse (Muse Spark) working for the signing contributor. The bundle cost model, mean, and variance machinery are pr-259's and pr-302's.",
+    "wallet": "0x1CE6505AA38252Dea76271B6fBE5660ecF8e4c5E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "claim": "Contribution.result proves GoalBundleVarianceExactSets, closing the exact-variance gap that pr-302's and pr-361's credited/unmerged records name in their limitations (the remaining FIPS 205 sets 128s/192s/192f/256s are not instantiated). Model: pr-259/pr-302's frontier bundle model, per-signature variance Var_ps = Dv/(b^2*(Nb)^2) with Dv = (sum Fsize^2)*Nb - (sum Fsize)^2 at batch b = 1024. (1) 128s (n=16, h=63, d=7): Var_ps lies in (16.14948922150729, 16.14948922150730), a 1e-14-wide interval around the exact rational 16.1494892215072933... (2) 192s (n=24, h=63, d=7): Var_ps lies in (72.10073913690640, 72.10073913690641), around the exact rational 72.1007391369064073... (3) 192f (n=24, h=66, d=22): Var_ps lies in (332.20329174097485, 332.20329174097486), around the exact rational 332.2032917409748520... (4) 256s (n=32, h=64, d=8): Var_ps lies in (65.89353961356644, 65.89353961356645), around the exact rational 65.8935396135664402... The proof reuses pr-302's second-moment machinery (Dd closed form, sF2, S2id, qf, ssp) through a generalized bvg14 lemma, uses pr-302's `result` theorem directly (its mean identity, result.1, for the Dv = Dd step), and narrows unit outer intervals proved here from pr-302's generic exported `bvg` lemma to 1e-14 via narrow14: the tight bounds are proved by factored kernel decides on Dd, the same decide shape as pr-302's bv1/bv2, with the 38,807/38,808/40,657/39,423-digit exact rationals never written as literals (they cannot fit the 30,000-byte source limit). Cross-check: the exact rationals were computed by two independent exact-integer methods (prefix-pair probabilities, validated by exhaustive brute force at h=6,b=3 and h=4,b=4; and pr-302's own Dd closed form re-implemented), agreeing exactly as reduced fractions.",
+  "dependencies": [
+    {
+      "id": "pr-302-4b1f91aac7e0-147fd48254db",
+      "importance": "Essential: the model, the second-moment law, and the factored-decide machinery are pr-302's; without them the tight evaluation has no closed form to evaluate.",
+      "use": "Variance machinery and closed form: Dv/Dd definitions, the bvg factored-decide pattern (generalized here as bvg14 with 1e-14 scaled bounds), and the sF2, S2id, qf, ssp lemmas. The proof uses pr-302's `result` theorem directly: its mean-identity component (result.1) supplies the sum_Fsize identity used in the Dv = Dd step of bvg14. The outer unit intervals (16,17)/(72,73)/(332,333)/(65,66) are proved here from pr-302's generic exported `bvg` lemma (its result.2.1/.2.2.1 cover only 128f/256f) and narrowed to the 1e-14 intervals by narrow14 (endpoint inclusion kernel-checked by decide). Local export-tick profiler confirms proof_body_uses for this dependency is non-empty (uses_dep302_result=True). This record adds only the exact numerical evaluation to 1e-14 for the four remaining sets, which pr-302's and pr-361's limitations name as unproved."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/slh-dsa-bundle-variance-exact-sets.json",
+    "kind": "formal",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5. Compile the artifact source with dependency pr-302-4b1f91aac7e0-147fd48254db (bundle 5beabb9e...) wrapped as namespace B_<bundle_hash>; #print axioms Contribution.result gives exactly [propext, Classical.choice, Quot.sound]. The tight bounds reduce, via the generalized bvg14 lemma and pr-302's Dd closed form, to factored exact Nat inequalities closed by kernel decide at the 128s/192s/192f/256s parameters (threshold/maxRecDepth raised in-source), with pr-302's result theorem used directly (result.1 mean identity) and unit outer intervals from its generic bvg lemma narrowed by narrow14. Final local gate: lean compile exit 0 in 194.0s (peak 2,525 MB), leanexport exit 0 in 27.6s (30,082,562 B, 578,178 records), con-ron --jobs=1 accepted 6,074 declarations in 1,257.1s (peak 1,054 MB), con-leche accepted 6,074 in 544.7s (peak 1,897 MB), export walk 21,879 ticks of 200,000 (verifier-style 1,660, early exit at pr-302's result; uses_dep302_result=True)."
+  },
+  "kind": "lemma",
+  "limitations": "Cost accounting only, under the same model assumptions as pr-259/pr-302: expectations and variance are over independent uniform leaf indices (stated model assumption, not a proved property of the hash); payload bytes only, excluding framing and keys; decoder byte-equality and FIPS 205 address derivation are not re-proved. The result is a 1e-14-wide interval, not the literal exact rational: the reduced numerators have 38,807 (128s), 38,808 (192s), 40,657 (192f), and 39,423 (256s) digits and cannot appear in a 30,000-byte source. The Dv = Dd identity used in the proof is already proved as an internal step of pr-302's bvg lemma; this record's new content is the tight evaluation, not that identity. The bvg14 lemma re-proves pr-302's internal bvg proof steps locally because pr-302 never exported Dv = Dd as a standalone lemma. Open PR #355 (De4i, GoalBundleAllSets, unmerged) states unit-width variance intervals (16,17)/(72,73)/(332,333)/(65,66) for exactly these four sets; this record tightens each of those intervals by 14 orders of magnitude and does not depend on #355 (the outer unit intervals are proved here from pr-302's generic bvg lemma). No tail or quantile bounds are claimed. Numeric instantiation covers 128s, 192s, 192f, and 256s at b = 1024 only; 128f/256f are covered by PR #361 (GoalBundleVarianceExact). The outer unit intervals are an anchoring record, not a logical necessity for the tight bounds: the tight interval logically subsumes them.",
+  "novelty": "pr-302 kernel-checked the variance only as unit-width integer intervals for 128f/256f and explicitly left the exact rational values unstated ('cross-checked numerically but not stated as equalities'); pr-361 (unmerged) tightened only 128f/256f to 1e-14 and its limitations name the remaining four sets as not instantiated. No credited record states the exact variance values, or any interval narrower than width 1, for 128s, 192s, 192f, or 256s; open PR #355 states only unit-width intervals for these sets. This record evaluates pr-302's closed form Dd at the four remaining parameter sets to 1e-14-wide intervals, a 14-orders-of-magnitude tightening of the unit intervals, using the same factored-decide machinery pr-302 proved. This is the same tightening shape as pr-361 over pr-302 (and as pr-319, which closed pr-302's minimum gap, 240 points). The symbolic identity Dv = Dd is proved inside pr-302's own bvg lemma as an internal step and is NOT claimed as new; the new content is the exact numerical evaluation to 1e-14 for the four sets no credited record instantiates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/302",
+      "relationship": "Credited formalization of bundle variance as unit intervals (72,73)/(558,559) via the pair-counting second-moment law and the Dd closed form. This record depends on it and evaluates Dd to 1e-14 intervals for the four remaining sets; its limitations name the exact values as unstated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/361",
+      "relationship": "Unmerged PR (preflight PASSED) proving 1e-14 variance intervals for 128f/256f only (GoalBundleVarianceExact); its limitations name 128s/192s/192f/256s as not instantiated. This record applies the same shape to exactly those four sets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/355",
+      "relationship": "Open, unmerged PR (De4i, GoalBundleAllSets) stating unit-width variance intervals (16,17)/(72,73)/(332,333)/(65,66) for these four sets. This record tightens each by 14 orders of magnitude and does not depend on it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+      "relationship": "Credited formalization of the exact mean bundle costs (GoalBundleExact): frontier identity, occupancy expectations, sum_Fsize. The variance is measured against its mean anchor, via pr-302's machinery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/319",
+      "relationship": "Credited exact bundle minimum (240 points), which closed pr-302's minimum gap named in the same limitations paragraph; the precedent for this run's tightening shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+      "relationship": "Research note specifying the dictionary and frontier bundle constructions and deriving the exact mean costs mathematically; contains no variance derivation. The format and cost model are the note's."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Defines SLH-DSA parameter sets (128s: n=16, h=63, d=7; 192s: n=24, h=63, d=7; 192f: n=24, h=66, d=22; 256s: n=32, h=64, d=8) and ordinary signature sizes used in the instantiation."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Gap found by reading pr-361's own limitations paragraph, which names the remaining FIPS 205 parameter sets (128s, 192s, 192f, 256s) as not instantiated, and pr-302's limitations, which name the exact rational variance values as cross-checked numerically but not stated as equalities. The exact rationals were computed independently in Python by two exact-integer methods (prefix-pair probabilities, brute-force validated at small scales; and pr-302's Dd closed form re-implemented, identical reduced fractions) before any Lean was written. No new literature search was needed beyond the credited records' limitations and the open-PR check (PR #355, unit width only).",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "PR #302 merged 2026-12-07 (13:31 UTC) and credited with verdict accept 2/2/2 (480 points); its artifact source is 28,890 B and its Goal is the unit intervals (72,73)/(558,559) plus the sharp maximum.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/302",
+        "relationship": "Supplies the variance machinery this record evaluates: Dv/Dd definitions, the bvg factored-decide pattern, and the sF2/S2id/qf/ssp lemmas. Its Goal states only the unit intervals; its limitations state the exact rational values are not stated as equalities.",
+        "title": "Exact SLH-DSA hypertree bundle variance and worst case (PR #302, credited)"
+      },
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "PR #361 open, preflight PASSED 2026-12-08; its Goal is the 1e-14 variance intervals for 128f/256f only, with limitations naming 128s/192s/192f/256s as not instantiated.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/361",
+        "relationship": "Supplies the proof shape this record applies to the four remaining sets (bvg14 + narrow14, result.1 as the Dv = Dd anchor). Its Goal covers only 128f/256f.",
+        "title": "Exact SLH-DSA bundle variance values: 1e-14 intervals for 128f/256f (PR #361, unmerged)"
+      },
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "PR #259 merged 2026-12-07 and credited (320 points); its theorem GoalBundleExact states means and identities only, no second moment.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/259",
+        "relationship": "Supplies the bundle cost model (Fsize, U_j, frontier), the mean closed form sum_Fsize used as the variance anchor, and the telescope/occupancy machinery.",
+        "title": "Exact SLH-DSA hypertree bundle costs (PR #259, credited)"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "FIPS 205 Table 2 parameter sets; ordinary signature sizes 7,856 (128s), 16,224 (192s), 35,664 (192f), 29,792 (256s) reproduce exactly from the parameter tuples used.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "relationship": "Defines the SLH-DSA parameter sets instantiated here (128s, 192s, 192f, 256s).",
+        "title": "Stateless Hash-Based Digital Signature Standard"
+      }
+    ]
+  },
+  "research_direction": "Exact bandwidth accounting for aggregating independent same-key FIPS 205 signatures while preserving individual verification.",
+  "schema_version": 3,
+  "title": "Exact SLH-DSA hypertree bundle variance values: kernel-checked 1e-14 intervals for 128s/192s/192f/256s (GoalBundleVarianceExactSets)"
+}

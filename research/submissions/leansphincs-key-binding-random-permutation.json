@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS signatures bind the public key: a fresh key accepting a given signature costs 21(N+q)^2 2^-128 in the RP model (formal)",
+  "claim": "Proves SphincsKeyBinding.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), in the library's own model: RandomPermutationOracles answered by lazyRandomPermutationOracles (a lazily sampled uniform permutation of KeccakState with its inverse, plus coins), permutation calls costed by permutationCallCost. (1) keyBindingGame G A: an honest phase G (any oracle computation, e.g. key generation and signing) runs from the empty log and outputs signature fields sigma and anything else; an adversary A, given them, runs from G's final log E0 and outputs a public key pk (seed, root) and a message M. It wins if verifyFields over the final log's forward lookups (the pinned verifier, every call answered by the log) returns some true for sigma on M under pk, and pk's first message-digest call with sigma's randomizer (messageDigestCall ... 0) was not answered by E0. If G makes at most N permutation calls and A at most q, Pr[win] <= 1 - (1 - p)^(N+q), p = kbRate (N+q) = 21 (N+q) 2^1472 / (2^1600 - (N+q)), i.e. at most about 21 (N+q)^2 2^-128. (2) The game's verdict is the verifier's: for every log E and every permutation pi agreeing with E, verifyFields over forwardLookup E returning some b implies verifyFields over pi (Id monad) returns b.",
+  "novelty": "No ledger result bounds key substitution (BUFF exclusive ownership / S-CEO) for leanSPHINCS. The counterpart for leanXMSS, #558 (misaka-eth), shows leanXMSS does NOT bind the key (its message digest omits the Merkle root; a 2^17.09-hash key substitution attains the game bound). leanSPHINCS's H_msg absorbs R, PK.seed and PK.root, and this PR proves that this actually binds: every accepting fresh key forces the adversary to pin a 128-bit-or-more coincidence in the permutation. The proof is a full lazily-sampled-permutation argument over the whole pinned verifier (H_msg, FORS and the three hypertree layers): a per-edge bad event whose fresh-answer probability is at most 21 L 2^1472/(2^1600-L) in either direction; a deterministic core showing that an accepting key with a fresh H_msg call forces a bad edge, by walking down the hypertree to the topmost layer whose WOTS+C encoding call is newer than H_msg (that layer's encoding is pinned by sigma's chain values and the existing leaf), or else pinning the FORS digest (sigma's FORS openings and the existing FORS public-key compression pin the truncated message digest); and the counting of pinned encodings and digests (at most L pinned values each, from injectivity of addressed single-block inputs). Generic BUFF (#569) adds a transform; this shows the pinned scheme needs none. #626 (message binding fails through the FORS fiber) is about messages under a fixed key, the dual question; #507 extracts forgeries against the honest key.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "misaka-eth, merged: leanXMSS key substitution, exact accepting keys and an attack attaining the RP-game bound. Same question for leanXMSS with the opposite answer; game shape followed (adversary charged for verification calls, fresh-key condition)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+      "relationship": "misaka-eth, merged: generic BUFF transform 2T^2 2^-256. A transform on top of any scheme; this PR shows the pinned leanSPHINCS binds without one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/626",
+      "relationship": "acastellana, merged: leanSPHINCS message binding through (index, FORS key). The dual (messages under one key); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "misaka-eth, merged: forgery extraction against the honest key. Different event (a fresh key, not a forgery); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/600",
+      "relationship": "Ours, credited: exact replay support; its 'answers pi s' framework (a computation over a partial table is some iff its support is in the table) is re-proved here inline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+      "relationship": "chuanqili77, merged: single-block addressed inputs determine their address; the same idea is used for the injectivity of pinned FORS and WOTS+C inputs."
+    }
+  ],
+  "research_direction": "Beyond EUF-CMA for the pinned leanSPHINCS verifier: binding properties in the library's random-permutation model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs",
+        "title": "leanVM leanSPHINCS Statement, pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The verifier (verifyFields, messageDigestCall) and the random-permutation model (lazyRandomPermutationOracles, permutationCallCost), imported unchanged.",
+        "priority_evidence": "Pinned commit b813e679 predates this submission."
+      }
+    ],
+    "discovery_basis": "On 2026-12-11 and 2026-12-12 I searched this ledger's PRs (all states) for 'key binding', 'substitution', 'exclusive ownership', 'BUFF' and 'leanSPHINCS'. #558 answers the question for leanXMSS only; no PR covers leanSPHINCS. Limits: this ledger only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-key-binding-random-permutation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-key-binding-random-permutation.json --lean. Locally: leanVM@b813e679 formal/lean_sphincs (Lean 4.36.0) `lake env lean` on the source; #print axioms SphincsKeyBinding.result lists propext, Classical.choice, Quot.sound. Main lemmas: clean_ge (lazy-sampling bound), core (accept + fresh H_msg => bad edge), wots_descent, fors_descent, count_fwd/count_inv/dig_count (rates), game_bound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; two coordinated sessions) designed the argument and wrote the Lean bundle and record."
+  },
+  "limitations": "An upper bound with a constant (21) that is not claimed tight; no matching attack is proved. The fresh-key condition is that pk's first H_msg call with sigma's randomizer was not made before the adversary ran (keys the honest phase already hashed with R are excluded, as in #558's re-keying game). The adversary is charged for the verification calls (the win reads the log). Random-permutation model of the library, not a statement about Keccak-f itself; the bound is about 21 (N+q)^2 2^-128, so meaningful for N+q well below 2^62."
+}

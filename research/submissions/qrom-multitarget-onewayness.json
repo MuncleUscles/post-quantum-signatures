@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "QROM multi-target one-wayness of address-separated hashes: (2q+1)^2 (1/|Y| + 1/|M|) for any number of hidden targets (FORS leaves, WOTS chains)",
+  "claim": "QromOw.result (Lean 4.36 + Mathlib, on credited pr-460-0afac5ac887d-4d5b8fdfbf39) has two clauses. Model, from pr-460's definitions: amplitude vectors Amp on (query input, response in a finite additive group Y, workspace), squared norm nsq, adversary steps U 0..U q that increase neither norms nor distances (Adversary; every unitary qualifies), oracle calls |x, y, w> -> |x, y + H x, w> (run), and qBound q p = (2q+1)^2 p. New game owAvg: inputs are pairs (a, m) of an address a in A and a payload m in M; a hidden payload xs a is drawn uniformly for every address, the oracle H : A x M -> Y is uniform, the adversary's start state is any function of the challenge ys = (a -> H (a, xs a)) with nsq <= 1, and it wins when measuring the query register after q queries gives some (a, m) with H (a, m) = H (a, xs a), the hidden input itself included; owAvg is that probability averaged over xs and H. (1) For every finite address set A (any number of targets): owAvg <= (2q+1)^2 (1/|Y| + 1/|M|). (2) 144-bit hash values (Y = M = Bits 144, N = 18 B, the 144-bit leanSPHINCS of the track's Hegota notice): owAvg <= (2q+1)^2 / 2^143. Also proved in the bundle, outside the selected statement (kept small so that the on-chain evidence stays under 65,536 B): owBits_of, n-bit values, owAvg <= (2q+1)^2 * 2 / 2^n; ow128_of, 128-bit values (the 16-byte chain and leaf values of leanXMSS, leanSPHINCS and SPHINCS-), owAvg <= (2q+1)^2 / 2^127. Proof. An involution of (H, challenge) pairs shows that the uniform oracle is the oracle R with the challenge programmed at the hidden inputs, R and the challenge uniform (reparam). The win event splits into outputs outside the hidden inputs whose hash is their address's challenge, bounded by pr-460's search bound (clause 1 of QromSearch.result, cited at the head of the proof and applied with density 1/|Y|), and outputs at the hidden inputs: a BBBV hybrid against the unprogrammed oracle R, whose run does not depend on the hidden payloads, so averaging over their uniform choice each query's weight on them is at most 1/|M|; Cauchy-Schwarz over the 2q+1 hybrid terms gives (2q+1)^2 / |M|. Signature role: forging with an unopened FORS leaf or a WOTS / WOTS+C chain value below the signed one yields either a preimage of a published hash of a hidden value under an address-separated hash (this game) or a second preimage of a known input at a later hash step (pr-460's clause (3)); with one address per hash call (leanSPHINCS, leanXMSS, SPHINCS-) the bound has no factor for the number of leaves or chains. No parameter set is claimed (no 5-tuple).",
+  "novelty": "pr-460 (credited, ours) bounds search for targets whose hash values are fixed and programmed; it cannot express one-wayness, where the target is the oracle's value at a hidden uniform point and the hidden point itself is a valid answer. This bundle adds that game, the exact reparametrization of the uniform oracle around the hidden points, and the hidden-input hybrid averaged over their uniform choice, and uses pr-460's search bound for the rest. No other post-quantum-signatures record is quantum. On pq-evm-blueprints, lean-sphincs-qrom-suf-cma bounds the compressed-oracle database mass holding one of EthLib leanSPHINCS's secret seed outputs (8 q^2 |positions| / 2^256), pr-112, #160 and #175 bound database masses for target sets, FORS+C events and Merkle tweaks, and #135 (W3D.QromCommitRevealVoting) bounds, through pr-112, the database mass of the preimage event of a published commitment whose input carries a hidden 256-bit salt (8 (q+1)^2 votes / |S|); none bounds the success probability of inverting a published hash of a hidden value. The pinned VCVio de1c84d6 has the compressed-oracle framework but no one-wayness or preimage bound on an adversary's output. QROM one-wayness and its multi-target, tweaked form are known on paper (Huelsing, Rijneveld and Song 2016 for keyed multi-function families); what is new here is the machine-checked statement and proof in the standard QROM with the first-order Grover constant.",
+  "prior_art": [
+    {
+      "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5), 1997; D. Boneh, O. Dagdelen, M. Fischlin, A. Lehmann, C. Schaffner, M. Zhandry, Random oracles in a quantum world, ASIACRYPT 2011",
+      "relationship": "BBBV: the hybrid argument, used here (through pr-460's run_hybrid and oracle_diff) for the oracles with and without the challenge programmed at the hidden inputs. Boneh et al.: the quantum random-oracle model of the game, a uniform H queried in superposition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/qrom-commit-reveal-sound.json",
+      "relationship": "pq-evm-blueprints #135 (sibling ledger), W3D.QromCommitRevealVoting: the hiding part bounds, with pr-112's compressed-oracle search bound, the database mass of the preimage event of a published commitment whose input carries a hidden 256-bit salt, 8 (q+1)^2 votes / |S|. Closest analogue of this game, but a database mass for a fixed commitment set (no database-to-output step), not the output success probability with the hidden input counted and the challenge correlated with H. Record read only."
+    },
+    {
+      "reference": "A. Huelsing, J. Rijneveld, F. Song, Mitigating multi-target attacks in hash-based signatures, PKC 2016",
+      "relationship": "QROM bounds for multi-function multi-target security notions of keyed hash families, independent of the number of targets, the reason SPHINCS+-style schemes separate every hash call by an address; clause (1) is a machine-checked one-wayness bound of that kind."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "pr-460 (credited, ours, the dependency): the query model, the hybrid and bridge lemmas and the programmed-target search bound (QromSearch.result, clause 1) used for the outputs outside the hidden inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/lean-sphincs-qrom-suf-cma.json",
+      "relationship": "Sibling ledger: the hidden-value bound of EthLib leanSPHINCS, the compressed-oracle database mass holding one of the seed's secret outputs. A database-mass statement about secret outputs, not a success probability for inverting published hashes. Record read only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/compressed-oracle-recording-bounds.json",
+      "relationship": "Sibling ledger pr-112 (compressed-oracle recording bounds 8 q^2 k / N), with #160 (FORS+C event) and #175 (Merkle tweaks) on top: database masses of fixed target sets, not one-wayness of hidden-point hashes. Records read only."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum/Oracle/Model.lean",
+      "relationship": "Pinned VCVio QROM experiment and compressed-oracle development; no one-wayness or preimage bound on an adversary's output. Not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "leanSPHINCS (and Statement/LeanXmss.lean) hash every chain step, leaf and node under its own address with 16-byte outputs: the address-separated 128-bit setting of the corollary ow128_of (clause (2) is the 144-bit, N = 18 B case). LIMITATIONS.md of the same commit: classical adversaries only."
+    }
+  ],
+  "research_direction": "Machine-checked quantum (QROM) security bounds for hash-based signature components: one-wayness of tweaked hashes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1137/S0097539796300933",
+        "title": "Strengths and weaknesses of quantum computing",
+        "authors": [
+          "C. H. Bennett",
+          "E. Bernstein",
+          "G. Brassard",
+          "U. Vazirani"
+        ],
+        "relationship": "The hybrid argument behind the hidden-input term.",
+        "priority_evidence": "SIAM J. Comput. 26(5):1510-1523, 1997."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/1256",
+        "title": "Mitigating multi-target attacks in hash-based signatures",
+        "authors": [
+          "A. Huelsing",
+          "J. Rijneveld",
+          "F. Song"
+        ],
+        "relationship": "Multi-target QROM security of address-separated hashing, formalized here for one-wayness.",
+        "priority_evidence": "Published at PKC 2016, LNCS 9614, pp. 387-416."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+        "title": "Machine-checked QROM search bound (2q+1)^2 p (pr-460)",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Dependency: query model and programmed-target search bound.",
+        "priority_evidence": "Credited on this ledger as pr-460-0afac5ac887d-4d5b8fdfbf39 on 2026-12-09."
+      }
+    ],
+    "discovery_basis": "Known mathematics, formalized for this bundle on 2026-12-09. Search before building: titles and claims of all merged post-quantum-signatures records (only pr-460 is quantum), open PR titles (no QROM), the merged QROM records of pq-evm-blueprints (records only), and the pinned VCVio Quantum tree (no one-wayness or preimage bound). The reparametrization involution and the hidden-input hybrid were written for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-multitarget-onewayness.json",
+    "reproduce": "pnp check research/submissions/qrom-multitarget-onewayness.json --lean on the pinned 8-library Policy v7 verifier (image ba418ed1) with the dependency pr-460-0afac5ac887d-4d5b8fdfbf39 (bundle 2a3d1a026b3019f9aa949b8bbd466b5ac686d66db5ab20174186a6e544c1468a), or pnp preflight PR_NUMBER --wait. Selected theorem QromOw.result; axioms propext, Classical.choice, Quot.sound; bundle sha256 336a6499fa31deba5769c86a5d58d6943002de72a5498a92587d0d8dcb9b6807; statement_hash c8f99ee64ab46e9e1aa2c072a346ceee89c6d03cfe09cb42b76dee4ce5e4c3db (rendered 20,534 B); local six-checker run 236 s."
+  },
+  "dependencies": [
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "QromSearch.result is cited at the head of QromOw.result and its clause 1 (the programmed-target search bound) bounds the outputs outside the hidden inputs (density 1/|Y|, programmed set = the hidden inputs). The query model (Amp, nsq, Adversary, run, qBound, prog, avgSuccess) and the internal lemmas runE, run_hybrid, oracle_diff, proj, cs_hybrid, run_bridge and adv_bridge are reused by name.",
+      "importance": "Essential: the model, the hybrid machinery and half of the bound (the 1/|Y| term) come from pr-460; this bundle adds the one-wayness game, the reparametrization and the hidden-input hybrid (the 1/|M| term)."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the one-wayness game owAvg, the reparametrization involution (swapE, reparam), the uniform hidden-payload marginal (sum_hit), the hidden-input hybrid (hidden_bound), the assembly with pr-460's search bound, the n-bit, 128-bit and 144-bit corollaries and this record. pr-460 (the same author) is a declared dependency."
+  },
+  "limitations": "(1) The hidden values are uniform and independent of the oracle: in the schemes they come from a PRF of the secret seed (an extra PRF assumption), and a WOTS chain value is the hash of a lower chain value under another address; this models one inverted step with a fresh hidden input. (2) One-wayness only: not a QROM SUF-CMA reduction of SPHINCS-, leanSPHINCS or leanXMSS; second preimages of chain steps are pr-460's clause (3), collisions are not covered, and there is no signing oracle. (3) Pure-state adversaries whose steps increase neither norms nor distances, with one final measurement of the query register (pr-460's model). (4) Upper bound only; the 1/|M| term is the cost of guessing a hidden input and the 1/|Y| term of Grover search, neither shown tight in Lean. (5) Hash values are bit strings under XOR; the encoding of real Keccak outputs and the random-oracle heuristic for Keccak are assumptions."
+}

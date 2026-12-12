@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+  "claim": "For a committee of n = 2^h signers committed to a single Merkle root of height h and any threshold subset S of size k (1 <= k <= n) signing with incomparable hash-chain signatures (SPHINCS- or leanXMSS), replacing k independent committee authentication paths (k*h sibling hashes) with a deduplicated frontier Merkle forest reduces external sibling count to the exact telescoping identity F(S) = 2 - k + sum_{l=1}^{h-1} a_l(S) and internal Merkle compression hashes to I(S) = F(S) + k - 1, where a_l(S) is the number of active ancestors at height l. Across all C(2^h, k) subsets, F(S) is bounded tightly by F_min(h, k) = 2 - k + sum_{l=1}^{h-1} ceil(k / 2^l) (attained on contiguous signer blocks) and F_max(h, k) = 2 - k + sum_{l=1}^{h-1} min(k, 2^{h-l}) (attained on maximally spread signers), with exact uniform expectation E[F] = 2 - k + sum_{l=1}^{h-1} 2^{h-l} * (1 - C(2^h - 2^l, k) / C(2^h, k)). Under canonical strictly increasing signer index verification (0 <= i_1 < ... < i_k < n) bound to the committee root, adaptive corruption of any C with |C| < k leaves at least k - |C| >= 1 honest signer, yielding conditional unforgeability error <= eps_Merkle(n) + (n - |C|) * eps_sig. Instantiating leaf signatures with verified SPHINCS- 5-tuples (C7, pr-111, pr-132, pr-134) and leanXMSS (4, 58, 106) under EIP-7623 calldata-floor pricing, forest deduplication saves up to 99.7% of committee path bytes at n = 256, k = 171 (128 B vs 43,776 B), while EIP-8288 recursive proof aggregation with 96-byte per-signer public inputs overtakes direct threshold verification at k* = 2 to 4.",
+  "novelty": "While prior ledger records analyzed single-wallet multi-signature Merkle batching and SPHINCS- single-signature byte/gas floors (pr-109, pr-111, pr-119, pr-132, pr-134), no credited contribution or open PR derives the exact closed-form extremal and expected sibling/hash counts (F_min, E[F], F_max, I_min, E[I], I_max) for k-of-n Merkle-committed committees across h in {2..10}, combines them with adaptive corruption bounds, and tabulates exact EIP-7623 gas and EIP-8288 recursive aggregation crossover points k* against verified SPHINCS- 5-tuples.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/97",
+      "relationship": "Credited pr-97 (leanxmss-code-goals): establishes the (4, 58, 106) constant-sum WOTS+C encoding parameters used as the leanXMSS leaf baseline in the committee comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "Credited pr-109: establishes the SPHINCS- FORS+C + WOTS+C parameter and conditional 128-bit binomial security framework referenced for C7."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/111",
+      "relationship": "Credited pr-111: provides the verified (3,288 B, 436 hashes, 173,399 EIP-7623 gas, 2,164,736 signing hashes, q_s = 2^16) SPHINCS- witness evaluated in our threshold tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Credited pr-132: provides the single-tree d = 1 FORS+C witness (3,204 B, 316 hashes, 148,750 EIP-7623 gas, 6,170,357 signing hashes, q_s = 2^16) evaluated in our threshold and EIP-8288 crossover tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Credited pr-134: provides the PORS+FP witnesses (2,920 B / 369 H / 154,499 gas at q_s = 2^16; 3,096 B / 384 H / 160,228 gas at q_s = 2^20) evaluated in our threshold tables."
+    },
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "Upstream SPHINCS- study defining the C7/C13 baseline parameters and calibrated EIP-7623 gas equation TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B)."
+    }
+  ],
+  "research_direction": "Quantify exact Merkle-forest sibling deduplication savings, corruption bounds, and EIP-8288 batch crossovers for k-of-n post-quantum threshold signatures.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles project contributors"
+        ],
+        "title": "Post-Quantum Signature Aggregation (SPHINCS-, EIP-8288 Aggregation, and leanXMSS Laws)",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "priority_evidence": "Repository README Target 2 and Target 3 problem specifications and verified SPHINCS- 5-tuple ledger table.",
+        "relationship": "Defines the exact EIP-7623 gas formula, the verified SPHINCS- 5-tuples (C7, pr-111, pr-132, pr-134), and the k-of-n threshold and EIP-8288 aggregation problem formulations."
+      },
+      {
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "priority_evidence": "Ethereum Research post and nconsigny/EVM-SPHINCs-Parameters costs.sage model.",
+        "relationship": "Provides the C7/C13 signature byte counts, verifier Keccak-256 counts, and EIP-7623 calldata-floor pricing model."
+      },
+      {
+        "authors": [
+          "MuncleUscles project contributors"
+        ],
+        "title": "leanXMSS Universal (b, v, T) WOTS+C Constant-Sum Laws (pr-97)",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/97",
+        "priority_evidence": "Credited Season 1 anchor contribution pr-97 on this track.",
+        "relationship": "Provides the (4, 58, 106) leanXMSS base-4 constant-sum encoding parameters used as a leaf signature baseline."
+      },
+      {
+        "authors": [
+          "MuncleUscles project contributors"
+        ],
+        "title": "Single-tree d=1 FORS+C and PORS+FP SPHINCS- parameter witnesses (pr-132 and pr-134)",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "priority_evidence": "Credited ledger entries pr-132 and pr-134 recorded in the track README.",
+        "relationship": "Supplies the concrete 5-tuples instantiated inside our k-of-n committee and EIP-8288 crossover tables."
+      }
+    ],
+    "discovery_basis": "Inspected all 27 existing notes on upstream/research, all 39 open PRs against research, and the track README Target 2 and Target 3 specifications. Confirmed that no existing note or open PR provides the exact closed-form telescoping counts (F_min, E[F], F_max, I_min, E[I], I_max) for k-of-n Merkle-committed committees or tabulates their exact EIP-7623 gas and EIP-8288 recursive crossover thresholds against verified SPHINCS- 5-tuples."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/k-of-n-merkle-committee-dedup.md",
+    "reproduce": "Extract the embedded Python 3 script from research/notes/k-of-n-merkle-committee-dedup.md and run it with `python3` (standard library only, < 0.2 s). It exhaustively verifies F_min, F_max, and exact E[F] over all C(2^h, k) subsets for h <= 4, validates all closed-form identities, and prints the SHA-256 digest and complete JSON tables reproduced in the note."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A6F57DC09e43678Edd35F4ED198D18d6aA2FF7d",
+    "contributions": "Closed-form Merkle-forest derivations, exhaustive cross-checking script, threshold gas and EIP-8288 crossover tables, and research note prepared by reza9133."
+  },
+  "limitations": "Combinatorial and cost-model analysis only: no Lean 4 formal proof bundle is attached, and no full QROM reduction is claimed. The adaptive corruption bound is a standard hybrid/union reduction conditional on collision/second-preimage resistance of the committee Merkle hash and EUF-CMA security of the underlying leaf signature scheme. EIP-8288 recursive aggregation gas is parameterized over representative recursive proof sizes and verifier gas envelopes (S_rec, G_rec) with 96-byte per-claim public inputs rather than tied to a single prover implementation. Leaf signature 5-tuples are taken directly from prior credited records on this ledger."
+}

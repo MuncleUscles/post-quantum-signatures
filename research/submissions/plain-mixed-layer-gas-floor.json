@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain k-tree FORS+C with mixed hypertree layers at 2^20 signatures: no parameter set below 154,560 gas, 619 below the uniform floor",
+  "claim": "PlainMix.result proves a universal lower bound at q_s = 2^20: for all k, a, z, every list L of layers and all B, H, S, C, forsMP 1048576 k a z L B H S C and S <= 10,000,000 imply 154,560 <= C. forsMP is PR 197's mixed-layer forsM with only its security clause replaced: a Layer is (u, w, l, s) (subtree height, WOTS+C radix, chain count, target sum), h = sum u, n = (k-1)(a+1); a <= z; every layer has w^l >= 2^128 and words w l s > 0; psec q h a k; B = 32 + 16(n + h + sum l) + 4*length; H = 2 + h + n + sum((w-1)l - s + 2); S = sum(2^u(lw+2) - 1 + attempts w l s) + (k-1)(3*2^a - 1) + 1 + 2*2^z; C = sgas B H = max(16B + (361175811518324500 + 1942041884816754(H+1) + 5*10^12)/10^13, 40B), PR 197's gas B (H+1) (W-1's sgas, max arguments swapped). psec q h a k is the plain k-tree FORS predicate of costs.sage L784-786: average q (1/2^h) (fun r => (1-(1-1/2^a)^r)^k) * 2^128 <= 1 (all k trees counted, no 2^-z credit; z enters only the signer cost), with W-1's words, attempts (= ceil(w^l/words)), mass and average, which are textually PR 197's. The quantification covers every layer count (including height-0 layers), height split, radix, chain count, target sum, k, a and z >= a, with no verifier-hash cap. In words: no SPHINCS- (WOTS+C + FORS+C) parameter set whose hypertree layers each choose their own height, radix, chain count and target sum, and which meets the plain k-tree FORS predicate with at most 10^7 expected signing hashes, verifies for less than 154,560 calibrated EIP-7623 gas at q_s = 2^20. This is 619 gas below PR 176's floor 155,179 for uniform hypertrees under the same predicate, so that uniform bound does not extend to mixed layers; by external exhaustive search (exact integer costs, certified risk bounds) the bound is attained by a mixed-layer list (the configuration published in PR 349), which this bundle does not certify. This record proves the lower half only. The theorem characterizes this predicate and cost model; it is not a security reduction.",
+  "novelty": "First lower-bound proof for the plain k-tree FORS predicate over mixed hypertree layers at q_s = 2^20 submitted within the bundle limits. Earlier mixed-layer gas floors use the compressed (k-1)-tree, 2^-z predicate (PRs 206, 219 at 2^20; 217 at 2^16), and plain gas floors fix uniform layers (PR 176 at 2^20, 261 at 2^16; PR 285, open, certifies PR 176's witness). Neither implies this: the compressed mixed minimum is lower (152,725, PR 219), and uniform floors do not bound mixed lists; the plain mixed floor is below PR 176's 155,179. PR 349 (akwayi20, open, concurrent) claims the same value as an IsLeast but its source is over the 30,000-byte cap. Method: our PR 300 framework (per-height Lagrangian layer prices, subadditive height closure, per-cell bisection on the tree count, insecurity certificates from downward-rounded binomial masses), rebuilt for a gas objective with a signer budget and the plain predicate. New: an entropy bound words(w,l,s)*e^t <= (e+1)^(l+t), t = (w-1)l - s, proved for every radix, so exact Kronecker counts are needed only at the smallest admissible radix per chain count and the tables cover all radices; exact tables only at heights 0 and 12-15 (other heights follow from height 0); 46 exact word-count rows shared by all tables; a kernel-checked balanced-split closure. The three cells the relaxation leaves (one holds the minimiser) are closed exactly: l*w >= 243 for single height-15 layers, the per-layer price floor for longer lists, and, for the minimiser cell's two-layer case, a price table restricted to at most 49 chains (the byte ceiling leaves 99) paired with an unrestricted one.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+      "relationship": "PowerVANO, credited: defines the mixed-layer forsM predicate (compressed security) whose costs, layer structure and gas convention forsMP keeps verbatim; witness only, at 2^20."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/217",
+      "relationship": "akwayi20, credited: mixed-layer compressed FORS+C gas floor 134,547 at 2^16 (equal to the uniform floor). Same question for the other predicate; nothing under the plain predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/219",
+      "relationship": "playfaculty, credited: exact mixed-layer compressed FORS+C gas minimum 152,725 at 2^20 (floor PR 206 by PowerVANO, 151,807; witness PR 201). Compressed predicate only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+      "relationship": "danielhaaser, credited: plain k-tree gas lower bound 155,179 at 2^20 for uniform hypertrees. Same predicate, uniform layers only; our mixed floor is lower. PR 285 (pavelryandrop, open) certifies its witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/261",
+      "relationship": "banse, credited: exact plain k-tree uniform gas floor 135,191 at 2^16 (PR 199 by YousufAziz1, open, proposed the same). Other budget; this record does not cover 2^16."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/245",
+      "relationship": "banse, credited: plain k-tree uniform byte floors (with PR 247 at 2^20). PR 264 (banse, credited): mixed-layer byte minima under the compressed predicate. Bytes, not gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/349",
+      "relationship": "akwayi20, opened 2026-12-07 23:00:10 UTC, open: claims IsLeast 154,560 at 2^20 under the same plain mixed predicate with a Lean witness (5-tuple (3864, 290, 154560, 9997359, 1048576)). Independent and concurrent: an earlier build of this bundle passed a native pinned-pipeline run at 22:33:34-22:43:14 UTC and the submitted artifact's run passed at 22:44:43-22:54:01 UTC. Its source is 914,188 bytes, over the 30,000-byte cap, and its preflight failed at 23:00:57 UTC (JSON normalization) and had not been rerun at 23:17 UTC."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/237",
+      "relationship": "Same contributor, credited (pr-237), the only dependency: supplies words, attempts, the Kronecker word-count identity, mass, average, the binomial mass recursion and sgas."
+    }
+  ],
+  "research_direction": "Flagship gas half: exact EIP-7623 gas floor G* for FORS+C over mixed hypertree layers under the plain k-tree predicate at q_s = 2^20 (lower half)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Mixed-layer FORS+C predicate and 3,224-byte witness (PR 197)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+        "relationship": "Defines the mixed-layer predicate forsM; forsMP keeps its costs, layer structure and gas, and replaces the security clause by the plain k-tree test.",
+        "priority_evidence": "Merged and credited on the research branch before this work; source read on 2026-12-07."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the plain k-tree FORS security sum (costs.sage L784-786) and of the cost formulas.",
+        "priority_evidence": "Pinned commit 00d42449, as cited by PRs 176 and 217."
+      },
+      {
+        "title": "Mixed-layer FORS+C signing-hash floor under 500,000 gas (PR 300)",
+        "authors": [
+          "using-system"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/300",
+        "relationship": "Same contributor; proof architecture adapted (not imported).",
+        "priority_evidence": "Credited as pr-300-72c09feeb4e7-47f4f68e1c82."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 (before 22:30 UTC) the contributor's agent surveyed the research branch (head dcae2471) and the open PRs: no record or open PR then stated a gas bound for the plain predicate over mixed layers (plain gas records PR 176, 261, 285 fix uniform layers; mixed gas records PR 201, 206, 217, 219 use the compressed predicate). PR 349 (akwayi20) appeared at 23:00:10 UTC, after our bundle had passed its native pipeline runs; it is listed in prior_art. The agent ran an exact exhaustive search of forsMP: tree counts from certified risk bounds (fixed-point binomial masses with directed rounding), exact word counts, all radices with w^l >= 2^128, chain counts, target sums and layer splits within gas-derived caps. It found the minimum 154,560 at 2^20 (identical under the README decimal calibration), attained by the configuration later published in PR 349 (3864 bytes, 290 verifier hashes, 9,997,359 signing hashes); a floating-point scouting search in a restricted range agreed. The search only guided the proof: completeness over every configuration is what the kernel-checked theorem establishes, not a claim about the search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/plain-mixed-layer-gas-floor.json",
+    "reproduce": "Run pnp check research/submissions/plain-mixed-layer-gas-floor.json --lean at protocol 5c34c5d6 with the image built by github/build-full-lean.sh (Lean 4.36.0, Mathlib fc4f59e5), or the hosted pnp preflight. Stages: W-1 (pr-237) and candidate, six kernels each, then baseline and audit. A native amd64 run of scripts/verify_open.py with the pinned 1,100 s deadline on a 4-vCPU cloud VM (image built with github/build-full-lean.sh) passed in 558 s wall: W-1 stage 51 s; candidate 437 s (compile and export 59 s, leanchecker 47 s, leanchecker-paranoid 65 s, lean4lean 67 s, nanoda 21 s, con-leche 73 s, con-ron 105 s); peak sampled container memory 2,189 MiB (2.14 GiB) of 4 GiB. Statement 12,473 bytes, axioms propext, Classical.choice and Quot.sound, proof_body_uses pr-237. The kernel checks are decide +kernel evaluations: per-height price tables, 46 shared exact word-count rows, the subadditive height closure, the cell bisection with insecurity certificates, and the minimiser-cell tables."
+  },
+  "dependencies": [
+    {
+      "id": "pr-237-c2e0f6317b8f-b3b57a02d1b6",
+      "use": "Wallet.result is eliminated at the head of the proof term. Its words, attempts, mass, average and sgas occur in the statement; wex (Kronecker word counts), mrec (binomial mass recursion), frc and gasD are used in the proof.",
+      "importance": "Supplies the shared word-count, binomial and gas definitions so the statement uses the credited cost model, and the exact word-count identity behind the price tables."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "The exhaustive search and the Lean bundle. New: psec, Layer, forsMP, the entropy word-count bound, the price-table checker with entropy blocks and shared exact rows, the gas-objective cell analysis and the gap-cell arguments. Adapted from PR 300 (same contributor): the binomial lower-bound and certificate lemmas, digit reading and the cell bisection. Imported: W-1 (pr-237, same contributor). An AI agent session (Claude Code) did the work for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "Lower bound only: that 154,560 is attained is external computation; the minimiser is not certified here. Only q_s = 2^20: a second budget did not fit the 30,000-byte source limit and the 1,100 s verifier budget together with this one. Plain k-tree predicate only (all k trees, no forced-zero credit); the compressed predicate is PR 217 and PR 219. PR 197's calibrated gas (H+1 operations, high-precision fit) only; the README decimal rounding is not stated in the theorem. Signer cost is PR 197's expected count under idealized uniform grinding with the 10^7 budget; the verifier-hash cap of 450 is not assumed (a lower bound without it also holds with it). A mixed-layer verifier must carry per-layer (u, w, l, s); that code cost is not modelled. Gas is the study's calibrated estimate, not a measured trace, and excludes the 21,000 intrinsic cost. Characterizes the predicate and cost model; not a cryptographic or QROM security reduction."
+}

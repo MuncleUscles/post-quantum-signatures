@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS binds messages only through (index, FORS key): a signature of keygen sk whose layers sign a FORS key accepts every message of its fiber (formal)",
+  "claim": "LeanSphincsMbs.result, over the pinned Statement.LeanSphincs (leanVM@b813e679), for every function pi in place of the permutation (Id monad; not only bijections). Three clauses; the statement uses only leanVM's definitions (one helper definition, a Merkle level, appears in the proofs only).\n\n(1) The verifier reads the message only through the index and the FORS key. If the digests of (R, M) and (R, M') under pk's fields, R being sigma's randomizer, give the same digestIndex, and forsRecover with sigma's FORS opening at the two digests' leaves returns the same key, then verify pi pk M' sigma = verify pi pk M sigma.\n\n(2) One signature of keygen sk accepts a whole fiber. Take any secret key sk, the key's own expansion and top tree (expandKey, keygenInternal), any randomizer R, any FORS opening O (any bytes: the verifier never compares them with the key's FORS secrets), an index idx and a FORS key F. If the key's layer signers sign F at idx (signLayer at layers 0, 1, 2, each passing the root it returns up, each counter search succeeding), then the signature with fields (R, O, those three layer signatures), as bytes by the pinned codec, is accepted under keygen sk for every message M whose digest under (the key's public fields, R) has index idx and whose FORS key at O is F.\n\n(3) Such pairs exist. For every public-key fields, R and O there are messages M != M' with the same index and the same FORS key (pigeonhole: 2^155 messages into 2^26 * 2^128 values).\n\nSo message binding (MBS) fails for leanSPHINCS, with keys made by keygen: by (3) a pair exists for any (R, O), and by (2) one signature is accepted for both as soon as the layer signers sign its FORS key, the event the honest signer itself needs. The digest has 266 used bits (a collision costs 2^133), but the signer picks the FORS opening, so the binding is the 154-bit pair. Cost, computed here and not part of the theorem: a rho search on M -> (index, FORS key) at a fixed (R, O) needs about 2^77.3 evaluations, each 2 permutation calls for H_msg and 268 for forsRecover (#586's counts): about 2^85.4 calls in little memory; with each index's 24 * 2^10 FORS roots at O tabled (2^44 calls, 2^44.6 bytes) an evaluation is 6 calls, about 2^80 in all.",
+  "novelty": "No record states message binding for leanSPHINCS. #568 (credited) shows leanXMSS is not message-bound: its 128-bit digest collides at about 2^72.5 Keccak calls, with matching bounds. leanSPHINCS hashes 266 digest bits, so that route costs 2^133; the break here is a different mechanism, the signer-chosen FORS opening, which brings the binding down to the 154-bit (index, FORS key); and clause (2) is stated for keygen sk itself, where #568's clause (1) names some key with the parameter. #569 (credited) is the generic remedy (BUFF); this record says what leanSPHINCS binds without it. #551 (credited) proves the H_msg parse uniform and prices FORS exposure for outsiders; #511 (credited) that the honest signer opens one codeword per key: neither is about one signature for two messages. No theorem of another record is used; the layer, Merkle, WOTS+C and codec lemmas are the submitter's own (its unfiled leanSPHINCS correctness proof), and clause (3) and the congruence are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+      "relationship": "Credited (misaka-eth): leanXMSS is not message-bound (a 128-bit digest collision, about 2^72.5 calls, matching bounds). The same property on the sister scheme; here the mechanism is the FORS opening, not the digest, and there is no matching bound. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+      "relationship": "Credited (misaka-eth): the BUFF transform makes any scheme of the SUF-CMA game key- and message-binding. This record prices what leanSPHINCS binds without it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Credited (PowerVANO): the pinned verifier's call counts (2 for H_msg, 268 for forsRecover), used only in the cost arithmetic outside the theorem. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "Credited (misaka-eth): the H_msg parse (digestIndex, digestForsLeaves) is uniform in the ROM and FORS exposure for outsiders. The same parse; a different property. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/511",
+      "relationship": "Credited (misaka-eth): the honest signer opens each WOTS+C key at one codeword. Clause (2)'s layers are the honest signer's, on a FORS key whose opening bytes the signer chose."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Credited (misaka-eth): leanSPHINCS forgery extraction for outsiders in the SUF-CMA game (a collision, a WOTS+C one-time event or an honest FORS opening). The same keygen and signer functions; here the key holder is the attacker and the property is message binding. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited (using-system): leanSPHINCS correctness. Clause (2) needs the hypertree half of correctness for an arbitrary FORS key; it is proved here from the submitter's own lemmas, not taken from #435. Not a dependency."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1525",
+      "relationship": "Cremers, Duezlue, Fiedler, Fischlin, Janson, BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures (IEEE S&P 2021): the message-bound-signatures notion."
+    }
+  ],
+  "research_direction": "Beyond-unforgeability properties of the pinned leanSPHINCS: what one signature binds, machine-checked on the deployed verifier.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM formal statement library: Statement.LeanSphincs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Every definition the theorem is about: verify, verifyFields, messageDigest, digestIndex, digestForsLeaves, forsRecover, verifyLayers, keygen, expandKey, keygenInternal, signLayer, layerSignatures and the codec.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1525",
+        "title": "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures",
+        "authors": [
+          "C. Cremers",
+          "S. Duezlue",
+          "R. Fiedler",
+          "M. Fischlin",
+          "C. Janson"
+        ],
+        "relationship": "The message-binding (MBS) property this record tests on leanSPHINCS.",
+        "priority_evidence": "IEEE S&P 2021; ePrint 2020/1525, published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+        "title": "leanXMSS is not message-bound",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The question on the sister scheme's pinned verifier.",
+        "priority_evidence": "Merged and credited on 2026-12-10, before this submission."
+      }
+    ],
+    "discovery_basis": "A scout of the track on 2026-12-11 (docs/candidates/pqs-2026-12-11-next.md in the submitter's repository) read the claims and verdicts of #540-#610: leanXMSS has key-binding (#558) and message-binding (#568) records, leanSPHINCS has neither. Reading the pinned verifier showed it hashes the signature's FORS opening without comparing it to the key's secrets. The proof is written against the pinned statement; its layer, Merkle, WOTS+C and codec lemmas come from the submitter's own unfiled leanSPHINCS correctness proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-message-binding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-message-binding.json --lean (Policy v7 image; no dependencies; six-kernel check of LeanSphincsMbs.result). Imports Statement.LeanSphincs (leanVM@b813e679)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanSphincs supplies the verifier, the signer, the codec and the digest parse; the message-binding notion is Cremers, Duezlue, Fiedler, Fischlin and Janson's, and the question on the sister scheme is #568's (misaka-eth)."
+  },
+  "limitations": "(1) An attack, not a bound: no theorem says 2^77 evaluations are needed; the cost figures are arithmetic outside the theorem, and a better MBS attack is not excluded. (2) Clause (3) is pigeonhole: it shows the pair exists for every pi, not how to find it; for Keccak the search above is the estimate. (3) Clause (2) assumes the layer signers' counter searches succeed on F (each within 2^32 encodings), as the honest signer must. (4) Message binding is not SUF-CMA: the signer is the attacker, and leanVM's LeanSphincsStronglyUnforgeable is untouched. (5) Deterministic, in the Id monad, for any function pi: nothing particular to Keccak, no probability. (6) One parameter set, the deployed one."
+}

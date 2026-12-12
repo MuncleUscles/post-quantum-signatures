@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The SPHINCS- FORS+C gas floor 153,705 holds at every signature budget above 2^20, also under the plain k-tree FORS predicate",
+  "claim": "QUniform.floor_uniform extends the credited gas floor of PR 157 (153,705 at q_s = 2^20, compressed FORS+C predicate) from one signature budget and one FORS predicate to all larger budgets and to both upstream predicates. It imports PR 157's definitions and its theorem GasFloor20.gas_floor unchanged, and proves four clauses. (1) Budget monotonicity: for all q <= q' and all parameters, fors q' ... implies fors q ...; the feasible set of the full-word FORS+C / WOTS+C study predicate only shrinks as the number of signatures grows. The costs do not depend on q, so this is a statement about the security sum: the occupancy average sum_r C(q,r) p^r (1-p)^(q-r) f(r) of a nondecreasing f is nondecreasing in q, proved for every q by the one-step identity avg(q+1) = (1-p) avg(q) + p avg(q, f shifted) (avg_succ) and not by evaluating any sum. (2) Predicate comparison: forsPlain is the same predicate with the plain k-tree security sum of costs.sage L784-786 (all k trees, no 2^-z credit) and the same byte, verifier-hash, signer and gas formulas; for k >= 2, forsPlain q ... implies fors q ... with the same parameters and the same z, because termwise 2^-a g^(k-1) <= g^k for g = 1 - (1 - 2^-a)^r, and z >= a. (3) For every q >= 1,048,576: every tuple (d, u, k, a, z, w, l, S) satisfying fors q with signing_hashes <= 10,000,000 has calibrated EIP-7623 verification gas >= 153,705. (4) The same under forsPlain, for k >= 2. Clauses 3 and 4 keep the dependency's quantification: all uniform hypertrees h = d*u, all (k, a), all z >= a, every integer radix, every chain count with w^l >= 2^128, every target sum with a nonzero word count, no verifier-hash cap. 5-tuple: this is a lower bound and certifies no parameter set. The row (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3720, 298, 153705, 9455908, 1048576) of the open PR 142, cited by PR 157, attains the bound under the compressed predicate at q_s = 2^20 only. So clause 3 is sharp at 2^20 and is not claimed sharp above it; clause 4 is not claimed sharp at any budget (the open PR 176 states 155,179 under the plain predicate at 2^20). Predicates: clause 3 uses the compressed (k - 1)-tree x 2^-z form of SECURITY-ANALYSIS.md, clause 4 the plain k-tree form of costs.sage. Clauses 1 and 2 hold for every q, so the same two reductions applied to the credited PR 156 would give 134,547 for every q >= 65,536; that corollary is not part of this theorem and is not checked here, because the PR 156 and PR 157 bundles together exceed the hosted verifier's time budget. This is the study's predicate and cost model, not a cryptographic security reduction.",
+  "novelty": "Every gas or byte floor on this ledger is stated at exactly one budget, 2^16 or 2^20: PRs 156 and 166 at 2^16, PRs 157 and 162 at 2^20, the open PR 176 at 2^20, PR 137's byte floors at each of the two. None says anything about a budget in between or above, and none contains a lemma relating the predicate at two budgets. Checked on 2026-12-06 by listing every PR title on the four pnp tracks (this track through PR 177) and searching all artifacts on this track's research branch for budget-monotonicity or plain-predicate lemmas: the only related declarations are fixed-budget certificates (plain13fails and plain14 in pr-132) and a cost-checker monotonicity (ok_mono in pr-162). Clause 1 is the missing structural fact: floors transfer upward in q, so every lower bound proved at one budget holds at all larger ones and the floor G*(q) is nondecreasing. Clause 3 is its first use: the first kernel-checked gas bound at budgets other than the two canonical ones, 153,705 for all q >= 2^20. Clause 2 formalizes an implication that the open PR 176 (danielhaaser) states in prose for its own setting (plain implies compressed with z = a); here it is a Lean theorem for all z >= a and all q. This extends the contributor's own PR 157 and reuses it as a verified dependency; the new mathematics is short (the one-step binomial identity, monotonicity of the collision function, the termwise comparison) and the numerical work stays in the dependency. It is not a new optimum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+      "relationship": "The contributor's credited record (pr-157-ded52f575ede-acdb13eae7d4): the 153,705 floor at q_s = 2^20 under the compressed predicate. Imported as a verified dependency; its definitions and headline theorem are used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "The contributor's credited record: the 134,547 floor at q_s = 2^16 under the same predicate. Not imported. Clauses 1 and 2 would extend it to every q >= 2^16 in the same way; that corollary is stated in prose only and is not verified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+      "relationship": "Open PR by danielhaaser: a plain-predicate lower bound of 155,179 at q_s = 2^20, with its own forsPlain. Its record notes in prose that plain implies compressed with z = a for k >= 2. Clause 2 proves that implication in Lean for all z >= a; at 2^20 PR 176's bound is stronger than clause 4, and clause 1 would extend it upward too."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/162",
+      "relationship": "Credited record by danielhaaser: 153,920 for the pinned z = a signer at q_s = 2^20. Stronger than clause 3 on the sub-case z = a at that budget; stated at one budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Open PR by hrishikeshio: source of the predicate reproduced by PR 157 and of the attaining witness at 2^20."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage: cost model, and the plain k-tree security sum (L784-786) that forsPlain formalizes."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "States the compressed (k - 1)-tree x 2^-z FORS+C risk that fors formalizes."
+    }
+  ],
+  "research_direction": "Flagship gas floor: uniformity in the signature budget and across the two upstream FORS predicates, reusing the credited 2^20 floor",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 1,048,576 signatures (PR 157)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+        "relationship": "Own credited record; the dependency.",
+        "priority_evidence": "Credited and merged on 2026-12-05; bundle hash f3adcfb889868b7354a0d8ae6bbbe86443ef1cfd8ce19aca8fcc4ff0ef454283."
+      },
+      {
+        "title": "Prove the SPHINCS- FORS+C gas floor at 2^20 signatures under the plain k-tree predicate (PR 176)",
+        "authors": [
+          "danielhaaser"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+        "relationship": "States the plain-implies-compressed observation in prose and defines a plain predicate at 2^20; read before writing clause 2.",
+        "priority_evidence": "Opened 2026-12-05 23:15 UTC, before this record; open, not credited."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the plain k-tree security sum and the cost model.",
+        "priority_evidence": "Pinned commit 00d42449."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md, every merged and open PR title on the four pnp tracks, the records of PRs 137, 142, 156, 157, 162, 166 and the bodies of the open PRs 128, 142, 158, 167 and 176, and a search of every artifact on the research branch for lemmas relating two budgets or the two predicates. The monotonicity statement, its proof and the uniform floor are new; the plain-implies-compressed observation is PR 176's, formalized here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-gas-floor-all-budgets.json",
+    "reproduce": "Run the pinned pnp check research/submissions/fors-gas-floor-all-budgets.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The new stage is a few seconds of Lean with no kernel computation; the dependency stage re-checks pr-157 (346 s on the hosted verifier when it was credited)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-157-ded52f575ede-acdb13eae7d4",
+      "use": "Imports the definitions mass, average, words, gas and fors, and applies the selected theorem GasFloor20.gas_floor directly in the proof of QUniform.floor_uniform (clauses 3 and 4), after reducing the hypothesis at budget q >= 1048576 (and, in clause 4, under the plain predicate) to PR 157's hypothesis at q = 1048576.",
+      "importance": "All numerical content of the 153,705 bound is PR 157's, and the statement is phrased in its definitions. This record adds the reductions that make the bound apply at every larger budget and under the plain predicate."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Identified that all credited floors are stated at a single budget and that the predicate is monotone in the budget; chose the statement; wrote the Lean (one-step binomial identity, monotonicity, termwise predicate comparison, the reduction to PR 157). An AI agent session (Claude) performed the survey, proof design and Lean development under the contributor's direction."
+  },
+  "limitations": "A transfer result, not a new optimum. The bound is sharp only at q_s = 2^20 under the compressed predicate (by the witness of the open PR 142, cited and not re-proved); above 2^20 the true floor is above 153,705. Nothing is verified here below 2^20: the 134,547 bound for every q >= 2^16 follows from clauses 1 and 2 and the credited PR 156 by the same argument, but PR 156 is not imported and that corollary is not kernel-checked in this record, because the two bundles together exceed the hosted verifier's time budget. For the pinned z = a signer the credited PR 162 is stronger at 2^20. Under the plain predicate the bound is not sharp at any budget: the open PR 176 states 155,179 at 2^20. Clauses 2 and 4 need k >= 2, the study's own range; with one FORS tree the comparison fails and that case is the subject of the open PR 158. Clause 1 is monotonicity in q only; nothing is proved about monotonicity in the tree height, the FORS parameters or the forced-zero count. No 5-tuple is certified: this record proves no feasibility. FORS+C family and uniform hypertrees h = d*u only, as in the dependency; PORS+FP and split-height hypertrees are outside. The predicate is the full-word convention of PRs 137, 142, 156 and 157 (w^l >= 2^128, expected grinding ceil(w^l / count), two hashes per forced-zero trial, the classical occupancy sum) with the signer cap of 10,000,000 hashes, which is the track's benchmark box and not a costs.sage constant. Gas is the study's calibrated estimate with the H+1 operation charge, all-nonzero calldata and no 21,000 base cost. The dependency is the contributor's own earlier record; this is not independent evidence for it. Not a cryptographic or QROM reduction."
+}

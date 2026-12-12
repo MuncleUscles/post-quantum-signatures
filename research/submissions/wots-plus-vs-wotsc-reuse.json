@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Worst-case vs. average-case two-time reuse inversion between RFC 8391 / FIPS 205 WOTS+ and constant-sum WOTS+C",
+  "claim": "This research note establishes a sharp two-sided security inversion under two-time key reuse between standard checksum-based WOTS+ (RFC 8391 / FIPS 205) and constant-sum WOTS+C. (1) Worst-case exposure: for every radix w >= 2 and message length l_1 >= 2 (checksum length l_2 = floor(log_w(l_1*(w-1))) + 1 >= 2), WOTS+ has exact minimum two-time exposure min_{x != x'} |Exp(x, x')| = 2 (zero unseen exposed messages), explicitly witnessed by m_1 = (0, w-1, ..., w-1) and m_2 = (1, w-2, w-1, ..., w-1), where base-w checksum carries break chain monotonicity. This contrasts sharply with PR #101 (Goal2_GeneralMinExposure), where WOTS+C always exposes at least v - min(floor((T-1)/(w-1)), v-2) words (19 to 69 across 128-bit layers). (2) Random-digest exposure: under PR #220's uniform-digest exposure model, the ranking reverses because WOTS+ has acceptance rate alpha = 1 and unconstrained data chains. Exact arithmetic gives p_2 = 2^-28.9032 for WOTS+ (2,128,8) vs. 2^-33.3482 (alpha*p_2 = 2^-37.2857) for WOTS+C (2,132,64), and 2^-56.6346 for WOTS+ (2,256,9) vs. 2^-63.5431 (alpha*p_2 = 2^-68.5040) for WOTS+C (2,261,123). Exact 2D-NTT/CRT lower bounds and exact per-chain data upper bounds give p_2 in [2^-32.2447, 2^-22.7932] (200k importance-sampled ~2^-27.5340) for WOTS+ (4,64,4) vs. 2^-40.516 (alpha*p_2 = 2^-54.356) for leanSPHINCS (4,64,128); p_2 in [2^-25.7608, 2^-16.6470] (~2^-18.3672 sampled) for FIPS 205 SLH-DSA-128 (16,32,3), 10.9 to 29.5 bits worse than WOTS+C C7 (2^-36.671) and leanXMSS (2^-55.246); and [2^-51.3106, 2^-33.2941] (~2^-35.3873 sampled) for FIPS 205 SLH-DSA-256 (16,64,3). No SPHINCS- signature profile is proposed, so the 5-tuple rule does not apply.",
+  "novelty": "Distinct from and completely disjoint from all PORS+FP parameter-floor, byte-floor, and gas-floor results on this track (PR #188, PR #204, PR #210, PR #276): this note never uses PORS+FP, Octopus grinding, or FORS/PORS signature-budget parameter optimization. Instead it compares two different one-time hash-chain signature encodings (RFC 8391 / FIPS 205 checksum WOTS+ vs. constant-sum WOTS+C) under two-time key reuse. It extends PR #185 (which compared WOTS+ vs. WOTS+C only on 1-time verifier work), contrasts with PR #101 (which bounded worst-case 2-time exposure only for constant-sum WOTS+C), and complements PR #220 (which computed random-digest reuse only for WOTS+C layers) by proving the exact |Exp|=2 worst-case theorem for WOTS+ and establishing exact arithmetic and exact 2D-NTT/CRT two-sided reuse bounds for 128-bit and 256-bit WOTS+.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Standardizes SLH-DSA and its WOTS+ base-w checksum encoding ((16,32,3) for 128-bit and (16,64,3) for 256-bit), whose 2-time worst-case and random-digest reuse behavior is analyzed here."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "Defines the general WOTS+ checksum parameterization (w, l_1, l_2) studied in the min|Exp|=2 proof and exact w=2, w=4, w=16 evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/185",
+      "relationship": "Compares constant-sum WOTS+C against RFC 8391 WOTS+ on 1-time verifier chain steps and size; this note extends the comparison to 2-time reuse security."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/101",
+      "relationship": "Proves Goal2_GeneralMinExposure for constant-sum WOTS+C; this note proves the contrasting min|Exp|=2 theorem for checksum-based WOTS+."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+      "relationship": "Computes exact ROM random-digest reuse moments p_r, mu_r for WOTS+C layers (leanXMSS, leanSPHINCS, C7); this note computes exact and two-sided WOTS+ bounds under the same model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/276",
+      "relationship": "Studies mixed-layer PORS+FP byte and contract-gas floors alongside PR #188, PR #204, and PR #210; completely disjoint from the WOTS+ vs. WOTS+C reuse analysis here."
+    }
+  ],
+  "research_direction": "Two-time reuse exposure and random-digest forgery analysis of RFC 8391 / FIPS 205 WOTS+ vs. constant-sum WOTS+C",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard (FIPS 205)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Specifies WOTS+ base-w checksum encoding for SLH-DSA-128 and SLH-DSA-256.",
+        "priority_evidence": "Published standard defining (w=16, l_1=32, l_2=3) and (w=16, l_1=64, l_2=3)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/185",
+        "title": "Exact worst-case verifier thresholds for equal-length hash-chain encodings vs. WOTS+",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Supplies the matching 128-bit and 256-bit WOTS+C parameters ((2,132,64), (2,136,55), (2,261,123), (2,265,112)) compared against WOTS+ here.",
+        "priority_evidence": "Merged ledger record on MuncleUscles/post-quantum-signatures."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+        "title": "Random-digest reuse of one WOTS+C leaf: exact forgery moments and two-sided bounds",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Defines the ROM random-digest exposure metric p_2 and supplies WOTS+C baselines for leanXMSS, leanSPHINCS, and C7.",
+        "priority_evidence": "Credited ledger record rfb-202612061246 on MuncleUscles/post-quantum-signatures."
+      }
+    ],
+    "discovery_basis": "Reviewed merged notes PR #101, PR #185, PR #220 and open PRs through #299 on MuncleUscles/post-quantum-signatures; verified that no record computes worst-case min|Exp|=2 or random-digest 2-time reuse bounds for RFC 8391 / FIPS 205 WOTS+ or compares WOTS+ vs. WOTS+C under reuse. All values were derived and verified by standalone exact integer, 2D-NTT/CRT, and brute-force Python checks."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/wots-plus-vs-wotsc-reuse.md",
+    "reproduce": "Run the Python 3.10+ standard-library block in research/notes/wots-plus-vs-wotsc-reuse.md (~43s); it passes 3 brute-force cross-checks, verifies the |Exp|=2 witnesses, computes exact w=2 and 2D-NTT/CRT bounds, and outputs SHA-256 digest 8b8ba48e9d3f39cc5e3a3e9140a330f5da77a4d5a6f4550dfe6822e06f647e76."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Derived the WOTS+ min|Exp|=2 checksum-carry theorem, formulated the exact w=2 and 2D-NTT/CRT WOTS+ lower bounds and per-chain data upper bounds, verified all brute-force cross-checks and importance-sampling measurements in Python, and authored the note and submission record."
+  },
+  "limitations": "Analyzes chain-level exposure under uniform random digests (ROM) when one WOTS+ or WOTS+C instance signs two distinct messages; it is not an EUF-CMA or QROM reduction and claims no flaw in single-use FIPS 205 SLH-DSA (whose randomized h-bit hypertree avoids WOTS+ key reuse). Exact arithmetic yields two-sided rational intervals for w=4 and w=16 rather than single 3D-exact point values, while point estimates rely on 200,000 conditional samples; second moments mu_2 and r>=3 exact WOTS+ values remain future work."
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A gas floor for mixed hypertree layers: every pure FORS+C parameter set at 1,048,576 signatures costs at least 151,807 gas, 0.6% under the 152,725 witness",
+  "claim": "MixedGasFloor.mixed_gas_floor is a kernel-checked universal lower bound: for all natural numbers k, a, z, every list L of layers (u, w, l, S) and all bytes, hashes, signing, calibrated, if `forsM 1048576 k a z L bytes hashes signing calibrated` holds and signing <= 10,000,000, then calibrated >= 151,807. `forsM` is the mixed-layer full-word FORS+C / WOTS+C study predicate of the credited PRs 197 and 201, restated character for character over the `words`, `average` and `gas` of the dependency (PR 157), whose definitions are textually those of PR 197: each hypertree layer has its own height u, radix w, chain count l and target sum S; bytes 32 + 16((k-1)(a+1) + sum u + sum l) + 4d; raw study verifier count 2 + sum u + (k-1)(a+1) + sum((w-1)l - S + 2); expected signer hashes sum(2^u(lw+2) - 1 + ceil(w^l / count)) + (k-1)(3*2^a - 1) + 1 + 2*2^z; a <= z; w^l >= 2^128 and a nonzero exact word count per layer; security in the compressed (k - 1)-tree x 2^-z form of SECURITY-ANALYSIS.md at h = sum u, as the exact rational occupancy sum; calibrated = max(40B, 16B + round(36117.58 + 194.204(H+1))) on the raw count H. Nothing is claimed under the plain k-tree form of costs.sage. The quantification covers every number of layers (none, one, two, three or more), every split of the tree height among them, every radix, chain count and target sum per layer, every FORS+C (k, a) and every z >= a; there is no verifier-hash cap in the hypotheses, so the bound also holds outside the 450-hash box. With the witness certified in PR 201, (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3768, 290, 152725, 9708741, 2^20) in the ledger convention (verifier_hashes = raw + 1), the minimum gas G* of the mixed-layer predicate at q_s = 2^20 under the 10^7 signer cap satisfies 151,807 <= G* <= 152,725: a bracket of 918 gas (0.60%). So mixed layers save at most 1,898 gas (1.23%) against the uniform-layer floor 153,705 of PR 157, and PR 201's set is within 0.6% of optimal. This is a bracket, not an exact floor. No new 5-tuple is certified here; the theorem is the lower half. Proof outline, all kernel-checked: (0 layers) the FORS+C part alone needs (k-1)(a+1) >= 259; (1 layer) the selected theorem of PR 157 with d = 1; (3 or more) every layer costs at least the dependency's universal certificate and h + (k-1)(a+1) >= 106; (2 layers) for each total height h < 31 a security row gives cover entries (A, R) meaning h + (k-1)(a+1) >= A with at most R signer hashes left for the hypertree; for each split h = u1 + u2 each layer may spend at most R minus the other subtree's minimum 245*2^u, and a kernel-evaluated table check finds two layer certificates whose prices 256 l + 194.204 t add up to the target. Five new layer certificates and 26 new security rows are evaluated by the dependency's checkers; five security rows are reused from it. This is the study's predicate and cost model, not a cryptographic reduction.",
+  "novelty": "The ledger has gas lower bounds for uniform layers only: PR 157 (153,705 at 2^20), PR 156 (2^16) and their pinned and plain-predicate variants all quantify over one (u, w, l, S) shared by every layer, and PR 157's limitations say split-height hypertrees are a wider predicate not bounded there. PR 201 then certified mixed-layer sets at 152,725 and 153,060 gas, below that floor, and stated that no lower bound for the mixed predicate exists on the ledger, reopening G* at 2^20. PR 159's note proves byte minima for mixed layers and reports gas only as the least gas among minimum-size signatures. A search of the research branch and of every open PR body on 2026-12-06 for 151,807 or a mixed-layer gas floor finds nothing. New here: (i) the first kernel-checked lower bound for the mixed-layer predicate, over all layer counts and shapes; (ii) with PR 201 it pins the mixed-layer gas floor at 2^20 to a 0.6% window, so the question PR 201 reopened is answered up to 918 gas; (iii) a proof step the uniform records did not need: two layers of different heights share one signer budget, handled by bounding each layer's budget by what the other subtree must leave and checking every split of every height against a table of certificates in one kernel evaluation. The security and WOTS+C checkers, their soundness lemmas and five security rows are PR 157's and are imported, not re-proved; the new Lean is the predicate, the tables, the combination check and its soundness, and the reduction of the other layer counts. Not claimed: exactness. The method uses only the clause 16B + round(...) of the gas maximum, and over two-layer sets that clause alone has minimum 152,389 (at a 3,832-byte set whose true gas is 153,280 by the 40B clause), so no refinement of the budget split can lift this proof above 152,389.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+      "relationship": "The contributor's credited record (merged 2026-12-05): gas >= 153,705 at 2^20 over uniform-layer tuples; its limitations exclude split heights. Imported as the dependency: its checkers, soundness lemmas, certificates and, for one-layer lists, its selected theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/201",
+      "relationship": "The contributor's credited record (merged 2026-12-06): mixed-layer sets at 152,725 and 153,060 gas, and the statement that no mixed-layer lower bound exists. Supplies the upper end of the bracket; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+      "relationship": "The contributor's credited record (merged 2026-12-06): first hosted definition of the mixed-layer predicate `forsM`, restated here over the dependency's definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/159",
+      "relationship": "Credited note by hrishikeshio (merged 2026-12-05): mixed-layer byte minima from external certificates and a standalone Lean theorem for bytes; gas appears only as the least gas among minimum-size signatures. Source of the mixed-layer cost equations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Credited PR by hrishikeshio (merged 2026-12-06): the uniform gas-optimal witness at 153,705, which with PR 157 closes the uniform floor that this record extends downward to mixed layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "The contributor's credited record (merged 2026-12-05): uniform gas floor 134,547 at 2^16. No mixed-layer bound at 2^16 is given here."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage: byte, verifier-hash, signer and calibrated EIP-7623 gas formulas, and the signer rate behind the 10,000,000 cap."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "States the compressed (k - 1)-tree x 2^-z FORS+C risk that `forsM` uses."
+    }
+  ],
+  "research_direction": "Flagship gas floor G* at q_s = 2^20, compressed predicate: the universal lower half extended from uniform to mixed hypertree layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 1,048,576 signatures (PR 157)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+        "relationship": "Own credited record; source of the checkers, their soundness proofs and five reused security rows.",
+        "priority_evidence": "Credited and merged on 2026-12-05."
+      },
+      {
+        "title": "Mixed hypertree layers put pure FORS+C below the uniform gas floor at 1,048,576 signatures (PR 201)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/201",
+        "relationship": "Own credited record; source of the witness 152,725 and of the open question this record bounds.",
+        "priority_evidence": "Credited and merged on 2026-12-06."
+      },
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Source of the per-layer byte, verifier-hash, signer and gas formulas.",
+        "priority_evidence": "Pinned commit 00d42449."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README (unchanged; flagship challenge and frontier list); every PR title on this track through PR 204; the file list of the 92 records on the research branch; the artifact of PR 157 in full; the gas tables of PR 159's note. Searched the research branch and all open PR bodies for 151,807 and for mixed-layer gas lower bounds: none. The tables were produced by a planner written for this record (a Python mirror of the dependency's checkers), which also gave the 152,389 limit of the method; the exact-set search of PR 201 finds no two-layer set below 152,725, consistent with the theorem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-layer-fors-gas-floor-q20.json",
+    "reproduce": "Run the pinned pnp check research/submissions/mixed-layer-fors-gas-floor-q20.json --lean, or the hosted pnp preflight PR_NUMBER --wait, for MixedGasFloor.mixed_gas_floor. One dependency (PR 157, whose hosted check took 346 s). Locally the whole closure compiles in about 38 s, of which about 24 s is the dependency. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-157-ded52f575ede-acdb13eae7d4",
+      "use": "Selected theorem GasFloor20.gas_floor is applied for one-layer lists (a one-layer mixed set is a uniform set with d = 1). The definitions words, average, gas, sec, the checkers schk, cov and Wchk with their soundness lemmas ssound and wots, the lemmas kb, k0, t1 and single, and the certificates Wu, S0, S3, S210, S211, S212, S213 and S214 are used in the other cases.",
+      "importance": "The lower bound needs a sound security checker and a sound WOTS+C layer checker; both are PR 157's, already credited and hosted. Importing them keeps the new source to the genuinely new step, the coupling of two unequal layers through a shared signer budget, and makes the mixed bound a direct extension of the uniform one."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target from the limitation stated in the contributor's PR 201 (no lower bound for the mixed predicate); designed the two-layer budget relaxation and the table check; wrote the planner and the Lean. An AI agent session (Claude) performed the survey, the planning computations, the proof design and the Lean development under the contributor's direction."
+  },
+  "limitations": "A bracket, not an exact floor: the bound 151,807 is 918 gas below the best certified set (152,725, PR 201), and which value in between is G* for mixed layers is not determined here. The gap is structural for this method: only the clause 16B + round(...) of the gas maximum is used, and that clause alone reaches 152,389 at most over two-layer sets; the remaining 582 come from giving each layer the whole budget the other subtree leaves at its minimum, instead of a true split. Exactness would need both gas clauses jointly and a grid over budget and chain splits, which by the contributor's estimate does not fit the hosted time limit. q_s = 2^20 only; nothing is proved for mixed layers at 2^16. Signer cap 10^7 expected hashes, as in PR 157; no verifier-hash cap is assumed. Compressed FORS+C predicate only (z >= a): the plain k-tree form of costs.sage is a different predicate and is not bounded. FORS+C only; PORS+FP is outside `forsM`. `forsM` is the contributor's own formalization (PR 197) of the mixed-layer equations in PR 159's note, restated here over PR 157's definitions rather than imported from PR 197; the two texts are identical but the identity is by inspection, not a Lean statement. One list entry is one layer with one WOTS+C instance; other ways of mixing (per-layer hash widths, different few-time schemes per tree) are not covered. The model assumes a verifier that accepts a different WOTS+C instance per layer, and the gas function is the study's calibrated estimate, fitted to uniform-layer verifiers. Full-word convention (w^l >= 2^128, classical occupancy sum); not a cryptographic or QROM reduction. The hosted check re-verifies the dependency (346 s there); the estimated total is about 600 s of the 1,100 s limit, which is less margin than the contributor's recent records had."
+}

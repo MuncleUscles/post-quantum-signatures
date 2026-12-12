@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hosted kernel-checked bound: every feasible PORS+FP parameter set, at every WOTS+C radix, costs over 169,359 (2^16) / 177,809 (2^20) study-estimator gas",
+  "claim": "PorsGas.result proves, for p = 16 and p = 20, about the SPHINCS- study's PORS+FP (W+C_P+FP) parameter sets at q_s = 2^p: (universal) for all d, u, k, a, w, l, s, m with pt p d u k a w l s m and every integer g with est <= 10^13*(g+1), max(40*bytes, 16*bytes + g) > 169,359 if p = 16 and > 177,809 if p = 20; (existence) some point of pt has max(40*bytes, 16*bytes + g) = 192,175 resp. 202,176, with g the nearest integer to est/10^13. pt is the exact all-radix PORS+FP study predicate, built from the definitions of the credited pr-188 (restated by ptD): d, u, k, a, l >= 1, every integer radix w >= 2, every l with w^l >= 2^128, a nonzero exact count of words with digit sum s, the compute_mmax threshold chooser with exact Octopus counts (choice (tree k a)), signing_hashes <= 10,000,000, verifier_hashes <= 450, and the PORS+FP clipped occupancy sum, sum_r Binom(q,2^-h)(r) * C(min(r*k, k*2^a), k) / C(k*2^a, k) <= 2^-128 at h = d*u. Gas convention: the study's own estimator estimate_contract_verify_gas (costs.sage L701-734): ops = 2m + k + 5*ceil(log2(k*2^a)) + 27 + d*((w-1)*l - s + 2 + u), g = round(36117.58115183245 + 194.2041884816754*ops), total = max(16*B + g, 40*B) with all-nonzero calldata. est is 10^13 times the unrounded estimate as an exact integer, so the universal part holds for every rounding g that is at least the exact value minus 1, which covers Sage's int(round(float)). This is not the track's headline formula max(16*B + round(36117.58 + 194.204*H), 40*B) with H the raw verifier hashes: for PORS+FP the study charges ops = H + m + 5*ceil(log2(k*2^a)) + 26. 5-tuples (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) of the two members used in the existence proof, the points (d,u,k,a,w,l,s,m) = (2,12,9,13,16,32,356,83) and (2,12,8,16,16,32,354,95) of pr-188: (2920, 369, 192175 study estimator / 154499 headline, 9352009, 65536) and (3096, 384, 202176 study estimator / 160228 headline, 9470293, 1048576). Kernel-checked here: their membership in pt and their study gas; in pr-188: bytes, verifier and signer values; the headline gas values are computed outside Lean. These members are not gas-minimal and the bound is not the exact floor (see novelty). Proof: a radix-free layer bound, words <= C(v+l-1, l-1) with v = (w-1)*l - s, giving 1280*l + 971*v >= 122,569 per layer from the signer cap; m >= (k-1)*a - 22 from the chooser; the signer coupling d*2^u*245 + 3*k*2^a <= 10^7 + 1; a kernel table over k < 125, a < 22, d < 6 of single-term insecurity certificates. The verifier cap is in pt but unused. The theorem is about the study's predicate and cost model, not a security reduction.",
+  "novelty": "Not a first and not the exact floor. hrishikeshio's off-ledger Lean certificate linked from the credited PR 142 (fork commit 71a8b2fa: PorsGas.lower, GlobalGas.calibrated_minima) already proves, for every radix and with the signer cap, PORS+FP lower bounds of 135,191 (2^16) and 153,920 (2^20) under the study estimator, and the minimum of the FORS+C / PORS+FP union; it is not hosted as a credited bundle. This record follows that reduction (multiset injection for word counts, signer cap turned into a layer inequality, m >= (k-1)a - 22, bounds on a and u from the signer cap, downward-rounded binomial weights with monotonicity) and sharpens it. New: as far as the search in provenance shows, the first such bound hosted on the ledger, with stronger PORS-only constants, 169,359 and 177,809 against 135,191 and 153,920, from four refinements: the layer inequality 1280*l + 971*v >= 122,569, checked row by row on the exact binomial, where the certificate bounds it by 2^(l+v-1) and gets 256*l + 194*v >= 20,564; a + ceil(log2 k) as lower bound of ceil(log2(k*2^a)) instead of a; the exact estimator coefficients instead of 36117 and 194; a per-cell table over (k, a, d) instead of covering triples. Still not the floor: external exact computations (the certificate's scanner, the PR body of the credited pr-134, open PR 210) give 174,111 and 184,724; the bounds here are 4,752 and 6,915 lower because the layer bound ignores the radix; no IsLeast is proved. Both bounds exceed the credited FORS+C floors 134,547 (pr-156) and 153,705 (pr-157) by 34,812 and 24,104; those hosted theorems use the same estimator with the same full constants and ops = H+1, so the comparison of numerals is exact. The resulting union statement is not kernel-checked here (those bundles are not imported) and is already proved off-ledger by calibrated_minima. pr-188 and pr-211 (same contributor) concern bytes at power-of-two radices, a different quantity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage: source of the PORS+FP predicate, of the cost formulas and of the gas estimator estimate_contract_verify_gas (L701-734, constants L60-63) with compute_total_verify_gas, which ops, est and the max(40*B, 16*B + g) expression formalize."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/188",
+      "relationship": "Same contributor; credited; dependency. Supplies the model definitions from which pt is built, the chooser restatement chD, and the membership of the two explicit points with their exact costs (witnesses, ch16, ch20, att16, att20, sec16, sec20)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Credited record by hrishikeshio; dependency. Its PorsProof.result supplies the two risk inequalities of the explicit points. Its PR body also tabulates study-estimator gas, including 174,111 and 184,724 for two cheaper points; not part of its hosted theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/211",
+      "relationship": "Same contributor; credited; not a dependency. The certificate machinery S, sq, st, sqL, lmQ, go, blk, dF, dFe, gP, insec, allN, allS and att_ge is copied from its source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited record by hrishikeshio; not a dependency. Origin of the four copied lemmas succ_mass, avg_step, pointwise and monotone_probability (monoP), of lowerMass (lM) and of the downward-rounded mass technique that sq, st, sqL, lmQ, go and blk follow."
+    },
+    {
+      "reference": "https://github.com/hrishikeshio/post-quantum-signatures/tree/71a8b2fa820e5238af9e3a7b1e42036394761d80/certificates/all-radix-gas",
+      "relationship": "Off-ledger Lean certificate by hrishikeshio (commit dated 2026-12-05), linked from the body of the credited PR 142; not hosted as a credited bundle. Its PorsGas.lower proves PORS+FP lower bounds 135,191 / 153,920 under the study estimator for every radix, and GlobalGas.calibrated_minima the minimum of the FORS+C / PORS+FP union. The reduction used here is that proof's; the refinements are listed in novelty. marks, marked, count_marks and layer_bound are copied from its PorsRadix development (also in the all-radix-floor certificate at e82a5546 and in the open, uncredited PR 164), and pt follows its pors predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "Credited record by PowerVANO (with PR 157 for 2^20); not a dependency. Kernel-checked FORS+C lower bounds 134,547 and 153,705 under the study estimator; their hosted gas function uses the same full constants as est, rounded half up, with ops = H+1, so the numeral comparison in novelty is exact. Their attaining witnesses are in the credited PR 142."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/210",
+      "relationship": "Open research note by gavinfajri (opened 2026-12-06T10:39Z), a revision of PR 160, which was reviewed and not accepted. Reports the PORS+FP floor under the study's contract-operations model as 174,111 (2^16) and 184,724 (2^20) from an enumeration with a published certificate, and retracts PR 160's union claim. A computation, not Lean."
+    }
+  ],
+  "research_direction": "Flagship gas floor G*: kernel-checked PORS+FP lower bound under the study's gas estimator, all radices",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Predicate, cost model and gas estimator formalized by pt, ops and est.",
+        "priority_evidence": "Pinned commit 00d42449; read on 2026-12-06."
+      },
+      {
+        "title": "All-radix calibrated-gas certificate: GlobalGas.lean and PorsGas.lower (linked from PR 142)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/hrishikeshio/post-quantum-signatures/tree/71a8b2fa820e5238af9e3a7b1e42036394761d80/certificates/all-radix-gas",
+        "relationship": "Earlier Lean proof of a universal PORS+FP gas lower bound (135,191 / 153,920) and of the union minimum under the study estimator; source of the reduction followed here, of the copied layer-bound lemmas marks, marked, count_marks and layer_bound, and of the shape of pt.",
+        "priority_evidence": "Fork commit 71a8b2fa820e5238af9e3a7b1e42036394761d80, linked from the body of PR 142 (opened 2026-12-05, merged 2026-12-06); read on 2026-12-06."
+      },
+      {
+        "title": "Prove the exact all-radix SPHINCS- signature-size floors of 2,792 and 3,000 bytes (PR 137)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+        "relationship": "Hosted source of the four copied binomial-average lemmas, of lowerMass and of the downward-rounded mass technique; not imported.",
+        "priority_evidence": "Credited and merged on 2026-12-05."
+      },
+      {
+        "title": "PORS+FP gas floor under the study's contract-operations model (PR 210)",
+        "authors": [
+          "gavinfajri"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/210",
+        "relationship": "Open note reporting the exact minima 174,111 and 184,724 by enumeration; cited as the reference values that the present bounds stay below. Not used in the proof.",
+        "priority_evidence": "Opened 2026-12-06T10:39Z as a revision of PR 160 (opened 2026-12-05); read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "On 2026-12-06 the contributor's agent read the track README and AGENTS.md, the titles of all open and merged PRs, the records or bodies of PRs 134, 142, 156, 157, 160, 164, 188, 210 and 211, the gas code of the pinned costs.sage, and searched every record on the research branch for the figures 174,111, 184,724, 169,359 and 177,809 and for PORS+FP gas titles. No credited or open record on the ledger was found that bounds PORS+FP gas in Lean under the study estimator over all radices; the off-ledger certificate linked from PR 142 does, with weaker constants. Each declaration of this bundle was compared line by line (whitespace-normalized) with GlobalGas.lean of the gas certificate, the all-radix-floor certificate, PR 164's diff and the hosted sources of pr-137, pr-156, pr-157, pr-188 and pr-211; against GlobalGas.lean only the declarations listed as copied, and pt against its pors, exceed 0.6 similarity. The exact minima quoted are others' computations and were not recomputed for this record. Other PRs were screened by title only; the search is not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-fp-study-gas-lower-bound.json",
+    "reproduce": "Run the pinned pnp check research/submissions/pors-fp-study-gas-lower-bound.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline was run locally in Docker on this bundle (three stages, six checkers each, then the audit): it passed, in 316 s wall on an emulated image, with proof_body_uses pr-134-ce9a6d1de2a9-45c3ef4c8966 and pr-188-e3fff8d71526-324c24aa719f, a rendered formal statement of 8,389 bytes and axioms propext, Classical.choice, Quot.sound. The hosted preflight had not been run when this was written."
+  },
+  "dependencies": [
+    {
+      "id": "pr-134-ce9a6d1de2a9-45c3ef4c8966",
+      "use": "PorsProof.result supplies the two clipped-risk inequalities that sec16 and sec20 (pr-188) turn into the security clause of pt for the two explicit members of the existence conjunct.",
+      "importance": "Needed only for the existence conjunct; the universal lower bound does not use it."
+    },
+    {
+      "id": "pr-188-e3fff8d71526-324c24aa719f",
+      "use": "pt, ops and the gas expression are built from its model definitions; chD gives m >= (k-1)*a - 22; witnesses, ch16, ch20, att16, att20, sec16 and sec20 give the membership of the two explicit points; Oct.frc and Oct.frcE are used in the tables.",
+      "importance": "The predicate is that bundle's model, so the bound applies to the same feasible set as the credited byte results; restating the model would duplicate it."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "The reduction follows hrishikeshio's PorsGas.lower (gas certificate, see prior_art); the contributor's part is the four refinements listed in novelty and the following Lean, checked by textual comparison with that certificate, PR 164 and the hosted sources of pr-137, pr-156, pr-157, pr-188 and pr-211. Own and new here: rr, bad, badS, LT, lay, lw243, cl, clL, cell, stab, STAB, relax, ops, est, opsD, estD, pt, ptD, live, result. Own, copied from the contributor's credited pr-211: S, sq, st, sqL, lmQ, go, blk, dF, dFe, gP, insec, allN, allS, att_ge (of these, sq, st, sqL, lmQ, go and blk follow pr-137's technique). Not the contributor's: succ_mass, avg_step, pointwise and monoP (copied from pr-137); lM (pr-137's lowerMass); marks, marked, count_marks and layer_bound (copied from hrishikeshio's certificate, with small edits in two proofs); the shape of pt (that certificate's pors predicate); everything imported from pr-134 and pr-188. The work was carried out by an AI agent session (Claude Code) acting autonomously for the contributor, who set the goal and the review requirements."
+  },
+  "limitations": "A lower bound, not the floor (see novelty); the two explicit members are not minimal. PORS+FP only: the comparison with the FORS+C floors of pr-156 and pr-157 and the resulting statement about the union are not kernel-checked here. Gas is the study's estimator, a calibrated operation proxy, with all-nonzero calldata and without the 21,000 base cost; it is not measured gas, and it is not the track's headline formula on raw verifier hashes, under which PORS+FP points are cheaper. In pt l is free (any l with w^l >= 2^128), a superset of costs.sage's fixed l; hypertrees are uniform, h = d*u, so mixed-layer shapes are outside the theorem. The chooser is pr-188's exact rational model (Sage uses floating point; a negative start is extended to zero). Word grinding is the study's idealized uniform model with expected-cost accounting. Budgets 2^16 and 2^20 only. No cryptographic security reduction and no on-chain benchmark are claimed."
+}

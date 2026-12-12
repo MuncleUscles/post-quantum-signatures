@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bound leanXMSS signing scratch by computing the authentication siblings separately",
+  "claim": "For the pinned leanXMSS signing path with level-10 cached blocks, building only the ten lower sibling subtrees preserves the full 32-digest authentication path for every in-range leaf of a pruned key. Relative to the full block build, the lower sibling forest omits one WOTS+C leaf and ten Merkle parents, giving exactly 235 fewer leaf-generation and parent hash records. The largest per-batch chain-value vector is bounded by 32,768 digests instead of 65,536 on a full cached block.",
+  "novelty": "The proof replaces the full lower block allocation with clipped per-sibling subtree batches. It connects the clipped block accessor to the parity/XOR sibling address and proves independence from the clipping window at all ten lower levels. It counts the removed spine in the full-tree model and bounds the proposed WOTS+C batch sizes. Credited tree refinement and batched public-leaf generation do not provide this traversal or its allocation bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/87",
+      "relationship": "Refines the cached producer and path to EthLib. The new theorem compares that producer shape to a sibling-only traversal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Verifies batched public-leaf generation. The new result bounds how many leaves the signing-path producer sends to each batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "An open signer-cache analysis counts rebuilds. This result improves the allocation and records within one fresh rebuild without retaining additional cache entries."
+    }
+  ],
+  "research_direction": "Memory and hash-work bounds for WOTS+C public-leaf batches in the leanXMSS signer.",
+  "provenance": {
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+        "title": "leanXMSS Tree::path and clipped lower tree",
+        "priority_evidence": "Pinned upstream tree.rs at b813e6792f81.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines cache level, real or surrogate node rule, clipping, ordered hash children and sibling addresses."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/wots.rs",
+        "title": "leanXMSS WOTS+C public-leaf batch",
+        "priority_evidence": "Pinned upstream wots.rs at b813e6792f81.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the 64-chain value vector, 32 PRF records and three chain passes."
+      }
+    ],
+    "mode": "extension",
+    "discovery_basis": "Compared the credited tree refinement and batched leaf work with open signer-cache and path contributions."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/leanxmss-sibling-subtree-path.json",
+    "reproduce": "Compile the artifact with Lean 4.36.0 --trust=0 and audit LeanXmssSiblingForest.result.",
+    "kind": "formal"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the proposed traversal and bounds for halihalibt."
+  },
+  "limitations": "Proposed implementation model with arbitrary deterministically addressed hashes and the same upper cache. The 235-record delta excludes surrogate calls, grinding and upper-cache work. The allocation bound covers the chain-value vector only and excludes hash backend scratch, other Vec allocations and allocator overhead. The traversal preserves signature bytes and verification work. It makes no SPHINCS- study EIP-7623, q_s or security-reduction claim."
+}

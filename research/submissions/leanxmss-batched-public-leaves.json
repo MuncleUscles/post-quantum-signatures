@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS batched public-leaf generation refines the scalar key-major computation",
+  "claim": "Under the ordered scalar-hash contract for fixed-width input records, the pinned leanXMSS batched WOTS+C public-leaf generator returns the scalar reference leaf for every key in order for either layer and every non-overflowing u32 key range, including unaligned starts. The production record model counts exactly 204 hash inputs and 211 logical Keccak state permutations per key. Its three chain passes preserve the key-major ordering of the 58 digest cells seeded by the halves of 29 PRF outputs.",
+  "novelty": "The upstream Rust test compares selected batch cases against one_key_leaf. This theorem gives a universally quantified correspondence for the modeled flat buffers and exact request work. Verified Ethereum #91 studies masked chain reconstruction from a signature for one key. Keccak #223 treats permutation batching, independently of WOTS+C records and leaf generation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/wots.rs",
+      "relationship": "Pinned production batch loop and scalar one-key reference used in the upstream conformance test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/91",
+      "relationship": "Closest signature-side batch result, about reconstructing one key from signature-chain values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/223",
+      "relationship": "Provides context on SIMD grouping for the underlying permutation. The proof does not import it or infer the whole hash wrapper from it."
+    }
+  ],
+  "research_direction": "Machine-checked layout and exact hash work of batched leanXMSS WOTS+C public-key leaf generation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/wots.rs",
+        "title": "leanVM leanXMSS batched and scalar WOTS+C leaf production",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the PRF pair indices, flattened seed and chain buffers, per-key leaf chunks and scalar reference.",
+        "priority_evidence": "Immutable leanVM source at d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/hash.rs",
+        "title": "leanVM leanXMSS hash records and output handling",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the public parameter and tweak-address prefix, payload flattening, fixed-width batching and output truncation.",
+        "priority_evidence": "Immutable leanVM hash-wrapper source at the same commit."
+      }
+    ],
+    "discovery_basis": "Screened accepted and open Signatures work and neighboring Verified Ethereum and Keccak PRs for batch leaves, WOTS+C chains, and batched hashing. The existing Rust cases and verifiable mathematical properties are explicitly attributed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-batched-public-leaves.json",
+    "reproduce": "Check the version-2 bundle with the official Policy v6 verifier. Selected theorem Xmss.result. Native Lean 4.36.0 --trust=0 can compile the source with the verifier-provided Init import. No credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "alaminvyn approved this research. Codex derived and formalized the buffer and range invariants, proved leaf equality and the exact work counts, and verified and packaged the evidence."
+  },
+  "limitations": "This is a hand-transcribed refinement of the pinned Rust batching control and byte layout for successful executions with 64-bit indexing. It assumes the explicit ordered scalar-hash interface, so it does not verify Rust/LLVM, SIMD Keccak, allocation, or the hash implementation. The counts are per generated public leaf, excluding surrounding tree, key setup, and signing. Logical permutation counts are neither SIMD instruction counts nor runtime measurements."
+}

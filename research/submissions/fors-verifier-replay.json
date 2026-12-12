@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A query-counted QROM bound for accepted FORS candidates with unopened leaves",
+  "claim": "CompactFors.result bounds the mass of a measured FORS candidate accepted with at least one unopened leaf in a fixed-public planted forest game. The candidate register contains a public decoding into the leaf indices, openings, and authentication siblings. The verifier hashes each opening, computes every ordered path, and compresses the vector of roots. For q online oracle queries, k trees, and height h, the proof uses exactly V=k(h+1)+1 extra forest queries. The accepted mass is at most 2(2(q+V)+1)^2/|Y|, including (2(q+V)+1)^2/2^143 at |Y|=2^144. The online algorithm can leave its address, response, and work registers in any state. The proof adds initialized registers and moves the old query address and response into saved workspace without changing candidate mass or adding an oracle call. The selected theorem gives the explicit FORS verifier on an abstract finite address codec satisfying the stated public consistency laws. The same Lean source verifies those laws and the candidate event for the canonical addressed forest.",
+  "novelty": "The theorem bridges measured candidate acceptance to the earlier terminal-input search theorem. A reversible replay runs every concrete verifier lookup once, retains the original candidate label, and outputs a crossing input determined only by the recorded answers and the public view. The reduction makes the query budget, the workspace initialization, and the final measurement explicit. #502 supplies the conditional crossing probability once the input is reported. #475 separately treats exposure by the message digest and #497 separately treats seed-derivation reprogramming.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Algorithms 15–17 specify FORS tree generation, path verification and compression of the root vector. The concrete verifier follows this path and compression structure."
+    },
+    {
+      "reference": "https://doi.org/10.1145/3319535.3363229",
+      "relationship": "The original SPHINCS+ framework introduces FORS and the distinct-tweak reduction context for leaf preimages and tree second preimages."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Gives the corrected tight SPHINCS+ security reduction and relevant tweakable-hash games. The present theorem isolates a query-counted conditional FORS candidate-output route."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Provides the amplitude and query semantics, the norm and distance contraction model, and the primitive QROM search bound. It enters the proof as a transitive dependency of #502."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/502",
+      "relationship": "The earlier forest result bounds the final measured oracle input in a fixed-public game and proves deterministic verifier witness coverage. It explicitly leaves out the query-counted transformation from signature-output algorithms, which the present proof discharges for the conditional forest route."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+      "relationship": "Bounds the all-opened message-digest exposure route over random signing transcripts. It explicitly leaves leaf and tree attacks outside its theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/497",
+      "relationship": "Bounds the effect of replacing an oracle slice indexed by a hidden derivation seed. This proof assumes independent ideal leaf seeds and establishes the separate verifier replay reduction."
+    }
+  ],
+  "research_direction": "Query-counted conditional FORS acceptance bounds in the addressed quantum random oracle model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "The concrete code follows the FORS verification path and root-vector compression in Algorithm 17.",
+        "priority_evidence": "FIPS 205, published in August 2024."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/502",
+        "title": "A conditional QROM crossing bound for addressed FORS forests",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The selected theorem supplies the QROM crossing probability for the oracle input emitted by the compiled replay.",
+        "priority_evidence": "Credited as pr-502-78a19bf5d884-ee5c7f09d3cd."
+      }
+    ],
+    "discovery_basis": "Compared the credited forest, digest occupancy, and key-derivation results with the FORS verifier steps in FIPS 205. Developed the register setup, adaptive replay scheduling, and candidate-to-input mass transfer independently."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-verifier-replay.json",
+    "reproduce": "Run pnp check research/submissions/fors-verifier-replay.json --lean on the pinned Policy v7 verifier with the credited pr-502 dependency and its pr-460 ancestor. The selected declaration is CompactFors.result. Its supporting declarations include run_appendReplayReport, reset_source_mass, accepting_trace, canonical_follows_layout, and canonical_accepts."
+  },
+  "dependencies": [
+    {
+      "id": "pr-502-78a19bf5d884-ee5c7f09d3cd",
+      "use": "Invokes ForsFlatConditional.result directly on the admissible replay algorithm at q+V queries, then dominates the probability of candidate acceptance by the reported crossing mass.",
+      "importance": "Supplies the conditional QROM bound on a measured crossing input. This theorem establishes the independent mechanized verifier replay and exact query count needed to apply that bound to candidate acceptance."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Implemented with Codex in Lean. Original work includes the zero-query register embedding and reset, the reversible authentication and compression schedule, the finite numeric address bridge, and the query-counted transfer from candidate acceptance to a reported crossing.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "Codex",
+      "effort": "high",
+      "workflow": "native Lean build and pinned host proof audit"
+    }
+  },
+  "limitations": "This is the ideal forest route for a fixed exposure set independent of the leaf seeds and forest oracle. The canonical public view consists of the opened leaf secrets and full digest table. The online start state and inter-query steps may depend on that fixed view but are chosen before the remaining uniform draws. Oracle-dependent computation during online execution is allowed through the q charged calls. The leaf indices are part of the measured candidate and no message-digest lookup or grinding is modeled. The theorem leaves open the separate all-opened digest route, an adaptive signing transcript, composition with seed-derived keys, and real-hash instantiation. The workspace enlargement provides fresh initialized ancillas for the reduction. The original workspace and query response registers need no initialization condition after the online phase. The numeric address bridge covers in-range leaf and authentication path indices and the vector compression row."
+}

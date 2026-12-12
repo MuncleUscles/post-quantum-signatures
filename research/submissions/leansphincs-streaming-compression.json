@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Stream leanSPHINCS verifier compression with a sharp 128-byte carry",
+  "claim": "StreamingLeaf.result proves two equalities in Id against Sphincs.Verification.otsLeaf and Sphincs.Verification.forsRecover at leanVM b813e6792f81be77b6b6bef8baae539a0426fe48. For every pure Keccak-state function and all typed inputs, the WOTS+C leaf recovery returns the same Option Digest and FORS recovery returns the same candidate public key. If the original target-sum decoder rejects the WOTS+C encoding, both return none before recovering or compressing any endpoint. FORS has no separate rejection branch and the equality holds for all typed openings. On the compression path, recover each of the 64 WOTS+C chain endpoints or 24 FORS roots in index order and feed its 16 little-endian bytes directly into the addressed hash. After i completed digest feeds, the pending input, including any unabsorbed bytes of the 48-byte PK.seed || ADRS header, has length (48 + 16*i) % 136. This is at most 128 bytes and equals 128 after the fifth digest at either site that runs compression.",
+  "novelty": "The pinned Lean reference collects the endpoints or roots before compression; the pinned Rust wots_leaf and fors_recover materialize arrays containing 1,024 and 384 digest bytes, respectively, before th_digests. The Lean refinement connects both indexed recovery functions directly to one absorber fold. The exact continuation identity preserves the addressed byte stream for every later suffix, including a digest split across a rate boundary or an exact fill. Final padding and output truncation are unchanged. The contribution is equality at both concrete verifier sites and an attained bound on input carry between digests; incremental Keccak is already available upstream.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Counts permutations for the existing leanSPHINCS verifier, including the 8- and 4-permutation compressions. The new result replaces endpoint and root collection in the typed model and proves its carry invariant; it makes no new permutation-count claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/592",
+      "relationship": "Proves the least distinct full-state permutation-input support for memoized leanXMSS byte-verifier batch replay. This concerns individual leanSPHINCS recovery, without memoization, and measures pending input bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/366",
+      "relationship": "Reorders the 24-by-10 FORS authentication paths into level-major parent batches and preserves the array before root compression. This result leaves each path recovery intact and streams the completed roots into the compressor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/397",
+      "relationship": "Proves an in-place transition for FORS parent addresses. This result uses the original path and address computations and changes the consumption of the completed roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/365",
+      "relationship": "Borrows fixed signature fields and bounds the unread wire suffix on early rejection. The present bound is on pending hash input during recovery, after typed inputs have been supplied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/344",
+      "relationship": "Bounds the FORS signer's postorder tree-build operand stack and excludes output roots from that metric. The present result covers consumption of recovered roots and chain endpoints during verification."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Fast/Keccak.lean#L299-L396",
+      "relationship": "The array absorber reads blocks from already supplied input and is equivalent to absorbWith. The new fold consumes each digest as its verifier producer recovers it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/hash.rs#L80-L93",
+      "relationship": "The upstream Rust Hasher already supports incremental input. The pinned th_digests calls it on a flattened slice; the refinement is producer-to-absorber fusion at the two typed sites."
+    }
+  ],
+  "research_direction": "Proof-friendly verification schedules for the fixed 16-byte-digest leanSPHINCS encoding",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean#L499-L587",
+        "title": "Pinned leanSPHINCS typed WOTS+C and FORS recovery",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Imports the reference functions, target-sum encoding check, chain and tree recovery, domain addresses and digest serialization. The new streaming functions are proved equal to the original typed call sites.",
+        "priority_evidence": "Policy v7 pins leanVM revision b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+        "title": "Pinned Lean Keccak absorption and padding",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Reuses absorbWith and absorbBlockWith with the pinned rate and padding. The continuation lemma and the inter-digest carry proof are new.",
+        "priority_evidence": "The absorption definitions are imported transitively from the same pinned leanVM revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/wots.rs#L106-L119",
+        "title": "Pinned Rust WOTS+C verifier leaf recovery",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Shows the endpoint array materialized before leaf compression in the pinned Rust source. It motivates the Lean refinement without serving as a compiled-code specification.",
+        "priority_evidence": "The Rust baseline is read at the same leanVM revision as its typed Lean counterpart."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/fors.rs#L89-L106",
+        "title": "Pinned Rust FORS verifier root recovery",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Shows the array of completed FORS roots passed to th_digests in the pinned Rust source. The theorem compares the two Lean recovery functions.",
+        "priority_evidence": "The Rust baseline is read at the same leanVM revision as its typed Lean counterpart."
+      }
+    ],
+    "discovery_basis": "Start from the two pinned sites that collect digests before compression. Prove a one-fragment absorption continuation identity, compose it through the indexed producer fold, and derive the exact carry from the header and rate lengths. The cited merged records are comparisons; the proof imports no credited contribution bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-streaming-compression.json",
+    "reproduce": "With the Signatures Policy v7 pins, run pnp check research/submissions/leansphincs-streaming-compression.json --lean. The bundle selects StreamingLeaf.result, imports Statement.LeanSphincs, and has no credited proof dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "using-system, with AI assistance, developed the streaming Lean fold and the equivalence and exact carry proofs. The original verifier and Keccak definitions are credited to leanVM contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The 128 bytes are logical pending hash input between completed digest feeds. They exclude the 25-lane sponge state, current digest and encoding, transient 136-byte data or padding blocks, source inputs and runtime overhead. There is no peak-memory, all-representations optimality, Rust-binary equivalence, cycle or gas claim. Equality is for the two typed functions with a pure state function; it does not assert raw-byte parser or whole-verifier equivalence or preserve the global order of calls for an effectful hash. This non-milestone refinement fixes the 16-byte digest encoding; it does not address an 18-byte profile, change signature size or signing work, or prove a security reduction. The flagship tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) and plain or compressed FORS security predicates are outside this result."
+}

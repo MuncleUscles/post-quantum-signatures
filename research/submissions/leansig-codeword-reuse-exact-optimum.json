@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig Devnet 4 codeword reuse in the ROM: adaptive q-query forgers win w.p. <= 1-(1-p)^(q+1), p = 64*127^6/P^6 < 2^-138, and an attack attains it (formal)",
+  "claim": "Proves LeanSigReuse.result in Lean 4.36.0 (imports Statement.RandomPermutation for VCVio and Common.QueryCostAtMost; dependencies []) for leanSig@c08a3ba Devnet 4: lifetime 2^32, target sum T = 200, AbortingHypercubeMessageHash with v = 46, w = 8, z = 8, Q = 127 and six KoalaBear elements, P = 2^31 - 2^24 + 1. Model: the message hash is a lazily sampled random oracle on abstract inputs I, with epoch : I -> E. Poseidon gives six uniform field elements, and abortingDecode transliterates aborting.rs: abort if some A_i >= Q*w^z, else chunk i*z+j = (A_i / Q / w^j) mod w. forgeryGame starts from any record c0, the signer's whole transcript including rejected retries. The adversary has coins and at most q hash queries on every path; it outputs an input and the game hashes it. It wins (winProb) if the input is fresh and its digest reuses the signature of its epoch (Reuses): that epoch was signed with codeword x on the layer, and the digest is a codeword c with sum 200 and c >= x componentwise. The forger then finishes every chain from the revealed values and reuses the signed Merkle path; this is #536's event (7). result: (a) on the layer, dominating is equal: Reuses iff digest = some x. (b) Pr[devnet4Hash = some x] = codewordProb = 64*127^6/P^6 for every codeword, from an exact count of Q^l * w^(l*z - v) decode preimages. (c) Every adversary has winProb <= optimum p (q+1) = 1 - (1-p)^(q+1). (d) The explicit attack meets this with equality using L.length queries: it queries distinct fresh inputs at signed epochs, outputs the first hit, else a last fresh input. (e) 1 - (1-p)^n <= n*p and p <= 2^-138. So the codeword-reuse route has exact optimum 1 - (1-p)^(q+1) ~ (q+1)*2^-138, for any number of signed epochs, since each input targets only its own epoch's single codeword. The bundle also proves generic_optimum for any answer law D and target G: if Pr[G i] <= p, every adversary has winProb <= 1 - (1-p)^(q+1), and the attack attains it when Pr[G i] = p. It is kept outside the selected statement for the 32 KB cap. Proof: an induction over the oracle computation shows Pr[no fresh hit] >= (1-p)^q; the attack's miss probability is solved exactly by induction on its list. Checked with the official scripts/verify_open.py at protocol 18e5ad97 on the Policy v7 track policy: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry (a sorry control is rejected by nanoda), formal_statement 32,162 bytes, statement_hash 46452dec2dbeea67bc9c64afee7613a816af3e808a6b2f6bc75a0e0161e23ff2.",
+  "novelty": "First probability bound on a leanSig forgery event, and first exact optimum, attack included, for an adaptive classical adversary on any PQS track. Earlier reuse records are WOTS+C/leanSPHINCS. #296 brackets Q independent samples, not an oracle adversary. #460 and #486 are QROM and lose (2q+1)^2. VCVio's FreshQuery gives the n*eps union bound but no matching attack. #536 (ours) only classifies accepted signatures; this record prices its codeword event on the deployed parameters. The per-codeword mass 64*127^6/P^6 is also in open #372 (gqzy1), credited. New here are the game-level facts: target-sum incomparability makes the forger's dominance cone a single codeword; the epoch-separated hash keeps the bound flat in the number of signed epochs; and 1-(1-p)^(q+1) is both an upper bound for every adaptive adversary and attained. PR titles on post-quantum-signatures, pq-evm-blueprints and verified-ethereum were checked on 2026-12-10 for leanSig, aborting, codeword, reuse, random oracle and tight.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/message_hash/aborting.rs#L75-L216",
+      "relationship": "AbortingHypercubeMessageHash::apply: rejection threshold Q*w^z on the first ceil(v/z) Poseidon elements, then base-w digits of A_i / Q; transliterated as abortingDecode, with Poseidon as a random oracle (devnet4Hash)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs#L1-L49",
+      "relationship": "The lifetime-2^32 constants used: DIMENSION 46, BASE 8, TARGET_SUM 200, Z 8, Q 127, HASH_LEN_FE 8 (six elements used)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs#L937-L1004",
+      "relationship": "verify rejects unless IE::encode (target_sum.rs L58-L143: digits must sum to TARGET_SUM) succeeds, then walks each chain from the signature value at x_i; sign (L847) retries rho until encode succeeds. Reuses is exactly the condition under which a signed epoch's revealed values complete a forgery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Our leanSig forgery extraction (open): event (7), a codeword collision with the signed message, and Part 2, which shows such a collision verifies. This record bounds the probability of that event exactly; nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/296",
+      "relationship": "Shahin021's WOTS+C unseen-reuse bracket 1-(1-p)^Q <= Q*p over Q independent samples (exact Q). Here: an adaptive oracle adversary with an attack attaining the bound, on leanSig's target-sum code and Rust decode."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "using-system's QROM search bound (2q+1)^2 p. Our bound is the classical counterpart for leanSig's reuse target, tight rather than up to a factor (2q+1)^2/(q+1)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/372",
+      "relationship": "gqzy1's open record proves the same Devnet 4 decoder fibers, 64*127^6 accepted preimages per word (building on akrusz's #282, which notes P = 127*2^24 + 1). Clause (b) here re-proves that count for any (v, w, z, Q, l, P) with Q*w^z <= P and v <= l*z, as an ingredient of the game; it is not claimed as new."
+    },
+    {
+      "reference": "VCVio de1c84d6, VCVio/OracleComp/QueryTracking/RandomOracle/FreshQuery.lean (prEvent_freshBadQuery_le)",
+      "relationship": "VCVio's union bound n*eps for fresh bad random-oracle queries (uniform answers). Our generic_optimum sharpens it to 1-(1-p)^n for any answer law and proves it attained."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanSig: tight random-oracle bounds for its forgery-extraction events",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/message_hash/aborting.rs#L75-L216",
+        "title": "leanSig AbortingHypercubeMessageHash (leanEthereum/leanSig c08a3ba, Devnet 4)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The message hash whose codeword law and reuse probability are proved.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb."
+      }
+    ],
+    "discovery_basis": "Took event (7) of our #536 extraction and asked for its exact price on Devnet 4. Read aborting.rs, target_sum.rs, the lifetime-2^32 instantiation and verify/sign at c08a3ba. Checked PR titles on three tracks and VCVio's random-oracle lemmas on 2026-12-10."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-codeword-reuse-exact-optimum.json",
+    "reproduce": "pnp check research/submissions/leansig-codeword-reuse-exact-optimum.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (imports Statement.RandomPermutation; theorem LeanSigReuse.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Modelled leanSig's aborting message hash and the codeword-reuse game in VCVio. Proved the adaptive upper bound, the attaining attack, the exact decode count, target-sum incomparability and the 2^-138 numerics.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical random-oracle model only. Poseidon is a random oracle that gives six uniform field elements per fresh input; there is no QROM statement. Only the codeword-reuse route (#536 event (7)) is priced. Chain and tree collisions, preimages and the padding and cross-level events are not bounded here. That a hit yields a verifying signature is #536 Part 2 and is not re-proved in this bundle. Inputs are abstract (message, randomness and the public parameter are folded into I, with epoch : I -> E). One codeword per signed epoch, on the layer, is a hypothesis that the stateful signer must guarantee. Freshness is relative to the record c0, so replaying a signer's own input is excluded. The Lean decode is read from the Rust at c08a3ba, not proved equal to it. The generic form (any law D, target G) is in the bundle but outside the selected statement because of the 32 KB cap."
+}

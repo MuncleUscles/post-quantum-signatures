@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Stateful leanXMSS signer: backup rollback breaks leaf uniqueness, and a per-slot watermark restores it within the 2^32 lifetime",
+  "claim": "Lean theorem XmssWatermark.result, over EthLib@7e6e4b91's production leaf draw getNextXmssLeafIndex and XMSSLeafCounter, models one leanXMSS key's signer as EthLib's persisted record plus in-memory counter, extended with a slot clock, a rate cap of k leaves per slot (each released leaf must lie below the watermark base + k*(slot+1)), and a rollback step that resets the record to an arbitrary stale value (backup restore, snapshot failover, total state loss). It proves: (1) under the watermark rule (after any rollback, the signer may not restart until it re-persists a record at or above the current watermark), every finite run of ticks, persists, signs, crashes, restarts, rollbacks and recoveries releases no leaf twice, and every leaf is below the final watermark; (2) if the final watermark is at most 2^32, every released leaf is a valid index of the height-32 tree; (3) tightness: without the guard, for any base, k, slot and any stale record r below the watermark, a run inside the rate cap releases leaf r twice; (4) EthLib's draw by itself does not enforce the 2^32 lifetime: getNextXmssLeafIndex at counter 2^32 returns leaf 2^32; (5) at k = 2 leaves per 4-second slot, 2^32 leaves last at least 272 years. Axioms: propext, Quot.sound.",
+  "novelty": "EthLib's Xmss leaf proofs prove serial persisted-signer safety and shared-counter duplication, and explicitly assume the persisted counter never moves back as a restored old backup would. Open VE PR 378 (haris4587) and PQS PR 332 (meitipro1) cover parallel lease allocation and plain monotone counters, both again assuming no durable rollback. This result drops that assumption: it proves rollback is fatal without extra information (for every stale record below the watermark) and that a stateless slot-clock watermark recovers uniqueness after arbitrary rollback, with an explicit lifetime cost. This answers the backup-restoration part of ja7ad's question in the EIP-8530 thread, for DevNet 3's single-layer 2^32 key without slot-indexed leaves (PQ-CL Breakout 7).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Defines XmssSigner (persist/sign/crash/restart) and proves serial no-reuse and shared-counter duplication under the stated no-rollback assumption; this contribution reuses its step shape and getNextXmssLeafIndex lemmas and adds rollback, a clock, and the watermark recovery rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+      "relationship": "Production XMSSLeafCounter and getNextXmssLeafIndex, which fail only at the 64-bit wrap; clause (4) records that they do not stop at the 2^32 leaves of a height-32 tree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/378",
+      "relationship": "Open parallel-lease allocator for one XMSS key (haris4587) assuming atomic persistence and no durable rollback; complementary, since this work addresses rollback and lifetime rather than concurrency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/332",
+      "relationship": "Open plain monotone-counter uniqueness (meitipro1), which abstracts away crashes and storage; this work models crash, failover and rollback explicitly."
+    },
+    {
+      "reference": "https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592",
+      "relationship": "EIP-8530 by jtraglia replaces BLS with leanXMSS; ja7ad's post 14 asks how one-time key reuse is prevented under failover, backup restoration, concurrent signing and reorgs. This result answers the backup-restoration case formally."
+    },
+    {
+      "reference": "https://ethereum-magicians.org/t/pq-cl-breakout-7-december-4-2026/30576",
+      "relationship": "PQ-CL Breakout 7 fixed single-layer XMSS with a 2^32 lifetime and no slot-indexed leaves for DevNet 3 (Tom Wambsgans' aggregation data, kevaundray's summary), which makes leaf state signer-local and motivates the lifetime clause."
+    }
+  ],
+  "research_direction": "Stateful leanXMSS signer state safety: rollback, recovery and lifetime of the 2^32 leaf counter",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "title": "EthLib Proofs: the leaves of an honest leanXMSS signer",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Base signer model and leaf-draw lemmas that this theorem extends with rollback and a slot watermark.",
+        "priority_evidence": "Immutable EthLib source at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, pinned by Policy v7."
+      },
+      {
+        "reference": "https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures (discussion)",
+        "authors": [
+          "jtraglia",
+          "ja7ad"
+        ],
+        "relationship": "Source of the open question on XMSS one-time key reuse under failover and backup restoration.",
+        "priority_evidence": "Public Ethereum Magicians thread, posts of December 3 and December 6, 2026."
+      },
+      {
+        "reference": "https://ethereum-magicians.org/t/pq-cl-breakout-7-december-4-2026/30576",
+        "title": "PQ-CL Breakout #7, December 4, 2026",
+        "authors": [
+          "Tom Wambsgans",
+          "kevaundray",
+          "jtraglia"
+        ],
+        "relationship": "DevNet 3 decisions: single-layer XMSS, 2^32 lifetime, slot-indexed leaves removed.",
+        "priority_evidence": "Public meeting summary posted December 4, 2026."
+      }
+    ],
+    "discovery_basis": "Screened all 349 post-quantum-signatures research PR titles (XMSS, counter, leaf, reuse, state), VE PR 378, PQS PR 332, and EthLib@7e6e4b91 Xmss leaf proofs. All existing safety results assume the persisted counter never moves back; no PR or EthLib theorem treats rollback, its tightness, or a stateless recovery rule with a lifetime bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-watermark-rollback-recovery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-watermark-rollback-recovery.json --lean with the Policy v7 image. The version-2 bundle imports EthLib.Cryptography.Proofs.Xmss.Leaves and selects XmssWatermark.result; no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "Albert Castellana (acastellana) chose the direction from the EIP-8530 thread and PQ-CL Breakout 7. His Grok Bot agent designed the clocked rollback model on top of EthLib's XmssSigner, proved the theorem, and ran the official local check."
+  },
+  "limitations": "A model, not client code: steps are atomic, the slot clock is trusted to be monotone across recovery (a clock rolled back with the record defeats the rule), and the rate cap k must cover every duty a key signs in one slot. It covers one active signer at a time; concurrent instances need disjoint leases (EthLib shared-counter result, VE PR 378). Recovery wastes up to the gap between the stale record and the watermark, so lifetime is bounded by base + k*(slots+1), not by signatures. It says nothing about WOTS+C security, slashing, or aggregation."
+}

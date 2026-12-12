@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig's target-sum message hash shares the Merkle tree hash's Poseidon1-24 domain, while its packings and tweaks are injective",
+  "claim": "Proves LeanSigDomains.result (Lean 4.36, core only; axioms propext, Classical.choice, Quot.sound) for leanEthereum/leanSig@c08a3ba, lifetime-2^32 set of instantiations_aborting.rs (46 chains, base 8, target sum 200; PARAMETER_LEN 5, TWEAK_LEN_FE 2, MSG_LEN_FE 9, RAND_LEN_FE 7, HASH_LEN_FE 8). Field elements are canonical representatives mod p = 2^31 - 2^24 + 1; integer packings and Poseidon states are transcribed from message_hash/poseidon.rs and tweak_hash/poseidon.rs. (1) The target-sum encoding's message-hash packing (m, P, epoch, rho) -> encode_message(m) || P || encode_epoch(epoch) || rho || 0 is injective on 32-byte messages, canonical P and rho, and u32 epochs. So an incomparability win against the target-sum encoding, which forces equal codewords, is a genuine Poseidon1-24 compression collision on distinct states. (2) Tree tweaks (level<<40 | pos<<8 | 1) and chain tweaks (epoch<<24 | chain<<16 | pos<<8) are canonical 2-element packings, injective on their u8/u32 fields, and disjoint. (3) There is no separation between the message hash and the tree hash. For every tree parameter P, tree tweak (level, pos), message parameter P', epoch e, randomness rho and field element a, an explicit 32-byte message m (base-p digits P || treeTweak || a || 0) makes the message-hash state equal to the tree-node state with left = (a, 0, P', T0) and right = (T1, rho), where (T0, T1) = encode_epoch(e). Hence for every permutation pi the message-hash output equals the tree-hash output. The message-hash separator 0x02 lands in the tree view's left child, not in a tweak slot, and the tree separator 0x01 is read from message digits 5-6. TWEAK_SEPARATOR_FOR_MESSAGE_HASH therefore does not separate Th_msg from Th. A test appended to leanSig's own crate (real poseidon_message_hash_fe and PoseidonTweakHash::apply) confirms output equality on four inputs, including all-maximal u8/u32/field values. At a = 521 the aborting target-sum-200 encoding accepts the message, so an accepted codeword is computed by a Merkle-node hash call. No 5-tuple applies: no signature profile is proposed.",
+  "novelty": "No credited record or open PR on this track models leanSig's Poseidon input packing or its domain separation. #282 and #373 certify its parameters and retry caps; open #372 covers its decoder fibers. leanVM and EthLib prove tweak injectivity for the Keccak leanXMSS, a different scheme with different hashes. leanSig's own issues and PRs at c08a3ba do not mention the shared message/tree domain (#56/#65: non-canonical SSZ field elements; #57/#67/#69: the decode-injectivity guard). The code comment documents the message-hash layout as R || P || T || M, while the code hashes M || P || T || R. Under either order the 23-element message state is also a tree state, because both calls use poseidon1_24 with the same compression and 8-element truncation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/message_hash/poseidon.rs",
+      "relationship": "encode_message, encode_epoch and poseidon_message_hash_fe (state M || P || T || rho, poseidon1_24, poseidon_compress to 8 elements), transcribed as encMessage, encEpoch and msgState."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+      "relationship": "PoseidonTweak::to_field_elements and the two-child and single-input branches of PoseidonTweakHash::apply, transcribed as treeTweak, chainTweak, treeState (width 24) and chainState (width 16)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs",
+      "relationship": "The lifetime-2^32 parameter set whose lengths (5, 2, 9, 7, 8) are modelled. It uses TargetSumEncoding with target sum 200 over the aborting message hash."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/lib.rs",
+      "relationship": "Defines the separators TWEAK_SEPARATOR_FOR_CHAIN_HASH 0x00, TREE_HASH 0x01 and MESSAGE_HASH 0x02. Part (3) shows that 0x02 does not separate the message hash from the tree hash."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake, Khovratovich, Kudinov, Wagner: Generalized XMSS with incomparable (target-sum) encodings. Its analysis treats the message hash and the tweakable hash as separate functions; this record shows the instantiation's input sets overlap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/282",
+      "relationship": "Credited leanSig parameter certificate for the same lifetime-2^32 set (layer count, uniform decode). It is complementary and covers parameters, not input packing or domain separation."
+    }
+  ],
+  "research_direction": "Assumption audits of deployed target-sum (incomparable-encoding) signatures: injectivity and domain separation of hash inputs",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+        "title": "leanSig Poseidon tweakable hash and message hash (leanEthereum/leanSig c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code whose integer packings and Poseidon1 state layouts are transcribed. Injectivity and the message/tree overlap are proved here.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (leanSig main, 2026-04-29)."
+      }
+    ],
+    "discovery_basis": "Read the lifetime-2^32 instantiation and compared the slot layouts of the three Poseidon calls. Message hash and tree hash both fill 23 of 24 slots of poseidon1_24 with the tweak at different offsets. Confirmed with a test in leanSig's crate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-message-tree-domain-overlap.json",
+    "reproduce": "pnp check research/submissions/leansig-message-tree-domain-overlap.json (format), then pnp check --lean or pnp preflight PR --wait (6 checkers). Rust cross-check: append the test module from the PR description to src/symmetric/message_hash/poseidon.rs of leanSig@c08a3ba, then run cargo test --release --lib lpqs4_domain_overlap -- --nocapture (rust:1.91). It prints equal outputs and ACCEPTED a=521."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the shared message/tree Poseidon1-24 domain in leanSig. Transcribed its packings and state layouts, proved injectivity, tweak separation and the explicit overlap in Lean, and cross-checked the overlap against the real Rust functions.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Field elements are modelled as canonical naturals and the permutation is abstract (any function). Part (3) therefore holds for Poseidon1-24 but says nothing about Poseidon's own security. No attack is claimed. All width-24 inputs are public, and secret-dependent chain steps use the separate width-16 permutation. Reaching a specific honest node through the overlap would require matching seven field elements of a random node. The consequence concerns proofs. Treating Th_msg and Th as independent random oracles is not justified by input separation; a proof must account for one shared oracle. When a reduction programs Th_msg at fresh randomness, this costs an extra negligible term (not computed here). Only the lifetime-2^32 aborting set is transcribed. The SIMD tree path was checked by reading only. The leaf sponge (domain-separated capacity) and the decode step are not modelled. The Rust cross-check is a test run, not part of the kernel proof."
+}

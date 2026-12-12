@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Certificate chains keep SUF-CMA in leanVM's random-permutation game: a top key certifying N bottom keys loses log2 N + 1 bits, for any two schemes (formal)",
+  "claim": "Theorem CertChain.result (imports Statement.LeanSphincs, Statement.LeanXmss; leanVM@b813e679; self-def CertChain.certScheme). certScheme T B N certReq certOk is the two-level certificate chain (a hypertree layer, a long-term key certifying session keys) of any two schemes of the pinned SUF-CMA game (Statement/SufCma.lean). The public key is T's. Key generation also makes N keys of B. A request (j, r) is answered with bottom key j's public key pk_j, T's certificate on certReq j pk_j, and B's signature on r under key j. A forgery (j, pk, c, f) verifies when c verifies under T's key, certOk j pk c holds, and f verifies under pk. It wins when c wins against T's certificate transcript (a new certificate), or f wins against the transcript of key j's requests answered with pk, and at least one such request exists (pk is key j's true key).\nHypotheses: key generation and signing of T and B make at most KT, ST and KB, SB calls of π/π⁻¹ on every path.\n(1) If T and B are StronglyUnforgeable up to M signatures at securityBits bits (slacks sT, sB) and N ≤ 2^c, c + 1 ≤ securityBits, then the chain is StronglyUnforgeable up to M signatures at securityBits − (c+1) bits, with slack sT + sB + KT + M·ST + 2N·KB + 2M·SB.\n(2) The chain's key generation and signer make at most KT + N·KB and ST + SB calls. The chain therefore meets the hypotheses again, and the theorem applies to chains of chains (d-level hypertrees).\nBundle-only (checked, not in the statement): CertChain.exact_bounds gives explicit reductions, a T adversary with q + N·KB + Qs·SB calls and N B adversaries with q + KT + Qs·ST + N·KB + Qs·SB calls, Qs requests each, and Pr[chain] ≤ Pr[T] + Σ_i Pr[B_i]. With unequal bits it gives (q + N·KB + M·SB + sT)·2^-bT + N·(q + KT + M·ST + N·KB + M·SB + sB)·2^-bB. CertChain.sphincs_over_xmss instantiates T = leanSPHINCS and B = leanXMSS. The certificate is a leanSPHINCS signature on the leanXMSS key's 32 bytes. From the two pinned end statements (127 bits; slacks 2^19 and 2^10), the chain is StronglyUnforgeable up to 1,182,000,000 signatures at 126 − c bits for N ≤ 2^c leanXMSS keys.\nProof: a win splits into a new certificate (reduction to T, which makes the N bottom keys itself) or a bottom forgery against key j's true key (reduction to the N-key game of B, which makes the top key and signs the certificates itself), then our #532's N-key-to-one-key step. Check: verify_open.py at protocol d6506014, production_verified, six kernels; axioms propext, Classical.choice, Quot.sound; formal_statement 29,530 B.",
+  "novelty": "No PR on post-quantum-signatures, verified-ethereum or pq-evm-blueprints states a security reduction for certificate chains, two-level or hypertree composition, or key delegation of hash-based signatures. A title search of all three repos at 16:38Z (certificate chain, certif, delegat, two-level, key rotation, chain of, hypertree, composition) finds only parameter/byte/gas results on fixed hypertrees (#572, #559, #531, #508) and leanSPHINCS forgeries (#553, ours #524). Our generic results cover different constructions. #532 handles N independent public keys without certification. #537 is a parallel AND-combiner, #567 a Merkle batch of messages under one key, and #569 the BUFF transform. None lets a verifier holding one top key accept signatures by keys it has never seen. Here the bottom key arrives inside the signature, and the reduction must rule out a bottom forgery under an adversarial key. The winning condition binds the bottom part to key j's true key, and the proof shows that every logged key is the true one (fix_run). Result (2) closes the construction under iteration, so the 127-bit end statements of leanXMSS and leanSPHINCS now give a bound for any certified key hierarchy built from them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Scheme, forgeryGame, StronglyUnforgeable, QueryCostAtMost and the cost functions are imported unchanged. The chain is a SufCma.Scheme and conjunct (1) concludes StronglyUnforgeable for it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "LeanSphincsStronglyUnforgeable and sufCmaScheme instantiate the top key of the bundle corollary CertChain.sphincs_over_xmss."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "LeanXmssStronglyUnforgeable and sufCmaScheme instantiate the bottom keys of CertChain.sphincs_over_xmss (2^32 requests, used up to leanSPHINCS's 1,182,000,000)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Ours (merged). Multi-key SUF-CMA, loss N. Its source (namespace MultiKey, restating our merged verified-ethereum #509) is copied into the bundle and gives the bottom keys' N-key-to-one-key step. The chain's certification, the top reduction and the true-key binding are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/537",
+      "relationship": "Ours (merged). Hybrid AND-combiner of two schemes. Its drop_tail and drop_head lemmas and the key-order exchange pattern are reused. The construction differs: parallel signatures there, certified sequential keys here."
+    },
+    {
+      "reference": "R. C. Merkle, A certified digital signature, CRYPTO 1989, LNCS 435 (https://doi.org/10.1007/0-387-34805-0_21)",
+      "relationship": "Origin of certifying one-time keys with an authenticated key. This record proves a generic certificate-chain reduction in leanVM's model, for every pair of schemes."
+    },
+    {
+      "reference": "D. J. Bernstein et al., SPHINCS: practical stateless hash-based signatures, EUROCRYPT 2015, LNCS 9056",
+      "relationship": "Hypertree layers are chains of certified keys. Conjunct (2) makes the theorem apply level by level to such hierarchies."
+    }
+  ],
+  "research_direction": "Composition theorems (certified key hierarchies, hypertrees) for leanXMSS/leanSPHINCS in leanVM's random-permutation SUF-CMA game.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game and random-permutation model the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://doi.org/10.1007/0-387-34805-0_21",
+        "title": "A certified digital signature",
+        "authors": [
+          "Ralph C. Merkle"
+        ],
+        "relationship": "Certification of keys by keys, formalized here generically.",
+        "priority_evidence": "CRYPTO 1989 proceedings (Springer LNCS 435, 1990)."
+      }
+    ],
+    "discovery_basis": "A long lane searched the leanVM SUF-CMA framework for an unstated security reduction. Certified key hierarchies (validator session keys, hypertree layers) had none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/certificate-chain-suf-cma.json",
+    "reproduce": "pnp check research/submissions/certificate-chain-suf-cma.json --lean, or scripts/verify_open.py at protocol d6506014 with the track policy, the Policy v7 eight-library image and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem CertChain.result, bundle_hash 0174231a954ae10890e70c9c6dbf1267a8733c6924414557437c047663a346b9, statement_hash becdcfca1ff3c6005fa2e93cd278bb65cc6cb04dee18e1ed1e9c752c301dabd1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the certificate-chain scheme of two SufCma schemes with a winning condition that binds the bottom part to the true key. Proved the two simulation equalities (top reduction with self-made bottom keys; N-key reduction with self-made top key), the true-key invariant of the signer's transcript, the split of a win into top and bottom events under a fixed permutation, the query budgets, the StronglyUnforgeable form, closure under iteration, and the leanSPHINCS-over-leanXMSS instance. Compacted the statement to 29,530 B.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical adversaries in leanVM's random-permutation model only; no QROM. The loss of log2 N + 1 bits is the generic guessing loss of #532 plus a union bound. No matching attack is formalized, and for leanXMSS bottom keys it may not be tight. KT, ST, KB, SB are hypotheses; this record does not compute the pinned leanXMSS or leanSPHINCS key-generation or signing costs. They enter only the slack. The winning condition counts a bottom forgery only against key j's true key with at least one request of key j. A forgery whose certificate the top signer returned for another key, or a relabelled index, is a win only through the top part. Under T's own winning condition (the signer did not return the certificate for its message) and an injective certReq this is the usual notion. That equivalence is not stated as a theorem. Certificates are re-signed on every request (no signer state), so stateful top schemes see one request per bottom signature. Both schemes take the same signature budget M and, in (1), the same security level."
+}

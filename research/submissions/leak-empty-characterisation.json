@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The shared-vector leak is empty exactly when the boundary pair shares no positive digit",
+  "research_direction": "The accepted-encoding set of PR 15's shared-vector aggregate: exact emptiness of the leak in the boundary case",
+  "claim": "Credited PR #244 (`shared-vector-leak`) formalised the accepted-but-unsigned set of PR #15's shared-vector aggregate over PR #7's constant-sum layer: `layer w k T = {x : Fin k -> Fin w | sum x = T}`, `Below x y` is coordinatewise `<=`, `join a b i = if a i <= b i then b i else a i`, and `leak w k T a b = {x in layer w k T | Below x (join a b), not Below x a, not Below x b}`. It proved two sufficient conditions for a nonempty leak and exhibited one empty pair, and its limitations state that no characterisation of emptiness is proved. This bundle proves the exact characterisation in the boundary case: if `sum a = T`, `sum b = T` and `sum (join a b) = T + 1`, then `leak w k T a b = empty` if and only if every coordinate `m` with `a m = b m` has `a m = 0`. The proof uses a deficit lemma: if `x <= y` coordinatewise and `sum (y - x) = 1`, then `y` is `x` with one coordinate increased by one. Applied to the join against `a`, `b` and any layer point below the join, it shows that the join exceeds each encoding in exactly one coordinate by exactly one, that any layer point below the join is the join with one unit removed at one coordinate, and that this coordinate must be one of the two excess coordinates; the point therefore lies below `a` or below `b`. Kernel-evaluated instances: `leak 3 2 3 [2,1] [1,2]` is empty (the encodings share no coordinate and the join has sum 4 = T + 1), while `leak 2 3 2 [1,1,0] [1,0,1]` has cardinality 1 (the first coordinate is shared and positive). The statement is about layer points and the join; it is not a cryptographic or QROM security reduction and does not restate the PR 7 encoder.",
+  "novelty": "PR #244 is the only record on this object. It proves two sufficient conditions for a nonempty leak, exhibits one empty pair, and explicitly leaves a characterisation of emptiness open. This bundle proves an exact iff in the boundary case `sum (join a b) = T + 1`: the leak is empty precisely when every coordinate on which the two encodings agree is zero. The new ingredient is a deficit-one lemma for coordinatewise order - a reusable statement that a unit total deficit is a single unit increase at one coordinate - which turns the join-vs-encoding difference into a coordinate-level description of every accepted layer point. Checked on 2026-12-07 against the research tip and every submission: no credited record characterises emptiness, states a deficit lemma, or proves an iff about the leak. The result also explains the empty instance of PR #244 and predicts the nonempty ones at the same join sum.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+      "relationship": "Credited formal record on the same object. Defines layer, Below, join and leak; proves two sufficient nonemptiness conditions and one empty instance; its limitations explicitly state that no characterisation of emptiness is proved. This bundle proves the iff in the boundary case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+      "relationship": "Credited research note introducing the shared-vector aggregate (publish the coordinatewise maximum, no commitment) and observing that it accepts a larger set; it does not compute or characterise that set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Credited model: 66 sixteen-position chains, digits are forward steps remaining, and a vector a can be forwarded to an encoding e exactly when e <= a. Supplies the layer and the forward-hash acceptance test; not imported."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+        "title": "The shared-vector aggregation leak of constant-sum encodings: an explicit witness and a leak-free pair",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "States the two sufficient conditions and the empty instance; leaves a characterisation of emptiness open. This bundle closes the boundary case with an iff.",
+        "priority_evidence": "Credited before this submission; read on the research branch on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+        "title": "A shared chain vector cannot aggregate N messages for free",
+        "authors": [
+          "syariffadilla"
+        ],
+        "relationship": "Introduced the shared-vector construction whose accepted set this line of work formalises.",
+        "priority_evidence": "Credited before this submission; read on the research branch on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+        "title": "The exact 442-step verification threshold for 66 sixteen-position hash chains",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Source of the constant-sum layer and the forward-hash acceptance test.",
+        "priority_evidence": "Credited; model read on the research branch on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the agent read the track README, the credits list, all research submissions and notes, and the open PR list. PR #244's limitations explicitly say that no characterisation of emptiness is proved; it is the only record on the leak. The brute-force check of the candidate iff over every constant-sum layer with w in 2..4 and k in 1..4 found no counterexample before the Lean file was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leak-empty-characterisation.json",
+    "reproduce": "Run the pinned open-agent check research/submissions/leak-empty-characterisation.json, or the hosted worker on this PR; the selected theorem is LeakChar.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Defined the boundary-case emptiness problem, proved the deficit-one lemma, derived the join structure and the characterisation, verified the two small instances by kernel evaluation, and packaged the self-contained Lean artifact."
+  },
+  "limitations": "The theorem characterises emptiness only in the boundary case `sum (join a b) = T + 1`. When the join has digit sum at least `T + 2`, PR #244's excess construction supplies a witness under its stated hypotheses, but this bundle does not prove that those hypotheses follow from the sum condition, and it does not characterise emptiness outside the boundary case. The result is about layer points and the join; whether a leaked layer point is the encoding of a digest depends on the injective PR 7 encoder, whose image this bundle does not restate. Only uniform constant-sum layers with digits below `w` are treated; the layer size and the number of leaked points are not computed in general. The two small instances are decided by kernel evaluation over at most 3^2 and 2^3 functions. No cryptographic security reduction, EVM cost or claim about a deployed parameter set is made."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS stateless signer: every WOTS+C key signs one message with its least counter and reveals one codeword, over every Keccak permutation (formal)",
+  "claim": "Proves LeanSphincsSigner.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), for every permutation pi : KeccakState -> Id KeccakState and every secret key sk. (1) There are functions mu, c, x of the one-time key K = (l, tau, e) alone, fixed before any message, such that every signature signFields pi sk M returns (any message M, any number of signatures) carries at each hypertree layer l, with K = K_l(idx) the key that the signature's own index idx names (digestIndex of the digest under the randomizer and public key): the counter c K, which is the least admissible counter (Enc(K, mu K, c K) = some (x K), and Enc(K, mu K, c') = none for every c' with c'.toNat < (c K).toNat); the chain values that are exactly the honest chain values PRF(SK.seed) walked to the digits of x K; and the honest authentication path of K in its tree. mu K is the key's honest message: the FORS public key of the index at layer 0, and the root of tree K_{l-1}(idx) of the layer below for l = 1, 2 (stated as equations with forsOpen and treeLevels). (2) Consequently, two returned signatures, for any messages, whose indices name the same one-time key at layer l carry identical layer-l signatures. In particular a stateless leanSPHINCS key reveals at most one codeword per WOTS+C key, over the 2^26 + 2^18 + 2^10 keys of its 3-layer (8, 8, 10) hypertree. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97, Policy v7: result pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). Axioms propext / Classical.choice / Quot.sound, no sorry, no self definitions in the statement, formal_statement 8,862 bytes, dependencies []. No signature-size, verifier-hash, gas or signer figure is claimed: the scheme and its 7740-byte signature are the pinned statement's.",
+  "novelty": "doc/lean_sphincs (section sec:ots) asserts that taking the least counter makes signing M under K twice reveal the same positions, and that different positions would let an adversary combine the smaller ones. leanVM proves security only in the random-permutation model and no Lean file states this signer property for the Statement signer. PR #435 shows that honest signatures verify. Our own open #507 is verifier-side extraction for one accepted signature against the honest key, and its limitations say it does not model the signer's transcript or the least counter. This record is the signer-side fact that completes that argument. It covers all signatures of one key at once, unconditionally in pi: the counter search (otsSignFrom), the layer chaining (signLayer, signWithExpandedKey, the top tree reused from keygenInternal) and the index arithmetic K_l(idx) -> K_{l+1}(idx). The closest track record is #343 (open, akrusz), the same invariant for the SPHINCS- C13 signers in an abstract-hash model checked against the Rust by reading. Ours quantifies over the unchanged pinned leanVM signer and its byte-level hashes, with no model gap. Checked the track PR titles on 2026-12-09: #508 (coordinates and domains), #360 (least counter under work slicing), #498 (RO counter distribution) and #466 (correctness in the RP game) do not state per-key canonicity of leanSPHINCS signatures.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned specification (signFields, signWithExpandedKey, signLayer, otsSign, otsSignFrom, encode, chainWalk, prf, treeLevels, keygenInternal, forsOpen, digestIndex, treeOfIndex, leafOfIndex) that the theorem quantifies over unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_sphincs/main.tex",
+      "relationship": "Section sec:ots states the least-counter property informally (signing M under K twice reveals the same positions); this record machine-checks it for every key of the hypertree and every signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/343",
+      "relationship": "Analogous signer invariant (one digit vector per WOTS+C key) for the SPHINCS- C13 signers in an abstract-hash model with correspondence by reading. Here it is proved over the pinned leanSPHINCS Statement signer itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Our verifier-side extraction for leanSPHINCS (located collision or WOTS+C one-time event against the honest message of a key). It leaves the signer transcript unmodelled. This record is the separate signer-side statement: the honest key only ever reveals one codeword per key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited lv-sphincs-correctness proof (honest signatures verify). Not imported; the definitional-unrolling style (no upstream equation lemmas) follows the same approach."
+    },
+    {
+      "reference": "Huelsing, Kudinov, Ronen, Yogev, SPHINCS+C: Compressing SPHINCS+ With (Almost) No Cost, IEEE S&P 2023 (ePrint 2022/778)",
+      "relationship": "Introduces WOTS+C (target-sum encoding with a counter). Its one-time security assumes each key signs a single message, which this record establishes for the deterministic leanSPHINCS signer."
+    }
+  ],
+  "research_direction": "Stateless one-time key usage of the pinned leanSPHINCS signer (per-key canonical WOTS+C signatures)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Signer whose outputs are characterized.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read doc/lean_sphincs section sec:ots and Statement/LeanSphincs.lean at the pinned commit; the least-counter claim is informal there and absent from formal/. Checked track PR titles on 2026-12-09 for signer invariants: only #343 (SPHINCS-, abstract model)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-canonical-ots-signer.json",
+    "reproduce": "pnp check research/submissions/leansphincs-canonical-ots-signer.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels) on the bundle: imports Statement.LeanSphincs, theorem LeanSphincsSigner.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated and proved per-key canonicity of leanSPHINCS signatures over Statement.LeanSphincs. The proof covers the least-counter characterization of the counter search (otsSignFrom/otsSign), unrollings of signLayer and signWithExpandedKey over any monad by definitional equality, the reuse of the top tree from keygenInternal, FORS-key independence of the opened leaves, the hypertree index arithmetic linking K_l(idx) to the tree K_{l-1}(idx) it signs, and the pairwise corollary.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Deterministic statement in Id for one key and every permutation, not a probability bound. It says what the signer reveals (one codeword per WOTS+C key, the least-counter one, over any number of signatures) and does not by itself bound forgery probability; combining it with a one-time or chain-preimage argument is separate. It covers only the pinned Statement signer, not pruned, cached, parallel or fault-injected signers. Signatures are at the field level (signFields); the byte codec is upstream's bijection. FORS openings are not addressed (a FORS instance legitimately reveals several leaves). Classical only."
+}

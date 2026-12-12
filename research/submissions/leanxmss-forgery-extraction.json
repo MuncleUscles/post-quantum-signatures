@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS forgery extraction: an accepted signature is the signer's own, or locates a collision, a chain preimage or honest chain values (formal)",
+  "claim": "LeanXmssExtract.result, over the pinned Statement.LeanXmss (leanVM@b813e679), for every function pi in place of the permutation (Id monad; not only bijections). The statement uses only leanVM's definitions, and every outcome is about values computed from the signature and the honest key: no free collision witnesses. Take any secret key sk, message M and signature sigma (1,556 bytes) with verify pi (keygen pi sk) M sigma = true; with S = schemeSeedOf pi sk and P = publicParameterOf pi S (named by two equation hypotheses), write e for sigma's leaf index and rho for its randomizer. Then messageDigest pi P e M rho decodes (Codeword.decode) to a codeword x, and one of the following holds.\n\n(A) On some chain i, sigma's walk from position x_i (chainWalk from sigma's value i, j steps) and the honest walk (chainWalk from otsSecrets pi P e S i, x_i + j steps) differ, and one step later they are equal, with x_i + j < 3: two different inputs of one chain step of key e, one output.\n(B) The chain ends sigma recovers (recoverChain at x) differ from the honest ends, and leafHash gives the same leaf for both.\n(C) At some level l < 32, sigma's node (treeFold of the recovered leaf with sigma's path) differs from the honest node treeNode pi P S l (e / 2^l), or sigma's sibling differs from treePath's, and the nodes at level l + 1 are equal.\n(D) sigma's 64 chain values are key e's honest chain values at the digits of x, its path is treePath pi P S e, some digit x_i is below 3 (the digits sum to 133 < 64 * 3), and for every M0 and sigma0 with sign pi sk e M0 = some sigma0: M = M0 and sigma = sigma0, the same bytes; or (M, rho) != (M0, rho0) and the two message digests at e are equal; or for sigma0's codeword x0 there is a chain i with x_i < x0_i, and sigma's value i walked from position x_i for x0_i - x_i steps is sigma0's revealed value i (a chain preimage).\n\nRead in the SUF-CMA game, where NoLeafIndexReused allows one honest signature per leaf: an accepted signature pair (M, sigma) other than the pair the signer returned at its leaf yields a collision of the tweakable hash at one of its leaf's addresses (A, B, C, or a message-digest collision), a chain preimage below a revealed digit, or, at a leaf never signed, key e's honest chain values at x, below the public chain end on some chain. The proof also shows the pinned signature codec injective (equal fields, equal bytes), so M = M0 and sigma = sigma0 is the game's SignerReturnedForgery condition (the same message and the same signature bytes).",
+  "novelty": "No record extracts forgeries for leanVM's leanXMSS. #507 (credited) does it for leanSPHINCS (FORS, three layers) and #536 (credited) for leanSig Devnet 4 (the Rust scheme: Poseidon, SSZ, a transliterated verifier); leanVM's leanXMSS is another verifier: Keccak-256 truncated to 16 bytes, its own 16-byte tweak layout, randomizer grinding, a 128-bit digest that is the codeword itself, one 2^32-leaf tree. That last point gives the message-digest collision outcome in (D), which #568's message-binding attack realizes, and the chain-preimage outcome in (D) is what #520's tightness attack realizes. #558 characterizes the keys a signature is accepted under; this record fixes the honest key and classifies the accepted signatures. leanVM's own leanXmssStronglyUnforgeable is a random-permutation-model bound; this is the standard-model statement for every function pi. No theorem of another record is used; the codec, chain-walk, Merkle-path and signer lemmas (xmss_*) are the submitter's own, from its credited #433, and the extraction lemmas, the codeword comparison, the digest-digit injectivity and the codec injectivity are new. Two credited records read the same treeNode and treeFold for other questions: #503 (which leaves a pruned key covers) and #606 (a streaming cost of the verifier); neither is about which signatures are accepted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Credited (misaka-eth): forgery extraction for the pinned leanSPHINCS. The same kind of reduction on the sister scheme; nothing of it is used, and leanXMSS's outcomes differ (a message-hash collision, no FORS)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Credited: forgery extraction for leanSig Devnet 4 (Poseidon, SSZ, a transliteration of the Rust verifier). Another scheme and another verifier; not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited (acastellana, lv-xmss-correctness): the submitter's leanXMSS correctness proof. Its codec, chain-walk, treeFold_treePath and otsSign_sound lemmas give the honest side here, copied from its source, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited: the leanXMSS tightness attack (one signature and a one-step chain preimage forge). It attains the chain-preimage outcome in (D)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+      "relationship": "Credited (misaka-eth): leanXMSS is not message-bound (a 128-bit digest collision found by the signer). Its collision is the message-digest outcome in (D)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "Credited (misaka-eth): the exact public keys a leanXMSS signature is accepted under. Here the key is fixed and honest, and the accepted signatures are classified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/547",
+      "relationship": "Credited: k signatures at one leaf forge. The game's NoLeafIndexReused, which the claim's SUF-CMA reading relies on, is what excludes that case."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1086",
+      "relationship": "Bernstein, Huelsing, Koelbl, Niederhagen, Rijneveld, Schwabe, The SPHINCS+ signature framework (CCS 2019): the tweakable-hash reduction shape (a forgery yields a collision or a preimage of an addressed hash) proved here for leanXMSS."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned leanXMSS: what an accepted signature locates, machine-checked on the deployed verifier.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statement library: Statement.LeanXmss",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Every definition the theorem is about: verify, verifyFields, otsLeaf, treeFold, messageDigest, Codeword.decode, tweakableHash, chainWalk, keygen, sign, otsSecrets, treePath and the codec.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+        "title": "leanXMSS Correctness",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The submitter's own correctness proof; its lemmas are reused for the honest key's side.",
+        "priority_evidence": "Merged and credited (lv-xmss-correctness) before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+        "title": "leanSPHINCS forgery extraction",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The question on the sister scheme: whether an accepted signature locates a hash break.",
+        "priority_evidence": "Merged and credited before this submission."
+      }
+    ],
+    "discovery_basis": "A scout of the track on 2026-12-11 (docs/candidates/pqs-2026-12-11-next2.md in the submitter's repository) searched the evidence index and every leanXMSS-titled PR for extraction and reduction records: leanSPHINCS (#507) and leanSig (#536) have one, leanVM's leanXMSS has none. The proof is written against the pinned statement from the submitter's own #433 lemmas; only #507's and #536's claims were read, not their Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-forgery-extraction.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanxmss-forgery-extraction.json --lean (Policy v7 image; no dependencies; six-kernel check of LeanXmssExtract.result). Imports Statement.LeanXmss (leanVM@b813e679)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. leanVM's Statement.LeanXmss supplies the verifier, the signer and the codec; the question on the sister scheme is #507's (misaka-eth)."
+  },
+  "limitations": "(1) A standard-model extraction in the Id monad: no probability, no query bound. It neither uses nor implies leanVM's leanXmssStronglyUnforgeable. (2) At a leaf never signed the outcome is key e's honest chain values at the forged codeword, below the public chain end on some chain; turning that into a one-wayness bound needs a model of the hash. (3) The collisions are of the tweakable hash Th(P, A, .) under the key's parameter (Keccak-256 truncated to 16 bytes), stated as two computed values that differ and hash alike, not of Keccak-f[1600]. (4) The key is keygen sk's; accepting keys in general are #558's subject. (5) The SUF-CMA reading in the claim is prose over the theorem: the game's NoLeafIndexReused is what makes the honest signature at a leaf unique; the theorem itself quantifies over every honest signature at the leaf. (6) The xmss_* lemmas are copied from the submitter's own #433 source, not imported as a dependency."
+}

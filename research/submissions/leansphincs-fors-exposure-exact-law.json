@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS FORS via the deployed H_msg: uniform parse, exact exposure law, one Keccak call per attempt; 1.4725-1.4726 * 2^-128 at the 1.182e9 limit (formal)",
+  "claim": "Proves LeanSphincsFors.result in Lean 4.36.0 (imports Statement.LeanSphincs plus three Mathlib modules; dependencies []) for leanSPHINCS as pinned in leanVM b813e67: k = 24 FORS trees of height a = 10, h = 26 index bits, and H_msg = two Keccak-256 calls D_0, D_1 truncated to 34 bytes and split by FIPS 205 Algorithm 19. The statement uses the Statement's own truncateMessageDigest, digestIndex, digestForsLeaves and signatureLimit. Model: the two calls are a random oracle ((D_0, D_1) uniform). view D is the deployed digest's index and its leaf in each FORS tree. A transcript T (the views of N signed digests) exposes a view (Covered) when, in every tree, some returned signature at that index opened that leaf. Then the openings copied tree by tree, with a returned hypertree signature at that index, verify; that is our merged #524. exposure T is the probability that a fresh input's digest is exposed, i.e. one forgery attempt. result: (a) Pr[view D = v] = 2^-266 for every view: an explicit bijection pairs the parse with the 246 bits it drops. (b) Summed over all 2^(266 N) transcripts, the exposures equal forsCount N = sum_r C(N,r) ((2^26-1) 2^240)^(N-r) (1024^r - 1023^r)^24. So the average exposure is exactly the FORS predicate sum_r Binom(N,2^-26)(r) (1-(1-2^-10)^r)^24. (c) D_0 alone fixes all 24 leaves and the top 10 index bits; D_1 only sets the low 16. (d) Pr over D of [some D_1 makes the digest exposed] <= 2^16 * exposure T. So a forger queries D_0, and queries D_1 only when an index with those top bits and leaves is exposed: one Keccak permutation per attempt, plus a second with probability below 2^-111 on average at the limit. (e) At N = signatureLimit = 1,182,000,000 the average exposure is between 1.4725 * 2^-128 and 1.4726 * 2^-128 (2^-127.4417), from kernel-checked integer sums (r <= 150, binomial tail beyond) and exp bounds. So one attack attempt costs at most 1 + 2^16 * exposure Keccak calls in expectation and succeeds with probability exactly the exposure; on average at the limit that is 1.4725 * 2^-128 per attempt for at most 1 + 2^-111 calls. The end statement LeanSphincsStronglyUnforgeable charges (q + 2^19) * 2^-127, i.e. 2^-127 per permutation call, so its FORS term is within a factor 2^0.56 of this per-call rate (each H_msg call is one Keccak-f permutation). The bundle also proves rom_optimum: against every transcript, an adaptive adversary with q attempts wins with probability at most 1 - (1 - exposure)^(q+1), and trying distinct fresh inputs attains it. It is kept outside the selected statement for size. Checked with the official verify_open.py at protocol 18e5ad97 (Policy v7): pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry (a sorry control is rejected by nanoda), formal_statement 20,940 bytes, statement_hash c324f2e38666f6cfd62364f73064cf1bff534b14fc150129f205723f50af7ef2.",
+  "novelty": "First lower-bound-side result on leanSPHINCS's proved security. Upstream lean_sphincs proves q/2^127 at N = 1,182,000,000 (FORS.Lifetimes.h26_layered_adversary); this record shows its FORS term is within 2^0.56 of an explicit attack per call. It gives the deployed attack's exact per-attempt success through the Statement's own parse and shows that an attempt costs one Keccak call, not two. Credited, not claimed: acastellana's merged #419 proves the exact exposure law for general hypertree shapes in an abstract digest model, and clause (b) is its leanSPHINCS instance re-derived by our own count. meitipro1's open #351 certifies the 128-bit FORS budget (q <= 1,155,725,488) for EthLib/EIP-8504 leanSPHINCS with degradation bands; clause (e) is the two-sided value at the end statement's own N. New here: (a) uniformity of the Statement's truncateMessageDigest/digestIndex/digestForsLeaves parse; (c) and (d), the split of the index between the two MGF1 calls and the one-call attack accounting; and the four-digit two-sided number at signatureLimit, tied to the end statement by name. PR titles on post-quantum-signatures, pq-evm-blueprints and verified-ethereum were checked on 2026-12-10 for leanSPHINCS, FORS, exposure, H_msg, 1182000000, h26 and subset resilience.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned scheme: parameters, truncateMessageDigest, digestIndex, digestForsLeaves, signatureLimit and the end statement LeanSphincsStronglyUnforgeable ((q + 2^19) * 2^-127). All are used by name; nothing is restated."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/FORS.lean",
+      "relationship": "Upstream proof FORS.Lifetimes.h26_layered_adversary of q/2^127 + slack at N = 1,182,000,000 via FORS potentials. This record is its matching lower bound for the FORS term. Its FORS/GraphView/Position.lean proves digest-view uniformity in its own Params model; our clause (a) is proved independently on the Statement's definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "Our merged FORS recombination forgery: openings copied tree by tree from returned signatures verify on the pinned verifier. Covered is exactly its premise, so an exposed attempt is a forgery; nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "acastellana's merged exact FORS/FORS+C forgery law for general hypertree shapes (plain k-tree sum at z = 0). Clause (b) is that law at leanSPHINCS's shape, re-proved by a direct count for the deployed types. Not claimed as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/351",
+      "relationship": "meitipro1's open record: exact 128-bit FORS budget q <= 1,155,725,488 for EthLib/EIP-8504 leanSPHINCS, with degradation bands. Clause (e) is the two-sided value at the end statement's N = 1,182,000,000, consistent with that budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/540",
+      "relationship": "Our open leanSig record. Its generic_optimum (adaptive bound 1-(1-p)^(q+1), attained) is reused unchanged for rom_optimum in this bundle (same wallet)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Our merged leanSPHINCS forgery extraction: an accepted signature yields a located collision, a WOTS+C one-time event, or the honest FORS opening. Short of breaking the hash, FORS exposure is therefore the forger's FORS route that this record prices."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanSPHINCS: matching attacks for the terms of its proved 127-bit bound",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_sphincs/main.tex",
+        "title": "leanSPHINCS specification (leanEthereum/leanVM b813e67), Sections FORS, Security",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The H_msg layout (two 84-byte Keccak-256 calls, m = 34), the Algorithm 19 split and the proved bound whose FORS term is priced here.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Read Statement.LeanSphincs, doc/lean_sphincs and the upstream FORS lifetime proof at b813e67. Computed the FORS predicate at the end statement's N (2^-127.44). Noticed that D_0 carries all leaves and 10 of the 26 index bits, so an attempt needs one call. Checked PR titles on three tracks and sibling lane notes on 2026-12-10."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-exposure-exact-law.json",
+    "reproduce": "pnp check research/submissions/leansphincs-fors-exposure-exact-law.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (imports Statement.LeanSphincs; theorem LeanSphincsFors.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the parse bijection, the exposure count, the first-call split and filter bound, and the two-sided deployed number, plus the bundle-only ROM optimum.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical random-oracle model for H_msg only: the two Keccak-256 outputs per input are uniform. The end statement's random-permutation model, whose fresh answers are only near-uniform, is not re-derived; no QROM. Only the FORS-exposure route is priced. Hash collisions, WOTS+C counter reuse and tree second preimages are separate terms of the bound. The transcript average assumes the N signed digests are independent uniform views, as for N distinct messages under a random oracle; repeated messages repeat a digest and only lower exposure. That an exposed attempt verifies is #524, not re-proved here. The per-call factor 2^0.56 compares expectations for one attempt, using (d) and (e), and leaves out the forger's setup (two calls per returned signature to read its view). A q-attempt lower bound averaged over transcripts would need a second moment and is not proved; per transcript, rom_optimum is exact. The selected statement is per attempt, not a full game against the deployed signer, and rom_optimum is outside it because of the 32 KB cap."
+}

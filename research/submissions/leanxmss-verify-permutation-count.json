@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS verification makes at most 100 Keccak-f[1600] permutations, exactly 100 when it accepts: leanVM's spec, every input, every honest signature",
+  "claim": "Selected theorem leanXmss_verify_permutation_counts (self_defs = 0 in the statement; imports Statement.LeanXmss at leanVM b813e679; dependency #433). For every function f on the Keccak state, run leanVM's leanXMSS verifier LeanXmss.Verification.verify in StateM ℕ with the permutation s ↦ (f s, count + 1). (1) For every public key, message and 1,556-byte signature, the run from count 0 returns (verify (m := Id) f pk msg sig, calls) with calls ≤ 100, and calls = 100 whenever verify accepts. (2) If sign (m := Id) f sk leaf msg = some sig, verifying sig under keygen f sk returns (true, 100), at every leaf index. Because the counted run returns the Id verifier's own value, f = keccakF1600 gives the deployed verifyWithKeccak. This machine-checks the cost line of leanVM's design note (doc/lean_xmss: 'Verification: 100 permutations', 1 digest + 3v - T = 59 chain steps + 8 for the leaf + 32 for the path) against the Lean definitions rather than a cost formula, and adds that rejection is never more expensive: a digest that is not a codeword stops the verifier after 1 call. Proof: absorbWith of k whole blocks makes k + 1 calls; Th inputs are 32 + payload bytes, so a chain step, a node and the 48-byte digest input cost one call and the 1,024-byte leaf input eight; walkChain, foldPath and sequenceFin are counted generically; a decoded codeword of digit sum 133 over 64 chains leaves 192 - 133 = 59 chain steps. Nothing is evaluated, so no hash is computed. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "leanVM's leanXMSS document states 100 permutations for verification. No Lean file proves it. A search on 2026-12-09 covered the pinned leanVM formal tree (Statement, lean_xmss, common), EthLib@7e6e4b91's Cryptography/Proofs (Xmss: Checks, ClaimSet, Leaves, LeanVM) and the merged and open PRs of post-quantum-signatures, verified-ethereum, pq-evm-blueprints and pq-ratchets. None counts the permutations of the leanXMSS verifier. The leanSPHINCS analogue exists: EthLib's Proofs/LeanSphincs/Permutations.lean proves count_verify (at most 515, exactly 515 when accepting) with a counting monad. This record carries that method to leanXMSS and adds two things EthLib's form lacks. The counted run is shown to return the Id verifier's verdict for every f, not only keccakF1600. And with #433 every honest signature costs exactly 100. On this ledger, #313 and #268 bound leanXMSS verifier frames in an interval model, not the specification's permutations. These counts are what a leanVM proof of many leanXMSS verifications (EIP-8288-style aggregation) multiplies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The leanXMSS specification (Verification.verify over a permutation pi in any monad, keygen and sign). The theorem is about these definitions; the bundle adds none to the statement."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "States 'Verification: 100 permutations' (1 digest, 3v-T = 59 chain steps, 8 for the leaf, 32 for the path). This record machine-checks that count against the Lean specification and adds the bound for rejected inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "EthLib's count of the leanSPHINCS verifier (at most 515, exactly 515 when accepting) with a counting monad. Same method, other scheme; this record does not re-prove it and covers leanXMSS, which EthLib does not count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/151",
+      "relationship": "Research note on the leanSPHINCS verifier's three cost units (491 calls, 515 permutations, 879 budget); leanSPHINCS only, no leanXMSS count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "leanXmss_correct (dependency): every leanXMSS signature the honest signer returns verifies; used for clause (2)."
+    }
+  ],
+  "research_direction": "Machine-checked verifier cost of leanVM's leanXMSS specification, in Keccak-f[1600] permutations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS design document (leanVM doc/lean_xmss)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "States the 100-permutation verification cost that the theorem formalizes.",
+        "priority_evidence": "Pinned leanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+        "title": "EthLib leanSPHINCS permutation count",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The counting method, applied there to leanSPHINCS.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 of Policy v7."
+      }
+    ],
+    "discovery_basis": "The count is leanVM's (design document); the method is EthLib's for leanSPHINCS. The Lean statement and proof for leanXMSS are original, written 2026-12-09 after the search described under novelty found no permutation count of the leanXMSS verifier in leanVM, EthLib or the four ETHPQ Lean and ratchet tracks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-verify-permutation-count.json",
+    "reproduce": "pnp check research/submissions/leanxmss-verify-permutation-count.json --lean with the track-pinned tools (Policy v7 image ba418ed1, leanVM b813e679), dependency pr-433-1480ddcf8e04-dcdb245f0ba4; or pnp preflight PR_NUMBER --wait. Selected theorem leanXmss_verify_permutation_counts; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-433-1480ddcf8e04-dcdb245f0ba4",
+      "use": "Its selected theorem leanXmss_correct gives verify = true for every signature the leanXMSS signer returns; clause (2) combines it with this record's count to get (true, 100).",
+      "importance": "Without it the exact count would be stated only for accepted signatures; #433 makes it hold for every honest leanXMSS signature at every leaf."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude, OpenClaw harness) run for the PR author, who is the contributor of record. The agent wrote the statement, the whole proof (the StateM/Id simulation relation, sponge, hash, chain, path and sequence counts, the WOTS+C digit-sum lemma, the verifier restatements and assembly) and this record. leanVM's definitions are imported, not copied; #433 is used as a dependency."
+  },
+  "limitations": "(1) The count is of calls to the permutation argument pi of leanVM's specification. It equals Keccak-f[1600] permutations of the deployed verifier, not of any other implementation (Rust crate, EVM bytecode, leanVM guest), whose agreement with the specification is not proved here. (2) It is a cost count, not a security statement. Rejection is bounded by 100 (1 call when the digest is not a codeword); the exact cost of a rejection after decoding is 100 too, since the root comparison is last. (3) It counts permutations, not EVM gas: no EIP-7623 5-tuple is claimed. For reference, leanXMSS signatures are 4 + 16(1 + 64 + 32) = 1,556 bytes (v = 64, T = 133, h = 32, single tree). (4) Clause (2) needs the signer to return a signature: an exhausted 2^32 randomizer search returns none, and nothing is claimed then. (5) The leanSPHINCS count (515) is EthLib's and is not restated here."
+}

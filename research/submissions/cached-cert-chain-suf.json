@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Cached certificate chains keep SUF-CMA: certificates signed once at key generation cap the top budget at N (formal)",
+  "claim": "Theorem CachedChain.result (imports Statement.LeanSphincs, Statement.LeanXmss; leanVM@b813e679; self-def CachedChain.cachedScheme; depends on the credited CertChain bundle pr-578). cachedScheme T B N certReq certOk is the certificate chain of any two schemes of the pinned SUF-CMA game (Statement/SufCma.lean) with cached certificates: key generation makes T's key and N keys of B, signs each bottom key's certificate T.sign (certReq j pk_j) exactly once, and stores (pk_j, sk_j, cert_j) in the secret key. A request (j, r) is answered with the cached certificate and B's signature on r under key j; the top signer never signs during requests. Verification is as in CertChain.certScheme. The winning condition judges the top part on the deduplicated certificate transcript topLogIdx (one entry per bottom key, first occurrence in the chain transcript) and the bottom part on key j's true-key subtranscript, as in CertChain.\nHypotheses: key generation and signing of T and B make at most KT, ST and KB, SB calls of pi/pi^-1 on every path; idxOf (certReq j pk) = j; and T's winning condition on certificate transcripts is the indexed form: it holds iff the transcript's key indices are distinct and the forgery was not returned by the signer (hwcT). Conclusion: if T is StronglyUnforgeable up to N signatures (bitsT bits, slack slackT) and B up to M signatures (bitsB bits, slack slackB), and N <= 2^c with c < min bitsT bitsB, the chain is StronglyUnforgeable up to M signatures with min bitsT bitsB - (c + 1) bits and slack slackT + slackB + KT + N*ST + 2(N*KB + M*SB). The chain's key generation makes at most KT + N*KB + N*ST calls and its signer at most SB (exact_bounds (3)(4) in the bundle), so the theorem iterates to chains of chains (hypertrees).\nThe bundle lemma CachedChain.exact_bounds gives the exact reductions: every chain adversary with q calls and Qs requests yields an adversary against T alone (q + N*KB + Qs*SB calls, N signing requests) and N adversaries against B alone (q + KT + N*ST + N*KB + Qs*SB calls, Qs requests), with winning probability at most the T adversary's plus the sum of the B adversaries'; hence the bound (q + N*KB + M*SB + slackT)*2^-bitsT + N*(q + KT + N*ST + N*KB + M*SB + slackB)*2^-bitsB. The top scheme's signing budget is N - one certificate per bottom key - however many requests the chain adversary makes.\nBundle corollary CachedChain.xmss_over_xmss: a leanXMSS key certifying N <= 2^c leanXMSS keys (certificate = leanXMSS signature at leaf index j on the bottom public key's 32 bytes, signed once at key generation) is strongly unforgeable up to leanXMSS's lifetime 2^32 with 127 - (c + 1) bits from the pinned 127-bit end statement; the top key spends exactly N of its 2^32 leaves.",
+  "novelty": "Credited CertChain (pr-578) re-signs the certificate on every request and its limitations state the gap verbatim: \"Certificates are re-signed on every request (no signer state), so stateful top schemes see one request per bottom signature.\" For a stateful top scheme such as leanXMSS that winning condition is vacuous: the projected top transcript repeats one leaf index per request, so the no-leaf-reuse conjunct fails on every transcript with two requests for one key, and the top budget charged is the request count M. This contribution closes that named gap. The construction signs each certificate once at key generation and caches it in the secret key (the deployed hypertree design), and the winning condition judges the top part on the deduplicated certificate transcript, so a stateful top scheme sees exactly one request per bottom key. The obstacle is the simulation: the top reduction obtains certificates lazily from its signing oracle while the chain game draws all N eagerly at key generation; a cache invariant (simCache) with a sequenceFin extraction argument (seq_extract) equates the two under every fixed permutation. Consequences not in pr-578: the top signing budget is N rather than M, the top cost term is N*ST rather than M*ST, and the leanXMSS-over-leanXMSS instance is non-vacuous (top key spends N leaves). Neighbours distinguished: pr-567/#620 index a single signer's Merkle batch leaves, not a second scheme's certified keys; #632 binds a hybrid's index into its message; #532 handles N independent public keys without certification. No open PR on post-quantum-signatures states a cached-certificate or deduplicated-transcript chain result (searched certificate chain, cached certificate, certificate cache, CertChain, cached-cert, stateful top, hypertree).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Scheme, forgeryGame, StronglyUnforgeable, QueryCostAtMost and the cost functions are imported unchanged. The chain is a SufCma.Scheme and conjunct (1) concludes StronglyUnforgeable for it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "LeanXmssStronglyUnforgeable and sufCmaScheme instantiate both layers of the bundle corollary CachedChain.xmss_over_xmss; its winning condition (NoLeafIndexReused and not returned) is the indexed form hwcT on certificate transcripts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (research branch, certificate-chain-suf-cma, pr-578)",
+      "relationship": "Credited CertChain.result: the re-signing certificate chain whose named limitation (certificates re-signed on every request; stateful top schemes see one request per bottom signature) this contribution closes. Its bundle supplies the MultiKey N-key reduction, fixed-permutation averaging, drop_head/drop_tail, bind_le_add and su_mono used here via dependency pr-578-c74607a62357-4c13a8181dc0."
+    },
+    {
+      "reference": "https://doi.org/10.1007/0-387-34805-0_21",
+      "relationship": "Merkle's certified digital signature: certification of keys by keys; the cached-certificate chain formalizes the stateful hypertree layer generically."
+    }
+  ],
+  "research_direction": "Composition theorems (certified key hierarchies, hypertrees) for leanXMSS/leanSPHINCS in leanVM's random-permutation SUF-CMA game.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game and random-permutation model the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (research branch, certificate-chain-suf-cma, pr-578)",
+        "title": "Certificate chains keep SUF-CMA (pr-578)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Credited predecessor whose limitations name the re-signing gap closed here; its bundle is the declared dependency.",
+        "priority_evidence": "Merged 2026-12-11T04:21:22Z, head c74607a62357a6d5606060d2fe123431b382813a."
+      },
+      {
+        "reference": "https://doi.org/10.1007/0-387-34805-0_21",
+        "title": "A certified digital signature",
+        "authors": [
+          "Ralph C. Merkle"
+        ],
+        "relationship": "Certification of keys by keys, formalized here generically with cached certificates.",
+        "priority_evidence": "CRYPTO 1989 proceedings (Springer LNCS 435, 1990)."
+      }
+    ],
+    "discovery_basis": "The credited CertChain submission's limitations name the gap (certificates re-signed on every request, so stateful top schemes see one request per bottom signature). Open-PR searches on MuncleUscles/post-quantum-signatures (certificate chain, cached certificate, certificate cache, CertChain, cached-cert, stateful top, hypertree) found no open cached-certificate chain result; the credited list was checked for the same statement before writing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cached-cert-chain-suf.json",
+    "reproduce": "pnp check research/submissions/cached-cert-chain-suf.json --lean, or scripts/verify_open.py at protocol d6506014 with the track policy, the Policy v7 eight-library image and dependency bundle pr-578-c74607a62357-4c13a8181dc0 (bundle_hash 0174231a954ae10890e70c9c6dbf1267a8733c6924414557437c047663a346b9) (Lean 4.36.0, six kernels). Theorem CachedChain.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-578-c74607a62357-4c13a8181dc0",
+      "use": "CertChain.result (recorded as exact_bounds conjunct (0), the re-signing baseline this paper improves), MultiKey N-key reduction, fixed-permutation averaging (eager), drop_head/drop_tail, bind_le_add, su_mono, and the qca_* cost combinators.",
+      "importance": "The bottom reduction, the fixed-permutation win split, and all query-cost bookkeeping reuse the credited CertChain bundle instead of reproving them; only the caching simulation and the deduplicated top transcript are new."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the cached-certificate chain (certificates signed once at key generation, stored in the secret key) with the deduplicated top transcript topLogIdx. Proved the lazy/eager certificate simulation (cache invariant simCache, sequenceFin extraction seq_extract), the top and bottom simulation equalities, the win split under a fixed permutation, the cache-aware query budgets (top budget N), the StronglyUnforgeable form with top cost term N*ST, closure under iteration, and the leanXMSS-over-leanXMSS instance.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical adversaries in leanVM's random-permutation model only; no QROM. The loss of c + 1 bits is the generic guessing loss of the N-key reduction plus a union bound; no matching attack is formalized. KT, ST, KB, SB are hypotheses; this record does not compute the pinned leanXMSS key-generation or signing costs, which enter only the slack. The top hypothesis hwcT is stated on certificate transcripts (every entry a certReq image): for leanXMSS this is its pinned winning condition restricted to transcripts whose leaf indices are the key indices, proved in the bundle corollary; for a general top scheme hwcT is an assumption, and no equivalence with other winning-condition forms is stated. The bottom part counts a forgery only against key j's true key with at least one request of key j, as in CertChain. certOk remains a scheme parameter (the reduction does not need it to characterize the certificate). Relation to neighbours: pr-578 proves the re-signing chain (top budget = request count, vacuous for stateful tops); this record proves the cached chain (top budget N). #620's indexed Merkle batch and #632's index-bound hybrid concern a single signer's leaf indices, not certified second-scheme keys. The chain is two levels as stated; deeper hypertrees follow by iterating conjunct (2), not by a separate n-level theorem."
+}

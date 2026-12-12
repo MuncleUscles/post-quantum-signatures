@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "BUFF transform over Keccak-256 for every SUF-CMA scheme in leanVM's RP game: one signature binds key and message up to 2T²·2^-256, SUF-CMA kept (formal)",
+  "claim": "Theorem Buff.result (imports Statement.LeanXmss, Mathlib.Data.List.GetD; leanEthereum/leanVM@b813e679; self-defs Buff.buffVerify, Buff.buffScheme, Buff.cdec, PH.Ms). BUFF transform (Cremers et al.) over Keccak-256 in leanVM's random-permutation model, for any scheme of the SUF-CMA game (Statement/SufCma.lean): buffScheme signs a message M of at most L bytes by hashing d = Keccak-256(pkBytes pk ++ M) over π, signing the base request mkReq a (toMsg d) and appending d; buffVerify recomputes d, runs the base verifier on toMsg d and accepts iff it accepts and d is the appended digest.\n(1) Binding. Base verifier at most V calls of π, pkBytes injective of length n. Every computation G over π/π⁻¹ with at most Q calls (adversary, honest key generation and signing all inside; keys chosen by anyone) outputs two (key, message) pairs and one signature (σ, d). The pairs are distinct and both accepted with probability at most 2T²·2^-256, T = Q + 2(⌊(n+L)/136⌋ + 1 + V) ≤ 2^1500. This one event covers exclusive ownership (S-CEO, S-DEO: another key accepts an honest signature) and message binding (the signer's own key accepts one signature on two messages). Nothing is assumed about the base scheme: a win puts a Keccak-256 collision in the final permutation log, bounded as in our VE #517.\n(2) SUF-CMA kept. Assume StronglyUnforgeable base N slack bits with bits ≤ 127, an injective toMsg, and the winning condition \"good auxiliary fields (leanXMSS: no leaf index reused) and the signer did not return the forgery\". If key generation, N signatures and one verification take at most 2^63 calls, the transformed scheme is StronglyUnforgeable (buffScheme …) N (slack + (N+1)h + 1) (bits − 1), h = ⌊(n+L)/136⌋ + 1. The exact bound behind it is in the bundle (Buff.suf_cma): Pr ≤ (q + (N+1)h + slack)·2^-bits + 2(K + q + N(h+S) + h + V)²·2^-256. It comes from an exact game equality with the base game, run against a reduction that hashes (pk, M) itself.\nleanXMSS (bundle corollaries, not in the statement): Buff.xmss_binding (n = 32, the key's 32 bytes) and Buff.xmss_suf_cma from LeanXmssStronglyUnforgeable (127 bits, 2^32 requests, slack 2^10). Our #558 shows that the pinned leanXMSS accepts a signature under about 2^110.9 keys (re-keying costs 2^17.09 hashes) because its digest omits the root. BUFF-leanXMSS removes this for 32 extra signature bytes and one Keccak-f call per message of up to 103 bytes. With V ≤ 100 (#514) and 32-byte messages, T = Q + 204, so an adversary with 2^80 calls breaks binding with probability at most 2^-95.\nCheck: verify_open.py at protocol d6506014, six kernels, production_verified; axioms propext, Classical.choice, Quot.sound; formal_statement 32,225 B.",
+  "novelty": "No PR on post-quantum-signatures, verified-ethereum or pq-evm-blueprints formalizes the BUFF transform, or proves exclusive ownership or message binding for any signature scheme. A title search (BUFF, exclusive, ownership, message-bound, binding, substitution) at 14:45Z finds only our #558, the negative leanXMSS result. Our #534 (Keccak-256 prehash keeps SUF-CMA) differs: it hashes only M and appends nothing, so it binds neither the key nor the message beyond what the base scheme gives. Its generic theorem also requires a stateless winning condition, which excludes leanXMSS. New here: (1) binding with no assumption on the base scheme, as one event covering S-CEO, S-DEO and MBS; (2) SUF-CMA preservation for key-prefixed hashing, appended digests and stateful requests, stated in the upstream StronglyUnforgeable form; (3) leanXMSS instances that remedy #558. #534's handler and query-cost helpers (namespace PH) and VE #517's collision bound (namespace KeccakCollision) are reused (same author) and disclosed in the source header.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2020/1525",
+      "relationship": "Cremers, Düzlü, Fiedler, Fischlin and Janson (IEEE S&P 2021) define S-CEO, S-DEO, MBS and the BUFF transform (sign H(m, pk) and append it) in the standard model. This record proves the transform's binding and SUF-CMA statements in leanVM's random-permutation model, for every scheme of the pinned SUF-CMA game."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Scheme, forgeryGame, StronglyUnforgeable, SignerReturnedForgery, QueryCostAtMost and the cost functions are imported unchanged. Conjunct (2) concludes StronglyUnforgeable for buffScheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "sufCmaScheme and LeanXmssStronglyUnforgeable instantiate the bundle corollaries Buff.xmss_binding and Buff.xmss_suf_cma (leaf-index requests, no-reuse winning condition)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "Ours (open). The pinned leanXMSS does not bind the public key: its message digest omits the root. This record proves that the BUFF transform fixes this for leanXMSS and for every other scheme."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Ours (merged). Prehashing M with Keccak-256 keeps SUF-CMA. Its handlers and query-cost lemmas are reused (renamed PH). Here the hash also covers the key, the digest is appended, and requests may be stateful."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/517",
+      "relationship": "Ours (merged). Keccak-256 collision bound in leanVM's random-permutation model (log_bound, bound_le). The source is copied into the bundle as namespace KeccakCollision and is the collision term of both conjuncts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Ours (merged). The leanXMSS verifier uses at most 100 Keccak-f permutations. That value of V gives the T = Q + 204 example for 32-byte messages."
+    }
+  ],
+  "research_direction": "Positive BUFF security (exclusive ownership, message binding) for leanVM signatures in the random-permutation model, fixing #558.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2020/1525",
+        "title": "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures",
+        "authors": [
+          "Cas Cremers",
+          "Samed Düzlü",
+          "Rune Fiedler",
+          "Marc Fischlin",
+          "Christian Janson"
+        ],
+        "relationship": "Origin of the BUFF notions and transform, formalized here in leanVM's model.",
+        "priority_evidence": "IEEE S&P 2021 (ePrint 2020/1525, December 2020)."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned SUF-CMA game and random-permutation model the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      }
+    ],
+    "discovery_basis": "A long lane sought the positive counterpart of #558. Because leanXMSS lacks key binding, the lane formalized the standard fix (hash the key with the message and append the digest) generically over the pinned SUF-CMA game."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/buff-transform-keccak256-binding-suf-cma.json",
+    "reproduce": "pnp check research/submissions/buff-transform-keccak256-binding-suf-cma.json --lean, or scripts/verify_open.py at protocol d6506014 with the track policy, the Policy v7 eight-library image and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem Buff.result, bundle_hash d37c6e6cedd7278a0e20253581b699c86247e45b3d68956e1291c0be783631d0, statement_hash 33b6c197917fcb56b8b502859d99ac2f9bd3e5bfe0a60447370a2c00b62feb47."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the BUFF transform as the positive counterpart of #558. Designed one binding event (two distinct key-message pairs, one signature) that covers S-CEO, S-DEO and MBS, and proved it from a final-log Keccak-256 collision. Generalized our #534 reduction to key-prefixed hashing, appended digests and stateful (leaf-index) requests. Derived the StronglyUnforgeable form and the leanXMSS corollaries, and compacted the statement under the 32 KB cap.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical adversaries in the random-permutation model only; no QROM. The binding bound is the generic collision term 2T²·2^-256. No matching attack is formalized; a generic birthday search on Keccak-256 is the folklore lower bound. Conjunct (2) loses one bit and needs key generation, N signatures and one verification within 2^63 permutation calls. The pinned leanXMSS specification signer rebuilds its 2^32-leaf tree for every signature (about 2^40 calls), so at N = 2^32 it is outside that hypothesis. The exact bundle corollary Buff.xmss_suf_cma (not in the statement) still gives about (q + 2^33 + 2^10)·2^-127 + 2^-111 there. The leanXMSS corollaries take the cost bounds K, S, V and an injective 32-byte encoding toMsg of the digest as hypotheses (#514 proves V ≤ 100). Non-resignability (BUFF NR) and the cost of the extra Keccak call inside leanVM proofs are not addressed. The rendered statement is 32,225 of 32,768 bytes."
+}

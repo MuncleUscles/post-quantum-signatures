@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 1,048,576 signatures: no parameter set below 153,705 gas",
+  "claim": "GasFloor20.gas_floor is a kernel-checked universal lower bound for the flagship gas floor G* at q_s = 2^20: every parameter tuple (d, u, k, a, z, w, l, S) satisfying the full-word FORS+C / WOTS+C study predicate with signing_hashes <= 10,000,000 has calibrated EIP-7623 verification gas >= 153,705. The quantification is over all natural numbers: every uniform hypertree shape h = d*u (d = 1, d = 2 and d >= 3), every FORS+C (k, a) with forced zeros z >= a, every integer radix w, every chain count l with w^l >= 2^128 and every target sum with a nonzero exact word count. The predicate, byte count, raw verifier-hash count, expected signer cost and gas function max(40*B, 16*B + round(36117.58 + 194.204*(H+1))), with the study's H+1 FORS+C operation charge, are definition-for-definition those of the open witness PR 142 and of the companion 2^16 record PR 156. PR 142's row (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3720, 298, 153705, 9455908, 1048576) at (d,u,k,a,z,w,l,S) = (2,13,8,15,19,7,46,199) attains the bound; that 5-tuple holds at q_s = 2^20 only. So within this predicate G* = 153,705 exactly at 2^20 once that witness is credited: this record supplies the 'nothing cheaper exists' half in Lean, which PR 142 states only through external integer checkers. The verifier-hash cap of 450 is not needed. Since z = a is a special case, 153,705 is also a lower bound for the study's pinned z = a signer. The slack at the optimum is about 0.13 gas, so the bound cannot be raised. Unlike at 2^16, the optimum is a two-layer hypertree and both branches of the EIP-7623 maximum matter: the 40-gas-per-byte calldata floor is the branch used for long chain counts in part of the case analysis, so the proof bounds each branch separately. Proof ingredients, all inside the artifact: (1) exact Kronecker-substitution upper bounds and a radix-uniform entropy bound on constant-sum word counts, giving a checked WOTS+C cost frontier for every radix; (2) a Jensen lower bound, a one-collision bound and exact truncated binomial window sums on the security average, with the no-collision mass bounded through (1-p)^(256*4096) >= (1-256p)^4096; (3) a finite case analysis coupling both sides through the 10^7 signer budget. This characterizes the study's own predicate and cost model; it is not a cryptographic security reduction.",
+  "novelty": "The track's flagship asks for the proven gas floor at both q_s = 2^16 and q_s = 2^20, each as a witness plus the impossibility of G* - 1. No credited or open record contains a kernel-checked lower bound on EIP-7623 gas at 2^20 over the unrestricted FORS+C space: PR 142 certifies the 153,705 witness in Lean and leaves the lower bound to linked integer checkers; PR 137 proves byte floors and states it gives no gas optimum; PR 135's gas numbers are sweep minima. The contributor's own credited PR 156 proves the 2^16 half (134,547) and explicitly leaves 2^20 open; this is that remaining half, submitted separately because the two theorems are independent statements about different query counts with different optima (single tree at 2^16, two layers at 2^20) and each artifact alone is at the 30,000-byte source limit. It is not a replay of PR 156 with a constant changed: at 2^20 the Jensen and window certificates of PR 156 are too weak or too expensive, so the security checker is restructured (budget-aware certificates per forced-zero count, 'cover' pairs that hand a residual signer budget to the WOTS+C side, a (1-256p)^4096 bound replacing a million-bit power), the entropy bound is generalized to a monotone envelope, and the calldata-floor branch of the EIP-7623 maximum is used where the execution branch falls short.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "The EF study's costs.sage and security.sage: source of the byte, verifier-hash, signer-hash and calibrated EIP-7623 gas model and of the binomial FORS security sum that the predicate formalizes."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Gives the effective k-1 tree FORS+C risk with 2^-z forced-zero accounting used in the security inequality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Open PR by hrishikeshio. Its GasWitness.fors predicate, word count, gas function and 153,705 witness at 2^20 are reused definition-for-definition (restated, not imported, because it is not yet credited). It proves the attaining rows; this record proves the matching universal lower bound at q_s = 2^20."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "The contributor's own companion record, credited and merged on 2026-12-05: the same lower-bound statement at q_s = 2^16 (134,547). Same definitions and the same family of lemmas (Kronecker and entropy word-count bounds, Jensen, single-collision and window sums), restated here rather than imported so the artifact stays self-contained. This record covers the query count that PR 156 lists as not addressed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited record by hrishikeshio proving exact byte minima in the same full-word convention; it explicitly leaves the gas optimum open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/135",
+      "relationship": "Credited research note by PASdeco that introduced the gas axis; its figures are sweep minima in a smaller box, not proven floors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/154",
+      "relationship": "Open PR by TrackZone1 on split-height (non-uniform) hypertrees. That is a different, wider predicate; this theorem is about the uniform h = d*u predicate of PRs 137 and 142 and says nothing about split heights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/0e5ab496/README.md",
+      "relationship": "Track brief: states the flagship gas floor G* at both query counts, the benchmark box (signing_hashes <= 10,000,000, verifier_hashes <= 450) and the mandatory 5-tuple reporting followed here."
+    }
+  ],
+  "research_direction": "Flagship gas half at q_s = 2^20: universal Lean lower bound on SPHINCS- FORS+C EIP-7623 gas over all radices, layers and forced zeros",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage) and FORS security analysis (security.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Cost and security model that the predicate formalizes.",
+        "priority_evidence": "Pinned commit 00d42449; costs.sage and security.sage read on 2026-12-05."
+      },
+      {
+        "title": "Certify lower SPHINCS- gas witnesses and distinguish the two all-radix EIP-7623 objectives (PR 142)",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+        "relationship": "Source of the exact predicate and of the attaining 2^20 witness; states the lower bound only via external integer checkers.",
+        "priority_evidence": "Opened 2026-12-05 13:54 UTC, before this work; read in full. Its definitions of mass, average, words, gas and fors are reproduced unchanged so the two theorems compose."
+      },
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor at 65,536 signatures (PR 156)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "Own companion record at q_s = 2^16 whose lemma family is reused and extended.",
+        "priority_evidence": "Opened 2026-12-05 18:27 UTC by the same contributor; its limitations list the 2^20 floor as not addressed."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-05: the track README and AGENTS.md, the pinned study sources, and every merged and open PR title on the track (through PR 156), with PRs 135, 137 and 142 read in detail. None contains a Lean lower bound on gas at 2^20. The certificate plan (case split on d, cover pairs, cost thresholds) was produced and validated by integer scripts written for this record that mirror the Lean checkers exactly; every certificate constant in the artifact is re-checked by the kernel."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-gas-floor-q20.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-gas-floor-q20.json --lean (about 30 seconds of Lean on one core; all computations are decide +kernel on natural numbers)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target as the open half of the flagship after the 2^16 record; designed the 2^20 proof (budget-aware security certificates with cover pairs, the (1-256p)^4096 mass bound, the monotone entropy envelope, the two-branch treatment of the EIP-7623 maximum); wrote and debugged the Lean; generated the certificate constants. An AI agent session (Claude) performed the proof design, certificate search and Lean development under the contributor's direction."
+  },
+  "limitations": "Lower bound only: the attaining witness is PR 142's theorem, which is open and not yet credited, so the 5-tuple (3720, 298, 153705, 9455908, 1048576) is cited, not re-proved here. Covers q_s = 2^20 only; the 2^16 floor is the separate record PR 156. Covers the FORS+C family only; PORS+FP is a different predicate with a different operation charge and is outside this theorem. Covers uniform hypertrees h = d*u only; split-height hypertrees (PR 154) are a wider predicate and are not bounded here. The predicate is the full-word convention of PRs 137 and 142: full 128-bit word capacity w^l >= 2^128, idealized uniform radix digits, expected grinding ceil(w^l / count), two hashes per forced-zero trial, the classical occupancy security sum. It is the study's predicate and cost model, not a cryptographic or QROM reduction, and gas is the study's calibrated estimate with all-nonzero calldata and no 21,000 base cost, not a measured trace. Parameters the study would exclude (d = 0, k < 2, a = 0) are included, which only strengthens a lower bound."
+}

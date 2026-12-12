@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Exact static cache-placement frontier for leanXMSS signing, with byte-for-byte signer refinement",
+  "claim": "For any deterministic permutation callback, secret key, digest-slot budget and finite batch of leanXMSS authentication-path requests, the theorem gives a finite Bellman recurrence for the minimum weighted online subtree-reconstruction work. It permits any placement of cached nodes, including ancestor/descendant pairs. The recurrence is a lower bound for every feasible placement, and a single placement within budget attains it. A second equality identifies its workload with the sum of the actual 32 addressed sibling requests per index, including repeated requests, rather than just the cost of isolated root builds. For any correct precomputed table, substituting the cached evaluator into signing yields exactly the optional signature bytes of the pinned LeanXmss.KeyGenerationAndSigning.sign for every index and message. Node prices and request multiplicities are arbitrary natural numbers; the zero-budget and empty-batch cases are included.",
+  "novelty": "Select what a signer retains, not which leaves form a committee or which digests a verifier receives. The key state is the number of additional builds arriving from above. Omitting a cache entry propagates both inherited and local requests; installing it cancels those builds but leaves both children’s independent signing demand intact. Optimizing independent subtree benefits would double count nested savings. Splitting the remaining integer budget across children yields the exact frontier, with attainment and equality to the cost of an addressed signing batch.",
+  "prior_art": [
+    {
+      "reference": "Pinned leanVM b813e679: formal/Statement/LeanXmss.lean and formal/Statement/HashSignatures.lean.",
+      "relationship": "Uses treeNode, otsSign, sign, SignatureFields.toSignature, tree addresses and the original ordered node hash directly. The reference recomputes a requested sibling subtree and does not optimize budgeted cache placement."
+    },
+    {
+      "reference": "Track PRs #31 and #485 (verifier-side cache partitions and top cuts).",
+      "relationship": "Those works price multiproof helpers or verifier computations under specified authenticated partitions. Here arbitrary nested signer-side digests are admissible, external and internal demand coexist, and the optimization preserves the scalar signature bytes."
+    },
+    {
+      "reference": "Track PRs #334, #429, #541, #560 and #564 (signer cache and tree traversal).",
+      "relationship": "Fixed-cache LRU traces, persisted-cache binding, sibling reuse after a jump, leases and left-to-right treehash stack size do not solve offline placement for an arbitrary workload and digest-slot budget."
+    },
+    {
+      "reference": "Track PRs #535 and #561 (shared SPHINCS signing and minimum threshold-committee witness).",
+      "relationship": "The former shares computations at prescribed layers of a different signer; the latter chooses eligible leaves for a short witness. The leaves are fixed inputs here, while retained XMSS nodes are the decision variables."
+    }
+  ],
+  "research_direction": "Optimal memory versus online hash work in leanXMSS authentication-path signing.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the track policy, canonical research branch, open and merged PRs through #575, archived merit records and pinned signing definitions. Derived the inherited-demand recurrence and checked it independently by enumerating static placements. No worldwide literature priority is asserted."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-optimal-static-signer-cache.json",
+    "reproduce": "Use the pinned Policy v7 verifier for research/submissions/leanxmss-optimal-static-signer-cache.json. The selected declaration is XmssCache.result. There are no submission dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Derived and formalized the Bellman lower bound and its attainment, the batch demand identity, and the byte-level refinement of the pinned signer. Compared the recurrence against exhaustive independent tree walks."
+  },
+  "limitations": "A static correctly populated cache is assumed. Prices measure online reconstruction, excluding initial cache filling, lookup overhead, storage metadata, WOTS+C opening work for the signing leaf, and counter grinding. Total signing returns none exactly as the reference does; that case requests no authentication path. The supplied workload is a list of path requests, not a guarantee that every attempt succeeds. Repeated indices in the workload do not imply safe key reuse. No online replacement-policy, BDS time bound, wall-clock speedup, forgery reduction, or globally optimal signer among other algorithms is claimed."
+}

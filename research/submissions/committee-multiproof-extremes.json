@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Kernel-checked exact extremes of k-of-n committee Merkle-forest deduplication",
+  "claim": "CommitteeDedup.result proves, in Lean 4.36.0 with Mathlib fc4f59e5, the sharp extremal bounds on the cold-cache deduplicated multiproof that authenticates a k-of-n committee in a perfect binary tree of height h (2^h leaves, 32-byte digests). The external-sibling count F(S) is defined level by level as 2*active(l+1) - active(l), where active(l) is the number of height-l blocks of 2^l consecutive leaves meeting the active set S; siblings_eq_closedForm proves F(S) = 2 - |S| + sum_{l=1}^{h-1} active(l) and sibAt_nonneg shows every level term is a genuine nonnegative digest count. bound_sum proves for every nonempty S of any size k: 2 - k + sum_{l=1}^{h-1} ceil(k/2^l) <= F(S) <= 2 - k + sum_{l=1}^{h-1} min(k, 2^{h-l}). result specialises to k = 2^m with 1 <= m <= h: h - m <= F(S) <= 2^m (h - m), and proves both bounds attained. A contiguous block of 2^m leaves uses exactly h - m sibling digests, and the evenly spaced set {j * 2^{h-m} : j < 2^m} uses exactly 2^m (h - m). At 32 bytes per digest a 32-of-128 committee therefore needs between 2 and 64 helper digests (5,120 to 7,104 bytes saved against 224 naive path digests), and a 64-of-256 committee needs between 2 and 128 (384 to 510 digests saved). The formulas reproduce the merged note table: for n = 256 and k = 171 the bounds are exactly 4 and 85.",
+  "novelty": "The closed-form identity and its extremal values are stated in the merged research note of PR #143, which verified them by exhaustive Python enumeration only through height 4 and records that no Lean bundle exists. This submission supplies the kernel-checked proof and adds what the note does not have: the two-sided bound for every committee size k, the exact power-of-two closed forms F_min = h - m and F_max = 2^m (h - m) for k = 2^m, and explicit extremal leaf sets (a contiguous block and multiples of 2^{h-m}). It is not a re-derivation of a credited Lean result. PR #41 counts the minimum for a fixed query set over all helper plans, PR #190 proves a one-helper marginal on arbitrary tree shapes, and PRs #172 and #184 compute mean and 99% budgets for a 32-of-96 roster while stating that they give no worst-case bound. The distinction is what worst-case calldata budgeting for threshold committee authentication needs, because the active signer subset inside a fixed roster is chosen by the aggregator or adversary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/143",
+      "relationship": "The merged note states the same closed-form sibling count and the extremal minimum and maximum formulas, verified by exhaustive Python enumeration through height 4 only, and explicitly records that no Lean bundle exists. This contribution is the kernel-checked formalization of that theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/41",
+      "relationship": "Proves the minimum number of Merkle helper digests for a fixed queried leaf set across independent wallets and constructs an attaining plan. It does not optimize over the query set, which is the content of the extremes proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/172",
+      "relationship": "Computes exact mean helper savings for a uniformly selected 32-of-96 roster. A mean is not a worst-case budget, and a 96-leaf roster is not a perfect tree; the present theorem bounds every subset in a perfect tree of any height."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/184",
+      "relationship": "Computes sharp 99% Merkle-helper budgets for a 32-of-96 roster and states explicitly that it gives no worst-case bound. The present result is exactly that worst-case extremal bound for perfect trees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/190",
+      "relationship": "Proves that appending a query removes at most one Merkle helper on any binary tree shape, a marginal law. It does not characterise the extremal deduplicated multiproof over committee subsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+      "relationship": "Goal 3 of the research brief asks for the exact witness-byte and verifier-hash savings of shared Merkle-forest sibling deduplication across 1 <= k <= n for k-of-n threshold hash-chain signatures. These extremes bound the worst case of that quantity."
+    }
+  ],
+  "research_direction": "Worst-case committee authentication budgets: exact extremal Merkle-forest sibling deduplication for k-of-n threshold hash-chain signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/143",
+        "title": "Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+        "authors": [
+          "reza9133"
+        ],
+        "relationship": "The merged note supplies the closed-form sibling identity and the extremal minimum and maximum formulas that this bundle proves in Lean, and states that its own evidence is Python-only with no Lean bundle.",
+        "priority_evidence": "PR 143 merged 2026-12-06T06:38:07Z as a research note, is the first public statement of these extremal formulas on this track, and records that it has no Lean bundle; this formalization postdates it."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "post-quantum-signatures research brief, Goal 3 (k-of-n threshold aggregation)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Defines the k-of-n threshold aggregation goal and the witness-byte and verifier-hash quantities whose worst case this theorem bounds.",
+        "priority_evidence": "The research brief is the track's pinned objective; Goal 3 asks for the exact witness-byte savings of shared Merkle-forest sibling deduplication across 1 <= k <= n."
+      }
+    ],
+    "discovery_basis": "Checked all open and merged PRs on the track for Merkle helper, deduplication, octopus and roster work, and read the merged note of PR #143 and the code of PRs #41, #172, #184 and #190. The formal extremal theorem was absent: every prior record either fixes the query set or computes a mean or quantile, and #184 states that no worst-case bound exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/committee-multiproof-extremes.json",
+    "reproduce": "Run pnp check research/submissions/committee-multiproof-extremes.json --lean, or pnp preflight on the PR with the pinned Lean 4.36.0 and Mathlib fc4f59e5 toolchain. All six kernels accept the bundle; #print axioms CommitteeDedup.result reports propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "The theorem statements follow the closed-form identity and extremal formulas of the merged research note in PR #143 by @reza9133, used with attribution. The Lean 4.36 development (block-count definitions, telescoping identity, cardinality and fiber bounds, geometric level sums, extremal constructions, and the packaged result theorem) was written and kernel-checked for this submission with AI assistance from Claude Code."
+  },
+  "limitations": "Perfect binary trees with 2^h leaves only. The exact two-sided closed form is proved for committee sizes k = 2^m; the general-k two-sided bound is proved, but for general k only the minimum is proved attained by a contiguous block. The model counts cold-cache external sibling digests in the level model of PR #143, not gas, and assumes binary Merkle compression and an honest root. No encoder optimality, no security reduction and no EIP-7623 gas measurement is claimed. A 96-member roster is not a perfect tree, so the instantiated numbers use 32-of-128 and 64-of-256 committees."
+}

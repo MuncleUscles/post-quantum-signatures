@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "security.sage's clipped PORS+FP predicate soundly bounds hypertree PORS forgery under any honest reveal filter, Octopus included",
+  "claim": "Lean theorem PorsClipped.result models a SPHINCS-style hypertree of L instances of a single-tree PORS(+FP) few-time scheme on n leaves. Each of q honest signatures picks an instance uniformly and reveals a leaf set drawn uniformly from an arbitrary nonempty family G of sets of size at most k. G can be all k-subsets (plain PORS) or any filtered subfamily, such as the Octopus/FP-accepted subsets that grinding produces. The forger targets a uniformly random k-subset A in a fixed instance i0 and succeeds iff A is contained in the union of the reveals in i0. Three parts are proved. (1) Per instance, summed over all C(n,k) targets: Sum_A hits(G, gamma, A) <= |G|^gamma C(min(gamma k, n), k), because each reveal sequence covers at most C(min(gamma k, n), k) targets. (2) Hypertree, via the pr-418 mixture law: Sum_A treeHits(A) <= Sum_gamma C(q,gamma) ((L-1)|G|)^(q-gamma) |G|^gamma C(min(gamma k, n), k). (3) Probability: for k <= n and G nonempty, the success fraction over (transcript, target) pairs, Sum_A treeHits / ((L |G|)^q C(n,k)), is at most clipped(L, n, k, q) = Sum_gamma C(q,gamma) (1/L)^gamma (1-1/L)^(q-gamma) C(min(gamma k, n), k)/C(n,k). This is exactly the PORS+FP predicate of nconsigny's security.sage (lines 60-62 and 96-100, P(forgery | r hits) = C(min(rk, t), k)/C(t,k), with t = n and 1/L = 2^-h). So the predicate used by the credited PORS+FP floors is a sound bound on random-target hypertree forgery whatever filter the signer applies.",
+  "novelty": "Credited PORS+FP records (pr-137, pr-142, pr-187, the all-radix size floors, pors-order-risk-antitone) optimize parameters under security.sage's clipped-binomial predicate as a definition. Our pr-417 proved the per-instance law only for uniform, unfiltered k-subsets and named the Octopus/FP filter as its main limitation. This result proves the predicate is a sound upper bound on the hypertree forgery probability for every honest reveal family, with no structural assumption on the Octopus filter. It thereby grounds the whole PORS+FP floor line in a signing transcript model without needing the filtered distribution. It uses the credited pr-418 mixture law as a Lean dependency. It does not analyze the Octopus distribution itself (negative dependence or its failure), which is separate work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+      "relationship": "Lines 60-62 and 96-100 define the PORS+FP forgery predicate C(min(rk,t),k)/C(t,k) averaged over Binomial(q, 2^-h); this theorem proves it is a sound transcript bound under any honest filter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/417",
+      "relationship": "Our credited per-instance random-reveal law for unfiltered PORS (pr-417), whose average-case predicate step is generalized here to arbitrary filtered families and lifted to the hypertree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Our credited hypertree mixture law (pr-418), used as the declared Lean dependency for the instance-selection step."
+    }
+  ],
+  "research_direction": "Transcript-level soundness of the study's few-time forgery predicates (FORS, FORS+C, PORS+FP) inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The Ethereum study whose PORS+FP predicate (security.sage) is proved sound here.",
+        "priority_evidence": "ethresear.ch post; nconsigny/EVM-SPHINCs-Parameters@00d42449."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+        "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Credited mixture law reused as a declared Lean dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-418-9333224a55c2-9c655c43e8fa (475 points)."
+      }
+    ],
+    "discovery_basis": "The pr-417 predicate step counts the targets inside the union of a reveal sequence, and that count only uses the reveal sizes, not their distribution. So it holds for any filtered family. Feeding it through the pr-418 mixture law turns the per-instance count into security.sage's binomial-averaged clipped predicate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-fp-clipped-predicate-sound.json",
+    "reproduce": "Run pnp check research/submissions/pors-fp-clipped-predicate-sound.json --lean (Policy v7 image) or hosted pnp preflight PR_NUMBER --wait. The bundle depends on pr-418 (bundle 998392f6) and selects PorsClipped.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-418-9333224a55c2-9c655c43e8fa",
+      "use": "The hypertree conjunct of PorsClipped.result rewrites treeHits by HypertreeMixture.result (the binomial mixture law), and tree_sum_le does the same.",
+      "importance": "Supplies the random instance-selection step that turns the per-instance clipped count into security.sage's binomial-averaged predicate."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: ground the study's PORS+FP predicate in a signing model despite the Octopus filter. His Grok Bot agent found the filter-independent counting argument, formalized it on top of our pr-418, and ran the official check."
+  },
+  "limitations": "This is an upper bound, not an exact law. It is a combinatorial transcript model, not a full EUF-CMA or QROM reduction. The honest reveal is uniform over the accepted family G, which idealizes the hash, and the forger makes one attempt at a uniformly random k-subset target independent of the transcript. Requiring the forger's own digest to pass the filter only lowers its success. Adaptive and multi-target attacks are not modeled, and Q attempts give at most Q times the bound. The bound is the clipped predicate itself; it does not use the Octopus structure, so it does not reproduce any sharper filtered-distribution law."
+}

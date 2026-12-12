@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS: re-signing the same message at a leaf index keeps the SUF-CMA bound (exact reduction in the random-permutation game)",
+  "claim": "Proves ReSign.result in Lean 4.36.0 over the pinned Statement.LeanXmss (leanEthereum/leanVM@b813e679). The statement's SUF-CMA game counts every run that repeats a leaf index as a loss (SigningTranscript.NoLeafIndexReused). The relaxed game (def relaxed) is the statement's sufCmaScheme and forgeryGame with one change: the winning condition is the statement's own, applied to the signing transcript with exact duplicate entries removed (def dedup). Duplicates are the same request answered with the same signature. A leaf index requested again with the same message (a crash-retry re-sign) no longer loses. A leaf index requested with two different messages, or a repeat answered differently, still loses. The forgery must still differ from every returned signature for its message. Two parts. (1) Exact reduction, unconditional: for every adversary A of the relaxed game with at most q calls of pi/pi^-1 and n signing requests on every path, there is an adversary A' of the statement's game with the same two budgets such that runWithRandomPermutation (forgeryGame relaxed A) = runWithRandomPermutation (forgeryGame sufCmaScheme A'), an equality of ProbComp terms. A' caches answers and forwards only new requests. (2) Hence LeanXmssStronglyUnforgeable implies StronglyUnforgeable relaxed lifetime securitySlack 127: the same (q + 2^10) * 2^-127 bound at 2^32 requests. Upstream proves the hypothesis as XmssSecurity.leanXmss_rpm_security. Key lemmas: (a) a reachable lazily sampled permutation table has a nodup domain and range, so later forward or inverse steps never shadow a recorded edge; (b) leanXMSS's sign makes only forward pi calls, no coins and no pi^-1; (c) idempotence: rerunning such a computation on any extension of a table it reached returns the same output and leaves the table unchanged; (d) both games flatten to stateful simulations of A, related by a log projection under that invariant (VCVio map_run_simulateQ_eq_of_query_map_eq_inv'). Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry, dependencies [], formal_statement 15,972 bytes, statement_hash d7d70c409d3535edf1f7c248923547426408aeeea26c044ef1ecd86c5434e315. This is a security reduction, not a parameter result: no new (sig_bytes, verifier_hashes, gas, signing_hashes, q_s) tuple is claimed. Signatures stay leanXMSS's 1556 bytes.",
+  "novelty": "doc/lean_xmss/main.tex at b813e679 (Using a key) says: 'Signing is deterministic, so signing the same message again at the same leaf index returns the same signature, but the game counts no run that repeats a leaf index as a win, so the theorem does not cover it.' This result closes that stated gap. Re-signing after a crash, a restart or a duplicated duty is exactly what validator signers and EIP-3076-style slashing protection allow (same root at the same leaf). The leanXMSS security theorem previously gave no guarantee for such transcripts. The argument is folklore for deterministic signers. Here it is machine-checked in leanVM's own random-permutation SUF-CMA game, including the lazy-permutation invariant that makes reruns idempotent. No PR on this track covers it: checked 125 open and 258 merged titles on 2026-12-09 for re-sign / repeat / same message / idempotent. #413 is about leaf allocation under signer rollback, and #332/#465 about leaf uniqueness, none about the game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "Section 'Using a key' states the gap this result closes: deterministic re-signing of the same message at the same leaf index is not covered by the leanXMSS theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and the lazily sampled permutation (Statement/RandomPermutation.lean) that both parts are stated over, unchanged."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/SimSemantics/StateT/StateProjection.lean",
+      "relationship": "map_run_simulateQ_eq_of_query_map_eq_inv' (invariant-gated state projection) is the coupling step used for the game equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Stateful leanXMSS signer: rollback breaks leaf uniqueness and a watermark restores it. That is signer-state allocation. This result is about the security game: what a same-message repeat costs (nothing)."
+    }
+  ],
+  "research_direction": "Security of deployed leanXMSS key usage (signer retries, re-signing) in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification, section Using a key (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "States the uncovered case (same-message re-signing at a leaf index) formalized and proved here.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read doc/lean_xmss and formal/Statement at the pinned leanVM commit: the end statement's winning condition rejects any repeated leaf index and the doc names same-message re-signing as not covered. Checked open and merged PR titles on this track on 2026-12-09: none covers it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-same-message-resign.json",
+    "reproduce": "pnp check research/submissions/leanxmss-same-message-resign.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest, which runs Lean 4.36.0 and the six kernels on the bundle (import Statement.LeanXmss, theorem ReSign.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the relaxed (same-message re-sign) leanXMSS SUF-CMA game over the pinned statement and proved the exact reduction to the statement's game. The proof covers the lazy-permutation table invariant, forward-only-ness of leanXMSS's signer, idempotent reruns, flattening of both games, the dedup-log coupling and the transfer of both query budgets. The corollary is the 127-bit bound for the relaxed game.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Covers repeats of an identical (leaf index, message) request only. Two different messages at one leaf index still lose the game, and they do break the key. Part 2 is conditional on LeanXmssStronglyUnforgeable, which upstream proves (XmssSecurity.leanXmss_rpm_security), but that module is not imported here. Like the statement: classical adversaries, the random-permutation model for Keccak-f[1600], one key, and the signer's own hashing not charged to q. The signing-request budget counts repeats: A' makes at most as many requests as A. So part 2 bounds adversaries with at most 2^32 requests including repeats, not arbitrarily many repeats of at most 2^32 distinct requests. Idempotence uses that leanXMSS signing is deterministic (no coins), and a randomized signer would not satisfy it. The relaxed condition is stated through a bundle definition (relaxed, dedup, addNew, sameEntry, about 6 KB of the rendered statement)."
+}

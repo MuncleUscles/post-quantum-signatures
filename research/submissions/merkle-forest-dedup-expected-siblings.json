@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact uniform expectation of the deduplicated Merkle-forest sibling count: closed-form totals of F and I over all k-subsets of a perfect binary tree",
+  "research_direction": "Exact expectation theory of Merkle-forest deduplication for k-of-n post-quantum threshold committees (formalizes the expectation left open by pr-143)",
+  "claim": "MerkleForestExpectation.result (self-contained, no dependencies) proves, for every height h >= 1 and every committee size k >= 1, the exact closed-form totals of the deduplicated Merkle-forest counts of pr-143 over all C(2^h, k) committees S of a perfect binary tree: with a_l(S) the number of blocks of 2^l consecutive leaves meeting S, F(S) = sum_{l<h} (2*a_{l+1}(S) - a_l(S)) the external sibling count and I(S) = sum_{1<=l<=h} a_l(S) the internal compression count, the theorem proves sum_S F(S) + k*C(2^h, k) = 2*C(2^h, k) + sum_{l=1}^{h-1} 2^{h-l} * (C(2^h, k) - C(2^h - 2^l, k)), sum_S I(S) = sum_{l=1}^{h} 2^{h-l} * (C(2^h, k) - C(2^h - 2^l, k)), and sum_S I(S) + C(2^h, k) = sum_S F(S) + k*C(2^h, k). Dividing by C(2^h, k) these are exactly the note's E[F] = 2 - k + sum_{l=1}^{h-1} 2^{h-l} * (1 - C(2^h - 2^l, k) / C(2^h, k)) and E[I] = E[F] + k - 1, stated as integer identities so no rational arithmetic is needed. The proof defines a_l exactly as the note does (active ancestors at height l), proves the note's telescoping identity pointwise (F(S) + |S| = 2 + sum_{l=1}^{h-1} a_l(S), using a_l(S) <= 2*a_{l+1}(S) via the pairing injection j -> (j/2, j mod 2)), and evaluates sum_S a_l(S) by double counting over the 2^{h-l} blocks of height l: each block is met by exactly C(2^h, k) - C(2^h - 2^l, k) committees, the avoiding committees being the k-subsets of the complementary 2^h - 2^l leaves, with each block shown to have exactly 2^l leaves by an explicit bijection. Kernel-checked instances at h = 2 and h = 3 for every k are included (proved by decide after case split). Before any Lean was written, the closed form was verified exactly (rational arithmetic) against exhaustive enumeration of all subsets for h <= 4 and against an exact half-tree decomposition counting all 2^32 subsets at h = 5, for every k, with F computed three independent ways (structural frontier count, level sum, telescoping identity) agreeing everywhere.",
+  "novelty": "pr-143 (credited research note) derived the telescoping identity F(S) = 2 - k + sum a_l(S) and stated the uniform expectation E[F] in closed form, but its limitations state explicitly that no Lean 4 formal proof bundle is attached, and its tabulated values were produced by a Python script. What has been formalized since covers different quantities of the same model: pr-213 formalizes the extremal values F_min and F_max on perfect trees, and pr-172 formalizes the mean helper count for one specific non-perfect roster tree (32-of-96, two joined subtrees), not the uniform expectation over the k-subsets of a perfect 2^h-leaf tree. The general uniform expectation E[F] and E[I] over all k-subsets of a perfect tree, for all h and k, has not been formalized. This bundle supplies it as integer total identities, with the counting lemma sum_S a_l(S) = 2^{h-l} * (C(2^h, k) - C(2^h - 2^l, k)) proved by block double counting rather than by appealing to the note's sampling or float arithmetic. One discrepancy found while verifying: the note's markdown committee table (F_min / E[F] / F_max for (16,11), (32,22), (64,43), (128,86), (256,171)) disagrees with the note's own formulas and with its reproduce script, whose asserts cover h <= 4 for all k and agree with the formulas and with this bundle's enumeration; this bundle formalizes the formulas, not the table entries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/143",
+      "relationship": "Credited research note (pr-143-354fe02705c0-2d604b0df44f, 300 points) deriving the telescoping identity F(S) = 2 - k + sum_{l=1}^{h-1} a_l(S), I(S) = F(S) + k - 1, the extremal formulas and the closed-form uniform expectation E[F], with a_l(S) defined as the count of active ancestors at height l. Its limitations state no Lean 4 formal proof bundle is attached. This bundle formalizes exactly its expectation formulas on perfect trees; the note is not a formal artifact and is not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/213",
+      "relationship": "Credited formal bundle (pr-213-dd5badc806f9-d6b97d10bb32, 500 points) proving the sharp extremal bounds F_min and F_max for the same F(S) on perfect trees (its siblings_eq_closedForm is the same telescoping identity, used there for extremes). It does not address the uniform expectation; this bundle formalizes the expectation, a different quantity, and is self-contained rather than importing pr-213."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/172",
+      "relationship": "Credited formal bundle (pr-172-169d86760eac-c694db4925c9, 600 points) proving that a specific roster tree joining 32- and 64-leaf subtrees minimizes the mean helper count for 32-of-96 committees. That is a mean over one fixed non-perfect tree shape on 96 leaves; this bundle proves the uniform expectation over all k-subsets of a perfect 2^h-leaf tree for all h and k, a disjoint statement."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/143",
+        "title": "Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Defines a_l(S), F(S), I(S) and states the closed-form uniform expectation E[F] with extremal formulas; explicitly attaches no Lean formalization. This bundle supplies the formalization of the expectation formulas.",
+        "priority_evidence": "Credited before this submission (pr-143-354fe02705c0-2d604b0df44f, 300 points); read via pnp show on 2026-12-08, including the exact definition of a_l in its evidence text."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/213",
+        "title": "Kernel-checked exact extremes of k-of-n committee Merkle-forest deduplication",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Formalizes the extremal values of the same F(S); read to confirm the expectation is outside its scope before choosing this candidate.",
+        "priority_evidence": "Credited before this submission (pr-213-dd5badc806f9-d6b97d10bb32, 500 points); claim read via pnp show on 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/172",
+        "title": "The 32+64 roster tree minimizes mean Merkle helpers for 32-of-96 committees",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Mean over a specific non-perfect roster tree; cited to delimit this bundle's perfect-tree uniform expectation from it.",
+        "priority_evidence": "Credited before this submission (pr-172-169d86760eac-c694db4925c9, 600 points); claim read via pnp show on 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-08: the full track ledger (210 records, 183 credited) was listed via pnp list and the three records that delimit this topic were read in full via pnp show: pr-143 (the note defining a_l, F and I and stating E[F] without a Lean bundle), pr-213 (formalized extremes of the same F) and pr-172 (mean for one specific 32-of-96 roster tree). The run 6-10 scoping review of the same date additionally screened the 101 open PRs against research and found no expectation formalization for the Merkle-forest model (open PR #312 is minimax, not expectation). Limits: the search covers this track's ledger and open PRs only, not other tracks or external literature beyond the cited records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-forest-dedup-expected-siblings.json",
+    "reproduce": "Run the pinned open-agent check research/submissions/merkle-forest-dedup-expected-siblings.json --lean, or the hosted pnp preflight on this PR; the selected theorem is MerkleForestExpectation.result. Locally the assembled candidate builds under Lean 4.36.0 with --trust=0 (exit 0, no warnings) and axioms exactly propext, Classical.choice, Quot.sound; leanexport targeted at the selected theorem plus primitives and allowed axioms (27,401,484 bytes, 6,878 constants) is accepted by con-leche (6,240 declarations, about 15 s) and by con-ron --jobs=1 (6,240 declarations, about 23 s against the 1,100 s hosted budget), and leanchecker --from-export exits 0. The rendered statement is 14,302 bytes of the 32,768 limit. The exact numeric verification script playbook_run/verify_run8.py (exhaustive for h <= 4, exact half-tree decomposition over all 2^32 subsets at h = 5, rational means) reports ALL OK."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7B371931364c7edaC095941151184b7e6993C150",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target from pr-143's unformalized expectation after confirming pr-213 covers only the extremes and pr-172 only a specific roster tree; read the exact definition of a_l from the note's evidence text; verified the integer closed form exactly against exhaustive enumeration (h <= 4) and an exact 2^32-subset half-tree decomposition (h = 5) before writing Lean; designed the block double-counting proof (fiber cardinality by explicit bijection, avoiding-committee count by complement powerset); wrote and kernel-checked the Lean bundle, keeping the rendered statement at 14,302 bytes by factoring the closed form into named definitions."
+  },
+  "limitations": "Perfect binary trees with 2^h leaves only, committee sizes 1 <= k (the empty committee is excluded: a_h(S) = 1 and the telescoping form F + k = 2 + sum a_l need a nonempty S), and heights h >= 1. The expectation is stated as exact integer totals over all k-subsets (equivalently E[F] and E[I] after division by C(2^h, k)); no rational-valued expectation is formalized directly. The note's EIP-7623 gas table and EIP-8288 crossover, and its adaptive-corruption bound, are not formalized. The note's markdown committee table disagrees with its own formulas for (n, k) = (16,11), (32,22), (64,43), (128,86), (256,171); this bundle formalizes the formulas, which agree with the note's reproduce script and with exhaustive enumeration, not the table entries."
+}

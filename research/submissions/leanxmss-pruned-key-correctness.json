@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS pruned keys are correct: every in-range signature verifies, and the full range is exactly the specification's key",
+  "claim": "Proves PrunedXmss.result in Lean 4.36.0 over the pinned Statement.LeanXmss (leanEthereum/leanVM@b813e679), for the pruned keys of doc/lean_xmss/main.tex section 'Pruned keys': a key over a leaf range [first, last] whose public parameter is Th(0, A_param, S || LE_32(first) || LE_32(last)) and whose tree nodes above no key of the range are surrogate nodes Th(P, enc(6, 0, level, j), S), transcribed over the statement's own th, addresses, otsSign, treeNode and buildTree (prunedParameter, surrogateNode, prunedNode, prunedPath, prunedKeygen, prunedSign). Three parts. (1) Correctness: for every permutation pi : KeccakState -> Id KeccakState, secret key, range, leaf index and message, if prunedSign pi sk first last leaf msg = some sig then first <= leaf <= last, the statement's unchanged Verification.verify pi (prunedKeygen pi sk first last) msg sig = true, and sig.fields.leafIndex = leaf. The key step: every node on an in-range leaf's root path has that leaf under it, so it is real, while surrogate siblings are only values on the path. (2) Conservativity: in every monad m, prunedKeygen pi sk 0 (2^32 - 1) = keygen pi sk and prunedSign pi sk 0 (2^32 - 1) leaf msg = sign pi sk leaf msg: over the full range the transcription is the specification's key, computation for computation. (3) Range separation: the parameter-derivation hash inputs of (seed, first, last) and (seed', first', last') are equal only if seed = seed', first = first' and last = last'. So keys of one seed over different ranges, the specification's key included, get distinct public parameters unless the hash collides. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: all six kernels pass (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry, formal_statement 22,138 bytes. This is a correctness theorem, not a parameter or floor result: no new signature-size, verifier-hash, gas or signer figure is claimed, and the key's 1556-byte signatures and verifier are those of the statement.",
+  "novelty": "leanVM's formal/LIMITATIONS.md at b813e679 states that a pruned leanXMSS key 'is not the statement's scheme', and the credited lv-xmss-correctness proof (PR #433) covers only the specification's full key. Yet pruned keys are what leanVM deploys in practice: crates/aggregation/src/signers_cache.rs builds every cached signer key with LeanXmssExpandedSecretKey::pruned because the full key is too slow to generate, and the doc recommends them for testnets and distributed validators. Until now their correctness rested only on Rust tests. This result gives the first machine-checked statement that a pruned key's signatures verify under the unchanged verifier at every leaf of its range and every permutation. It also shows the transcription is conservative (the full range is literally keygen/sign in any monad) and formalizes the doc's range-separation claim for the public parameter's derivation input. No open or merged PR on this track mentions pruned keys (checked the 125 open and ~250 merged PR titles on 2026-12-09).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "Section 'Pruned keys' specifies the pruned public parameter, the surrogate nodes Th(P, enc(6,0,lambda,j), S) and 'the key signs at the leaf indices of its range, and verification is unchanged'. This contribution transcribes it and proves that sentence."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Lists pruned keys as outside the statement's scheme. This contribution closes the correctness part of that gap (not the security part)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+      "relationship": "Rust node_or_surrogate / Tree::path / public_param, the implementation the definitions follow (real iff first>>level <= j <= last>>level; surrogate tweak type 6 with hi = level, lo = j; payload the 32 seed bytes)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited lv-xmss-correctness proof for the full key. Its private structural lemmas (sequenceFin in Id, walkChain composition, otsSign soundness, xor-sibling tree fold) are private and so not importable; adapted versions are re-proved here and generalized to arbitrary public parameters and surrogate trees."
+    }
+  ],
+  "research_direction": "Correctness of deployed leanXMSS key variants (pruned keys) against the pinned Statement.LeanXmss",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification, section Pruned keys (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Specification of the pruned keys whose correctness, conservativity and parameter range separation are formalized and proved here.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read formal/LIMITATIONS.md and doc/lean_xmss at the pinned leanVM commit: pruned keys are specified and deployed (aggregation signer cache) but excluded from the statement and from PR #433. Checked open and merged PR titles on this track on 2026-12-09: none covers pruned keys."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-pruned-key-correctness.json",
+    "reproduce": "pnp check research/submissions/leanxmss-pruned-key-correctness.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest, which runs Lean 4.36.0 and the six kernels on the bundle (import LeanXmss.Codec, theorem PrunedXmss.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed leanXMSS pruned keys over Statement.LeanXmss and proved correctness for every permutation in Id, conservativity at the full range in every monad, and range separation of the parameter derivation input. The structural lemmas were adapted from PR #433 and generalized to arbitrary parameters and surrogate trees."
+  },
+  "limitations": "Correctness only, in Id (deterministic permutation), and conditional on the one-time signer returning a signature; it does not bound the probability that all 2^32 randomizer trials fail. It proves no unforgeability for pruned keys: the statement's SUF-CMA game is for the full key, and LIMITATIONS.md's multi-key and pruned-key security gaps remain open. Range separation is about the parameter's hash input, not a collision bound. prunedNode is a value-level specification through buildTree: in a non-Id monad it also evaluates the discarded children of surrogate nodes, unlike the Rust implementation. It coincides with the statement exactly on the full range, where no surrogate exists."
+}

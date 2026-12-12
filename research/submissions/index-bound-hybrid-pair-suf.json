@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Index-bound hybrid signatures keep pair-level SUF-CMA: binding one signature into the other's signed digest closes the concatenation mix-and-match gap (formal)",
+  "claim": "Proves IndexBoundHybrid.resultB (canonical) and IndexBoundHybrid.resultA in Lean 4.36.0 (imports Statement.LeanSphincs, Statement.LeanXmss; dependency pr-567) over leanVM@b813e679's SUF-CMA game. Credited pr-537 (Hybrid.result) proves the concatenation hybrid only under a weakened winning condition (a pair forgery counts only when new in both components) and states the limitation verbatim: concatenation is not strongly unforgeable when a signer can return two different signatures for one message (leanXMSS at two leaf indices). This submission closes that gap with index-bound hybrids under the standard pair-freshness condition: the presented pair was never returned for the presented message, and both components' indices are unused. B-outer (resultB): the indexed scheme A signs (idx, M); the stateless scheme B signs toMsgB(Keccak-256(enc M idx a)) for an injective, length-bounded encoding enc; verification recomputes the digest from the presented A signature. The bound follows from B's security alone, A arbitrary: Pr[win] <= (q + KA + N*SA + (N+1)(L/136+1) + slackB) * 2^-bitsB + 2T^2 * 2^-256 with T = KA+KB+q+N(SA+L/136+1+SB)+L/136+1+VA+VB; the predicate form keeps StronglyUnforgeable at bitsB-1 with slackB + KA + N*SA + (N+1)(L/136+1) + 2. A-outer (resultA) is symmetric: B signs toB M, A signs mkReq idx (toMsgA(Keccak-256(encB M b))); the bound follows from A's security alone, B arbitrary, with NoLeafIndexReused inherited from the hybrid transcript by a sublist argument. Necessity (concat_not_suf): pr-537's concatenation under pair freshness is insecure: the mix-and-match adversary (sign M at two indices, present the second A signature with the first B signature) wins whenever both signers answer and honest signatures verify (Pr[win] >= Pr[success] unconditionally; Pr[win] = 1, hence not StronglyUnforgeable for slack < 2^bits, under signer-answers and verify-correctness hypotheses). Instance (xmssSphincsB/A): A = leanXMSS (127 bits, slack 2^10, lifetime 2^32), B = leanSPHINCS (127 bits, slack 2^19, limit 1,182,000,000): B-outer 126 bits up to 1,182,000,000 hybrid signings with slack 2^19 + KA + N*SA + (N+1)*12 + 2 (encoding length 1592); A-outer 126 bits up to 2^32 signings with slack 2^10 + KB + 2^32*SB + (2^32+1)*58 + 2 (encoding length 7772). Concrete costs: signature 1556 + 7740 = 9296 bytes; verification at most 12 + 100 + 515 = 627 permutation calls B-outer (leanXMSS <= 100 by pr-514, leanSPHINCS <= 515 by pr-586, binding hash 12); signing = one leanXMSS signing + 12 + one leanSPHINCS signing (budgets KA/SA/KB/SB/VA/VB symbolic); EIP-7623 calldata floor <= 21000 + 40*9296 = 392,840 gas per hybrid signature; q_s = 1,182,000,000 (B-outer) resp. 2^32 (A-outer).",
+  "novelty": "Credited pr-537 (Hybrid.result) proves the concatenation hybrid under a weakened both-components-new winning condition and names the mix-and-match gap verbatim in its limitations: a forgery pairing two component signatures returned for one message by different requests is not counted, and concatenation is not strongly unforgeable when a signer can return two different signatures for one message (leanXMSS at two leaf indices). A grep of the credited corpus (348 records) for mix-and-match, pair-level and index-bound returns 0 hits: no credited theorem proves pair-level SUF-CMA for any two-scheme combiner, and none proves concatenation insecure under the standard notion. This submission (i) changes the construction (a binding digest: the outer scheme signs Keccak-256 of the message, the index and the inner signature), (ii) proves the standard pair-freshness notion with a bound that follows from the outer scheme's security alone, a bound shape no credited statement has, and (iii) proves the necessity direction: pr-537's construction cannot be strengthened to pair freshness, since the mix-and-match adversary wins with probability 1 whenever the signers answer and honest signatures verify. The non-trivial obstacle is the win => outer-win or sponge-collision case split: a signer-returned outer signature on the forgery's binding digest forces, by injectivity of the encoding, either the forgery's own logged query (contradicting pair freshness) or a Keccak-256 collision; the A-outer case additionally inherits NoLeafIndexReused from the hybrid transcript to the projected transcript by a sublist argument. Distinguished from pr-569 (BUFF: single-scheme public-key-and-message binding, no two-scheme pair freshness), pr-620 (indexed Merkle batching of one scheme's messages, no hybrid combiner) and pr-567 (stateless batching; snapped dependency for the sponge collision bound).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-537, hybrid-signature-combiner-suf-cma)",
+      "relationship": "Concatenation hybrid under the weakened both-components-new winning condition; its stated limitation is the gap closed here, and its construction is proved insecure under pair freshness (concat_not_suf)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-569, buff-transform-keccak256-binding-suf-cma)",
+      "relationship": "Single-scheme BUFF transform binding public key and message under Keccak-256; no two-scheme combiner and no pair freshness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-567, merkle-batch-signing-suf-cma)",
+      "relationship": "Stateless Merkle batch signing; snapped dependency for the Keccak-256 sponge collision bound (KeccakCollision) and lazy-permutation machinery."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (pr-620, indexed-merkle-batch-xmss-suf)",
+      "relationship": "Indexed Merkle batching for one stateful scheme; no hybrid combiner."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned leanXMSS scheme, its SigningRequest with leaf index, NoLeafIndexReused winning condition, signature layout and end statement LeanXmssStronglyUnforgeable."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned leanSPHINCS scheme and its end statement LeanSphincsStronglyUnforgeable."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1525",
+      "relationship": "BUFF transforms bind public key and message into the signed digest; the binding-digest idea adapted here to two-scheme index binding."
+    }
+  ],
+  "research_direction": "Generic constructions over the SUF-CMA game: hybrid combiners with pair-level freshness and exact losses",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The game, the predicate and the pinned schemes the result is stated over.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-537)",
+        "title": "Hybrid signatures in leanVM's random-permutation SUF-CMA game (pr-537)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "The concatenation hybrid whose stated limitation this closes; its construction is the necessity attack's target.",
+        "priority_evidence": "Credited record on the track research branch; limitations state verbatim: 'A forgery that pairs two component signatures returned for one message by different requests is not counted: concatenation is not strongly unforgeable in general when a signer can return two different signatures for one message (leanXMSS at two leaf indices).'"
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-567)",
+        "title": "Merkle batch signing keeps SUF-CMA (pr-567)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Snapped dependency for the Keccak-256 sponge collision bound and lazy-permutation machinery.",
+        "priority_evidence": "Credited record pr-567-8664803688da-c3cc3943b352 on the track research branch."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1525",
+        "title": "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures",
+        "authors": [
+          "Cas Cremers",
+          "Samed Düzlü",
+          "Rune Fiedler",
+          "Marc Fischlin",
+          "Christian Janson"
+        ],
+        "relationship": "Origin of the BUFF binding idea: hash binding data into the signed digest.",
+        "priority_evidence": "IEEE S&P 2021 (ePrint 2020/1525, December 2020)."
+      }
+    ],
+    "discovery_basis": "Prior-art search before writing (2026-12-11): the track's credited corpus (348 records parsed from the research branch) grepped for mix-and-match, pair-level, index-bound, pair freshness and hybrid (only pr-537's weakened-condition concatenation matches, and it names this exact gap); GitHub open-PR searches for 'hybrid', 'mix-and-match', 'concatenation', 'index-bound' and 'pair' (no pair-level hybrid theorem; hits are pr-620 and unrelated combinatorics); credited pr-537 and pr-569 submission files re-read in full and distinguished; pnp.fun changelog re-read (latest 2026-12-09, no Signatures policy change). Limits: search covers this track's credited corpus and open PRs at writing time; concurrent unmerged work under different terminology could exist."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/index-bound-hybrid-pair-suf.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/index-bound-hybrid-pair-suf.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-567-8664803688da-c3cc3943b352",
+      "use": "Imports B_6fe5dd029480858c5923061e2d865538514528a5e271f27e574f3d022c79f5d4.result (pr-567-8664803688da-c3cc3943b352) to reuse its verified Lean theorem in this proof.",
+      "importance": "Reusing B_6fe5dd029480858c5923061e2d865538514528a5e271f27e574f3d022c79f5d4.result from pr-567-8664803688da-c3cc3943b352 eliminates reproving result from scratch."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the B-outer and A-outer index-bound hybrid schemes with pair-freshness winning conditions, the coin-swap and tail-drop run lemmas, the augmented handlers and joint games, the handler simulations, the win => outer-win or collision case splits (coll_of_winB, coll_of_winA with NoLeafIndexReused inheritance by sublist), the exact reductions and query budgets, the collision bounds via pr-567's sponge bound, both predicate forms, the concatenation necessity attack (mix-and-match adversary, support-level win, conditional insecurity), and the leanXMSS+leanSPHINCS instances including both encoding-injectivity proofs and the signature-layout index-binding lemma. Written with AI assistance (Muse) under the contributor's direction; all statements checked by the hosted preflight."
+  },
+  "limitations": "Classical adversaries only, as in the pinned model. The leanXMSS+leanSPHINCS instances take both schemes' key-generation, signing and verification budgets KA, SA, KB, SB, VA, VB as hypotheses and assume the upstream end statements; computing those budgets from the pinned code is separate work. The necessity theorem is conditional: the mix-and-match adversary wins whenever both signers answer and honest signatures verify (the probability lower bound Pr[win] >= Pr[success] holds unconditionally); leanXMSS's signer can return none (otsSignFrom randomizer-attempt exhaustion) and its verify-correctness is the track milestone lv-xmss-correctness, not a pinned theorem, so the leanXMSS concatenation corollary keeps those two hypotheses explicit. The binding-hash cost enters through the encoding length bound L (hc = L/136+1 sponge blocks); longer encodings cost proportionally. The B-outer bound charges A's signing budget SA per hybrid signing although A's security is not assumed; the A-outer bound is symmetric."
+}

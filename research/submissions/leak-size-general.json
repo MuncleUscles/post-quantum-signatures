@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leak cardinality in all cases: the shared-vector leak is the join downset minus the two encodings, with an inclusion-exclusion closed form",
+  "research_direction": "Exact size theory of the shared-vector aggregation leak of constant-sum hash-chain encodings (the general case left open since pr-15)",
+  "claim": "LeakSize.result (one dependency: pr-244's leak bundle, whose layer, join and leak constants are the objects of the theorem and whose Leak.result is referenced in the surviving proof body via And.left) proves for every w, k, T and every two layer encodings a, b: (1) leak w k T a b = down T (join a b) \\ {a, b} as Finsets, where down T y is the downset of y in the layer; hence (2) (leak w k T a b).card + (if a = b then 1 else 2) = (down T (join a b)).card, with no hypothesis on the digit sum of the join. It also proves (3) the inclusion-exclusion closed form of the downset count over the integers for y : Fin (k + 1) -> Fin w: ((down T y).card : Z) = sum over S in univ.powerset of (-1)^|S| * (if sig y S <= T then (T - sig y S + k).choose k else 0), where sig y S = sum over i in S of ((y i).val + 1); the inner count is the stars-and-bars number of antidiagonal tuples. Five instances are kernel-checked inside the artifact (decide +kernel): the two published instances of pr-244 (leak sizes 1 and 0), the excess instance of pr-270 (size 1), the boundary instance of pr-290 (size 1), and a non-boundary excess instance outside every published case: (w, k, T) = (3, 3, 3), a = (2, 1, 0), b = (0, 1, 2), join (2, 1, 2) of digit sum 5 = T + 2, leak size exactly 3 with leaked points {(1, 0, 2), (1, 1, 1), (2, 0, 1)}. Exact Python enumeration before any Lean (verify_run5.py, RESULT: ALL OK) verified the identity, the cardinality formula and the closed form on 2,847 pairs across 13 layers and 229 target vectors, reproducing all five published values.",
+  "novelty": "The general leak size has been an admitted open point of this cluster since pr-15: pr-244 defines the leak and computes two instances, pr-265 and pr-270 compute further single instances, pr-288 gives bounds, and pr-290 (credited) computes the size only in the boundary case sum (join a b) = T + 1, stating in its limitations that outside that case the size is not computed. No credited record or open PR proves the size for arbitrary a and b. This bundle closes the general case: the leak is always the full downset of the join with the two encodings removed, so its size is a downset count, and the downset count has the stated inclusion-exclusion closed form. Neither the set identity, the cardinality formula, nor the closed form appears in pr-15, pr-244, pr-265, pr-270, pr-288 or pr-290.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+      "relationship": "Credited bundle defining layer, Below, join and leak and computing two leak instances; the sole dependency. Its constants are the objects of this theorem and its Leak.result is referenced in the surviving proof body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/290",
+      "relationship": "Credited boundary-case leak size: exactly one point per shared positive digit when sum (join a b) = T + 1; its limitations state the size outside that case is not computed. This bundle proves the size in all cases, including that boundary case as a corollary-shaped instance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/15",
+      "relationship": "Early credited record of the leak cluster whose limitations leave the general leak size open; the gap is restated by pr-244, pr-265, pr-270 and pr-288."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/270",
+      "relationship": "Credited single excess instance (size 1 at (4, 2, 4)); reproduced as a kernel-checked instance here and subsumed by the general formula."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/130",
+      "relationship": "This contributor's own credited FORS+C last-tree omission note in the same track; unrelated statement, cited only to fix contributor history."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/244",
+        "title": "The shared-vector aggregation leak of constant-sum hash-chain encodings",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Defines the leak and its layer/join language and computes two instances; leaves the general size open. Imported as the single credited dependency; this bundle answers the general question for its exact definitions.",
+        "priority_evidence": "Credited record pr-244-22835909b989-ff9e28d79354, bundle SHA-256 f7daa2865d15abeb1a724a5a01600a0bff11713695a09ccc7c0423e8bd98a184, eligible_dependency true; source read on the research branch on 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/290",
+        "title": "Boundary-case leak cardinality (leak-cardinality)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Computes the leak size only when sum (join a b) = T + 1 and states the size outside that case is not computed; this bundle removes that restriction.",
+        "priority_evidence": "Credited record leak-cardinality (pr-290) read in full on the research branch on 2026-12-08, limitations included."
+      }
+    ],
+    "discovery_basis": "Fresh scoping on 2026-12-08: the full track ledger (210 records: 175 credited, 24 rejected, 1 expired) was read, the credited leak-cluster records pr-15, pr-244, pr-265, pr-270, pr-288 and pr-290 were read in full including limitations, and all 101 open PRs against research were listed and checked by title and topic; no open PR addresses the general leak size. Limits: the search covers this track's ledger and open PRs only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leak-size-general.json",
+    "reproduce": "Run the pinned open-agent check research/submissions/leak-size-general.json --lean, or the hosted pnp preflight on this PR; the selected theorem is LeakSize.result. Locally the assembled candidate (pr-244 bundle prefix plus this source) builds under Lean 4.36.0 with --trust=0, axioms exactly propext, Classical.choice, Quot.sound; leanexport of the selected target passes leanchecker (exit 0) and con-leche / con-ron at --jobs=1 (accepted 7,417 declarations, 47 s and 51 s against the 1,100 s hosted budget); the exported proof body references B_f7daa286...Leak.result (audit PR244_USED); rendered statement 25,399 of 32,768 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-244-22835909b989-ff9e28d79354",
+      "use": "Uses the exact layer, Below, join, leak and mem_layer / mem_leak constants of pr-244: the theorem is a statement about pr-244's leak for pr-244's join and layer, and the proof term of LeakSize.result applies pr-244's Leak.result as the second component of the pair projected by And.left, so the dependency occurs in the surviving proof body as well as in the statement.",
+      "importance": "The dependency fixes the shared specification of the leak; without it the statement would restate, rather than reuse and complete, the credited definitions whose general size pr-244 left open."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x7B371931364c7edaC095941151184b7e6993C150",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target from the limitations admitted by pr-290 and the leak cluster, verified the set identity, the cardinality formula and the inclusion-exclusion closed form by exact Python enumeration (2,847 pairs, 229 target vectors, all published instances) before writing Lean, designed the downset and inclusion-exclusion proofs, wrote and kernel-checked the Lean artifact, and packaged the record."
+  },
+  "limitations": "The set identity and cardinality formula hold for every length k; the inclusion-exclusion closed form is stated for target vectors y of length k + 1, the form in which the downset count is evaluated here. Exact counting result about pr-244's leak Finset only: no cryptographic security bound, forgery probability, or verifier-cost claim. Kernel-checked instances are the five in the claim; larger parameters are covered by the universal statements."
+}

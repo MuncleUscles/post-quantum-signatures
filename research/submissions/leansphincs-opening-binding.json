@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS forgery extraction: an accepted signature yields a located collision with the honest key, a WOTS+C one-time event, or the honest FORS opening",
+  "claim": "Proves ForsBinding.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), for every permutation pi : KeccakState -> Id KeccakState and every expanded key. (1) Forgery extraction: if the unchanged verifier Verification.verifyFields accepts (message, signature) under the honest public key (keygenInternal pi key).1, with idx, the FORS leaves and the FORS key the verifier derives, and v0, v1, v2 the one-time leaves it recovers (pinned by its own otsLeaf equations), then either (a) some layer l shows LayerOutcome against the honest key, or (b) FORS shows ForsCollision, or (c) the signature's FORS opening equals the honest one at the digest's leaves (it contains the honest secrets PRF(SK.seed) of all 24 opened leaves). LayerOutcome is a located collision at layer l, or the WOTS+C one-time event: the key K_l(idx) is opened on a message other than the honest one (the honest FORS key at l = 0, the honest root of the tree below above it) with exactly the honest chain values at that message's codeword digits. A located collision can sit at a node of the tree's path, at the one-time leaf, or along a chain. ForsCollision is a located collision at the roots' T_k, an opened leaf, or a path node. Every collision is located: the two payloads are the input the verifier computes from the signature and the honest input at the same address (PK.seed and ADRS equal), and they differ but hash to one Trunc_16(Keccak-256) output. (2) FORS binding: an opening at any leaves whose recovered FORS key of instance idx is the honest one is the honest opening, or a ForsCollision. (3) WOTS+C one-time property: two different messages encoded by one one-time key either collide at its encoding address (their two explicit 20-byte inputs) or the second codeword is strictly below the first in some chain (digit sum 128 both). With (1) this makes the one-time event a chain preimage below a revealed value, or an encoding collision. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: all six kernels pass (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry, formal_statement 30,620 bytes (12 small statement definitions). No signature-size, verifier-hash, gas or signer figure is claimed: scheme, 7740-byte signature and verifier are the pinned statement's.",
+  "novelty": "leanVM's formal/LIMITATIONS.md at b813e679 proves leanSPHINCS security only with Keccak-f[1600] replaced by an ideal random permutation; there is no standard-model reduction. PR #435 (lv-sphincs-correctness) shows only that honest signatures verify; upstream lean_sphincs proves address injectivity and random-permutation bounds. This is the first machine-checked standard-model extraction from the deployed leanSPHINCS verifier, against its exact 3-layer (8,8,10) hypertree, 24 x 2^10 FORS, WOTS+C (v=64, T=128) and FIPS 205 addresses: the classical SPHINCS+ case split (collision / chain preimage / FORS few-time). The collisions are located on purpose. A statement 'some collision exists' would be true for every pi by pigeonhole (32-byte node inputs, 16-byte outputs), so it would say nothing; here each colliding pair is the verifier's input from the forgery and the honest input at one address. Checked all 435 track PR titles on 2026-12-09: FORS forgery probabilities (#418, #419, #421, #427, #475, #460, #502) are in abstract or QROM models, #496 is WOTS+C chain binding in the QROM, #429 (open) is leanXMSS caches, #368/#366/#397 are digest and path mechanics. None extracts from Statement.LeanSphincs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned specification (verifyFields, verifyLayers, otsLeaf, encode, treeFold, forsRecover, keygenInternal, forsOpen, treeLevels, otsPublicLeaf, prf) that the theorem quantifies over unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "States leanSPHINCS security is proved only in the random-permutation model. This contribution adds a standard-model extraction (not a probability bound)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited lv-sphincs-correctness proof. Its structural Merkle lemmas (merkleLevelsFrom_spec, foldPath_merkle, forsTree_correct) are adapted here with attribution, rewritten to avoid upstream equation lemmas; the binding/extraction lemmas are new."
+    },
+    {
+      "reference": "Bernstein, Huelsing, Koelbl, Niederhagen, Rijneveld, Schwabe, The SPHINCS+ Signature Framework, CCS 2019",
+      "relationship": "The textbook case split (tweakable-hash collision or second preimage, WOTS one-wayness, FORS few-time) that this theorem machine-checks for leanSPHINCS's concrete instantiation."
+    }
+  ],
+  "research_direction": "Standard-model security reductions for the pinned leanSPHINCS verifier (located collision extraction)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Scheme and verifier whose accepted signatures are analysed.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read formal/LIMITATIONS.md and Statement/LeanSphincs.lean at the pinned commit; upstream lean_sphincs proves address injectivity and RP-model bounds only. Checked all track PR titles on 2026-12-09: no standard-model extraction for leanSPHINCS."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-opening-binding.json",
+    "reproduce": "pnp check research/submissions/leansphincs-opening-binding.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels) on the bundle: imports Statement.LeanSphincs and Mathlib.Data.Nat.Bitwise, theorem ForsBinding.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated and proved standard-model forgery extraction for leanSPHINCS over Statement.LeanSphincs, with located collisions: Merkle-fold, chain-walk and payload binding lemmas, FORS and hypertree-tree binding, an unrolling of the unchanged 3-layer verifier by definitional equality, the top-down case analysis, and the WOTS+C target-sum one-time lemma (base_2b injectivity). Honest-tree lemmas adapted from PR #435.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Deterministic extraction in Id for one key, not a probability bound. It does not bound the chance of a located collision, a chain preimage or honestly revealed FORS secrets, and it does not model the signer's query transcript: case (c) shows the forger holds the honest FORS secrets at its leaves, not that the signer never revealed them. Component (3) compares the forged codeword with any codeword of the honest message; tying it to the counter the honest signer chose (least valid counter) is left to the reader. Collisions are of Trunc_16 o Keccak-256 over pi at one address. The 2-call message digest and the randomizer are outside the analysis. Classical only. formal_statement is 30,620 bytes, above the 20,000-byte recommendation but under the 32,768-byte limit."
+}

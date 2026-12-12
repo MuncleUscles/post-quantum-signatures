@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS signatures do not bind the public key: exact accepting keys, and a 2^17.09-hash key substitution attaining the RP-game bound (formal)",
+  "claim": "Proves LeanXmssKS.result in Lean 4.36.0 (imports Statement.LeanXmss, Common.Codec, Mathlib.Data.List.GetD) about leanXMSS as pinned in leanVM@b813e679 (Statement/LeanXmss.lean). The message digest D = Th(P, A_msg(e), M || rho) hashes the public parameter P but not the Merkle root, and the verifier recomputes the root from the signature and P. (1) For every permutation pi (as a function), signature sigma, message M and parameter P': some public key with parameter P' accepts sigma on M (Verification.verify) iff the digest of (P', sigma's leaf index, M, sigma's rho) is a codeword (Codeword.Valid). (2) Two keys with the same parameter that accept sigma on M are equal. So the accepting keys of a signature are exactly one per qualifying parameter: any other qualifying P' gives a second key accepting the same signature on the signed message (BUFF S-CEO fails) or, choosing M' freely, on another message (S-DEO fails). (3) 2431602111493789746437827710854208 (about 2^110.906) of the 2^128 digests are codewords. (4) In the track's random-permutation model (Statement/RandomPermutation.lean: pi and pi^-1 lazily sampled over Keccak-f[1600] states, any prior record E0), an adversary with at most q calls (QueryCostAtMost ... permutationCallCost q) outputs a claim (P', e, M', rho) not hashed in E0 whose digest is a codeword with probability at most 1 - (1 - C 2^1472/(2^1600 - L))^(q+1), L = |E0| + q + 1. (5) The attack that hashes distinct fresh claims (e.g. fresh parameters, the target's leaf, message and rho) one call each, |L| calls, wins with probability at least 1 - (1 - (C 2^1472 - L)/2^1600)^(|L|+1). (6) For L <= 2^128 the per-call rates agree within a factor 1 + 2^-1300 (cross-multiplied in N), so (4) and (5) are the same law; (7) 2^110 <= C < 2^111, i.e. the rate C/2^128 is in [2^-18, 2^-17): about 2^17.09 Keccak calls substitute the key of any given signature. Proof: the 80-byte message-hash input is one padded block, so the digest is one pi call on a state that determines P, the leaf, M and rho, read from lanes 0-1 (2^1472 preimage states per digest); the verifier unfolds to otsLeaf/treeFold so the key's root is forced; the codeword count is [z^133](1+z+z^2+z^3)^64 by a base-2^129 digit extraction decided by the kernel; the bounds are a product-form no-hit induction over forward and inverse calls with per-call hit counts C 2^1472 (forward) and 2^544 (inverse), and the grind's exact miss recursion. Checked with the official scripts/verify_open.py at protocol d6506014, Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 26,252 bytes, statement_hash 259ec70da1da7c9cd3a83888ccceb225c43ecc95688c07d956fb223d1f707268.",
+  "novelty": "No record in this track treats exclusive ownership or key substitution of any scheme. leanXMSS departs from RFC 8391 XMSS (whose H_msg is keyed by root || idx) and from SLH-DSA and the pinned leanSPHINCS (PK.seed || PK.root): its message digest omits the root, so exclusive ownership fails, cheaply: given any signature, about 2^17.09 hashes give another public key accepting it. The record proves the exact accepting-key set on the pinned verifier for every permutation and the exact law of the re-keying search in leanVM's random-permutation game on both sides. Upstream leanVM HEAD (crates/lean_xmss wots.rs message_digest) still omits the root. Our #548 and #542 (acastellana, merged) are about replaying a message digest across users (unforgeability); here the signature is kept and the key changes, a property SUF-CMA does not cover. The fix is to hash the root into D, as RFC 8391 does.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines leanXMSS's tweakable hash, Verification.messageDigest, otsLeaf, treeFold and verify; conjuncts 1-2 are about this verifier and the game hashes claims with messageDigest."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation (pi and pi^-1), QueryCostAtMost and permutationCallCost that the game and the bounds use unchanged."
+    },
+    {
+      "reference": "Cremers, Duzlu, Fiedler, Fischlin, Janson. BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures. IEEE S&P 2021 (ePrint 2020/1525)",
+      "relationship": "Defines exclusive ownership (S-CEO, S-DEO) and message-bound signatures and shows hashing the public key into the message digest restores them; this record shows leanXMSS lacks it and prices the attack exactly."
+    },
+    {
+      "reference": "RFC 8391, XMSS: eXtended Merkle Signature Scheme (2018), Section 4.1 (XMSS signature generation, H_msg)",
+      "relationship": "XMSS keys H_msg with r || root || idx_sig, which binds the root; leanXMSS's digest keys only the parameter and the leaf address."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/548",
+      "relationship": "Ours, open: multi-key message-hash replay law for leanXMSS in the same game (same key, new message). This record keeps the signature and changes the key; different event and different security notion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/542",
+      "relationship": "acastellana, merged: WOTS+C message hash across U users in the random-oracle model (replay and key prefixing). Unforgeability across users, not key substitution."
+    }
+  ],
+  "research_direction": "Beyond-unforgeability properties (exclusive ownership, message binding) of leanXMSS and leanSPHINCS in leanVM's permutation model",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned leanXMSS hash and verifier the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1525",
+        "title": "BUFFing signature schemes beyond unforgeability and the case of post-quantum signatures",
+        "authors": [
+          "Cas Cremers",
+          "Samed Duzlu",
+          "Rune Fiedler",
+          "Marc Fischlin",
+          "Christian Janson"
+        ],
+        "relationship": "Origin of the S-CEO/S-DEO notions and of the key-hashing fix.",
+        "priority_evidence": "IEEE S&P 2021 (ePrint 2020/1525, December 2020)."
+      }
+    ],
+    "discovery_basis": "A long lane compared the pinned leanXMSS message hash with RFC 8391 and SLH-DSA and found that it omits the root; the verifier then accepts one key per qualifying parameter."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-key-substitution-exact.json",
+    "reproduce": "pnp check research/submissions/leanxmss-key-substitution-exact.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol d6506014 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels, theorem LeanXmssKS.result, bundle_hash 5cce7e03d6e3f1a312cd35575cdc0f2ef72bb4480e15d260768193f1dce806ed)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found that leanXMSS's message digest omits the root, characterized the accepting keys of a signature on the pinned verifier, counted the codewords, and proved the re-keying game's upper bound, the grind's matching lower bound and the rate comparison. Reused our own lazy-permutation, sponge and padding lemmas from #534 and #548.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Key substitution is not a forgery: the honest signer did sign the message; it breaks the binding of a signature to one key, which matters where a signature is used as a commitment or an identity proof (BUFF exclusive ownership), not for SUF-CMA. The game's win requires a claim not hashed in E0; conjunct 1 then gives the accepting key over any permutation, but the record does not compose the two into one probability statement about a key distinct from a given honest key. The substituted key's parameter is chosen by the adversary, not derived from a seed; whether a deployment checks how parameters are derived is outside this model. Classical adversaries only; the rate comparison (6) assumes L <= 2^128."
+}

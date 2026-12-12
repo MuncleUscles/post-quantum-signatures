@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "The FORS+C last-tree omission tradeoff, exactly: strict Pareto dominance over standard FORS iff z >= a, at the SPHINCS- C13 baseline",
+  "claim": "Against standard (vanilla) FORS at identical parameters (n, h, d, k, a, w, v, T, q_s), FORS+C with last-tree omission is a strict Pareto improvement if and only if z >= a, where z is the number of forced-zero message-digest bits and a is the FORS tree height. In the track's own accounting (pr-109) the omission always saves exactly a*n signature bytes and exactly a verifier hashes, and costs an additive expected 2^z signer grinding hashes. On the security side, the FORS+C conditional-security sum is term-by-term <= the vanilla sum exactly when z >= a: at r = 1 the ratio of the two summands is 2^(a-z), and for r >= 2 the FORS+C summand is smaller still. This shows the ValidParams condition forsHeight <= forcedZeroBits in pr-109 is not an artifact of the formalization but the precise termwise-dominance threshold of the omission tradeoff. At the C13 point (n=16, h=24, d=2, k=8, a=16, z=16, w=8, v=43, T=151), which sits exactly on the boundary z = a, the saving is 256 bytes (3,704 vs 3,960), 16 verifier hashes (450 vs 466) and 6,496 calibrated gas (127,000 vs 133,496), bought with 2^16 = 65,536 expected grinding hashes, a 1.69% increase in the model's signing-hash total; the conditional-security sum is 2^-135.68 for FORS+C against 2^-135.41 for vanilla at q_s = 2^16, i.e. FORS+C is 0.27 bits better, not merely equal (1.08 bits better at q_s = 2^20). The control case, vanilla FORS with k = 7 trees (drop the tree, skip the grinding), reaches 3,688 bytes but its predicate sum is 2^-119.68, failing 128-bit security by 8.32 bits, so the omission is not 'just one fewer tree': the 2^-z factor is exactly what buys the tree back. The note also records the arithmetic constraint that GoalW2_1's open search space must respect (k * 2^(a+1) + 2^z <= 1,114,112 at the C13 shape, saturated exactly by C13) without claiming to close GoalW2_1.",
+  "novelty": "No credited submission or open PR on this track analyzes the FORS+C last-tree omission tradeoff itself: pr-109 proves the C13 point and a coarse universal omission law (saving forsHeight * nBytes bytes and forsHeight hashes at grinding cost >= 2^forsHeight) and registers GoalW2_1..GoalW2_5 as open props; pr-111 and pr-119 move the size/hash Pareto frontier to new parameter points while keeping z = a, without analyzing the omission; pr-125 proves global byte floors; pr-127 audits the pr-111/pr-119 ladder and names this omission lane as separate, unworked work. This note's additions are: the termwise ratio analysis of the two conditional-security sums and the iff characterization z >= a; the identification of pr-109's ValidParams condition a <= z as exactly that dominance threshold; the vanilla-side numbers (3,960 bytes, 466 verifier hashes, 2^-135.41 at q_s = 2^16); the k = 7 no-grinding control (2^-119.68, failing by 8.32 bits); the q_s = 2^20 evaluations (2^-129.37 vs 2^-128.28); and the envelope arithmetic bounding the usable dominance window (a <= z <= 18 under the Goal 4 grinding envelope, z <= 22 under the raw 10^7 signer ceiling) together with the GoalW2_1 signing-cap constraint.",
+  "prior_art": [
+    {
+      "reference": "Native record pr-109-5ff65687b88d-8cb8c4b00e52, bundle 5e0ae90849d337d4cb8af38a943d1892068c1fedf2bfd4a8da46a414d9ea0c3a (credited 300/300, formal)",
+      "relationship": "Defines the Sphincs8288 model this note uses verbatim (fNodes, vNodes, sigBytes, verifierHashes, signingHashes, rawEvmGas, ConditionalSec128, ValidParams), proves the C13 point and the coarse omission law, and registers GoalW2_1 as an open prop. This note builds on those definitions and does not re-prove them."
+    },
+    {
+      "reference": "Native record pr-111-ba2adb7597ff-a283d1faba87 (credited 520/600)",
+      "relationship": "Moves the Pareto frontier to (3,288 B, 436 hashes) at z = a = 16; consistent with the dominance boundary identified here. Does not analyze the omission tradeoff."
+    },
+    {
+      "reference": "Native record pr-119-5272d20edcaf-561e2b64d022 (credited 240/300)",
+      "relationship": "Moves the frontier to (3,272 B, 385 hashes) at z = a = 17; consistent with the boundary. Does not analyze the omission tradeoff."
+    },
+    {
+      "reference": "Native record pr-125 (credited 520)",
+      "relationship": "Proves global signature byte floors 3,100 / 2,950 under a shared grinding budget; orthogonal to this same-parameters comparison, which is an identity, not a floor."
+    },
+    {
+      "reference": "Native record pr-127, research/submissions/pr111-pareto-ladder-audit.json (credited 300/300, research note)",
+      "relationship": "Audits the pr-111/pr-119 Pareto ladder and states in one line that the FORS+C last-tree omission tradeoff lane (GoalW2_1, with pr-109's tradeoff as baseline) is separate work. This note is that lane, worked out; it is not a ladder audit and proves no new parameter point."
+    },
+    {
+      "reference": "Consigny, SPHINCS- study, ethresear.ch/t/25165; costs.sage + security.sage (nconsigny/EVM-SPHINCs-Parameters@00d42449); SECURITY-ANALYSIS.md sections 2.3-3 (nconsigny/SPHINCs-), including section 3 C13-X-f1 accounting (k_eff = k-1 with the 2^-z factor)",
+      "relationship": "The published predicate and cost model that pr-109 formalized and that this note compares within; the C13 baseline naming follows the track (June 2026 ethresear.ch row, 3,704 B)."
+    },
+    {
+      "reference": "WOTS+C / FORS+C compression, ePrint 2025/055 (as cited by pr-109)",
+      "relationship": "Origin of the forced-zero compression mechanism whose omission tradeoff this note characterizes."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures README.md (config HEAD read 2026-12-05)",
+      "relationship": "Track statement of the flagship predicate, the C13 row, the Wave 2 Target 1 (FORS+C last-tree omission) lane, and the signer/verifier envelopes used for the dominance window."
+    }
+  ],
+  "research_direction": "FORS+C last-tree omission tradeoff (Wave 2 Target 1): when omitting the last FORS tree via forced-zero digest bits dominates standard FORS, at the C13 baseline.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Primary sources only, read 2026-12-05: the track README (config HEAD), the full native ledger via pnp list (60 items), the pnp show records and bundles for pr-109, pr-111, pr-119, pr-125 and pr-127, the 34 open PRs against base research (none covers the last-tree omission tradeoff), and the SPHINCS- study sources (ethresear.ch/t/25165, costs.sage/security.sage, SECURITY-ANALYSIS.md sections 2.3-3). All six log2 values in the note were independently recomputed in Python (log-space, lgamma, float64) on 2026-12-05 and matched the note to two decimals, including the k = 7 control and both q_s budgets; the r = 1 summands of both variants coincide at -136.01 and the r = 51 tail bound is conservative (summand -716.21). Limits: the vanilla predicate is derived from the published FORS+C predicate by deleting the compression mechanism, not taken from a credited definition; the residual-node accounting is pinned to pr-109's bundle definitions and SECURITY-ANALYSIS.md section 3 C13-X-f1 because the current upstream variants.md has no omission section; the leanSPHINCS cast into the pr-109 model shape was not verified.",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "Post-Quantum Signatures track README",
+        "relationship": "Track statement of the flagship predicate, sigBytes formula, C13 row, Wave 2 Target 1 statement, and signer/verifier envelopes.",
+        "priority_evidence": "README: C13 baseline 3,704 B, ~127,000 gas, n=16, k=8, a=16, z=16, WOTS+C (8,43,151); section 3 C13-X-f1 accounting cited at README line 29 (k_eff = k-1 plus 2^-z factor)."
+      },
+      {
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "relationship": "The study whose published predicate and parameter space the track model formalizes; source of the C13 parameter row.",
+        "priority_evidence": "Costs and security model in the companion repositories nconsigny/EVM-SPHINCs-Parameters@00d42449 (costs.sage, security.sage) and nconsigny/SPHINCs- docs/SECURITY-ANALYSIS.md sections 2.3-3."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/fors-plus-c-last-tree-omission.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-plus-c-last-tree-omission.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7B371931364c7edaC095941151184b7e6993C150",
+    "contributions": "The termwise ratio derivation and the iff characterization z >= a; the vanilla-side and control-case (k = 7) numerical evaluations at q_s = 2^16 and q_s = 2^20; the dominance-window and GoalW2_1 cap arithmetic; and the drafting of the note. An agent session (Muse, acting for the account holder florenztha) performed the ledger and open-PR search, the derivations, an independent Python recomputation of every numerical value, and the drafting; the account holder reviewed and approved the final text before submission. No third-party text is reproduced; all model definitions are attributed to pr-109 and the SPHINCS- study."
+  },
+  "limitations": "Everything in the note is a statement about the SPHINCS- study's published predicate and cost model (costs.sage / SECURITY-ANALYSIS.md, as formalized in pr-109), not a full cryptographic or QROM reduction: ConditionalSec128 is a combinatorial predicate over a binomial leaf-interleaving model and the gas figures are calibrated arithmetic, not measured EVM execution. The vanilla FORS predicate is derived in the note by deleting the 2^-z factor and restoring k trees; no credited bundle defines ConditionalSec128 for vanilla FORS, so a reviewer who disputes the counterpart disputes the comparison, not the FORS+C side. The log2 sums are numerical (floating point, log-space, truncated at r = 51 with a stated tail bound), independently reproduced but not kernel-checked; only the q_s = 2^16 FORS+C value is kernel-proved (in pr-109). Grinding cost is a geometric expectation with an unbounded tail, charged per signature. The residual node kept by fNodes for the omitted tree is taken as given from pr-109's definitions and pinned to that bundle plus SECURITY-ANALYSIS.md section 3 C13-X-f1; the current upstream variants.md has no omission section, so an encoding-level pin there remains unverified. Whether leanSPHINCS's FORS layer can be cast into the pr-109 SphincsMinusParams shape without changing its security predicate is stated in the note as an unverified assumption and no claim about leanSPHINCS itself is made. The note does not close GoalW2_1; it records an arithmetic constraint on its search space."
+}

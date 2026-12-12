@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The deployed leanSPHINCS FORS verifier requires 264 distinct permutation inputs",
+  "claim": "Running the pinned Verification.forsRecover over any deterministic permutation callback produces at least 264 distinct Keccak-f[1600] input states for every public seed, FORS instance, selected leaf vector, and opening. The result holds even for a constant callback. The 264 witnessed calls are the leaf and ten authentication-path hashes in each of 24 trees. Consequently an initially empty exact-input cache cannot eliminate any of these calls by reusing a previous FORS path call from this same recovery.",
+  "novelty": "Instantiates the abstract exact-input support criterion of PR 600 at a live signature verifier. The obstacle is proving that a single actual Keccak input lane retains both coordinates after byte framing, final-block padding, lane packing, and the reset to an all-zero sponge. The absolute node intervals are disjoint at fixed height, and the same lane also separates heights. The support witnesses come from the actual recursive path fold and the actual traversal of the forest, for arbitrary returned digests. This yields a lower bound that an upper or exact count of invocations alone cannot supply.",
+  "research_direction": "Signature verifier query floors under exact permutation-input reuse",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/600",
+      "relationship": "Supplies the general exact-input replay criterion. Leaves the support on concrete honest signature executions unquantified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Counts 268 FORS permutation calls, but the count by itself permits all calls to repeat. The new lower bound is on distinct inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+      "relationship": "Proves byte-level address injectivity. Does not show the address survives first-block padding and packing into an actual permutation argument or that those states occur in the verifier trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/366",
+      "relationship": "Studies same-height batches. Here one lane simultaneously separates all heights and all 24 trees, including the leaf calls."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Runs the actual forsRecover over an instrumented permutation callback; FORS tree and leaf indices use the unmodified types."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "Uses the upstream padding and little-endian lane packer; no substitute sponge."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/600",
+        "title": "Exact distinct-input support of deterministic query traces",
+        "authors": [
+          "Credited repository contributors"
+        ],
+        "relationship": "Supplies the general exact-input replay criterion. Leaves the support on concrete honest signature executions unquantified.",
+        "priority_evidence": "Merged PR 600 in the canonical Signatures ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+        "title": "Pinned leanSPHINCS verifier permutation count",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Counts 268 FORS permutation calls, but the count by itself permits all calls to repeat. The new lower bound is on distinct inputs.",
+        "priority_evidence": "Merged PR 586 in the canonical Signatures ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+        "title": "FORS domain separation on serialized addresses",
+        "authors": [
+          "Credited repository contributors"
+        ],
+        "relationship": "Proves byte-level address injectivity. Does not show the address survives first-block padding and packing into an actual permutation argument or that those states occur in the verifier trace.",
+        "priority_evidence": "Merged PR 508 in the canonical Signatures ledger."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/366",
+        "title": "Horizontal FORS verification",
+        "authors": [
+          "Credited repository contributors"
+        ],
+        "relationship": "Studies same-height batches. Here one lane simultaneously separates all heights and all 24 trees, including the leaf calls.",
+        "priority_evidence": "Merged PR 366 in the canonical Signatures ledger."
+      }
+    ],
+    "discovery_basis": "Compared merged PRs 366, 508, 586, 600 and 610 and searched the canonical research submissions for FORS address separation, distinct inputs, and permutation support. The cited abstractions and invocation counts do not instantiate the 264-state bound for the pinned FORS recovery call."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-permutation-support.json",
+    "reproduce": "Run hosted pnp preflight PR_NUMBER --wait under Signatures Policy v7. The headline theorem is ForsStateSupport.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex, operated by chuanqili77, formulated the support bound and authored the evidence."
+  },
+  "limitations": "FORS verifier component only. The component lower bound is 264 distinct permutation inputs out of 268 invocations (PR 586); the last four are roots compression, and are outside the claimed witness family. Cached inputs already populated by another computation, Keccak-specific cryptanalytic shortcuts, and arbitrary equivalent verifier rewrites are outside the claim. Benchmark tuple scope: pinned signature size 7,740 bytes; 515 permutation calls for a whole accepting verifier (PR 586); EIP-7623 gas and signing hashes are outside this verifier-only statement. The bound is per invocation and holds at both q_s = 2^16 and q_s = 2^20 without a FORS risk predicate."
+}

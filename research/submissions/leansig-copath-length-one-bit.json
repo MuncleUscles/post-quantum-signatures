@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig's missing co-path length check costs one bit: ROM Merkle-opening forgery is 2/N per query, 1/N with the check, and attacks attain both (formal)",
+  "claim": "Proves LeanSigCoPath.result in Lean 4.36.0 (imports Statement.RandomPermutation for VCVio and Common.QueryCostAtMost; dependencies []) for leanSig@c08a3ba (Devnet 4, LOG_LIFETIME 32). hash_tree_verify takes depth = co_path.len() and rejects only depth > 32 or epoch >= 2^depth. Nothing compares depth with LOG_LIFETIME, and GeneralizedXMSS::verify passes sig.path through. A length-d co-path of an epoch e < 2^d ends with a hash under tree_tweak(d, 0), compared with the root. Model: verifyM transliterates hash_tree_verify for any hash H in any monad (leaf under tree_tweak(0, e), level l+1 under tree_tweak(l+1, e >> (l+1)), left iff e >> l is even). strict adds the length check. The tree hash is a lazily sampled random oracle with uniform answers in a finite type O, N = |O|. The game starts from a record c0 of the honest key's tree hashes with distinct tweaks ((c0.map (.1.1)).Nodup, tweak injectivity). An adversary with at most q hash queries outputs (epoch, leaf input, co_path), verified with the oracle. winProb: accepted, yet not verifying from c0 alone (verifyM (honest c0)). result: (1) every adversary has winProb <= optimum (rate strict N) (q + 33) = 1 - (1 - p)^(q+33), with p = 2/N for the Rust verifier and 1/N for the length-checking one (33 = the verifier's own queries). (2) Take an honest length-32 opening (0, L, s :: rest) that verifies from c0, with leaf node a and level-1 node b != root, and distinct siblings Z avoiding s. attack hashes [a, z] under tree_tweak(1, 0). On b it splices z into the honest co-path; on the root, if short, it outputs the length-1 co-path [z]. It uses |Z| queries and wins with probability exactly 1 - (1 - 2/N)^|Z| against Rust, and exactly 1 - (1 - 1/N)^|Z| (short = false) against strict. (3) For q >= 33, the Rust attack with q queries beats every q-query adversary against the length-checking verifier. (4) For Devnet 4 digests (8 KoalaBear elements, N = P^8), 1 - (1 - 2/N)^n <= n * 2^-246. Proof: a backward walk along the co-path finds a non-c0 answer in its tweak's target set. That set is the honest parent's matching child slot, plus, for Rust only, the root at each left-spine tweak (d, 0) with d <= 31; distinct tweaks give at most 2 or 1 targets. Then Pr[no fresh hit] >= (1-p)^(q+33) as in #540, and the attack's miss probability is solved by induction. Checked with the official scripts/verify_open.py at protocol 18e5ad97 on the Policy v7 track policy: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry (a sorry control is rejected by nanoda), formal_statement 32,620 bytes, statement_hash a395baacbdb5db748ec21452a7c690b6a7e2b00d2f70e2ab8ff7f48a3c95771a. Rust test (research/rust, Devnet 4 key): epoch-5 signatures cut to any co-path length d in 3..31 verify under root := level-d node.",
+  "novelty": "First statement about the length of leanSig's Merkle co-path, and the first exact random-oracle price of #536's tree events. #536 (ours) lists event (5), the cross-level root hit, without a probability; #540 (ours) prices only the codeword event (7). Here the tree events (1), (2), (4) and (5) get one tight bound, and the gap from the missing check is exact: the optimum per query is 2/N for Rust and 1/N with the check, both attained. Upstream leanSig PR #36 (from issues #34 and #35) turned the path asserts into reject checks but kept depth = co_path.len(); no leanSig issue or PR compares it with LOG_LIFETIME. PR titles on post-quantum-signatures, pq-evm-blueprints and verified-ethereum were checked on 2026-12-10 for co-path, path length, depth, truncation, opening forgery and Merkle random-oracle bounds: none on leanSig.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash_tree.rs#L597-L657",
+      "relationship": "hash_tree_verify: depth = co_path.len(), rejects depth > 32 or position >= 2^depth, leaf under tree_tweak(0, position), parents under tree_tweak(l+1, position >> (l+1)). Transliterated as verifyM; strict adds the absent length check."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs#L937-L1004",
+      "relationship": "GeneralizedXMSS::verify checks the epoch and hashes length and passes sig.path straight to hash_tree_verify; LOG_LIFETIME is never compared with the co-path length."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs#L40-L65",
+      "relationship": "Tree tweaks encode (level << 40) | (pos << 8) | separator: injective, which is the distinct-tweaks hypothesis on the honest record."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/pull/36",
+      "relationship": "Upstream fix of issues #34/#35 (asserts on attacker input): path sanity checks now return false; the depth is still taken from the co-path, so a short co-path is a valid input. No upstream report of the length gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Our leanSig forgery extraction (open): tree collision events (1)/(2), padding hit (4) and the cross-level root hit (5) for co-path length != 32. This record prices these events exactly in the ROM; nothing is imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/540",
+      "relationship": "Our codeword-reuse exact optimum (open): same lazily sampled oracle and the same no-fresh-hit induction (noHit_ge), copied here (same wallet). Different event (7 vs tree events), target sets and attack."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/505",
+      "relationship": "Our merged tweak domain separation for leanSig (tree vs chain tweaks); here tree tweaks are used as distinct oracle domains."
+    },
+    {
+      "reference": "VCVio de1c84d6, VCVio/OracleComp/QueryTracking/RandomOracle/FreshQuery.lean (prEvent_freshBadQuery_le)",
+      "relationship": "VCVio's n*eps union bound for fresh bad random-oracle queries. Clause (4) recovers it; (1)-(2) give the exact optimum 1-(1-p)^n for this game, up to the verifier's 33 queries."
+    }
+  ],
+  "research_direction": "Exact security of the deployed leanSig: tight random-oracle bounds for its forgery-extraction events",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash_tree.rs#L597-L657",
+        "title": "leanSig hash_tree_verify (leanEthereum/leanSig c08a3ba, Devnet 4)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Merkle verifier whose opening-forgery optimum is proved, with and without a length check.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb."
+      }
+    ],
+    "discovery_basis": "Took the tree events of our #536 extraction and asked for their exact random-oracle price on Devnet 4. Read hash_tree_verify, GeneralizedXMSS::verify and the Poseidon tweak encoding at c08a3ba. Found that the root is a second target at every left-spine tweak because the depth comes from the co-path. Checked leanSig issues and PRs and PR titles on three tracks on 2026-12-10, and ran a Rust test on a production Devnet 4 key."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-copath-length-one-bit.json",
+    "reproduce": "pnp check research/submissions/leansig-copath-length-one-bit.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (imports Statement.RandomPermutation; theorem LeanSigCoPath.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Modelled leanSig's hash_tree_verify and the opening-forgery game in VCVio. Proved backward extraction to per-tweak targets, the two upper bounds, the two exactly attaining attacks, the q >= 33 separation and the Devnet 4 numerics. Wrote the Rust check.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Classical random-oracle model for the tree hash only. Chain and message hashes, and the chain events (3) and (6), are not modelled; the leaf input is arbitrary, which only strengthens the adversary. No QROM. The upper bound counts the verifier's 33 queries, so for q queries it is 1-(1-p)^(q+33) against an attained 1-(1-p)^q. The attack needs an honest length-32 opening of epoch 0 (in a signature, epoch 0 signed); its forgery is a new signature on the signed message (strong unforgeability). With N = P^8 the one-bit loss is far below any practical threshold. This is a hardening note, not an exploitable break, and the practical fix is co_path.len() == LOG_LIFETIME. Honest-cache freshness is relative to the record c0. The Lean verifier is read from the Rust at c08a3ba, not proved equal to it; the Rust test checks the acceptance behaviour."
+}

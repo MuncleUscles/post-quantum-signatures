@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Grover attains #460's QROM search bound: 2k queries win >= (2k+1)^2 p (1-2k(k+1)(p+1/M)); 2^63 queries hit a 128-bit target w.p. >= 3/16 (formal)",
+  "claim": "GroverQrom.result, in pr-460's exact query model (QromSearch: XOR oracle |x,y,w> -> |x,y+H x,w>, Adversary, run, avgSuccess over H uniform outside X0 and programmed to h0 on X0, qBound), for finite X, finite additive group Y, search set Z disjoint from X0, |Z| = M > 0. Attack groverU/groverStart: uniform start over Z; per iteration two calls (compute H x, phase flip on S x, uncompute) and inversion about the mean over Z. (1) If every target set outside X0 has c elements, p = c/|Y|, then after q = 2k calls (2k+1)^2 p (1 - 2k(k+1)(p + 1/M)) <= avgSuccess <= qBound (2k) p = (4k+1)^2 p (upper half: pr-460 clause 1), so #460's (2q+1)^2 p is attained to first order up to a factor < 4. (2) groverU is an Adversary and nsq groverStart <= 1. (3) Y = Bits 128, one target per input (preimage or second preimage), M >= 2^128: 2^63 calls win with probability >= 3/16 (classical ROM optimum about 2^-65): a 128-bit target has about 64-bit QROM security, matching #460 from below. Proof: exact two-amplitude dynamics (success s A_k^2), a trigonometry-free induction s A_k^2 >= (2k+1)^2 s (1 - 2k(k+1)s), exact moments of the marked count under the uniform oracle.",
+  "novelty": "First QROM lower bound (attack) on this ledger. pr-460's limitation (3): 'Upper bound only; that Grover attains it to first order is a remark, not a theorem here'; later QROM records (#470 #475 #496 #497 #502 #506 #515) are upper bounds; no Lean-track PR formalizes Grover (search 2026-12-10). New: Grover as an explicit #460 adversary, its exact dynamics, a second-order lower bound averaged over #460's programmed oracle, stated with #460's upper bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Dependency: the model; its clause 1 gives our upper half. Answers its limitation (3)."
+    },
+    {
+      "reference": "L. K. Grover, STOC 1996; M. Boyer, G. Brassard, P. Hoyer, A. Tapp, Tight bounds on quantum searching, Fortschr. Phys. 46 (1998)",
+      "relationship": "The algorithm and its success sin^2((2k+1)t)."
+    },
+    {
+      "reference": "C. Zalka, Grover's quantum searching algorithm is optimal, Phys. Rev. A 60 (1999)",
+      "relationship": "Optimality for phase oracles."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/LIMITATIONS.md",
+      "relationship": "'Classical adversaries only'; clause (3) shows why."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "QromOw: its 1/|Y| term is attained up to a constant."
+    }
+  ],
+  "research_direction": "Tightness of machine-checked QROM bounds for hash-based signatures: explicit quantum attacks in the same query model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://arxiv.org/abs/quant-ph/9605043",
+        "title": "A fast quantum mechanical algorithm for database search",
+        "authors": [
+          "L. K. Grover"
+        ],
+        "relationship": "The attack (groverU/groverStart).",
+        "priority_evidence": "STOC 1996, pp. 212-219."
+      },
+      {
+        "reference": "https://arxiv.org/abs/quant-ph/9605034",
+        "title": "Tight bounds on quantum searching",
+        "authors": [
+          "M. Boyer",
+          "G. Brassard",
+          "P. Hoyer",
+          "A. Tapp"
+        ],
+        "relationship": "Closed form of the recurrence AB.",
+        "priority_evidence": "Fortschr. Phys. 46, 1998."
+      }
+    ],
+    "discovery_basis": "Known mathematics, formalized in pr-460's model; the trigonometry-free bound and moments were written for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/grover-attains-qrom-search-bound.json",
+    "reproduce": "pnp check research/submissions/grover-attains-qrom-search-bound.json --lean (Policy v7, image ba418ed1) with dependency pr-460-0afac5ac887d-4d5b8fdfbf39, or pnp preflight PR --wait. Theorem GroverQrom.result; axioms propext, Classical.choice, Quot.sound; bundle sha256 fa9d673eed0413d65c2d8c2ddb50b64cd6cd7a99f7d0b15c6e85c9a72502683e; statement_hash bb1b439e40a7503b3496eac2f7f43b9cf5f4aaa056478d0a00012d2fe1b7a633."
+  },
+  "dependencies": [
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "The query model is used by name; QromSearch.result clause 1 gives the upper half of clause (1).",
+      "importance": "Essential: lower and upper bound are about the same avgSuccess."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Grover adversary, its dynamics, the lower bound, the sandwich with pr-460 and the 128-bit corollary.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "(1) Target search, not a leanXMSS/leanSPHINCS forgery; Keccak as a uniform function is the random-oracle heuristic. (2) Two calls per iteration: factor < 4 below #460. (3) Second order: informative while 2k(k+1)(p + 1/M) < 1. (4) Exactly c targets per input; needs a large search set. (5) Pure states, as in pr-460."
+}

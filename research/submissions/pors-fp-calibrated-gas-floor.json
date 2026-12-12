@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Mixed hypertree layers do not help PORS+FP: at least 164,348 (2^16) and 173,626 (2^20) calibrated gas for every parameter set",
+  "claim": "PorsGas.floor is a kernel-checked statement about the predicate `pors p d u w l s k a m t B H` and PR #150's `cost`. (1) Every `pors 16` set has cost B (H+m+5t+26) >= 164,348; (2) every `pors 20` set has it >= 173,626; (3) a degenerate set of 15 layers of height 10 (radix 16, 32 chains, digit sum 240) with k = 1, a = m = t = 0, B = 10,188, H = 3,782 satisfies `pors` at both budgets: its risk is at most 2^p/2^150 by a short lemma (the r = 0 term vanishes, the clipped ratio is at most 1, and 1-(1-x)^q <= qx); (4) the README PR #134 rows' gas values, as plain arithmetic. Gas convention: the study's calibrated contract gas, max(40B, 16B + round(36117.58115183245 + 194.2041884816754*ops)) with ops = H + m + 5*ceil_log2(k*2^a) + 26, which is what costs.sage L726-733 computes for W+C_P+FP (H = raw verifier hashes of L687-699, m = Octopus bound). It is not the raw-hash convention 16B + round(... * H) of the README table. `pors` allows any d >= 1 layers, each with its own height u_i, integer radix w_i, chain count l_i and target sum s_i, with w_i^l_i >= 2^128 and a nonzero exact word count; bytes B = 32 + 16(k+m) + sum(16(u_i+l_i)+4) (L458-469); hypertree signing sum(2^u_i(l_i w_i+2) - 1 + ceil(w_i^l_i/words)) <= 10^7 (L545-568); m >= (k-1)a - 22, where compute_mmax starts (L496) before it only increases; t = ceil_log2(k*2^a); and the security.sage PORS+FP risk (the clipped hypergeometric-binomial sum C(min(rk,t),k)/C(t,k), exact rationals, PR #181's `expectation`) at most 2^-128. Relaxations: the PORS signer cost and the Octopus distribution are dropped. Witness 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s), PORS+FP predicate: (10188, 3782, 938655, 7896015 hypertree, 2^16 and 2^20), deliberately far from optimal; the kernel checks its exact word count and signing. The README rows (2920, 369, 192175 calibrated / 154499 raw-hash, 9352009, 2^16) and (3096, 384, 202176 / 160228, 9470293, 2^20) enter only as cost arithmetic; their membership is kernel-checked in PRs #134, #188 and #215. Consequence: since FORS+C sets at 134,547 (2^16, PRs #142/#156) and 152,725 (2^20, PR #201) gas exist in the same convention, PORS+FP does not attain the combined calibrated gas floor at either budget. Method: per-layer chain-gas floors from exact counts (PR #187's digit formula) and PR #156's entropy bound; for 19 (q, h) entries and every a < 130 the largest k under the gas threshold is refuted by an exact binomial window, extended by PR #181's risk_antitone. This characterises the study's risk predicate and cost model; it is not a security reduction.",
+  "novelty": "PR #215 (merged 2026-12-06, after this proof was complete and before it was submitted) already hosts a kernel-checked PORS+FP lower bound under the same costs.sage estimator, with stronger constants, 169,359 (2^16) and 177,809 (2^20), and it already records the 192,175 / 202,176 study-gas values of the PR #134 rows. Its predicate has uniform hypertrees (h = d*u, one radix and chain shape for all layers), and its limitations say mixed-layer shapes are outside the theorem. On uniform hypertrees this record is weaker than PR #215 and adds nothing. What is new here is the mixed case: `pors` lets every layer choose its own height, integer radix, chain count and target sum, with no d | h and no verifier-hash cap, and the bounds 164,348 / 173,626 hold over all of them. The mixed case matters for the gas floor because independent layers do lower gas elsewhere on this ledger: mixed FORS+C reaches 152,725 at 2^20 against the uniform 153,705 (PRs #201, #206), and the credited mixed-layer note PR #207 finds a 1,412-gas drop under the raw-hash formula and leaves the calibrated model open. With this record PORS+FP stays above the known FORS+C sets (134,547 and 152,725) for mixed layers too. Other prior work: PR #142 identified the two operation counts; PR #150 proved a single-tree 2^20 exclusion under a 189,168 cap; the credited note PR #210 enumerates uniform layers with the exact Octopus chooser and finds 174,111 / 184,724. The constants here are lower than PR #215's because the PORS signer cost is dropped; within the stated predicate they are sharp: d = 1, u = 15, (w, l, v) = (5, 56, 65) with (k, a, m) = (4, 34, 80) reaches 164,348 at 2^16 and (3, 48, 74) reaches 173,626 at 2^20 (checked outside Lean in floating point).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "costs.sage and security.sage: calibrated operation count (L702-734), byte and hash counts, compute_mmax start (L496), the 2.0 s signing filter at 5M Keccak/s, and the PORS+FP risk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Identified the two calibrated operation counts and their effect on the minimising family; external checkers only for the PORS+FP side, which this record proves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/150",
+      "relationship": "Source of start, cost and tall (restated verbatim); its single-tree 2^20 exclusion under a 189,168 cap is a different, narrower statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "words, fib, pos_le, entropy, t1, ch and the Wchk/wots layer check are adapted from its gas-floor proof; its 134,547 floor is the FORS+C comparison point at 2^16."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/181",
+      "relationship": "Dependency: expectation is the risk predicate in the statement and risk_antitone extends each refuted corner."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Cited, not a dependency: the README rows' membership in the study predicate is kernel-checked in pr-134, pr-188 and #215. pr-134 could not be imported here because its bundle is not stable under pr-181's import set (one private declaration changes fingerprint), so the in-kernel witness is a degenerate set and the rows' 192,175 / 202,176 calibrated gas is arithmetic only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/187",
+      "relationship": "count_eq (exact word count as a base-(w^l+1) digit) is restated for the layer check and the witness counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/215",
+      "relationship": "Merged while this record was being prepared: kernel-checked PORS+FP lower bounds 169,359 / 177,809 under the same estimator for uniform hypertrees (h = d*u) with the exact chooser and the full signer cap; mixed-layer shapes are outside its theorem. This record covers independently chosen layers with weaker constants. The credited note PR #210 (174,111 / 184,724 by enumeration, uniform layers) is discussed under novelty."
+    }
+  ],
+  "research_direction": "Flagship gas floor G*: exclude PORS+FP from the calibrated EIP-7623 gas floor at both signature budgets",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "EVM-SPHINCs-Parameters (costs.sage, security.sage)",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "Cost model, operation count and risk predicate formalised here.",
+        "priority_evidence": "Pinned study revision 00d42449."
+      },
+      {
+        "title": "Clipped PORS occupancy risk is antitone in height, leaf count and population (PR #181)",
+        "authors": [
+          "PASdeco"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/181",
+        "relationship": "Risk definition and monotonicity, used as a dependency.",
+        "priority_evidence": "Merged and credited on the research branch."
+      },
+      {
+        "title": "PORS+FP witnesses at 2,920 and 3,096 bytes (PR #134)",
+        "authors": [
+          "Hrishikesh Huilgolkar (@hrishikeshio)"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+        "relationship": "README witness rows whose calibrated gas is recomputed here as arithmetic; cited, not imported (its bundle is not stable under pr-181's imports).",
+        "priority_evidence": "Merged and credited on the research branch."
+      },
+      {
+        "title": "SPHINCS- FORS+C EIP-7623 gas floor at 2^16 (PR #156)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "Layer-check method and lemmas adapted with attribution.",
+        "priority_evidence": "Merged and credited on the research branch."
+      }
+    ],
+    "discovery_basis": "Read costs.sage and security.sage at the pinned commit; reran the calibrated-gas sweep with exact layer counts over all radices; generated the staircase certificates with an exact integer mirror of the Lean checks; read the PR #142, #150, #156 and #181 records and the open PR list on 2026-12-06. PR #215 merged after the proof was complete; the record was revised before submission to cite it and to state what remains new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-fp-calibrated-gas-floor.json",
+    "reproduce": "pnp check research/submissions/pors-fp-calibrated-gas-floor.json --lean (or the hosted preflight) for PorsGas.floor. Locally the assembled file (the PR #181 dependency and this bundle wrapped as B_<bundle_hash>) compiles in Lean 4.36.0 / Mathlib fc4f59e5 with axioms propext, Classical.choice, Quot.sound; see NOTES for timings."
+  },
+  "dependencies": [
+    {
+      "id": "pr-181-b10a5eb1ace1-59e1066f8702",
+      "use": "PorsOrder.expectation is the risk term of the predicate `pors`; PorsOrder.risk_antitone carries each window-refuted corner to every dominated (h, k, a), and PorsMonotone.mass/average are unfolded in the window lemma.",
+      "importance": "It is the credited formalisation of the security.sage PORS+FP risk, so the theorem is about the same predicate, and its monotonicity reduces the universal statement to finitely many corners."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "An AI agent session (Claude), run by the contributor, read costs.sage and security.sage, surveyed the ledger, ran the sweeps, designed the relaxation and the certificate structure, and wrote the Lean and its integer mirror. The contributor chose the direction and approved the submission."
+  },
+  "limitations": "Relaxed model: the PORS signer cost (tree build and Octopus grinding) is dropped and the Octopus bound is only required to be at least compute_mmax's start (k-1)a-22, so the bounds are attained only by sets that the study would reject for signing time (k = 4, a = 34 at 2^16). With the PORS fixed signing part and one grinding attempt restored, an exact-layer float sweep (not in Lean, d <= 2) gives 172,302 / 182,853, and PR #210 reports 174,111 / 184,724 in its box. Track box, not costs.sage: full-word w^l >= 2^128 (costs.sage uses l = 128 // log2 w, so its w = 32, l = 25 layers are outside `pors`), all integer radices and digit sums, independently chosen layers without d | h, and a 10^7 cap on hypertree signing only (costs.sage's 2.0 s filter at 5M Keccak/s bounds total signing). Requires d >= 1 and k >= 1. Calldata is all nonzero and the 21,000 base cost is excluded, as in costs.sage. The in-kernel witness is a degenerate many-layer set (15 layers, total height 150, k = 1), chosen only to show the hypotheses are jointly satisfiable; the README rows' calibrated gas of 192,175 / 202,176 is arithmetic here and membership-checked in #215. The FORS+C comparison uses credited sets under the compressed predicate (PRs #142, #201; PR #206 brackets the mixed-layer floor at 2^20 from 151,807). The statement is about the study's classical occupancy predicate and calibrated cost model, not a cryptographic or QROM security reduction or measured EVM gas. On uniform hypertrees the hosted bounds of PR #215 (169,359 / 177,809) are stronger than the ones here."
+}

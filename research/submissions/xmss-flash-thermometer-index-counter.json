@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Flash thermometer XMSS leaf-index counter: torn writes decode to n or n+1 and b bits allow exactly b no-erase increments",
+  "claim": "FlashCounter.result, core-only. A stateful XMSS signer persists its leaf index in NOR flash / NVRAM, where a programmed bit moves only one way without a page erase and a power loss mid-persist leaves every bit independently at its old or new value (a torn write: the word read back is a bitwise mix of old and new). The thermometer code of index n is the low n bits set (the cleared-bit mask of an erased page), decoded by log2(c+1). Proved: (1) the code is injective and decode inverts it; (2) each increment flips exactly one bit (bit n), so it needs no erase; (3) torn-write safety -- any bitwise mix of code n and code (n+1) decodes to n or n+1, never a consumed index below n (leaf reuse) and never a skip beyond n+1 (at most one index burned), which with persist-before-sign ordering is exactly the crash safety the signer needs; (4) sharpness against the binary counter: persisting 7 -> 8 flips four bits and admits torn mixes 0 (catastrophic reuse) and 15 (seven indices silently burned); (5) capacity is exactly optimal under the no-erase constraint -- any counter whose bits only move one way, with distinct successive words fitting in b bits, makes at most b increments, and the thermometer code attains b, so a b-bit page serves exactly b signatures before an erase and no encoding respecting flash physics does better.",
+  "novelty": "Credited signer-state work assumes the persisted index word is read back intact or rolls back as a whole: #413/#840 model watermark rollback of a whole counter value, #564 characterizes the treehash stack, and slot-wear accounting counts pages and write tickets. None models the torn write itself -- a persist interrupted by power loss leaving a bitwise mix of old and new words -- nor the flash constraint that bits move one way without an erase. This work proves the encoding law for that failure mode: single-bit increments, torn mixes decoding to n or n+1 only, the binary counter's explicit 0/15 torn counterexample, and the exact b-increment capacity optimum for one-way-bit counters in b bits, attained by the thermometer code. The proof method (bitwise mix extensionality plus a set-bit weight monotonicity bound) is distinct from the watermark, lease and stack arguments. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited watermark rollback recovery; the counter value rolls back as a whole word, torn bitwise mixes and flash bit physics are outside it. No theorem of #413 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/840",
+      "relationship": "Credited aggregate watermark cap under durable rollback; bounds reserved ranges, not the encoding of the persisted index word. No theorem of #840 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Credited treehash signer stack law; retained subtree roots in memory, not the persistent index counter in flash. No theorem of #564 is used."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer index persistence in flash memory under torn writes and no-erase bit physics.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+        "title": "Credited xmss-watermark-rollback-recovery bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the whole-word rollback model whose torn-write refinement this work formalizes at bit level.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited signer-state bundles (#413, #564, #840) and open PR titles for thermometer, unary, torn, flash and NVRAM counter topics; none covers torn-write encoding of the persistent index. Thermometer/unary counters are standard flash practice; the formalization, torn-mix safety statement and capacity optimality bound are this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-flash-thermometer-index-counter.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit FlashCounter.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the flash thermometer leaf-index counter torn-write law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "A bit-level encoding model: torn writes are arbitrary bitwise mixes of old and new words (each bit independently old or new), flash bits move one way between erases, and the page erase itself, wear-leveling across pages, ECC, and the persist-before-sign protocol ordering are outside the theorem -- the theorem supplies the decode guarantee that ordering relies on. Capacity is counted in increments per b-bit page, not bytes or erase cycles over a key lifetime. Gray-code counters also flip one bit per increment and are torn-safe, but their bits move both ways, so they need a rewrite/erase per increment in flash and fall outside the one-way-bit capacity bound. The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a signer index-persistence encoding law with no signature parameters, FORS trees or secret-key predicates in scope."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Lamport key reuse exact law: q signatures forge exactly 2^k messages; one signature forges nothing new",
+  "claim": "For a Lamport one-time key signing n-bit messages, with B m i the set of bits revealed at position i by q signatures on messages m : Fin q -> Fin n -> Bool under the same key, and F m the messages forgeable from the revealed preimages alone (every bit already revealed at its position), the artifact proves in Lean 4 / Mathlib, for ALL n and q: (1) F m is exactly the product of the revealed-bit sets, F m = Fintype.piFinset (B m), and (F m).card = prod i, (B m i).card; (2) for q >= 1 each (B m i).card is 1 or 2 and (F m).card = 2^k where k is the number of positions where both bits were revealed; (3) one-time exactness: a single signature forges nothing new, F m1 = {m1 0}; (4) total break: F m = univ iff both bits were revealed at every position (all n, q, including q = 0); (5) monotone factor: for q >= 1, one more signature multiplies the forgeable count by exactly 2^k', where k' is the number of positions at which it reveals a previously unrevealed bit; (6) examples at n = 3: two complementary messages forge all 8 messages, two messages differing in one bit forge exactly 2. No sorry; only standard axioms (propext, Classical.choice, Quot.sound).",
+  "novelty": "Lamport's scheme itself is classical (1979) and key-reuse insecurity is folklore; what is new here is the exact q-time forgeable-message law as a machine-checked statement in this track: a search on 2026-12-12 found zero occurrences of 'lamport' among the 359 research artifacts on upstream/research and zero Lamport titles among the 300 most recent open PRs. The law is not a corollary of the WOTS+C layer log-concavity result (PR #853): that counts digit-sum layers of one signature, this counts messages forgeable after q signatures under one key. The exact product form, the 2^k count, the one-signature singleton, the total-break iff, and the exact 2^k' growth factor per extra signature are, to our knowledge, not stated or formalized elsewhere in the track; they quantify precisely why one-time keys (XMSS statefulness, SPHINCS+ few-time bounds) must never be reused, instead of only asserting that reuse is dangerous.",
+  "prior_art": [
+    {
+      "reference": "Lamport, Constructing digital signatures from a one-way function, SRI International technical report, 1979",
+      "relationship": "The original one-time signature scheme: per-position pairs of secret preimages, signing reveals one per position. Classical; this submission does not claim the scheme, only the exact q-time forgeable-set law and its Lean formalization."
+    },
+    {
+      "reference": "FIPS 205 (SLH-DSA) / SPHINCS+ few-time FORS analysis: security bounds the probability of ever reusing a few-time key",
+      "relationship": "SPHINCS+ avoids reuse probabilistically rather than counting forgeable messages after reuse. The exact deterministic count here (2^k after q signatures) is the complementary worst-case law for the binary Lamport case and is not stated in that analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/853",
+      "relationship": "Our earlier credited WOTS+C layer log-concavity lemma counts digit-sum layers of a single signature; it does not count forgeable messages under key reuse and does not imply this law."
+    }
+  ],
+  "research_direction": "One-time / few-time key reuse: exact forgeable-message counts for hash-based signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-from-a-one-way-function/",
+        "title": "Constructing digital signatures from a one-way function",
+        "authors": [
+          "Leslie Lamport"
+        ],
+        "relationship": "Original one-time signature scheme formalized here: per-position pairs of secret preimages, signing reveals one preimage per position. The exact q-time forgeable-message law proved in the artifact is derived in this submission, not quoted from Lamport.",
+        "priority_evidence": "Classical 1979 scheme; qualitative key-reuse insecurity is folklore, the exact 2^k count is the new formalized statement."
+      }
+    ],
+    "discovery_basis": "Searched the track on 2026-12-12: 'lamport' has zero hits among the 359 research artifacts on upstream/research and zero titles among the 300 most recent open PRs. The Lamport scheme and qualitative reuse insecurity are classical (Lamport 1979); the exact q-time law stated here was derived and formalized independently for this submission and verified locally with Lean 4.36 / Mathlib, no sorry, standard axioms only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lamport-q-time-forgeable-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/lamport-q-time-forgeable-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x835Cd5C512e473f233Df30e1dE72313f07299a6B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact q-time forgeable-message law, authored the Lean formalization (definitions of B and F, product form, 2^k count, one-time exactness, total-break iff, monotone 2^k' factor, examples) and the prior-art search, with AI agent assistance; verified locally, no sorry."
+  },
+  "limitations": "Combinatorial law for the abstract binary (w = 2) Lamport model only: it counts messages forgeable from already-revealed preimages assuming no new preimage is found, so it is not a hash-function security reduction and states no signature 5-tuple. Exposure risk at w = 2 is maximal in the WOTS family precisely because each position has only two values; for WOTS+/WOTS+C with w > 2, reuse exposes chain positions rather than bits and checksums constrain forgeable digit vectors, so this exact 2^k law does not transfer verbatim and a separate chain-position count would be needed. It also does not model random-message distributions: k depends on the actual signed messages, and expected-case reuse risk needs a probabilistic layer on top of this exact count."
+}

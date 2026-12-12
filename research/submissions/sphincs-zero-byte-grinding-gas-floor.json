@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Zero-byte grinding cannot rescue the SPHINCS- EIP-7623 gas floor: exact expectation correction and 10^7-trial bounds",
+  "claim": "ZeroByteGrinding.result proves, by exact counting over all 256^B byte strings, how the zero-byte composition of a SPHINCS- signature interacts with its calldata gas floor. (1) Exact expectation correction: 256 * TZ B = B * 256^B for every length B, where TZ B is the total number of zero bytes over all strings; so a uniform (random-oracle) B-byte signature has expected zero-byte count exactly B/256 and expected EIP-7623 floor saving exactly 30*B/256 gas against the all-nonzero model 21000 + 40*B used in byte-floor tables: 96120/256 = 375.46875 gas at the merged 3,204-byte single-tree witness (PR #132) and 83760/256 = 327.1875 gas at the merged 2,792-byte global byte floor (PR #771/#842) -- larger than the 194/195-gas marginal price of one verifier hash, so witnesses whose modelled gas differs by less than this can swap order in actual floor gas. (2) Grinding bound: F B t, the number of B-byte strings with at least t zero bytes, satisfies F B t * t! * 256^t <= B^t * 256^B for all B and t. Hence a signer grinding 10^7 trials, even in the relaxation most favourable to the grinder where every signature byte is re-randomised on every trial and every FORS+C/WOTS+C acceptance constraint is ignored, obtains at least 56 zero bytes at B = 3204 (floor saving above 30*56 = 1680 gas) with probability at most 2^-21 (10^7 * F 3204 56 * 2^21 <= 256^3204), and at least 48 zero bytes at B = 2792 (saving above 1440 gas) with probability at most 2^-14. Zero-byte grinding therefore cannot move the EIP-7623 floor by more than about 1.4-1.7k gas at these witness lengths, closing the byte-composition loophole in the merged byte/gas floor records. (3) The EIP-7623 saving is exactly 30 gas per zero byte (floor7623 B Z + 30*Z = 21000 + 40*B for Z <= B), while under EIP-7976-style pricing the floor is exactly 21000 + 64*B regardless of the zero-byte count, so the grinding saving there is exactly zero and byte-floor order equals gas-floor order. Core Lean only: zero imports, zero dependencies, no sorry/native_decide, axioms exactly propext and Quot.sound.",
+  "novelty": "Searched post-quantum-signatures PR titles and the GitHub search API on 2026-12-13 for zero-byte/zero bytes grinding, expected zeros, and calldata-token composition: no merged or open PR states the zero-byte distribution, its exact expectation, or a grinding bound for it. Nearest neighbours: open PR #784 formalizes only the EIP-7623 floor formula 21000 + 40*len - 30*zeros and a length-only bound (no distribution, expectation, or grinding); merged PR #771/#842 prove the 2,792-byte floors under the all-nonzero gas model this bundle corrects; merged PR #590/#604 prove EIP-7976 gas floors without byte composition; open PR #873 prices the marginal verifier hash at 194/195 gas. The counting bound F B t * t! * 256^t <= B^t * 256^B and its instantiation at the track's own witness lengths are the new content; binomial tail bounds are classical, and no discovery priority is claimed for the abstract inequality.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures merged PR #132: Frontier 4: certify a 316-hash, 3,204-byte single-tree signature",
+      "relationship": "Source of the B = 3204 witness length at which the expectation correction (375.46875 gas) and the 2^-21 grinding bound are instantiated."
+    },
+    {
+      "reference": "post-quantum-signatures merged PR #771 and #842: FORS+C / PORS+FP global byte floor 2,792 B",
+      "relationship": "Source of the B = 2792 byte-floor length; those records price gas under the all-nonzero model corrected here."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #784: EIP-7623 calldata floor gas from SPHINCS- signature byte floors",
+      "relationship": "Closest neighbour: floor formula and length-only bound only; no zero-byte distribution, expectation, or grinding bound."
+    },
+    {
+      "reference": "post-quantum-signatures merged PR #590 and #604: exact EIP-7976 gas floors",
+      "relationship": "EIP-7976 floors without byte composition; this bundle proves the zero-byte saving there is exactly zero."
+    },
+    {
+      "reference": "EIP-7623 (calldata floor: 21000 + 10 * tokens, token = 4*nonzero + zero) and EIP-7976 (64 gas per calldata byte)",
+      "relationship": "Pricing definitions formalized here; no text or code copied."
+    }
+  ],
+  "research_direction": "Exact byte-composition correction and grinding limits for SPHINCS- calldata gas floors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Defines the calldata floor pricing 21000 + 40*B - 30*Z formalized here.",
+        "priority_evidence": "EIP-7623, Pectra."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7976",
+        "title": "EIP-7976: Increase calldata floor cost",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Defines the 64-gas-per-byte floor pricing formalized here.",
+        "priority_evidence": "EIP-7976 draft."
+      }
+    ],
+    "discovery_basis": "Computed the expectation correction and grinding thresholds independently in Python on 2026-12-13 (E[Z] = 801/64 at B = 3204; integer certificates 10^7*3204^56*2^21 <= 56!*256^56 and 10^7*2792^48*2^14 <= 48!*256^48), checked merged/open PR titles for zero-byte grinding duplicates the same day, then formalized the counting identities and tail bound in self-contained core Lean by induction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-zero-byte-grinding-gas-floor.json",
+    "reproduce": "pnp check research/submissions/sphincs-zero-byte-grinding-gas-floor.json --lean; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 1 second, axioms exactly [propext, Quot.sound], no sorry/native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: independent Python computation of the expectation correction and grinding certificates, live duplication check against merged/open PRs, and the self-contained Lean formalization and local verification."
+  },
+  "limitations": "Random-oracle model: signature bytes are modelled as uniform, and the grinding bound uses the relaxation most favourable to the grinder (every byte re-randomised each trial, acceptance constraints ignored), so it is an upper bound on what any real signer grinding can achieve, not a tight achievable rate. It is a gas-floor composition law, not a signature security reduction, and claims no new (sig_bytes, verifier_hashes, gas, signing_hashes, q_s) witness tuple."
+}

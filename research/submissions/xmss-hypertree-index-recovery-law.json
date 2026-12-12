@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS hypertree crash recovery from the global signature index: exact layer-counter reconstruction and the bottom-counter ambiguity law",
+  "claim": "HypertreeIndexRecovery.result and the general laws behind it, core-only over an abstract layer-capacity list (bottom layer first; a layer of height h has capacity 2^h). digits cs n is the tuple of per-layer signer counters determined by global signature index n, and eval cs turns a counter tuple back into an index. For every valid capacity list (each capacity at least 2): (1) reconstruction -- every in-lifetime index n < prod cs satisfies eval cs (digits cs n) = n and its counters are bounded by their capacities, so a signer that persisted only the global index recovers every layer counter exactly after a crash; (2) uniqueness -- bounded counters ds satisfy digits cs (eval cs ds) = ds and eval cs ds < prod cs, so counter tuples and in-lifetime indices determine each other; (3) exhaustion -- at the last index prod cs - 1 every layer counter is maximal (digits cs (prod cs - 1) = cs.map (fun c => c - 1)), so the end of the key lifetime is visible at every layer at once; (4) necessity, exact form -- persisting only the bottom counter r does not determine the state: the in-lifetime indices with bottom counter r are exactly r + c * m for m ranging over the lifetime prod cs of the layers above, and already r and r + c have different upper counters whenever the upper lifetime exceeds one. Instance: four height-8 layers, lifetime 2^32, last counters [255, 255, 255, 255], and bottom-counter-only persistence leaves exactly the upper 2^24 indices indistinguishable.",
+  "novelty": "Credited #657 (xmss-hypertree-signer-state-law) proves the exact retained-node state law for canonical sequential hypertree signing and states in its limitations that crash recovery is outside the theorem; credited #564 states the same exclusion for the single-tree stack law. Neither says what durable information suffices to reconstruct the signer state after a crash, nor what is lost when only part of it is persisted. This work proves that recovery law: the single global signature index is a complete durable record (exact reconstruction and uniqueness for every layer profile), while the bottom counter alone is not, with the ambiguity characterized exactly as the upper lifetime factor rather than by an example. Adjacent open work counts Keccak work for TreeHash snapshot placement and batch recovery (#735, #766); none states a counter-reconstruction or ambiguity law for the hypertree signer state. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/657",
+      "relationship": "Credited hypertree signer state law (maximum 2H retained nodes, exact cumulative state); its limitations place crash recovery outside the theorem, which this work proves. No theorem of #657 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Credited single-tree treehash stack state law; its limitations likewise exclude crash recovery and multi-tree state. No theorem of #564 is used."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer state persistence and crash recovery.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/657",
+        "title": "Credited xmss-hypertree-signer-state-law bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the hypertree signer-state question and names crash recovery as outside its theorem.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the credited #657 and #564 bundles and their stated limitations, which exclude crash recovery; searched open PR titles for crash, recovery and signer-state topics and found only Keccak-work accounting for snapshot placement and batch recovery (#735, #766), distinguished in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-hypertree-index-recovery-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit HypertreeIndexRecovery.result (axioms: propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the hypertree index-recovery law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "An abstract capacity-list model of the hypertree counters, not a proof over EthLib types: a layer of height h is modeled by capacity 2^h and the global index by mixed-radix digits, which is the counter structure of canonical sequential signing as in #657. It proves what durable counter information determines the signer state; it does not prove that a concrete database, filesystem or hardware counter persists the index atomically, and a durable index that rolls back below the last issued signature is a separate failure mode not covered here. Retained-node contents (treehash stacks, authentication paths) are recomputed from the recovered counters, not themselves recovered; their sizes are #657's law, not restated. The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a signer-state persistence law with no signature parameters, FORS trees or secret-key predicates in scope."
+}

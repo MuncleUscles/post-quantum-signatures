@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact optimal invalid-claim stripping for EIP-8288 hash-based batches: ceil(log2 B) aggregate tests and B-1 subset-work, both sharp",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact optimal cost of stripping an invalid hash-based signature claim from a batch of B>=1 claims (SPHINCS-/leanSPHINCS claims aggregated under EIP-8288, Wave 2 target 2), where one aggregate verification test on any sub-batch fails iff the sub-batch contains an invalid claim. A strategy is a decision tree whose nodes test a sub-batch and branch on fail/pass; depth is the worst-case number of aggregate tests and work is the worst-case subset-work, the sum of tested sub-batch sizes along a root-to-leaf path (claim-units processed when aggregate verification cost is linear in sub-batch size). The theorem states both directions for every B and d with B<=2^d: (1) binary splitting (test the first half of the candidates) identifies the unique invalid claim with depth<=d and work+1<=B, and it identifies an invalid claim even when several claims are invalid, so removing it and repeating strips all invalid claims with zero false-positive leakage; (2) every correct strategy satisfies B<=2^depth and B<=work+1. Hence the least worst-case number of aggregate tests is exactly the least d with B<=2^d, the least worst-case subset-work is exactly B-1 claim-units, and binary splitting attains both optima simultaneously: there is no tradeoff between the two cost models. Instances: B=1024 claims need exactly 10 aggregate tests and 1023 claim-units worst-case, against 1023 tests for sequential one-by-one stripping; B=65536 needs exactly 16 tests. Against the SPHINCS- C7 baseline 5-tuple (sig_bytes 3704, verifier_hashes 450, EIP-7623 gas 182773, signing_hashes 3940352 in the track model, q_s=2^16 and 2^20), verifying a 1024-claim batch individually costs 187159552 gas, so binary stripping wins whenever one aggregate test costs under 18715955 gas, while the B-1 lower bound shows no stripping strategy can save more than one claim-unit when verification cost is purely linear in sub-batch size.",
+  "novelty": "Checked 2026-12-12 against all 427 research-branch submissions and 343 open PR titles on post-quantum-signatures: zero hits for group testing, stripping, invalid claim, binary splitting, decision tree, subset-work or aggregate test. The nearest credited work closes GoalW2_2 union/remove DAG soundness with a total error bound and C13 crossover, which assumes invalid claims can be located and removed; it does not bound the number of aggregate tests or the subset-work needed to locate one. EIP-8288 batch-crossover and Merkle-forest deduplication results price whole batches, and sampling-audit escape laws price skipping verification; none gives a stripping strategy or a lower bound for one. Binary splitting itself is classical group testing (Dorfman 1943, disclosed in provenance); the contribution is the exact dual-cost optimality in the track's aggregate verification model: the B-1 subset-work lower bound for every correct strategy, simultaneous attainment of both optima by one strategy, and the several-invalid finding guarantee, formalized in core Lean with no dependencies. This is not a parameter instantiation or sweep: the laws hold for every batch size B.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited GoalW2_2 closure: arbitrary union/remove DAG soundness, total error bound, tightness, and C13 EIP-8288 crossover",
+      "relationship": "Proves soundness of aggregating after union/remove stripping of invalid claims. It assumes the invalid claims are located; this record proves the exact optimal number of aggregate tests and subset-work needed to locate one, which that result does not bound."
+    },
+    {
+      "reference": "post-quantum-signatures credited: Exact Merkle-forest sibling deduplication bounds and EIP-8288 batch crossover for k-of-n post-quantum threshold signatures",
+      "relationship": "Prices shared Merkle witnesses and batch crossovers for threshold batches. It does not address identifying an invalid claim inside a batch or lower bounds on stripping strategies."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #379: exact escape law for independent audit sampling, universal comparison with pr-221, and sharp equality cases",
+      "relationship": "Prices sampling audits that skip verification of some claims, with an escape probability. Stripping here is exact identification with no escape: every correct strategy is lower-bounded and binary splitting attains the bound."
+    },
+    {
+      "reference": "Dorfman (1943), The detection of defective members of large populations, Annals of Mathematical Statistics 14(4):436-440",
+      "relationship": "Classical group testing: binary splitting locates a defective item with logarithmically many pooled tests. This record formalizes that idea in the EIP-8288 aggregate-verification model and adds the exact B-1 subset-work lower bound and simultaneous dual-cost optimality."
+    }
+  ],
+  "research_direction": "Exact optimal invalid-claim stripping for proof-friendly hash-based signature batch aggregation",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Binary splitting is classical group testing (Dorfman 1943). The extension is the dual-cost exact optimality for aggregate signature verification: induction on the strategy tree gives B<=2^depth and B<=work+1 for every correct strategy (the work bound uses that a test of k candidates costs k and leaves k or B-k candidates, and k+max(k,B-k)-1>=B-1), while binary splitting attains depth<=d for B<=2^d and work<=B-1 simultaneously, and finds an invalid claim among several. Prior-art search: all 427 research-branch submission titles and 343 open PR titles fetched 2026-12-12, keyword searches for group testing, stripping, invalid claim, binary splitting, decision tree, subset-work, aggregate test (zero hits), plus batch and sampling-audit titles read for nearest neighbours.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1214/aoms/1177731363",
+        "title": "The detection of defective members of large populations",
+        "authors": [
+          "Robert Dorfman"
+        ],
+        "relationship": "Origin of pooled/group testing and binary splitting to locate a defective member of a population; the aggregate-test model here is its analogue for batch signature verification.",
+        "priority_evidence": "Published 1943 in Annals of Mathematical Statistics 14(4):436-440; binary splitting for one defective item is classical and is not claimed as new here."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C7 baseline (3704 bytes, 450 verifier hashes, 182773 EIP-7623 gas) used only to instantiate the batch-size law; no new parameter set or FORS predicate is claimed.",
+        "priority_evidence": "The C7 tuple is taken from this study as recorded in the track README table; no invalid-claim stripping cost law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-optimal-invalid-claim-stripping.json",
+    "reproduce": "pnp check research/submissions/exact-optimal-invalid-claim-stripping.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with zero sorry/admit and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: dual-cost stripping model for EIP-8288 aggregate batches, lower-bound inductions on strategy trees, binary-splitting construction with several-invalid finding guarantee, core-Lean formalization, and duplicate check against all merged and open track PR titles."
+  },
+  "limitations": "The batch test is modelled as exact: an aggregate verification of a sub-batch fails iff it contains an invalid claim. Real aggregate verifiers have a soundness error per test; with per-test error epsilon the identification error is at most depth*epsilon by a union bound over the tests on one path, which is stated here but not formalized. The theorem prices locating one invalid claim (repeating strips several, at most one run per invalid claim); it does not prove unforgeability, a QROM bound, or any byte/gas floor, and claims no new signature parameters or 5-tuple: the C7 tuple is the track baseline, unchanged, and no FORS predicate (plain k-tree or compressed (k-1)-tree) is asserted. Subset-work counts claim-units in tested sub-batches, not Keccak permutations inside one aggregate proof; if aggregate verification cost is superlinear in sub-batch size the B-1 law is a lower bound on claim-units only, not on gas."
+}

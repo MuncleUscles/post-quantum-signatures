@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS WOTS+C target sum 136 is the exact optimum under the 2^32-trial 4000-codeword grinding budget, saving 8 chain steps per layer",
+  "claim": "LeanSphincsTarget136.result proves, in core Lean 4.36.0 with imports [], exact codeword counts for the pinned leanSPHINCS WOTS+C layer (v = 64 chains of 4 positions, digit sum T, encoding counter limit 2^32): ways 64 128 = 23195210617839120199658819909693679 at the pinned target sum 128, ways 64 136 = 525383106245850521279925034828424, and ways 64 137 = 305676159712111423661197234234688, where ways n t counts n-digit base-4 strings of digit sum t by the convolution DP row. The cleared grinding budget 4000 * 4^64 < ways 64 t * 2^32 (expected codewords in 2^32 counter trials exceeds 4000, the same 4000 envelope used for leanXMSS) holds at t = 136 and fails for every t > 136, proved by a single kernel check over the DP row tail plus vanishing above 192. The row sums to 4^64. Verification chain steps per layer are 192 - T, so T = 136 costs 56 steps against the pinned 64 at T = 128: 8 fewer chain hashes per layer, 24 per 3-layer signature, at the largest target sum meeting the budget.",
+  "novelty": "Checked 2026-12-12 against open PRs on post-quantum-signatures (335 open, base research) and credited submission names: no record counts leanSPHINCS (64,128) codewords or optimizes its target sum under a grinding budget. Nearest neighbours are different objects: open PR #823 proves a general convolution law for the constant-sum count without pinned-parameter values or a budget optimum; open PR #874 proves strict log-concavity and a grinding exchange law for general (b,v,T) without evaluating the pinned layer; open PR #614 proves the EthLib findFirst fiber and chain split totals 128+64=192 at the pinned sum, not a target-sum optimum; the credited pq-evm-blueprints xmss-target-sum-106 bundle does the analogous optimum for leanXMSS (58,106), a different scheme and parameter set, and does not evaluate the 64-chain layer. This bundle is the exact pinned-parameter evaluation: counts at 128/136/137, budget sharpness for all larger sums, and the 8-step-per-layer saving.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned source of chainCount = 64, targetSum = 128, encodingAttemptLimit = 2^32, layerCount = 3 and the Valid digit-sum predicate. Constants transcribed; nothing else copied, no import."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #823: Convolution law for the WOTS+C constant-sum codeword count",
+      "relationship": "General convolution law for the same DP count; does not evaluate the pinned (64,128) layer or any grinding-budget optimum."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #874: Strict log-concavity of WOTS+C constant-sum layer sizes and grinding exchange law",
+      "relationship": "General (b,v,T) log-concavity/exchange law; no pinned-parameter counts, budget threshold, or chain-step saving."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #614: EthLib Wots.findFirst fiber and chain split, leanSPHINCS 128+64=192",
+      "relationship": "Chain-step accounting at the pinned sum 128; this bundle shows sum 136 still meets the 4000 budget with 56 steps."
+    },
+    {
+      "reference": "pq-evm-blueprints credited xmss-target-sum-106 (leanXMSS TARGET_SUM = 106 optimum)",
+      "relationship": "Analogous envelope optimum for leanXMSS (58 chains, sum 106, exp(-4000) comment). Different scheme/parameters; the 4000 envelope is borrowed from there, the counts and optimum here are new."
+    }
+  ],
+  "research_direction": "Exact WOTS+C encoding/grinding parameter bounds for the pinned leanSPHINCS 64-chain layer",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "DP convolution count ways 64 t computed in Python by inclusion-exclusion and by DP (agreeing), giving exact values at 128/136/137 and the budget crossing between 136 (ratio 1.658) and 137 (ratio 0.965). Formalized in core Lean: DP row definition, row length 3n+1, vanishing above 3n, exact values and budget at 136 by kernel decide, tail failure for all t>136 by one decide over the row tail (drop 137) plus vanishing above 192, row sum 4^64 by decide. Duplicate check 2026-12-12: open PR titles/search on post-quantum-signatures for target sum, codeword, grinding envelope, 136; credited submission names on post-quantum-signatures and pq-evm-blueprints; nearest records listed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-wotsc-target136-grinding-envelope.json",
+    "reproduce": "pnp check research/submissions/leansphincs-wotsc-target136-grinding-envelope.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports []), zero sorry/admit/native_decide. Kernel decide checks dominate compile time (minutes on a throttled VM; each ways 64 evaluation recomputes the DP row). Python inclusion-exclusion independently reproduces ways 64 128/136/137."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: pinned-parameter extraction from leanVM Statement/LeanSphincs.lean, exact DP/inclusion-exclusion counts, grinding-budget optimum identification at target sum 136 with sharpness at 137, core-Lean formalization, and duplicate check against open/credited track records."
+  },
+  "limitations": "Counting/budget result only: it does not prove unforgeability or a QROM bound, and the budget is the cleared integer form (expected codewords in 2^32 trials exceeds 4000), not a literal exp(-4000) failure-probability theorem; that implication needs the standard log bound and is not formalized here. Codewords are modeled as uniform base-4 digit strings of fixed sum (the encoding hash read by base_2b); hash-chain, tweak, ADRS and Merkle structure are out of scope. Raising the target sum to 136 is a parameter observation, not a proposed spec change: security margins beyond grinding (e.g. multi-target and quantum search) are not analyzed."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Reassigned XMSS signer leases: fencing tokens fence out the stale holder exactly after the new holder's first write",
+  "claim": "SignerFencing.result, core-only over an abstract durable resource. A write attempt is (holder, fencing token issued with its lease, leaf index); the resource records the highest token accepted so far and accepts a write exactly when its token reaches that high token, raising it to its own. For every finite interleaving of attempts: (1) accepted tokens are nondecreasing in acceptance order and none exceeds the recorded high token, so after the new lease holder's first accepted write no stale holder with a smaller token is ever accepted again, whatever index it tries to consume, and one comparison against the high token fences out all stale holders with no per-holder state; (2) the acceptance boundary is exact -- accepted if and only if token >= high token, rejected attempts leave the state untouched, with no dependence on holder or index; (3) both hypotheses are necessary, by explicit traces: reusing the stale holder's token on reassignment lets both holders consume the same leaf index, and strictly increasing issuance without the resource-side check still accepts the stale write; (4) sharpness: a stale write landing before the new holder's first write is accepted, because the resource has not yet seen the larger token -- that pre-first-write window is the exact limit of fencing and must be closed by disjoint index ranges per lease, not by the fence.",
+  "novelty": "Credited #465 (xmss-parallel-reservations) proves leaf uniqueness for checked range reservations under exclusive ownership of each granted lease, with duplicating a lease and restoring an old backup explicitly excluded; credited #413 covers one active signer under rollback, and credited #840 caps aggregate reserved leaves under durable rollback. None covers the reassignment failure mode: a lease granted to a new signer while the old holder is still alive and writing. This work proves the fencing law for that mode -- monotone accepted tokens over every interleaving, the exact acceptance boundary, necessity traces for strictly increasing issuance and for the resource-side check, and the exact pre-first-write window fencing cannot close. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "Credited parallel checked leaf reservations; exclusive lease ownership is an assumption and duplicating a lease is excluded, which is the gap fencing addresses. No theorem of #465 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited watermark rollback recovery for one active signer; concurrent reassigned holders are outside it. No theorem of #413 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/840",
+      "relationship": "Credited aggregate watermark cap on reserved leaves under durable rollback; it bounds reserved ranges, not stale-holder writes after reassignment. No theorem of #840 is used."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer lease reassignment and stale-holder fencing.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+        "title": "Credited xmss-parallel-reservations bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the checked-reservation lease model whose exclusive-ownership assumption this work relaxes with fencing tokens.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the credited #465, #413 and #840 bundles and their stated limitations, which assume exclusive lease ownership or one active signer; searched open PR titles for fencing topics and found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-lease-fencing-token-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit SignerFencing.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the signer-lease fencing-token law for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "An abstract resource model: attempts are atomic, the recorded high token is durable and never rolls back, and token issuance is outside the model except for the proved necessity that it never repeat a token. It proves which writes the resource accepts; it does not prove a concrete database, filesystem or hardware counter implements the check atomically, and a high-token record that rolls back with a restored backup defeats the fence, which is the separate rollback failure mode of #413/#840. Disjoint index ranges per lease remain the allocator's job for the pre-first-write window. The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a signer-lease safety law with no signature parameters, FORS trees or secret-key predicates in scope."
+}

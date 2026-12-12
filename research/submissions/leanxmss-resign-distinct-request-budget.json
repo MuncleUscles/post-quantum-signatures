@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS re-signing with a distinct-request budget: arbitrarily many repeats of at most 2^32 distinct requests keep the SUF-CMA bound (formal)",
+  "claim": "Proves DistinctReSign.result in Lean 4.36.0 (import Statement.LeanXmss; dependency pr-512) over leanVM@b813e679's random-permutation SUF-CMA game. Credited pr-512 (ReSign.result) relaxed the game so re-signing the same message at the same leaf index no longer loses, but its stated limitation is that the signing-request budget counts repeats: it bounds adversaries with at most 2^32 requests including repeats, not arbitrarily many repeats of at most 2^32 distinct requests. This submission closes that gap. DistinctAtMost is an inductive budget predicate charging one only for a signing request not already seen (permutation calls keep their own budget): repeats are unbounded, distinct (leafIndex, message) pairs at most n on every path. Three parts. (1) Exact reduction, unconditional: every distinct-budget adversary of pr-512's relaxed game with permutation budget q yields an adversary of the statement's game with permutation budget q and signing-request budget n, with equal runWithRandomPermutation terms; the reduction is pr-512's caching wrapper, and the new accounting (qca_implC_distinct) shows its forwarded requests are exactly the cache misses, so its cost is the distinct count, not the repeat count. (2) Hence LeanXmssStronglyUnforgeable gives the same (q + 2^10) * 2^-127 bound at n = lifetime = 2^32 distinct requests with unbounded repeats. (3) Necessity: for every n some adversary has distinct budget 1 yet repeat budget above n (one request issued n+1 times), so the distinct-budget statement does not follow from pr-512's repeat-budget statement by budget weakening. Local hosted-exact measurement: canonical statement 23,125/32,768 bytes, proof-reference ticks 5,812/200,000, dependency theorem ReSign.result present in the reduced proof references. This is a security reduction, not a parameter result: no new (sig_bytes, verifier_hashes, gas, signing_hashes, q_s) tuple is claimed; signatures stay leanXMSS's 1556 bytes.",
+  "novelty": "Credited pr-512 states the limitation verbatim: 'The signing-request budget counts repeats: A' makes at most as many requests as A. So part 2 bounds adversaries with at most 2^32 requests including repeats, not arbitrarily many repeats of at most 2^32 distinct requests.' A deployed signer with retries or an idempotent API is exactly the unbounded-repeats adversary. Collision searches 2026-12-12 (distinct requests resign / re-signing budget repeats / dedup signer cache / distinct request budget / unbounded repeats signing, open+closed+merged) returned only pr-512 itself and the unrelated cached-certificate-chain PR #678 (certificate deduplication, a different notion). The non-trivial obstacle is the stateful budget accounting: a distinct-request budget is not a QueryCostAtMost weight, so it needs a new inductive predicate and a cache-miss accounting lemma relating the wrapper's cache contents to the seen set on every path.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-512, leanxmss-same-message-resign)",
+      "relationship": "The relaxed re-signing game, caching wrapper and exact reduction; this submission closes its stated repeat-counting budget limitation and reuses its machinery as a snapped dependency."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned leanXMSS scheme, SigningRequest with leaf index, lifetime and end statement LeanXmssStronglyUnforgeable."
+    }
+  ],
+  "research_direction": "Security of deployed leanXMSS key usage (signer retries, idempotent re-signing) in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing: credited pr-512's limitations name this exact gap (budget counts repeats, not arbitrarily many repeats of at most 2^32 distinct requests); GitHub PR searches on 2026-12-12 for 'distinct requests resign', 're-signing budget repeats', 'dedup signer cache', 'distinct request budget', 'caching signer distinct' and 'unbounded repeats signing' (open+closed+merged) returned only pr-512 itself and the unrelated cached-certificate-chain PR #678 (certificate deduplication, a different notion); neighbouring credited SUF-CMA records (MultiKey, Hybrid, MerkleBatch, BUFF, CertChain) read and distinguished. Limits: search covers this track's credited corpus and PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-512)",
+        "title": "leanXMSS: re-signing the same message at a leaf index keeps the SUF-CMA bound (pr-512)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "The relaxed game and reduction whose stated budget limitation this closes; snapped dependency.",
+        "priority_evidence": "Credited record pr-512-d1a645446c28-30f9e3625b5b on the research branch; limitations text names the distinct-request gap verbatim."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned scheme and end statement the result is stated over.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-resign-distinct-request-budget.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-resign-distinct-request-budget.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-512-d1a645446c28-30f9e3625b5b",
+      "use": "Relaxed re-signing game, caching wrapper (implC/wrap), game equality and permutation-budget accounting",
+      "importance": "Provides the reduction and relaxed game; its repeat-counting budget limitation is the gap this submission closes"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the distinct-request budget predicate DistinctAtMost, proved the cache-miss accounting lemma qca_implC_distinct (forwarded requests are exactly cache misses, relating cache contents to the seen set), the wrapped adversary's distinct-budget cost bound, the exact reduction and distinct-budget bound at lifetime, and the necessity adversary repeating one request. Written with AI assistance (Muse) under the contributor's direction; all statements checked by the hosted preflight."
+  },
+  "limitations": "Covers repeats of an identical (leaf index, message) request only, as in pr-512: two different messages at one leaf index still lose and do break the key. Part 2 is conditional on LeanXmssStronglyUnforgeable, proved upstream as XmssSecurity.leanXmss_rpm_security but not imported here. Classical adversaries, random-permutation model for Keccak-f[1600], one key, signer's own hashing not charged to q. The distinct budget bounds distinct requests on every path; an adversary whose distinct count is unbounded (even with few repeats) is not covered beyond n = lifetime. Idempotence inherited from pr-512 uses deterministic signing; a randomized signer would not satisfy it."
+}

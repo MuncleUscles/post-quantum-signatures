@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact maximal-chain count of the WOTS+C digit cube: (sum a)!/prod (a i)! mixed caps, (v*c)!/(c!)^v uniform",
+  "claim": "WotsCDigitCubeChains.result proves, in core Lean 4.36.0 with imports [], the exact number of maximal chains in the WOTS+C digit cube. A maximal chain is a move sequence over v coordinates in which coordinate i is incremented exactly a i times: reading prefix digit sums gives digit words from the zero word to a, each step incrementing exactly one WOTS+C chain digit by one, so chains are exactly the interleavings in which the v hash chains can be advanced from digit 0 to their caps. chainCount counts these sequences literally, by filtering all move sequences of the forced total length sum a. The theorem states chainCount v a * prod_i (a i)! = (sum_i a i)! for arbitrary mixed per-coordinate caps a, i.e. the count is the multinomial (sum a)!/prod (a i)!, stated without division. Uniform caps give chainCount v (fun _ => c) * (c!)^v = (v*c)!: maximal chains in [0,c]^v number (v*c)!/(c!)^v. Instances: leanXMSS (v,c)=(58,3) has 174!/(6^58), a 271-digit count; SPHINCS- C13 (v,c)=(43,7) has 301!/(5040^43), a 458-digit count. The package also proves the through-point law: chains from 0 to a through an intermediate digit word x number countSeq(sum x) x * countSeq(sum (a-x)) (a-x), with the corresponding exact factorial product identity. The proof is the first-move decomposition: sequences beginning with coordinate i are counted by the same count with a i decremented, and the factorial identity telescopes over i.",
+  "novelty": "Checked 2026-12-12 against post-quantum-signatures PR titles (searches for maximal chain, monotone path, lattice path, multinomial, Hamiltonian path, Gray code: zero hits for maximal chains) and the credited layer invariants. Credited pr-819 (covering radius), pr-669 (one-swap diameter), pr-621 (one-swap distance/connectivity) and pr-778 (chromatic number) are invariants of the swap graph on a fixed-sum layer or of distances to that layer; none counts monotone paths in the ambient digit cube between its corners. The open digit-cube reachability census (pr-866) counts predecessor/reachable/comparable pairs, not chains. This is not a parameter sweep: the multinomial formula holds for every v and every mixed cap vector a, with the uniform WOTS+C cube and through-point laws as corollaries, and the count is defined literally as a filtered list of move sequences, not by the formula.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #866: Exact WOTS digit-cube reachability census: predecessor, forward-reachable, and comparable-pair counts for all v, c",
+      "relationship": "Counts comparable pairs and reachability in the digit cube; does not count maximal chains (monotone paths) between corners or through intermediate words."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #819: Exact covering radius of the constant-sum WOTS+C layer in the capped cube",
+      "relationship": "Hamming distance from ambient capped words to a fixed-sum layer; no path/chain counting in the cube."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #669: Exact diameter of the constant-sum WOTS+C one-swap graph",
+      "relationship": "Swap-graph distance inside one layer; maximal chains move between layers by unit increments, a different graph and count."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Connectivity of the layer swap graph; does not enumerate monotone chains in the ambient cube."
+    }
+  ],
+  "research_direction": "Exact maximal-chain (monotone path) count of the WOTS+C digit cube with mixed caps",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Python DP over cap vectors (2,2,2), (0,1,2,3), (3,1,4), (1,1,1,1), (2,3) matched the multinomial (sum a)!/prod (a i)! exactly (90, 60, 280, 24, 10). The first-move decomposition gives the recurrence count(a)=sum_i count(a-e_i); multiplying by prod (a i)! telescopes termwise to a i*(sum a - 1)!, and summing over i gives (sum a)!. Formalized in core Lean with the literal filtered-list chain count identified with the recurrence count by induction on total length.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C13 WOTS+C shape (43 chains, cap 7) instantiated in the claim; the maximal-chain count law itself is new combinatorics on the digit cube.",
+        "priority_evidence": "The C13 shape (43 chains, cap 7) is taken from this study as recorded in the track README; no maximal-chain or monotone-path count appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-digit-cube-maximal-chains.json",
+    "reproduce": "pnp check research/submissions/wots-c-digit-cube-maximal-chains.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 1.5s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. #eval chainCount 3 (fun _ => 2) = 90 = 6!/(2!^3) and chainCount 4 (fun i => i) = 60 = 6!/(0!1!2!3!), matching Python DP counts."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa41CdED4c78bCf6Da226245b1Ee8495d73EcD1bd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact maximal-chain multinomial law for mixed caps with uniform-cube and through-point corollaries, Python DP discovery over small cap vectors, core-Lean formalization with literal filtered-list chain count, and duplicate check against track PR titles."
+  },
+  "limitations": "Combinatorial law for the digit cube only: it does not prove unforgeability, a QROM bound, a grinding-work estimate, or any gas/byte floor, and claims no new signature parameters or 5-tuple. Caps are per-coordinate increment counts on the first v coordinates; hash-chain, tweak, compression and checksum structure are outside the model. The count is stated multiplied by prod (a i)! to avoid division in core Lean."
+}

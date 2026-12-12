@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS TopTree surrogate pruning equivalence and signer cost-convexity law (formal)",
+  "claim": "LeanSphincsTopTreePruning.result proves in core Lean 4.36.0 (imports []) five general invariants of Conduition's surrogate-pruned hypertree top tree (leanEthereum/leanVM crates/lean_sphincs/src/scheme.rs TopTree): (1) Path-root correctness: for any digest type D, node hash combiner, leaf function, kept height b, leaf index idx < 2^b, and surrogate list surr, foldPath over prunedPath = fullPath b idx ++ surr equals foldSurrogates over treeNode node leaves b 0. (2) Full-tree correspondence: whenever an unpruned tree of height b + surr.length agrees on 0..2^b-1 and its right-branch internal roots above height b equal surr[k] = treeNode node fullLeaves (b+k) 1, the surrogate-folded root equals the unpruned root. (3) Boundary iff: idx < 2^b iff idx / 2^b = 0 (matching leaf >> KEPT_HEIGHT == 0). (4) Exact discrete convexity and global minimizer theorem for the b-dependent signing cost signSearchCost h b W1 Cr = 2^b * W1 + 2^(h-b) * Cr: discrete second difference is strictly positive and b0 minimizes cost over all b <= h whenever 2^(2k+1)*W1 <= 2^h*Cr below b0 and >= above b0. (5) Geometric failure conservation (2^h - 2^b)^T + (2^(h*T) - (2^h - 2^b)^T) = 2^(h*T), plus the concrete Hegota leanSPHINCS instance (h=18, b=10, W=542): 556,039 build hashes, 256x leaf reduction, 256 expected randomizer trials.",
+  "novelty": "Checked all 414 submission records and open PRs on MuncleUscles/post-quantum-signatures on 2026-12-12: leanxmss-pruned-key-correctness formalizes leanXMSS contiguous leaf-range [first, last] pruning, and leansphincs-verifier-keccak-permutation-count counts the 515 verifier permutations, while no submission formalizes leanSPHINCS TopTree surrogate pruning (KEPT_HEIGHT kept subtree + right-branch surrogates + randomizer-retry vs keygen convexity tradeoff). Formalized in pure core Lean with zero external dependencies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/main/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "Pinned TopTree::build, TopTree::path, sign randomizer search, and tree_fold implementation in leanSPHINCS whose surrogate pruning and cost tradeoff are formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-pruned-key-correctness.json",
+      "relationship": "Formalizes pruned keys for leanXMSS over a contiguous range [first, last]; this submission covers leanSPHINCS TopTree prefix-kept pruning with randomizer-search cost convexity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-verifier-keccak-permutation-count.json",
+      "relationship": "Counts verifier Keccak-f permutations on Statement.LeanSphincs; this submission models TopTree signer-side surrogate pruning and its verification path equivalence."
+    }
+  ],
+  "research_direction": "Hypertree top-tree surrogate pruning correctness and signer work tradeoff for leanSPHINCS",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/main/crates/lean_sphincs/src/lib.rs",
+        "title": "leanSPHINCS parameters and TopTree pruning constants (KEPT_HEIGHT = 10, LAYER_HEIGHTS = [5, 5, 18])",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Supplies the concrete Hegota leanSPHINCS top-tree height 18, kept height 10, and WOTS+C parameters instantiated in the theorem.",
+        "priority_evidence": "Upstream crate in leanEthereum/leanVM implementing Conduition's hypertree pruning."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/main/crates/lean_sphincs/src/scheme.rs",
+        "title": "leanSPHINCS TopTree::build, TopTree::path, sign, and tree_fold",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Defines the exact surrogate folding order, kept-leaf check (leaf >> KEPT_HEIGHT == 0), and randomizer trial loop formalized here.",
+        "priority_evidence": "Upstream implementation in leanEthereum/leanVM."
+      }
+    ],
+    "discovery_basis": "Formalization of Conduition's leanSPHINCS TopTree pruning in leanEthereum/leanVM. Searched all 414 submission JSONs and open PRs on MuncleUscles/post-quantum-signatures for TopTree, KEPT_HEIGHT, Conduition, and surrogate: only leanxmss-pruned-key-correctness existed (for leanXMSS range pruning)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-top-tree-surrogate-pruning.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-top-tree-surrogate-pruning.json and pnp preflight PR_NUMBER --wait. Locally compiled with lean 4.36.0 --trust=0 -DwarningAsError=true (imports [], axioms [propext, Classical.choice, Quot.sound])."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D998575bCa5164216AD670574B5322B9c14DEf6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4",
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized the abstract binary Merkle tree, TopTree surrogate folding, path-root equivalence, kept-leaf boundary characterization, discrete cost convexity and global minimizer proof, and geometric trial identity in core Lean 4.36.0."
+  },
+  "limitations": "Combinatorial and algebraic model over an arbitrary node combiner and leaf map in core Lean, not a cryptographic QROM/RPM security reduction and not linked against Statement.LeanSphincs or SHAKE256/Keccak-256 byte-level implementations. Assumes uniform independent randomizer leaf hits for the geometric trial count and models the b-dependent sign cost with fixed per-leaf W1 and per-trial Cr without memory-bandwidth or multi-threading constants."
+}

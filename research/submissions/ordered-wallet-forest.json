@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Restore ordered Merkle authentication paths across an arbitrary wallet forest",
+  "claim": "For every forest of finite ordered binary trees, deterministic ordered-child hash and ordered list of honest wallet, transaction, leaf-address and digest queries, sending one wallet-indexed pruned tree per queried wallet restores every original ordered authentication path. Every restored path exists and has the original leaf depth. A helper occurs at an address exactly when the encoder reaches an unqueried child of a queried parent. The decoded list preserves query order, multiplicity, transaction identity and wallet membership, including empty lists, identical indices under different wallets, and repeated openings.",
+  "novelty": "Prior work includes the SSZ frontier and Sharp and Grubbs’s machine-checked single-tree multiproof decompression. Our independently written theorem treats an arbitrary wallet forest and restores the actual original sibling digests for every transaction in order, including interleaving, duplicates, and empty input. It proves unique wallet packets and characterizes their addressed helpers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/cmlsharp/gordiehowe/blob/e873cfd5eaddb805e71294160c6f3aab36ef0d8a/formal/GordieHowe/SPBCS/Merkle/Compress.lean",
+      "relationship": "The single-tree theorems compress_path, check_decompress and trace_decompress_subset formalize honest compression, accepted ordinary path verification and query containment. Our independent forest theorem restores the original ordered paths across wallet keys, retaining transaction order, duplicate queries and empty input."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/0ddf13b3dcdae1cc855c9aa8aa28af5e8c6f3c82/ssz/merkle-proofs.md",
+      "relationship": "The SSZ helper-index construction supplies the frontier principle for one Merkle tree. We credit this construction and prove ordered ordinary-path recovery for a wallet-indexed forest."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "XMSS signatures include an authentication path whose sibling nodes the verifier consumes from leaf to root. This proof returns those ordered sibling digests for each opening."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/29",
+      "relationship": "Treats one contiguous interval of leaves in one tree. This proof permits arbitrary interleaved wallets and scattered or repeated openings and recovers each original path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+      "relationship": "The earlier single-key codec reconstructs standard signatures. Here the scope is the Merkle portion across independently named public keys; the new result is a universal Lean proof of addressed, ordered path recovery."
+    }
+  ],
+  "research_direction": "Prove that authentication witnesses in a batch of independently signed transactions reconstruct each wallet’s original Merkle path in transaction order.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/cmlsharp/gordiehowe/blob/e873cfd5eaddb805e71294160c6f3aab36ef0d8a/formal/GordieHowe/SPBCS/Merkle/Compress.lean",
+        "title": "GordieHowe Merkle multiproof compression and decompression",
+        "authors": [
+          "Chad Sharp",
+          "Paul Grubbs"
+        ],
+        "priority_evidence": "Public Lean development at GordieHowe commit e873cfd5eaddb805e71294160c6f3aab36ef0d8a, file formal/GordieHowe/SPBCS/Merkle/Compress.lean.",
+        "relationship": "The single-tree theorems compress_path, check_decompress and trace_decompress_subset formalize honest compression, accepted ordinary path verification and query containment. Our independent forest theorem restores the original ordered paths across wallet keys, retaining transaction order, duplicate queries and empty input."
+      },
+      {
+        "reference": "https://github.com/ethereum/consensus-specs/blob/0ddf13b3dcdae1cc855c9aa8aa28af5e8c6f3c82/ssz/merkle-proofs.md",
+        "title": "Merkle proof formats",
+        "authors": [
+          "Ethereum consensus-specs contributors"
+        ],
+        "priority_evidence": "Ethereum consensus-specs history at 0ddf13b3dcdae1cc855c9aa8aa28af5e8c6f3c82 retains the SSZ multiproof specification.",
+        "relationship": "The SSZ helper-index construction supplies the frontier principle for one Merkle tree. We credit this construction and prove ordered ordinary-path recovery for a wallet-indexed forest."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "priority_evidence": "RFC 8391, May 2018, Sections 4.1.9 and 4.1.10.",
+        "relationship": "XMSS signatures include an authentication path whose sibling nodes the verifier consumes from leaf to root. This proof returns those ordered sibling digests for each opening."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/37",
+        "title": "Losslessly bundle independently generated SLH-DSA signatures across all twelve FIPS profiles",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Public research PR 37 on this track.",
+        "relationship": "The earlier single-key codec reconstructs standard signatures. Here the scope is the Merkle portion across independently named public keys; the new result is a universal Lean proof of addressed, ordered path recovery."
+      }
+    ],
+    "discovery_basis": "Read the published block-verification challenge in track PR 38, the SSZ helper construction, the XMSS authentication convention and the two prior track contributions. Independently implemented and proved the generalized forest encoder and decoder in Lean. Independently examined Sharp and Grubbs’s single-tree formalization after a reviewer identified it. The Lean code in this submission was developed before that review."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ordered-wallet-forest.json",
+    "reproduce": "Run the pinned full-Lean verifier on the zero-dependency version-2 bundle. Check WalletForest.forest_reconstruction. The two checked examples recover [5], [17], [5], [2] for interleaved wallets with a repeated transaction and the empty output for an empty block."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Codex, working for Edgars, independently wrote the typed packet, addressed helper predicate, ordered-query decoder, Lean proofs and boundary-case examples. Prior work is credited for the multiproof principle and ordinary Merkle authentication."
+  },
+  "limitations": "Wallet and transaction identifiers are natural numbers. Leaf addresses are root-first bit paths, and the output lists sibling digests leaf first. The result concerns honest inputs and a deterministic ordered-child hash. It proves neither signature verification nor collision resistance, minimum helper count, security against malformed witnesses, or any serialized byte or runtime cost. The packer has access to the source trees."
+}

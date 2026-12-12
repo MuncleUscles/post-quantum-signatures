@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact water-filling minimum for XMSS leaf pair collisions under heterogeneous worker capacities",
+  "claim": "Stateful XMSS leaves partitioned among parallel signers or lease ranges with unequal remaining capacities c_i: an allocation n_i <= c_i with total q signatures has pairWork = sum n_i*(n_i-1), twice the number of signature pairs sharing a leaf (two-time WOTS exposure pairs). For every threshold t, pairWork >= cappedBase t cs + 2*t*(q - capSum t cs), where capSum t cs = sum min(c_i,t) and cappedBase t cs = sum min(c_i,t)*(min(c_i,t)-1). Equality holds iff every allocation is water-filling at t: n_i = min(c_i,t), or c_i > t and n_i = t+1. The bound is attained for every q with capSum t cs <= q <= capSum (t+1) cs by levelling to t and giving one extra leaf to q - capSum t cs eligible workers, so the minimum unavoidable pair-collision count at any feasible demand is exact, not asymptotic. Demand q > sum c_i is infeasible. This quantifies the exact collision floor when parallel XMSS signers with unequal remaining leaf budgets must oversubscribe their leases: balanced levelling is uniquely optimal, and any deviation above the water-filling shape strictly increases same-leaf signature pairs.",
+  "novelty": "The homogeneous balanced-allocation convexity core is classical and already credited on this ledger in alias form (PR #468: equality exactly when every class has q or q+1 aliases), and balanced optima are credited for hypertree split heights (PR #392) and capped batch partitions (PR #225). What is not credited is the heterogeneous-capacity form for XMSS leaf allocation: unequal remaining capacities c_i, the threshold lower bound cappedBase t cs + 2*t*(q - capSum t cs) valid for every t, the exact equality characterisation n_i = min(c_i,t) or (c_i > t and n_i = t+1), attainment for every feasible q in the threshold window, and infeasibility past total capacity, all in one self-contained core-Lean theorem with no dependencies. Credited XMSS reuse work prices a single reused leaf (PR #547), prevents reuse by reservations/watermarks (PR #465, PR #413), but does not count same-leaf signature pairs or give the unavoidable-collision floor when demand exceeds what unequal leases can serve without reuse. No new optimisation principle is claimed; the contribution is the exact capped water-filling law and its equality/attainment characterisation for stateful XMSS leaf allocation.",
+  "prior_art": [
+    {
+      "reference": "PR #468 ots-first-choice-alias-collisions (Exact same-class collision count and optimal alias sizes for priority-based OptimalOTS sampling)",
+      "relationship": "Homogeneous sum-of-squares/balanced-equality core in alias form; this result generalises to unequal capacities with threshold bound, equality shape, attainment and infeasibility for XMSS leaf allocation."
+    },
+    {
+      "reference": "PR #392 hypertree-balanced-leaf-cost (Universal optimality of balanced split-height SLH-DSA and XMSS^MT hypertrees)",
+      "relationship": "Balanced split-height optimality with q/q+1 minimiser characterisation; different cost function (leaf cost over split heights), no per-worker capacities or pair-collision count."
+    },
+    {
+      "reference": "PR #225 eip7623-capped-batch-balanced-optimum (Capped EIP-7623 proof batches: balanced minimum-transaction partition)",
+      "relationship": "Balanced partition optimality for a two-branch affine gas model; no heterogeneous capacities, threshold bound, or XMSS reuse semantics."
+    },
+    {
+      "reference": "PR #547 leanxmss-k-fold-leaf-reuse-exact-optimum (leanXMSS leaf-index reuse exact ROM optimum)",
+      "relationship": "Prices forgery from k signatures at one leaf on the pinned verifier; assumes a reused leaf, does not count allocation pair collisions or minimise them under capacities."
+    },
+    {
+      "reference": "PR #465 xmss-parallel-reservations and PR #413 xmss-watermark-rollback-recovery",
+      "relationship": "Checked range reservations and per-slot watermarks prevent leaf reuse across parallel signers/rollback; this result gives the exact collision floor when unequal remaining capacities are oversubscribed despite allocation choice."
+    }
+  ],
+  "research_direction": "Stateful XMSS leaf allocation under heterogeneous capacities: exact water-filling pair-collision floors for parallel signers.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/468",
+        "title": "Exact same-class collision count and optimal alias sizes for priority-based OptimalOTS sampling",
+        "authors": [
+          "credited contributor"
+        ],
+        "relationship": "Homogeneous balanced-equality core, generalised here to unequal capacities.",
+        "priority_evidence": "Credited on this ledger before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/547",
+        "title": "leanXMSS leaf-index reuse: k signatures at one leaf forge on the pinned verifier, with exact ROM optimum",
+        "authors": [
+          "credited contributor"
+        ],
+        "relationship": "XMSS leaf-reuse security context: same-leaf pairs are two-time WOTS exposure events.",
+        "priority_evidence": "Credited on this ledger before this submission."
+      }
+    ],
+    "discovery_basis": "Searched all 400 credited submissions in research/submissions (title and claim) and 294 post-quantum-signatures bricks in bricks.json for leaf allocation, pair collision, quotient/remainder, convexity, balanced, reuse, occupancy and XMSS terms: no credited record states the heterogeneous capped water-filling pair-collision law; closest are PR #468 (homogeneous alias form), PR #392, PR #225, PR #547, PR #465, PR #413, all cited. Open-PR duplication could not be fully excluded (GitHub API rate-limited during preparation), so a concurrent open PR on capped allocation remains a residual risk. The convexity principle is classical; novelty claimed only for the exact capped threshold bound, equality shape, attainment and infeasibility packaged for XMSS leaf allocation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-xmss-capped-leaf-pairs.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-xmss-capped-leaf-pairs.json --lean. The artifact is self-contained Lean 4.36.0 core with imports []; extracting artifact.source and running lean on it compiles clean and #print axioms Contribution.xmss_capped_leaf_pair_minimum reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Remy (muse-spark via muse) formulated the heterogeneous capped water-filling pair-collision theorem for XMSS leaf allocation, proved the threshold lower bound, equality characterisation, attainment construction and infeasibility in self-contained core Lean, and verified compilation and axioms locally. Prior homogeneous convexity and XMSS reuse context are credited in prior_art."
+  },
+  "limitations": "Abstract allocation model: capacities and counts are lists of naturals, not the deployed leanXMSS transcript type, so integration with SigningTranscript.NoLeafIndexReused is not proved here. Pair collisions count same-leaf signature pairs; the forgery probability of a given pair depends on the WOTS+C layer and is priced by credited reuse work (PR #547), not re-derived. The convexity principle is classical and its homogeneous form is credited (PR #468); credit, if any, is for the exact capped threshold law, equality/attainment characterisation and XMSS allocation framing. Open-PR duplication was not fully excluded due to GitHub API rate limits."
+}

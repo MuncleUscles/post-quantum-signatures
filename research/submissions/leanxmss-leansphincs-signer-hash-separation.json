@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Signer hash inputs of leanXMSS and leanSPHINCS: the complete meeting matrix left open by the cross-separation result",
+  "claim": "SignerHashSep.result, over the pinned Statement.LeanXmss and Statement.LeanSphincs (leanVM@b813e679), with no hypothesis. Credited #711 fixes when a leanXMSS tweakable-hash input equals a leanSPHINCS addressed input and states in limitations (3) that the signers' other hashes are not covered: leanXMSS's randomizer base and scheme seed, leanSPHINCS's message digest and PRF_msg. This result covers exactly those five signer inputs -- the randomizer-base input thInput P (tweakFields 7 0 0 key) (LE_32 seed ++ message), 96 bytes; the scheme-seed input seedTag ++ secretKey, 40 bytes; the key-derivation input keyDerivationInput sk domain (leanSPHINCS || SK.seed || domain), 44 bytes; the PRF_msg input LE_32 SK.prf ++ LE_16 optRand ++ framedMessage message, 93 bytes; and the message-digest call input LE_16 R ++ LE_16 PK.seed ++ LE_16 PK.root ++ message ++ BE_32 call, 84 bytes -- against both schemes' addressed inputs and each other, for arbitrary keys, seeds, messages, prefixes, addresses and payloads. The randomizer base never equals a leanSPHINCS addressed input (tag 7 against the zero word of Address.toBytes) and neither does the scheme seed (40 bytes against at least 48); the key derivation never equals a leanSPHINCS addressed input (44 against at least 48). Every other pairing is an exact if-and-only-if on the 16-byte prefix, the address bytes and the payload, since a leanXMSS address ends in eight zero bytes, meeting a leanXMSS tweakable-hash input forces SK.seed bytes 13..21, the last eight bytes of SK.prf, and the last eight bytes of PK.seed to vanish in the respective cases. No leanXMSS signer input equals a leanSPHINCS signer input (lengths 96/40 against 44/93/84), and the domain-0 and domain-1 key derivations differ. With #711 this exhausts the hash inputs of the two signers and verifiers.",
+  "novelty": "This closes the gap named in limitations (3) of credited #711 (leanxmss-leansphincs-cross-separation), which covers the verification domains, the parameter derivation and the chain-pair seed derivation against leanSPHINCS addressed inputs and explicitly excludes the signers' randomizer-base, scheme-seed, message-digest and PRF_msg hashes. Those inputs do not go through addressedHashInput or thInput with a verification domain, so #711's characterization does not apply to them; the new work is the complete meeting matrix for the five signer inputs, including the exact meeting conditions against both schemes' addressed inputs, the signer-against-signer separation. Adjacent work is different: #500 (open) separates leanXMSS's own seven tweakable-hash domains internally, #783 (open) is an EthLib ADRS byte-order round trip, and #667 (open) is a probabilistic delayed domain-separation advantage; none compares the two schemes' signer hash inputs. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/711",
+      "relationship": "Credited cross-separation of leanXMSS tweakable-hash inputs against leanSPHINCS addressed inputs; its limitations (3) names the signer hashes this work covers, and its tag-against-zero-word argument is adapted for the randomizer base. No theorem of #711 is used."
+    }
+  ],
+  "research_direction": "Domain separation of hash-based signature hash inputs across schemes sharing one hash function.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/711",
+        "title": "Credited leanxmss-leansphincs-cross-separation bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the cross-scheme meeting question and names the signer hashes as uncovered in limitations (3); this work covers them.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the credited #711 bundle and its limitations, read the pinned Statement.LeanXmss and Statement.LeanSphincs signer definitions to inventory every signer hash input, and searched open PR titles for signer, PRF, randomizer and separation topics; the nearest open work (#500, #667, #783) is distinguished in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leansphincs-signer-hash-separation.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned Statement.LeanXmss and Statement.LeanSphincs imports and audit SignerHashSep.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the signer-hash meeting matrix for halihalibt over the pinned Statement definitions, adapting the tag argument of credited #711; no theorem of another record is used."
+  },
+  "limitations": "A byte-layout statement over the pinned definitions: no probability and no security reduction, and no signature parameters are instantiated, so the FORS predicate and the 5-tuple signature-parameter apparatus do not apply. Payloads, prefixes, addresses, seeds and messages are arbitrary values of their pinned types; the exact characterizations state what a meeting input must look like and do not assert that an honest signer produces such a meeting (for example a PK.seed with eight trailing zero bytes). The leanSPHINCS secret PRF calls and the leanXMSS chain-pair and parameter derivations are addressed inputs already covered by #711 and are not restated. It matters only when the two schemes hash under one Keccak-256 with related prefixes, as in a shared-prefix deployment."
+}

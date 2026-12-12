@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact finite-counter alias law and signer-exhaustion tradeoff in WOTS+C",
+  "claim": "Pinned leanSPHINCS signs the least admissible counter; leaf recovery depends on the counter only through its admitted codeword. The same signature values and an alternate counter encoding that exact word therefore recover the same leaf for any deterministic chain hash. Model each distinct counter digest as independent uniform over U words, R rejected. For K counters and a specified admitted word, let H count transcripts whose first admitted word equals it and C count such transcripts with no later occurrence, and A=H-C. Lean proves these exact counts via a weighted finite-state parser: (U-R)H+R^K=U^K, (U-1-R)C+R^K=(U-1)^K, A+C=H, and U A<=(K-1)H. These include the degenerate one-admitted-word case without division by zero. Thus the exact same-message counter-alias existence probability conditioned on the signer opening that word is A/H and at most (K-1)/U. This is a strong-signature-uniqueness event, not fresh-message forgery. Reducing the counter domain from 32 to 24 bits improves the upper bound 256-fold; pinned radix-4 64-chain target-128 independent integer DP gives admission >2^-14, so 24-bit exhaustion <=2^-1024 in the model. For radix-16 36-chain target-270 admission >2^-7 and exhaustion <=2^-131072; alias upper bounds are <2^-120 vs <2^-112. The latter calculations are corollaries, not asserted as a formal full signature security reduction.",
+  "novelty": "Derives the exact conditional probability mass of noncanonical counter aliases in the actual least-counter WOTS+C signer and unrestricted admitted-counter verifier, rather than codeword exposure from another message or signer exhaustion alone. The finite-state count accounts for rejects before first success, and excludes earlier counters as alternate aliases. The result isolates a same-message signature uniqueness term, and provides an explicit counter-width tradeoff with negligible modeled exhaustion. This is not an incremental parameter sweep: the symbolic theorem holds for every digest alphabet, rejection count, and counter domain, and does not assume a cryptographic collision has been found.",
+  "research_direction": "WOTS+C signature encoding: finite counter width, same-message strong uniqueness and signing availability.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+      "relationship": "Actual sign chooses least admissible counter; leaf recovery uses counter only to obtain admitted digit vector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/498",
+      "relationship": "First-success uniformity and exhaustion, not conditional later recurrence of the identical opened word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/542",
+      "relationship": "Fresh-message or multi-user exposure; our target is a different serialization of the same signed message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/553",
+      "relationship": "Changes codeword positions and needs chain preimages; the identical-codeword alias event changes no chain values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/352",
+      "relationship": "Signer availability and width constraints; not the strong signature uniqueness cost of a finite verifier counter domain."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+        "title": "Pinned leanSPHINCS Rust WOTS implementation",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Actual sign chooses least admissible counter; leaf recovery uses counter only to obtain admitted digit vector.",
+        "priority_evidence": "Publicly available pinned implementation or PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/498",
+        "title": "WOTS+C counter grinding over a random oracle",
+        "authors": [
+          "PR 498 contributors"
+        ],
+        "relationship": "First-success uniformity and exhaustion, not conditional later recurrence of the identical opened word.",
+        "priority_evidence": "Publicly available pinned implementation or PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/542",
+        "title": "WOTS+C message hash, U users, ROM",
+        "authors": [
+          "PR 542 contributors"
+        ],
+        "relationship": "Fresh-message or multi-user exposure; our target is a different serialization of the same signed message.",
+        "priority_evidence": "Publicly available pinned implementation or PR predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/553",
+        "title": "leanSPHINCS grafting forgery, machine-checked",
+        "authors": [
+          "PR 553 contributors"
+        ],
+        "relationship": "Changes codeword positions and needs chain preimages; the identical-codeword alias event changes no chain values.",
+        "priority_evidence": "Publicly available pinned implementation or PR predates this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed current track instructions, pinned leanVM Rust signer/verifier and public PR searches for counter cap, canonicality, same codeword, alternate counters, strong unforgeability and retry widths; compared the five cited sources. Search is not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-finite-counter-alias-law.json",
+    "reproduce": "Run pinned pnp check with --lean on this submission. CounterAlias.result proves deterministic recovery equality, weighted transducer identities and the conditional finite-domain upper bound. The source uses no custom axioms, sorry, native_decide or credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex inspected the pinned Rust WOTS signer/verifier, derived the weighted finite-state counts and bounds, wrote and checked the Lean certificate, and independently enumerated small counter domains."
+  },
+  "limitations": "Ideal independent uniform counter digests only; the result bounds existence of an alternate counter, not computational search success, a concrete Keccak collision or complete SUF-CMA/QROM security. Distinct counter bytes would change a serialized signature while keeping the recovered leaf unchanged. A 24-bit counter is a hypothetical incompatible wire-version change; no deployment claimed. Numeric admission and exhaustion corollaries use an independent exact integer DP and elementary inequality, not part of the formal theorem. No new complete SPHINCS parameter profile, verifier gas, signature-size or signing-cost 5-tuple is claimed."
+}

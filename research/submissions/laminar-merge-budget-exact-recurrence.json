@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Laminar EIP-8288 aggregate selection with a merge-work budget: the preorder recurrence is exactly optimal and both greedy rules lose 12 vs 18, kernel-checked",
+  "claim": "LaminarBudget.result is a core-Lean theorem about selecting verified partial aggregates whose claim sets form a laminar family. Candidates are numbered 0..n-1 in preorder of the inclusion forest; candidate i covers the claim groups i, ..., i + s i - 1, group j carries fee f j, and WellFormed n s says every candidate strictly inside i's range ends inside it (laminarity). A selection sel is any set of candidates; its covered fee is the total fee of the union of the selected claim sets (counted per claim group from first principles), and its work is the sum of preparation costs c i plus (m - 1) kappa for m >= 1 selected candidates (0 for the empty selection). (1) For every well-formed instance, budget B and merge cost kappa, and every F solving the note's recurrence F n b = 0, F i b = max(F (i+1) b, W_i + F (i + s i) (b - (c i + kappa))) (second branch only when c i + kappa <= b, W_i the fee of i's range): every selection with work <= B covers at most F 0 (B + kappa), and some selection with work <= B covers exactly F 0 (B + kappa). This proves both the antichain reduction (nested selections never help) and the capacity shift B + kappa with costs c i + kappa. (2) A solution F exists for every well-formed instance. (3) With three disjoint aggregates of costs 5, 4, 4, fees 12, 9, 9, kappa = 1 and B = 9, the two cheaper aggregates have work exactly 9 and cover 18, no feasible selection covers more, and every feasible selection containing the first aggregate covers at most 12; the first aggregate is the pick of fee-gain greedy (12 > 9) and of fee-density greedy with raw (12/5 > 9/4) and shifted (12/6 > 9/5) costs.",
+  "novelty": "The merged note laminar-aggregate-merge-budget gives the reduction and recurrence on paper and supports them with a Python comparison against subset enumeration on 5,120 random cases. No formal record on this ledger treats a work budget with merge overhead: the open EIP-8288 builder-cover work bounds greedy under a count limit, and the credited aggregation records (union-remove-dag-sound, octopus-indexed-verifier) prove soundness, not budgeted fee optimality. This record proves for every laminar instance that the recurrence value is exactly the optimum over arbitrary selections, with covered fee defined as the union fee rather than through the recurrence, and certifies the greedy counterexample.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/laminar-aggregate-merge-budget.md",
+      "relationship": "Merged research note whose antichain reduction, shifted-capacity recurrence and 18-versus-12 fixture are formalized here for all well-formed instances."
+    },
+    {
+      "reference": "https://github.com/Marchhill/EIPs/blob/87000095e49d539ea818daadcfaacc42fdb8df6e/EIPS/eip-8288.md#L197-L205",
+      "relationship": "Pinned EIP-8288 draft text on reusing verified aggregates, which motivates the selection model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/107",
+      "relationship": "Studies builder fee coverage under a fixed number of partial aggregates, where greedy is optimal on laminar candidates; here a per-input work budget with merge overhead makes both greedy rules fail. No proof is imported."
+    },
+    {
+      "reference": "https://jgaa.info/index.php/jgaa/article/download/paper186/2785/2592",
+      "relationship": "Pferschy and Schauer treat knapsack with conflict graphs in general; the laminar preorder case proved here is a special case with a simple exact recurrence."
+    }
+  ],
+  "research_direction": "Exact budgeted selection of reusable signature aggregates for EIP-8288 block builders.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/laminar-aggregate-merge-budget.md",
+        "title": "Exact fee coverage for laminar signature aggregates with a merge-work budget",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Source of the model, the recurrence and the counterexample formalized here.",
+        "priority_evidence": "Committed to the research branch of MuncleUscles/post-quantum-signatures on 6 December 2026 and merged before this record; present at upstream research 4a0e52ae."
+      }
+    ],
+    "discovery_basis": "Listed the merged research notes without a formal counterpart and searched every open PR head of this repository for merge budgets and laminar selection; none formalizes this note. The fixture was re-enumerated independently before writing the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/laminar-merge-budget-exact-recurrence.json",
+    "reproduce": "Run pnp check research/submissions/laminar-merge-budget-exact-recurrence.json --lean; the selected theorem is LaminarBudget.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Core-Lean model of laminar candidates in preorder with first-principles union fee and merge-overhead work, proofs that the recurrence value is an upper bound and is attained, existence of a solution, and the certified greedy counterexample."
+  },
+  "limitations": "The model is the note's: fixed nonnegative integer preparation costs, a constant merge cost, additive per-group fees, known eligibility and prevalidated candidates given in preorder with subtree sizes. Building the forest from arbitrary laminar sets, and the note's O(N (B + kappa + 1)) running-time claim, are not formalized. Intersecting (non-laminar) aggregates, nonce or transaction constraints, actual proving costs and on-chain gas are outside the theorem. The greedy claim is the fixture only, not a worst-case approximation ratio."
+}

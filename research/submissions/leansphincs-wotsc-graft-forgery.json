@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS grafting forgery, machine-checked: an accepted signature and a chain preimage per lowered codeword digit forge at any hypertree layer (formal)",
+  "claim": "LeanSphincsGraft.result, over the pinned Statement.LeanSphincs (leanVM@b813e679), for every function pi in place of the permutation (Id monad; not only bijections). Three clauses, no definitions of its own.\n\n(A) Layers of an accepted signature. If verify pi pk M sigma = true, there are layer messages m 0, m 1, m 2, with m 0 the FORS key sigma's opening recovers, such that the verifier's walk from each layer L (verifyLayers with layerCount - L layers left) on m L reaches PK.root.\n\n(B) The graft. Let S be signature fields whose walk from layer L on a message m reaches PK.root at index idx (by (A): any accepted signature, at any L). Let F be fields that keep S's layers above L and S's authentication path at L. Below L everything in F is free: the randomizer, the FORS opening, the lower layers. Suppose (i) the digest of (M', F's randomizer) selects the same tree and leaf as idx at layers L and above (below L it may differ); (ii) F's lower part does not reject: low 0 is the FORS key F's opening recovers and, below L, F's one-time signature of low K recovers a leaf whose path folds to low (K + 1); (iii) S's counter encodes m to a codeword x and F's counter encodes low L to x'; (iv) for every chain i, either x_i <= x'_i and F holds S's value walked x'_i - x_i steps forward, or x'_i < x_i and F holds a value that x_i - x'_i chain steps from position x'_i map to S's value (a chain preimage). Then verify pi pk M' (F as bytes, by the pinned codec) = true, and for every signing answer (M, sigma) with M' != M or other bytes than the forgery's, RandomPermutationModel.sufCmaScheme.winningCondition on the transcript [(M, some sigma)] and the forgery is true (M' = M with other bytes is a strong forgery). That the bytes differ is a hypothesis of this part, which is the pinned winning condition unfolded; with F = S clause (B) only re-verifies S.\n\n(C) One swap. For every codeword x (64 digits below 4, digit sum 128): at least 903 = 43 * 21 ordered pairs (i, j), i != j, have x_i > 0 and x_j < 3; and lowering digit i by one and raising digit j by one gives a codeword. Such a neighbour needs, in (B), one one-step preimage (chain i) and one forward step (chain j).\n\nSo the attack leanVM's document gives for leanXMSS (one signature, a nearby codeword, one chain step back) holds on the leanSPHINCS hypertree at every layer, and at L >= 1 the forger signs the root of a tree it built: it grinds its own tree's root and counter, not the message, and the graft then serves every message whose digest lands under the grafted key (2^8 bottom leaves at L = 1, 2^16 at L = 2). Proof: the walk reads the index only through the keys it selects and the signature only through the layers it walks; the one-time leaf depends on the chain values only through the chain ends; a walk of a + b steps splits at a; the codec round-trips.",
+  "novelty": "No record on the track and no file of leanVM builds a forgery through the WOTS+C layers of the pinned leanSPHINCS verifier. #507 (credited) is the extraction: an accepted signature yields a located collision, a WOTS+C one-time event or an honest FORS opening. #524 (credited) proves the FORS branch sufficient, keeping an honest signature's hypertree layers. #511 (credited) proves the honest signer opens each WOTS+C key at one codeword. #520 (credited) is the one-swap attack on leanXMSS, one tree, where the message itself is re-encoded. This record is the sufficiency direction for the WOTS+C branch of #507, on the hypertree: what #520 does not have is the layer structure (clause A), a forger-built subtree below the grafted key with the index agreeing only above it, and any second codeword, with a forward walk where a digit rises and a preimage where it falls, of which the one swap is a case. The idea is known: grafting is Castelnovi, Martinelli and Prest's (2018), there with a fault in place of the preimages, and the one-swap attack is leanVM's own prose for leanXMSS; leanVM's leanSPHINCS document has no tightness paragraph. The contribution is the kernel-checked statement on the deployed verifier and codec, not new cryptanalysis. No theorem of #507, #511, #520 or #524 is used; everything is proved from the pinned statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited (misaka-eth): the leanXMSS tightness attack on the pinned verifier, one tree, one swap, one one-step preimage. The same idea at one layer; no hypertree and no forger-built subtree. Not a dependency: nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Credited (misaka-eth): leanSPHINCS forgery extraction, the necessity direction. This record is the sufficiency direction of its WOTS+C branch. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "Credited (misaka-eth): leanSPHINCS FORS recombination forgery, the sufficiency direction of #507's FORS branch; it keeps an honest signature's layers. Disjoint from this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/511",
+      "relationship": "Credited (misaka-eth): the stateless signer opens each WOTS+C key at one codeword, which is why a forger gets one codeword per key and needs preimages where the new one is lower."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited (using-system): leanSPHINCS correctness. With it, clause (A) applies to every honest signature. Not a dependency: (A) takes acceptance as its hypothesis."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/102",
+      "relationship": "Castelnovi, Martinelli, Prest, Grafting Trees: a Fault Attack against the SPHINCS Framework (PQCrypto 2018): the graft. There a fault makes an inner one-time key sign a second value; here chain preimages do."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "leanVM's leanXMSS document, paragraph Tightness: the prose one-swap attack (about 127.2 bits). doc/lean_sphincs/main.tex has no such paragraph."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned verifier, codec, target-sum code and SUF-CMA scheme the theorem is about (imported from the Policy v7 image)."
+    }
+  ],
+  "research_direction": "Machine-checked attacks on the pinned leanSPHINCS verifier: what its unforgeability bound has to price at the WOTS+C layers of the hypertree.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM formal statement library: Statement.LeanSphincs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Every definition the theorem is about: verify, verifyLayers, otsLeaf, encode, chainWalk, the signature codec and sufCmaScheme.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/102",
+        "title": "Grafting Trees: a Fault Attack against the SPHINCS Framework",
+        "authors": [
+          "L. Castelnovi",
+          "A. Martinelli",
+          "T. Prest"
+        ],
+        "relationship": "The grafting idea: whoever gets an inner one-time key to sign a value of its choice owns the subtree below it.",
+        "priority_evidence": "PQCrypto 2018; ePrint 2018/102, published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+        "title": "leanXMSS tightness attack, machine-checked",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The one-swap attack on the sister scheme's pinned verifier, formalizing leanVM's prose.",
+        "priority_evidence": "Merged and credited on 2026-12-10, before this submission."
+      }
+    ],
+    "discovery_basis": "A scout of the track on 2026-12-10 (docs/candidates/pqs-2026-12-10-next.md in the submitter's repository) read merged and open PRs through #542 and leanVM's two scheme documents: the leanXMSS attack (#520) and the leanSPHINCS FORS branch (#524) were filed, the WOTS+C branch on the hypertree was not. The proof is written against the pinned statement; its codec and layer-step lemmas come from the submitter's own unfiled leanSPHINCS correctness proof, not from #435."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-wotsc-graft-forgery.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-wotsc-graft-forgery.json --lean (Policy v7 image; no dependencies; six-kernel check of LeanSphincsGraft.result). Imports Statement.LeanSphincs (leanVM@b813e679)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. leanVM's Statement.LeanSphincs supplies the verifier, the codec and the game; the attack idea is leanVM's leanXMSS tightness paragraph and #520's, the graft Castelnovi, Martinelli and Prest's."
+  },
+  "limitations": "(1) Conditional: it supposes the encodings and the chain preimages and proves no probability or cost of finding them, beyond the neighbour count of (C); the cost estimate (about 2^128/903 encodings, then one 128-bit preimage) is not in the theorem. (2) It holds for any function pi, so it says nothing particular about Keccak. (3) It does not contradict leanVM's LeanSphincsStronglyUnforgeable, whose (q + 2^19) 2^-127 bound prices these events; it shows which events that bound has to price at the WOTS+C layers. (4) Deterministic, in the Id monad: the game clause is the winning condition on a one-request transcript, not a probability in the random-permutation game; it assumes the forgery differs from the signing answer and uses none of the graft's hypotheses. (5) Clause (B) takes the accepted upper walk as a hypothesis on fields; (A) supplies it for an accepted signature, and the two are not composed into one formula. (6) The count 903 is a lower bound on one-swap neighbours, not the exact minimum over the layer. (7) One parameter set, the deployed one."
+}

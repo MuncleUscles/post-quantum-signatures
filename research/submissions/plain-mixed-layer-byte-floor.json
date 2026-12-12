@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain k-tree FORS+C with mixed hypertree layers: exact byte minima 3,144 at 2^16 queries and 3,272 at 2^20, or 3,288 with at most 449 raw hashes",
+  "claim": "PlainBytes.result proves IsLeast (sizes 65536 450) 3144, IsLeast (sizes 65536 449) 3144, IsLeast (sizes 1048576 450) 3272 and IsLeast (sizes 1048576 449) 3288, where sizes q c = {b | exists k a z L v s g, forsP q k a z L b v s g, v <= c and s <= 10,000,000} and L ranges over finite lists of layers (u, w, l, s). forsP is the mixed-layer model of PR 197 / PR 264 (forsM) with its security clause replaced by the plain k-tree predicate of costs.sage L784-786, in the form of PRs 245 and 247: 2^128 * sum_r Bin(q, 2^-h)(r) (1-(1-2^-a)^r)^k <= 1 with all k trees and no 2^-z credit, at h = sum u (the term is PR 264's sec q h k a 0; plain_iff restates it). Each layer chooses its own height u, radix w, chain count l and target sum s. With n = (k-1)(a+1) and d = length L: b = 32 + 16(n + sum u + sum l) + 4d; v = 2 + sum u + n + sum((w-1)l - s + 2), the raw study verifier count of PRs 245, 247 and 264; s' = sum(2^u(lw+2) - 1 + ceil(w^l / words w l s)) + (k-1)(3*2^a - 1) + 1 + 2*2^z; g = gas(b, v+1) with the track's EIP-7623 formula; a <= z, w^l >= 2^128 and words w l s > 0 for every layer. The c = 449 parts apply the 450 cap to the calibrated operation count v+1 that the gas field charges. Attaining configurations, kernel-checked, as (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): at 2^16, k = 7, a = z = 18, L = [(9,27,27,524), (12,16,32,350)] gives (3144, 449, 173813, 9963060, 65536) and serves both 2^16 parts; at 2^20, k = 8, a = z = 16, L = [(12,24,28,481), (12,18,31,389)] gives (3272, 450, 176056, 9893659, 1048576), and L = [(11,24,28,475), (13,16,32,349)] gives (3288, 449, 176117, 8540714, 1048576). Their plain risks are about 2^-129.29 (h = 21) and 2^-128.28 (h = 24). No other coordinate is optimized: the theorem minimizes sig_bytes under the two caps. The theorem is about this predicate and cost model. It is not a security reduction.",
+  "novelty": "Flagship III-C byte floor N* under the plain k-tree predicate with independently chosen hypertree layers, at both query budgets. Credited neighbours: the plain uniform floors 3,176 / 3,288 (PRs 245, 247; note PR 191) and the compressed mixed floors 3,044 / 3,224 (PR 264). No record, credited or open, bounds plain-predicate bytes over mixed layers (survey in provenance). Mixing beats the uniform plain floors by 32 bytes at 2^16 (3,144 against 3,176) and by 16 bytes at 2^20 (3,272 against 3,288) under the raw 450-hash cap, and gains nothing at 2^20 when the cap includes the calibrated operation: there the minimum stays 3,288, which PR 247's uniform S = 420 row (449 raw hashes) also attains. Proof of the lower bounds: PR 264's catalogue and pair-exclusion method, with three changes. (a) The security front is rebuilt for the plain predicate: for each (h, a) a pivot k is certified insecure by PR 264's one-tree bound, its Jensen bound or its exact inclusion-exclusion enclosure, now at scale 2^192. No grinding range is needed because z earns no credit. (b) The layer catalogue is regenerated: the exact first thresholds and 28 extra attempt cut points for l = 26..33, chosen so that the tightest pair (2^20, h = 24, l = 28 + 31) separates 449 from 450 hashes. (c) Each 2^20 row is checked once against both (3272, 450) and (3288, 449). The witnesses use PR 264's exact word counts and its inclusion-exclusion security check. The floor search and every number in the certificate are the contributor's.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/264",
+      "relationship": "banse, credited. Exact compressed (k-1)-tree x 2^-z mixed-layer minima 3,044 / 3,224 with the 450 raw-hash cap; it extended PR 250's all-radix counting argument to layer lists. Its model, risk enclosure, word-count, catalogue and floor proofs are copied or adapted here (see attribution); the predicate, front, catalogue data, rows and caps are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/245",
+      "relationship": "banse, credited. Exact plain-predicate floor 3,176 at 2^16 over uniform layers h = d*u; source of the plain test as written in forsP and of the raw-count cap convention."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/247",
+      "relationship": "banse, credited. Exact plain-predicate floor 3,288 at 2^20 over uniform layers; its S = 420 row has 449 raw hashes, so it also attains the c = 449 minimum 3,288 at 2^20 (fourth part)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/191",
+      "relationship": "zroaqaq, research note, merged. Uniform plain-predicate byte floors 3,176 / 3,288 by search; no mixed layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/197",
+      "relationship": "PowerVANO, credited. Defined forsM for independent layers (bytes, verifier, signer and layer validity terms reused in forsP)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/183",
+      "relationship": "PowerVANO, credited, with PR 187 (credited): the compressed uniform lower bound 3,044 at 2^16 and its attaining set, and 3,256 at 2^20. Different predicate, uniform layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/176",
+      "relationship": "danielhaaser, credited. Plain k-tree gas floor 155,179 at 2^20 (forsPlain); first formal use of the plain predicate on this track. Gas, uniform layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/350",
+      "relationship": "Same contributor, open. Same plain-predicate mixed-layer model (PR 197 / PR 264 forsM with the plain clause), different objective: the EIP-7623 gas floor 154,560 at 2^20. The competing open PR 349 (akwayi20) targets the same gas floor. This record bounds bytes at both budgets."
+    }
+  ],
+  "research_direction": "Flagship III-C byte floor N* for SPHINCS- (FORS+C / WOTS+C) with mixed hypertree layers under the plain k-tree predicate, at 2^16 and 2^20 signing queries",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/d80311b079e904497932c00c300fdb18a833069f/research",
+        "title": "Post-quantum signatures research records and bundles",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Source of PR 264's bundle (copied declarations), the model records of PRs 197, 245 and 247, and the survey of merged records.",
+        "priority_evidence": "Research head d80311b0, fetched 2026-12-07 22:16 UTC."
+      },
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "title": "SPHINCs- parameter efficiency and size study (costs.sage)",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "relationship": "The plain k-tree predicate (costs.sage L784-786) and the byte, verifier and signer equations that PRs 197 and 264 extend to independent layers.",
+        "priority_evidence": "Pinned revision 00d42449, cited by PRs 176, 245, 247 and 264."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 and 2026-12-08 (last at 01:45 UTC, research head ba92992f) the contributor's agent listed the open and merged pull requests against research (titles filtered for plain, mixed, byte and size) and read the merged records of PRs 191, 197, 245, 247, 250 and 264. None bounds plain-predicate bytes over mixed layers; the plain mixed-layer open PRs 349 and 350 bound gas at 2^20 only. The minima come from the contributor's exhaustive search, run before the proof: exact plain risk by inclusion-exclusion with directed rounding at 1,400 bits, exact WOTS+C word counts for every radix and target sum, the least secure k per (h, a), and exact one- and two-layer searches over all height splits and chain counts. Three or more layers are excluded by a Lagrangian bound. Each declaration of the artifact was compared with PR 264's hosted source; copies and adaptations are listed in attribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/plain-mixed-layer-byte-floor.json",
+    "reproduce": "Run the pinned pnp check research/submissions/plain-mixed-layer-byte-floor.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (protocol 5c34c5d6, scripts/verify_open.py, verifier image built natively from github/build-full-lean.sh) passed on this exact artifact on an amd64 Linux machine in 395 s wall, with six checkers, a rendered formal statement of 12,438 bytes and axioms propext, Classical.choice and Quot.sound. PR 264 took 600 s on a machine of the same type; its hosted preflight took 489 s (check run 146386971129 on PR 264, head 12f27886)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Own and new: forsP, plain_iff, bc, bcC, pivot (plain form of PR 264's), front, front_sound, ET, extra, first, lowCell, lowP, goal, stop, RT, rows, ok, ok_sound, rowOK (adapted), goods, fronts, rowsPass and floor (adapted to the plain front and the two caps), wit2, w16, w20, w20', sizes, result, and all certificate data. Copied from PR 264 (banse, Apache-2.0), unchanged or with renamed namespace: mass, average, sec, sec_iff, twoPow, p01, mass_nn, g_nn, bin, jensenQ, words, gas, Layer, att, price, tip, work, Fcost, enclose, rounding, ev, atNode, part, alt, side, risks, test, insecure, word_coeff, coeffN, coeffs, count, count_exact, word_bound, product_min, ws, sec_mono, js, one, tall, secureRow, layerCert, Pair, Cell, Fits, cut_le, radices, rad, bucket, tailCell, entry_mem, cost, hiH, join, basic, total. Adapted from PR 264: scale (2^192), square (Nat.rec), enclosed (simp set adjusted for the Nat.rec square), cut (abbrev), entries (List.rec), limits, catalog (one merged cell for l <= 18), member (that cell). Binomials use bc, proved equal to Nat.choose. PR 264's attributions (PRs 183, 197, 219, 245, 247, 250) apply to the copied parts. An AI agent session (Claude Code) did the work for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "One attaining configuration per part; minimizers are not classified and other coordinates are not optimized. Plain k-tree predicate only: the compressed predicate is PR 264's, and PORS+FP is not covered. Model as in PRs 197 and 264: 16-byte digests, full-word w^l >= 2^128 per layer, a positive exact word count per layer, k-1 FORS openings in bytes and signer cost, extended grinding a <= z, expected signing hashes under idealized uniform grinding, raw verifier counts, gas unrestricted. Per-layer parameters must be carried by a verifier; that cost is not modelled. Only q_s = 2^16 and 2^20. Not a security reduction, no implementation-level security, no measured gas."
+}

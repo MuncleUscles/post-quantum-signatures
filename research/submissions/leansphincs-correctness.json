@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS correctness: verify(keygen sk, m, sign(sk, m)) = true for every Keccak permutation (milestone lv-sphincs-correctness)",
+  "claim": "Selected theorem leanSphincs_correct is the enrolled lv-sphincs-correctness statement verbatim (statement_hash 26cd21eed5afc075f1def01eabf3c8dae04c2b3fe704fa682fadb6ac05f7d96c, 665 B canonical, self_defs = 0, imports Statement.LeanSphincs plus Sphincs.CrateSim, Sphincs.Model and Sphincs.Codec): for every permutation pi of the Keccak state used as a function in the identity monad, every 32-byte secret key sk, message msg and signature sig, if leanVM's Sphincs.KeyGenerationAndSigning.sign pi sk msg returns some sig, then Sphincs.Verification.verify pi (keygen pi sk) msg sig = true. Since pi is arbitrary, the theorem holds for the deployed Keccak-f[1600] instance (verifyWithKeccak) and for every other permutation. The proof is structural; no hash, chain loop, tree level or 2^32 counter search is evaluated. Parts, all over the statement's own definitions: (1) byte codecs: verify on the bytes equals verifyFields on the fields (leanVM's Sphincs.Codec round trips); (2) WOTS+C: whatever counter the signer's search returns, the verifier re-encodes the same message with the same counter, gets the same codeword, and each chain value walked the remaining 3 - x_i steps reaches the chain end of key generation (walkChain s (a + b) = walkChain (s + a) b after walkChain s a), so otsLeaf returns the one-time key's leaf; (3) Merkle: generic in the node hash, a leaf folded with the authentication path read from merkleLevels' own levels gives the tree's root (level recurrence by induction on the height, then the foldPath invariant 'node at level l, index e / 2^l', with sibling index (e / 2^l) xor 1); (4) FORS: each of the 24 openings recovers its tree's root, so forsRecover returns the FORS public key the bottom layer signs; (5) hypertree: each of the three layers' one-time signature and path recover the root that the layer above signs, and the top layer reuses key generation's tree because treeOfIndex topLayer idx = 0, so the final root is PK.root. A local run of the pinned six-checker pipeline takes 50 s.",
+  "novelty": "The pinned leanVM tree proves leanSPHINCS SUF-CMA security (Sphincs.leanSphincsStronglyUnforgeable) but contains no correctness theorem: a search of Statement, lean_sphincs, lean_xmss and common for sign/verify composition, correct or complete found none, and EthLib re-exports leanVM's verifier (HashSignatures.Sphincs.verify) without a correctness theorem. Credited records on this ledger concern parameter floors, FORS and WOTS+C combinatorics, leanSPHINCS address arithmetic, and verification cost or size bounds; none proves that the specified leanSPHINCS algorithms accept their own signatures. The obstacle is doing it over an arbitrary permutation without evaluating anything: the WOTS+C counter search (up to 2^32 attempts), the 24 FORS trees of 1,024 leaves and the 256- and 1,024-leaf hypertree trees must be handled by induction lemmas (chain splitting, a generic Merkle fold-versus-levels theorem, the counter-search invariant), and every heavy subterm is generalized before a match is reduced so that no kernel ever whnf-evaluates a hash. Because EthLib's HashSignatures.Sphincs.verify is defined as leanVM's verifyWithKeccak, i.e. this verify at pi = keccakF1600, the theorem also applies to that EthLib definition (as an instance; not restated in Lean here).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "leanVM's leanSPHINCS specification: sign, keygen, Verification.verify and every sub-algorithm (WOTS+C, FORS, hypertree, H_msg). The theorem quantifies over these definitions; the bundle adds no definition."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/Sphincs/Codec.lean",
+      "relationship": "leanVM's byte codec round trips, used as lemmas: SignatureFields.toSignature_fields and Verification.verify_toPublicKey reduce verify on bytes to verifyFields on the signer's fields."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/Sphincs/CrateSim.lean",
+      "relationship": "Its proofs generated the equation lemmas of the signer (otsSignFrom, signLayer, forsTreeOpen, merkleLevelsFrom, ...) and Sphincs/Model.lean those of the verifier (verifyLayers, otsLeaf, foldPath, walkChain, ...); this bundle uses them by name. No proof of those files is reused."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 (SLH-DSA), whose algorithms leanSPHINCS instantiates on Keccak-256 with WOTS+C; where correctness is stated informally, without a machine-checked proof."
+    }
+  ],
+  "research_direction": "Machine-checked functional correctness of the leanVM post-quantum signature specifications, complementing their SUF-CMA proofs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "post-quantum-signatures README, milestone lv-sphincs-correctness",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The enrolled statement, proved verbatim by the selected theorem.",
+        "priority_evidence": "Enrolled with statement_hash 26cd21eed5afc075f1def01eabf3c8dae04c2b3fe704fa682fadb6ac05f7d96c on 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (leanSPHINCS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The specification whose sign/verify pair is proved correct.",
+        "priority_evidence": "Pinned leanVM commit b813e679, one of the Policy v7 libraries of this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Informal correctness of SLH-DSA, the scheme leanSPHINCS instantiates; formalized here for leanVM's definitions.",
+        "priority_evidence": "Published August 2024."
+      }
+    ],
+    "discovery_basis": "The theorem is the operator's enrolled statement. The proof is original Lean written for this milestone on 2026-12-08 after reading leanVM's Statement/LeanSphincs.lean and searching the pinned leanVM and EthLib trees and this track's PRs for an existing correctness proof (none found)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-correctness.json",
+    "reproduce": "pnp check research/submissions/leansphincs-correctness.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned 8-library Policy v7 verifier (image ba418ed1). No dependencies. Selected theorem leanSphincs_correct; axioms propext, Classical.choice, Quot.sound; statement_hash 26cd21eed5afc075f1def01eabf3c8dae04c2b3fe704fa682fadb6ac05f7d96c; bundle sha256 dd3198f6bab8eb05abc78d96aa189e51fe35ce3827bf0252c640ad6cdf6b95f0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the whole proof (Id-monad lemmas, chain splitting, the WOTS+C counter-search lemma, the generic Merkle fold-versus-levels theorem, FORS and layer lemmas, the assembly) and this record. leanVM (Apache-2.0 OR MIT) definitions, codec lemmas and generated equation lemmas are imported, not copied; Mathlib's Nat.xor_one_of_even and Nat.xor_one_of_odd are used."
+  },
+  "limitations": "(1) Functional correctness only, in the identity monad (a deterministic pi): no security claim; unforgeability is leanVM's own Sphincs.leanSphincsStronglyUnforgeable. (2) The hypothesis sign = some sig includes the success of the three WOTS+C counter searches; when no counter below 2^32 encodes a layer's message the signer returns none and the theorem says nothing for that message; the bundle does not bound how often that happens. (3) Nothing is evaluated: the theorem holds for keccakF1600 as an instance of the arbitrary pi, but no concrete key, signature or test vector is computed. (4) The theorem is about leanVM's Lean specification at b813e679, not about the Rust signer or any deployed contract; the refinement of a deployed verifier to this specification is separate work."
+}

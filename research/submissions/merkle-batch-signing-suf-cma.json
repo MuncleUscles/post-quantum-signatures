@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle batch signing keeps SUF-CMA in leanVM's random-permutation game: one signature per 2^h messages costs one bit, for every scheme (formal)",
+  "claim": "Proves MerkleBatch.result in Lean 4.36.0 (imports Statement.LeanSphincs, Mathlib.Data.List.GetD) over the SUF-CMA game of leanVM@b813e679 (Statement/SufCma.lean, lazily sampled Keccak-f[1600] permutation with pi and pi^-1). batchScheme base toMsg mkF h: a request is a batch of 2^h 32-byte messages; the signer builds their Keccak-256 Merkle tree over the model's pi (node = Keccak-256 of the children's 64 bytes, leanVM's climb convention), has base sign toMsg(root) and answers the base signature with every position's path. A forgery (M, s, i, path) verifies iff i < 2^h, path has h siblings and base accepts s on toMsg of the root M climbs to; it wins iff no batch request was answered with M at position i, signature s and that path (strong unforgeability: a new path or position for a signed message is a win). Result: for every scheme of the game with Option Sig answers and the standard winning condition (not SignerReturnedForgery), injective toMsg, key generation/signing/verification within K/S/V permutation calls, StronglyUnforgeable base N slack bits with 1 <= bits <= 127 and K + N(2^h - 1 + S) + h + V <= 2^64: batchScheme is StronglyUnforgeable for N batches with slack slack + N(2^h - 1) + h + 2 at bits - 1 bits. The bundle also proves the explicit bound behind it, MerkleBatch.generic: a q-call, N-batch adversary wins with probability at most (q + N(2^h - 1) + h + slack) 2^-bits + 2 T^2 2^-256, T = K + q + N(2^h - 1 + S) + h + V <= 2^1500, and the pinned leanSPHINCS instance MerkleBatch.sphincsSuf: from LeanSphincsStronglyUnforgeable and budgets K, S, V as above, Merkle-batched leanSPHINCS signs 1,182,000,000 batches of 2^h messages at 126 bits with slack 2^19 + 1,182,000,000 (2^h - 1) + h + 2. Proof: an exact reduction answers each batch by building the tree itself (2^h - 1 calls) and one base signing query, and climbs the forgery; both games are images of one joint game; a batch win that is not a base win leaves a logged batch with the forgery's root whose message or path at the position differs, so two equal-length climbs reach one root and some level hashes two different 64-byte inputs alike over the final permutation log; the sponge collision bound of our #534 gives 2 T^2 2^-256; for q <= 2^127 that term is at most (q + 2) 2^-bits, and for larger q the claimed bound is at least 1. Checked with the official scripts/verify_open.py at protocol d6506014, Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 31074 bytes, statement_hash 8c64f5a5a66d53818cb0545f7ba3e1d12db29e7198411e15c2014b853b0cd156.",
+  "novelty": "No record in this track proves the security of Merkle batch signing. A batch scheme is a different construction from hash-then-sign (our #534): the signature carries a position and a path, so strong unforgeability needs the path and position bound to the root (the verifier checks a path of exactly h siblings and a position below 2^h; dropping either would let an interior node or a shifted position verify, which is not formalized here), and the reduction has to build every tree itself, which the result charges. TS-mfon's #535 shares leanSPHINCS tree work across a batch and proves the batch returns the scalar signer's bytes (functional, one signature per message); here one base signature covers 2^h messages, which multiplies a stateless key's message budget (leanSPHINCS: 1,182,000,000 batches) by 2^h at the cost of one bit and an explicit slack, for every scheme stated in the game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and the query costs that the batch scheme, the result and the reduction use unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned leanSPHINCS scheme and its end statement LeanSphincsStronglyUnforgeable, the hypothesis of the bundled 126-bit instance."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Transcript.lean",
+      "relationship": "leanVM's Merkle climb (low bit of the position chooses the child order, Keccak-256 of 64 bytes); the batch verifier climbs the same way."
+    },
+    {
+      "reference": "Ralph C. Merkle. A Certified Digital Signature. CRYPTO 1989, LNCS 435",
+      "relationship": "Origin of hash trees authenticating many values under one root; this record proves the batching use of such a tree in the track's game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Ours, merged: hash-then-sign in the same game; its sponge collision bound (KeccakCollision.*) is reused here. Different construction: one message, no positions or paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/535",
+      "relationship": "TS-mfon, open: leanSPHINCS batch signer that shares tree work and returns the scalar signer's per-message signatures (functional equality). Not a security statement and not one signature per batch."
+    }
+  ],
+  "research_direction": "Generic constructions over the SUF-CMA game: batching, prehashing and key handling with exact losses in leanVM's permutation model",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The game, the predicate and the pinned schemes the result is stated over.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://doi.org/10.1007/0-387-34805-0_21",
+        "title": "A Certified Digital Signature",
+        "authors": [
+          "Ralph C. Merkle"
+        ],
+        "relationship": "Hash trees authenticating many values under one root.",
+        "priority_evidence": "CRYPTO 1989, LNCS 435."
+      }
+    ],
+    "discovery_basis": "A long lane looked for a generic construction over the track's SUF-CMA game that no record covers; batching many messages under one stateless signature is a standard deployment need and had no security statement in the game."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-batch-signing-suf-cma.json",
+    "reproduce": "pnp check research/submissions/merkle-batch-signing-suf-cma.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol d6506014 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels, theorem MerkleBatch.result, bundle_hash 6fe5dd029480858c5923061e2d865538514528a5e271f27e574f3d022c79f5d4)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the batch scheme over the game, proved that honest paths climb to the root over the lazy permutation log, the collision extraction from two climbs, the exact reduction and its query budgets, the explicit bound, its linearization to the game's predicate and the leanSPHINCS instance. Reused our own sponge collision bound from #534 and digest-byte lemmas from our LeanDA binding record.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Stateless schemes only: requests must be plain messages, so leanXMSS, whose requests carry a leaf index, is not covered. Batch messages are 32-byte digests and a batch has exactly 2^h of them (arbitrary-length messages need hash-then-sign first, #534). The reduction builds every tree itself, so N(2^h - 1) + h appears in the slack as if the adversary had made those calls; the predicate form loses one bit by linearizing the 2 T^2 2^-256 collision term (MerkleBatch.generic keeps the quadratic form) and needs K + N(2^h - 1 + S) + h + V <= 2^64. The leanSPHINCS instance takes its key generation, signing and verification budgets K, S, V as hypotheses and assumes the upstream end statement. Classical adversaries only."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSig's overwrite Poseidon sponge is the eprint 2025/055 additive sponge under a query-preserving input bijection (formal, LeanSigSponge.result)",
+  "claim": "Proves LeanSigSponge.result (Lean 4.36 + Mathlib; axioms propext, Classical.choice, Quot.sound; 6 kernels) for leanEthereum/leanSig@c08a3ba. Its README lists two deviations from eprint 2025/055 in the WOTS leaf hash: an overwrite sponge instead of an additive one, and a [capacity | rate] layout. The code comment says the overwrite sponge keeps the same security level. rSponge transcribes poseidon_replacement_sponge (tweak_hash/poseidon.rs:197-255): the capacity value is loaded, each chunks_exact block overwrites the rate and the state is permuted, the remainder is zero-filled, and the output is squeezed from the rate. aSponge is the same sponge with rate += block. The theorem holds for any additive commutative group A (KoalaBear or its SIMD algebra), rate r > 0, map pi and capacity value cv. The re-encoding is enc: b_i -> b_i - rate(s_{i-1}) along the overwrite run. (1) For every n and x, aSponge(enc x) = rSponge(x), and both sponges query pi on the same list of states. (2) enc is injective on inputs of each length. (3) On inputs of length r*m, enc preserves length and is onto, so it is a bijection with an explicit inverse. Absorption makes exactly m permutation calls. Collisions therefore transfer both ways, query for query: an equal-length overwrite collision gives an additive collision on distinct inputs, and an additive collision of length r*m gives an overwrite collision. Preimages transfer the same way. (4) Scope: there is no length separation. If |x| mod r != 0 and |x| mod r + k <= r, then rSponge(x || 0^k) = rSponge(x). (5) The deployed lifetime-2^32 leaf input P || tree tweak || 46 chain ends has 5 + 2 + 46*8 = 375 = 15*25 elements. With capacity 9 and rate 15 the leaf is a pure 25-block run with no padding. Two lemmas in the same bundle are kernel-checked but are not the selected theorem. layout: the capacity-first sponge for a width map pi is the rate-first sponge for conjEquiv pi, an Equiv of width maps that preserves bijectivity. apply_zero_collision: apply(P, t, [a,b,c,0]) = apply(P, t, [a,b,c]) for every pi, although the capacity value encodes NUM_CHUNKS. The deployed scheme always passes 46 chunks, and verify checks the count. A test appended to leanSig's crate (rust:1.91) confirms (1), (5) and the collision on the real Poseidon1-24 code. poseidon_replacement_sponge equals the additive sponge on enc for 180 random inputs of 9 lengths, and the deployed leaf via apply matches too. No 5-tuple applies: no signature profile is proposed.",
+  "novelty": "No credited record or open PR on any ETHPQ track models leanSig's leaf sponge. Searched pq-signatures, verified-ethereum, keccak-proving and pq-evm-blueprints titles for sponge/overwrite/leanSig/Poseidon. The verified-ethereum duplex records (#76, #133, #360, #490) concern leanVM's Keccak Fiat-Shamir transcript, not an overwrite hash. The track's leanSig records cover parameters (#282), retry caps (#373), decoder fibers (#372, open) and our message/tree packing and domain record (#505, open), which does not model the sponge. leanSig's issues and PRs never discuss the overwrite deviation, and the code's 'same security level' remark carries no argument. The general fact that overwrite mode is as strong as the additive sponge is known: Bertoni, Daemen, Peeters and Van Assche, Duplexing the sponge, SAC 2011, overwrite mode. New here: a machine-checked instance on the deployed function, including zero-filled remainders, squeezing, the capacity-first layout and the 375 = 25*15 leaf count, with the exact transcript equality that keeps query-counted bounds. The cross-length zero collision of apply is also new as a stated scope limit.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+      "relationship": "poseidon_replacement_sponge (L197-255), its 'keeps the same security level' comment (L188-193), the apply leaf branch (L424-448) and the SIMD leaf path (L690-727), transcribed as rSponge, blocks and leafInput."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/README.md",
+      "relationship": "Its 'Deviations from the original paper' section lists the overwrite sponge and the [capacity | rate] layout. Parts (1)-(5) and (7) prove both deviations neutral at the level of functions and queries."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs",
+      "relationship": "The lifetime-2^32 constants used in part (5): PARAMETER_LEN 5, TWEAK_LEN_FE 2, HASH_LEN_FE 8, CAPACITY 9 and 46 chains."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake, Khovratovich, Kudinov, Wagner: hash-based multi-signatures for post-quantum Ethereum. Their leaf hash is the additive [rate | capacity] sponge, modelled as aSponge with rateFirst."
+    },
+    {
+      "reference": "Bertoni, Daemen, Peeters, Van Assche: Duplexing the Sponge, SAC 2011 (overwrite mode)",
+      "relationship": "The general overwrite-equals-sponge reduction. This record proves it in Lean for leanSig's exact function and adds the transcript equality, the partial-block case and the layout conjugation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/505",
+      "relationship": "Our open leanSig packing and domain record. It covers message-hash packing, tweak injectivity and the message/tree overlap, not the leaf sponge. The two are disjoint, and neither depends on the other."
+    }
+  ],
+  "research_direction": "Assumption audits of deployed hash-based signatures: leanSig's Poseidon sponge and tweakable-hash deviations from the analysed scheme",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+        "title": "leanSig Poseidon tweakable hash, replacement sponge (leanEthereum/leanSig c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust function transcribed as rSponge. Its claim of the same security level as the additive sponge is proved here at the function and query level.",
+        "priority_evidence": "Pinned upstream commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (leanSig main, Devnet 4)."
+      }
+    ],
+    "discovery_basis": "Read the README deviation list and the replacement-sponge comment, then wrote the overwrite run as an additive run on re-encoded blocks. The partial-block case exposed the length ambiguity of apply. Both were confirmed with a test inside leanSig's crate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-replacement-sponge-equivalence.json",
+    "reproduce": "pnp check research/submissions/leansig-replacement-sponge-equivalence.json (format), then pnp check --lean or pnp preflight PR --wait (6 checkers). Rust cross-check: append the test module from the PR description to src/symmetric/tweak_hash/poseidon.rs of leanSig@c08a3ba and run cargo test --release --lib lpqs6 -- --nocapture (rust:1.91). It prints LPQS6 checked=180 and equal apply outputs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Transcribed leanSig's replacement sponge and its leaf call. Defined the additive sponge and the trace re-encoding. Proved output and trace equality, per-length injectivity, the full-block bijection, the 375 = 15*25 leaf, the zero-extension limit, the layout conjugation and the apply collision in Lean. Cross-checked against the real Rust code.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "This is a reduction between two sponge modes, not a security proof for either. Nothing about Poseidon1 is assumed or proved, and pi is any map. Query-counted collision, preimage and second-preimage bounds transfer per fixed input length. Indifferentiability is not claimed, because enc depends on pi; Bertoni et al. treat that separately. The layout lemma moves a fixed Poseidon to a conjugated permutation, which matters only in the ideal-permutation model. The field is an abstract additive group, so canonical representatives and SSZ are not modelled. poseidon_safe_domain_separator is not modelled: the capacity value is universally quantified. squeeze reads the rate stream and may compute one unread permutation when r divides n. Its output is unaffected, and leanSig's n = 8 < 15 needs none. The SIMD leaf path was checked by reading the code and by the Rust test of apply only. The rendered statement is 26,810 B. The zero-extension collision has no effect on the deployed scheme. It is a caveat for other uses of apply."
+}

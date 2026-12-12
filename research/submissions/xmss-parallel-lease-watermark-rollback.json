@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Parallel XMSS leases under durable rollback: aggregate watermark cap on reserved volume, with necessity counterexample",
+  "claim": "For a stateful leanXMSS leaf allocator serving many workers holding disjoint leases [cursor, stop) carved from a durable high-water mark, when the durable allocator state can roll back to a stale value without revoking leases already handed out, leaf uniqueness is preserved by capping aggregate allocation, not just issuance: a guarded reservation requires a clean (non-tainted) allocator and high + size <= mark base k slot, where mark base k slot = base + k*(slot+1) is the per-slot watermark of credited #413; draws keep the cap leaf < mark; rollback taints the allocator but keeps the worker table; recovery restarts at or above the watermark, as in #413. Clause 1: every guarded run from an empty, clean allocator releases no leaf twice, every released leaf lies below the final watermark, and every outstanding lease stop, including reserved-but-undrawn suffixes and abandoned ranges, lies at or below the final watermark, so total allocation is bounded by base + k*(slot+1), not by the number of reservations. Clause 2: under mark <= 2^32 every released leaf is < 2^32 (the height-32 lifetime bound). Clause 3 (necessity): without the aggregate cap, a lease reserved past the watermark survives rollback, recovery to the watermark reissues its undrawn suffix to a second worker, and both workers draw the same leaf: the released list [base, base+2, base+1, base+2] is not Nodup. Clause 4: mark base k slot <= 2^32 unfolds to base + k*(slot+1) <= 2^32, bounding the slots needed to exhaust the height-32 tree at rate k.",
+  "novelty": "This closes a bidirectional gap named in the limitations of two credited results. Credited #413 (xmss-watermark-rollback-recovery) proves the per-slot watermark recovery rule for one active signer and states that concurrent instances need disjoint leases. Credited #465 (xmss-parallel-reservations) proves uniqueness for many workers holding disjoint leases and states that rollback of the durable mark, restoring an old durable backup, is excluded. Neither covers many lease-holding workers when the durable allocator rolls back. The new content is the junction rule and its sharpness: the watermark must bound aggregate reserved volume including undrawn suffixes (a condition on allocation, where #413 bounds only drawn leaves for its single signer), reservations must stop while the allocator is tainted, and clause 3 shows the aggregate cap is necessary by an explicit reuse trace under exactly the #413 recovery rule. Adjacent open work is on different questions: #797 and #751 count exact Keccak work and digest-cache replay budgets for rollback/reorg windows, and #735 places TreeHash snapshots for multi-epoch recovery; none states a leaf-allocation uniqueness invariant for parallel leases surviving allocator rollback.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited one-signer watermark rollback recovery; this work keeps its mark formula, taint/rollback/recover steps and draw cap, and extends them to many lease-holding workers whose leases survive rollback."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "Credited parallel checked leaf reservations across worker loss, excluding durable-mark rollback; this work keeps its Lease, worker table and reserve/draw steps, and adds rollback, taint and the aggregate watermark cap."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer leaf-index allocation safety under concurrency, worker loss and durable-state rollback.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+        "title": "Credited xmss-watermark-rollback-recovery bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the mark formula and the rollback/recovery rule extended here; its stated one-active-signer limitation is one side of the gap closed.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+        "title": "Credited xmss-parallel-reservations bundle",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Defines the lease/worker-table allocator model extended here; its stated exclusion of durable-mark rollback is the other side of the gap closed.",
+        "priority_evidence": "Credited merged contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the credited #413 and #465 bundles and their stated limitations, which name each other's missing half; searched open PR titles for parallel-lease and rollback topics and found only Keccak cache/work accounting (#797, #751) and TreeHash snapshot placement (#735), distinguished in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-parallel-lease-watermark-rollback.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit XmssParallelLeaseWatermarkRollback.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the aggregate-watermark invariant, the guarded state machine and the necessity trace for halihalibt, transcribing the credited #413 and #465 models self-containedly (core only, no imports)."
+  },
+  "limitations": "Core-only Nat transcription of the credited models, not a proof over the EthLib types directly: Lease.cursor transcribes XMSSLeafCounter.nextLeafIndex.toNat, stop and high are UInt64.toNat values, reserve stop = high + size is the success case of Uint64.addChecked, and draw is the success case of getNextXmssLeafIndex. Overflow past 2^64 is excluded by the Nat model; in the clause-2 lifetime regime every bound is at most 2^32, far below 2^64, so no UInt64 wrap can occur and the Nat bounds transfer to the UInt64 values. The FORS predicate / 5-tuple signature-parameter apparatus does not apply here: this is a state-machine bound on leaf-index allocation, with no signature parameters, FORS trees or secret-key predicates in scope, so no such predicate is stated or needed. Rollback is modeled as restoring the durable high-water mark to an arbitrary stale value while outstanding leases survive (workers are separate machines); lease revocation, clock behaviour beyond a monotone slot, and recovery values below the watermark are outside the guarded model, and clause 3 covers only the stated necessity trace, not a full characterization of unsafe policies."
+}

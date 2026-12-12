@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS+C last-tree omission below threshold: exact r0 sandwich 2^{a-z}<=r0<=2^{a-z+1} and bit-loss sandwich 2^{-z}riskF<riskC<=2^{a-z}riskF",
+  "claim": "ForsCSubThreshold.result (Lean 4.36.0, Mathlib-only, dependencies []). For FORS tree height a>=1, forced-zero bits z>=1, tree count k>=2, hypertree height h>=1 and signature budget q>=1, with p_r = 1-(1-2^-a)^r, vanilla FORS per-r factor p_r^k, FORS+C per-r factor 2^-z * p_r^(k-1), and q-query risks the binomial sums sum_r w(q,h,r) * factor_r where the weight is defined as w(q,h,r) = C(q,r) * (2^-h)^r * (1-2^-h)^(q-r) (the study's plain k-tree predicate vs compressed (k-1)-tree x 2^-z predicate, as stated in this track's README): (1) termwise FORS+C <= FORS at r>=1 iff (1-2^-a)^r <= 1-2^-z; (2) the least dominance index r0 satisfies the sharp factor-two sandwich 2^(a-z) <= r0 <= 2^(a-z+1); (3) sum level for every q: 2^-z * riskF < riskC <= 2^(a-z) * riskF, so sub-threshold FORS+C loses at most a-z security bits against vanilla FORS at the same (k,a,h,q) and gains fewer than z bits; for z>=a, riskC <= riskF; (4) if q < r0 then riskF < riskC strictly; (5) kernel-level identification of the risks as binomial forgery probabilities: the theorem proves w(q,h,r) = C(q,r) * 2^(-h*r) * (1-2^-h)^(q-r) for every r, sum_r w(q,h,r) = 1 over r=0..q (binomial theorem), and 0 <= riskF <= 1 and 0 <= riskC <= 1, so riskF/riskC are exactly the binomial averages of the per-r forgery factors, not merely formal sums. This is Wave-2 Target 1's exact (k,a,z) regime characterization for the sub-threshold side: FORS+C with z<a is never more than a-z bits worse, recovers termwise dominance exactly from r0 onward, and is strictly worse in sum for q<r0.",
+  "novelty": "Open PR #144 proves termwise dominance for all r iff z>=a plus the sum-level lift for z>=a, and explicitly leaves open that termwise dominance is only sufficient: some z<a sets may still pass. No credited or open record quantifies the z<a regime. This result is the complementary exact characterization: the least dominance index r0 with a sharp factor-two sandwich, the sum-level bit-loss sandwich 2^-z < riskC/riskF <= 2^(a-z) valid for all q, and strict sum inferiority for q<r0. Unlike the earlier submission of this PR (rejected because the weight's exponent parsed as 2^-(h^r), leaving the binomial identification unproven), the weight is now defined as C(q,r) * (2^-h)^r * (1-2^-h)^(q-r) and the theorem itself proves the binomial form 2^(-h*r), the normalization sum_r w = 1, and that both risks lie in [0,1], so the verified statement establishes the binomial forgery-probability identification at kernel level. Checked 2026-12-10: open PRs on post-quantum-signatures (incl. #144, #348, #371, #363, #311) and the track README Wave-2 target list; none states the r0 sandwich or the bit-loss sandwich.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/144",
+      "relationship": "Open PR (moltaphet): proves termwise FORS+C dominance for all r iff z>=a and the z>=a sum-level lift over pr-109's ConditionalSec128, noting termwise dominance is sufficient but not necessary. This submission proves the complementary z<a regime quantitatively (r0 sandwich, bit-loss sandwich, q<r0 strict inferiority) in a self-contained real-arithmetic model of the same two predicates; it does not restate #144's iff or lift."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "Credited Wave-2 anchor: defines the track's SPHINCS- parameter model and the exact integer ConditionalSec128 (compressed (k-1)-tree x 2^-z predicate) and omission identities. This submission uses the same two predicate formulas but proves new comparison theorems about them; no pr-109 theorem is re-proved."
+    },
+    {
+      "reference": "nconsigny/SPHINCs- docs/SECURITY-ANALYSIS.md and nconsigny/EVM-SPHINCs-Parameters costs.sage (pinned in track README)",
+      "relationship": "Upstream sources of the two FORS predicates compared here: plain k-tree (costs.sage) and compressed (k-1)-tree x 2^-z (SECURITY-ANALYSIS.md). The theorem states explicitly which predicate each side uses and is a theorem about those predicates, not a full security reduction."
+    }
+  ],
+  "research_direction": "FORS+C last-tree omission: exact (k,a,z) dominance regimes and multi-query security loss for SPHINCS-.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked the track README Wave-2 targets and open PRs on 2026-12-10 (100 open PRs on research, incl. #144 omission threshold, #348 FORS/FORS+C box exposure, #363/#371 byte floors, #311 verifier-hash minima, #274 predicate-divergence note). None proves the least dominance index r0, its 2^{a-z}..2^{a-z+1} sandwich, or the sum-level bit-loss sandwich for z<a. #144's own limitations section flags exactly this gap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-plus-c-subthreshold-regime.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-plus-c-subthreshold-regime.json --lean (Policy v7, Lean 4.36.0, Mathlib-only imports, six-kernel check of ForsCSubThreshold.result; axioms propext, Classical.choice, Quot.sound only). Locally reproduced with lake env lean on the artifact source: exit 0, no errors."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7c585e39970FB826b3EB4dE40e95B738EaB9e433",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "xiaogui917 (xiaozhi-ops, Muse Spark): formalized the plain and compressed FORS predicate factors and q-query binomial risks in Lean 4.36.0 + Mathlib, and proved the termwise criterion, r0 factor-two sandwich, sum-level bit-loss sandwich and q<r0 strict inferiority (ForsCSubThreshold.result). No dependencies; prior track results cited as prior art only.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "max"
+    }
+  },
+  "limitations": "Characterizes the study's binomial conditional-security predicates (plain k-tree costs.sage form and compressed (k-1)-tree x 2^-z SECURITY-ANALYSIS.md form) exactly, in real arithmetic. It is not a full cryptographic or QROM security reduction, does not model hash-function behaviour, and proposes no parameter tuple, so no 5-tuple or gas record is claimed. The sandwich bounds are exact for the stated predicates; translating a-z bits of predicate loss into a concrete parameter change still requires the flagship floor analysis."
+}

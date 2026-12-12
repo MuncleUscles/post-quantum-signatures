@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS+C grinding signer in a hypertree: the compressed (k-1)-tree x 2^-z predicate is the exact forgery probability, the plain k-tree sum over-counts",
+  "claim": "Lean theorem ForsCGrind.result models the FORS+C signer of SPHINCS- inside a hypertree. Each of q honest signatures picks one of L = 2^h instances uniformly. The signer grinds the randomizer until z forced bits of the last tree index are zero, so the signed digest is uniform on m = k-1 free tree indices in Fin T (T = 2^a) and a free last-tree remainder in Fin W (W = 2^(a-z)). The forger draws one fresh uniform digest (instance, m indices, forced part u in Fin Z with Z = 2^z, remainder). It succeeds iff u = 0 and every leaf it must open was revealed in its instance. Six parts are proved. (1) Per instance: gamma honest signatures open the whole target on exactly (T^gamma - (T-1)^gamma)^m (W^gamma - (W-1)^gamma) of the (T^m W)^gamma reveal sequences. (2) Hypertree count, via the pr-418 mixture law: Sum_gamma C(q,gamma) ((L-1) T^m W)^(q-gamma) times that count. (3) Exact probability: success/total = (1/Z) Sum_gamma C(q,gamma) (1/L)^gamma (1-1/L)^(q-gamma) (1-(1-1/T)^gamma)^m (1-(1-1/W)^gamma), for all L, T, Z, W >= 1. (4) At z = a (W = 1, m = k-1 >= 1) this is exactly the compressed (k-1)-tree x 2^-z predicate of nconsigny's SPHINCs- docs/SECURITY-ANALYSIS.md section 3 (pr-109 ConditionalSec128). (5) At z = 0 (Z = 1, W = T) it is exactly the plain k-tree sum of costs.sage L784-786 with k = m+1. (6) For every split T = Z W, the exact FORS+C probability is at most the plain k-tree probability with the same (k, a, h, q). Partial grinding never raises forgery risk; the proof uses the concavity step c(1-(1-x)^g) <= 1-(1-cx)^g.",
+  "novelty": "The track README features the two upstream FORS predicates (costs.sage plain k-tree vs SECURITY-ANALYSIS.md compressed (k-1)-tree x 2^-z), says they are not interchangeable, and asks every contributor to state which one they use. Credited records compare the two formulas term by term (pr-130, pr-345) or attribute floors to each (the predicate attribution audit), but none derives either formula from a signing model. This result derives both from one grinding-signer transcript model. The compressed predicate is the exact forgery probability of FORS+C at z = a; the plain sum is the exact probability only without grinding, so for FORS+C it is a conservative over-estimate. It also gives the exact law for partial forcing 0 < z < a, which neither upstream formula covers, and proves it never exceeds the plain sum. pr-345's \"z < a is strictly worse\" applies to the compressed formula used outside its range, not to the actual partially forced scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Section 3 states the compressed (k-1)-tree x 2^-z FORS+C predicate (effective k = 6, 2^19 forced-zero grind). This theorem proves that predicate is the exact transcript forgery probability at z = a."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage#L784-L786",
+      "relationship": "The plain k-tree FORS predicate that costs.sage evaluates on W+C_F+C. This theorem proves it is the exact probability only at z = 0 and an upper bound for every grinding FORS+C split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Our credited hypertree mixture law (pr-418). Its treeHits_eq and hit_card are imported as a Lean dependency and supply the binomial instance-selection step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/345",
+      "relationship": "Credited formula-level dominance of compressed FORS+C over plain FORS with the z >= a dichotomy. This contribution grounds both formulas in a signing transcript and replaces the z < a branch with the scheme's actual exact law."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/778",
+      "relationship": "SPHINCS+C (Hülsing, Kudinov, Ronen, Yogev), which introduced FORS+C last-tree grinding. The transcript model formalizes its forced-zero signer."
+    }
+  ],
+  "research_direction": "Exact transcript-level forgery laws for grinding few-time signatures (FORS+C, PORS+FP) inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "The Ethereum study whose two FORS predicates (costs.sage and SECURITY-ANALYSIS.md) this contribution derives and reconciles from one signing model.",
+        "priority_evidence": "ethresear.ch post; nconsigny/SPHINCs-@213a5539 and nconsigny/EVM-SPHINCs-Parameters@00d42449."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+        "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Credited generic mixture law reused here as a declared Lean dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-418-9333224a55c2-9c655c43e8fa (475 points)."
+      }
+    ],
+    "discovery_basis": "The grinding signer's digest is uniform on the free coordinates, so its reveal family is a product of k-1 full trees and one W-leaf remainder tree. The per-instance cover count factorizes over coordinates. The pr-418 mixture law lifts it to the hypertree, and dividing by the transcript and target space gives the closed form, which specializes at W = 1 and Z = 1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forsc-grinding-transcript-exact.json",
+    "reproduce": "Run pnp check research/submissions/forsc-grinding-transcript-exact.json --lean (Policy v7 image) or hosted pnp preflight PR_NUMBER --wait. The bundle depends on pr-418 (bundle 998392f6) and selects ForsCGrind.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-418-9333224a55c2-9c655c43e8fa",
+      "use": "Imports hits, treeHits, treeHits_eq (binomial hypertree mixture law) and hit_card from HypertreeMixture; tree_hits rewrites by treeHits_eq and inst_hits uses hit_card.",
+      "importance": "Supplies the random instance-selection step that turns the per-instance FORS+C law into the hypertree forgery probability."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) chose the direction: settle the track's two-predicate question from the signing model. His Grok Bot agent designed the grinding transcript model, formalized it on top of our pr-418 mixture law, and ran the official local check."
+  },
+  "limitations": "This is a combinatorial transcript model, not a full EUF-CMA or QROM reduction. Instance choice and digests are idealized as uniform and independent, and the forger makes one fresh uniform digest attempt; Q attempts give at most Q times the probability by a union bound. Grinding is modeled by its output distribution: uniform on the free coordinates with the forced bits zero. Signer cost (expected 2^z hashes) is not part of the statement. WOTS+C reuse at hypertree leaves (pr-299) and adaptive or multi-target attacks are not modeled. The concrete 2^-128 budgets are not recomputed here; pr-249 and the predicate audit already evaluate them."
+}

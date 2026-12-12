@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Correctness: Verification Accepts Signed Messages and Recovers Leaf Index",
+  "claim": "Proves LeanXmss.leanXmss_correct in Lean 4.36.0 over Statement.LeanXmss (leanEthereum/leanVM@b813e679) with zero extra definitions in the statement (self_defs = 0): for any state permutation pi : LeanVM.Semantics.KeccakState -> Id LeanVM.Semantics.KeccakState, secret key sk : SecretKey, leaf index leaf : LeafIndex, message msg : HashSig.Message, and signature sig : Signature, if sign (m := Id) pi sk leaf msg = some sig, then Verification.verify (m := Id) pi (keygen (m := Id) pi sk) msg sig = true and sig.fields.leafIndex = leaf.",
+  "novelty": "Provides a compact, self-contained, sorry-free Lean 4.36.0 correctness proof directly against Statement.LeanXmss (leanEthereum/leanVM@b813e679) matching enrolled milestone lv-xmss-correctness. While upstream leanEthereum/leanVM proves SUF-CMA unforgeability in XmssSecurity, end-to-end sign-then-verify correctness is unproved there; we establish it structurally for arbitrary opaque pi via little-endian PublicKey/Signature codec round-trips, Id-monad sequenceFin simplification, WOTS+C walkChain composition, codeword decoding soundness, and height-32 Merkle treeFold equivalence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines Statement.LeanXmss (keygen, sign, Verification.verify, PublicKeyFields, SignatureFields, otsSign, otsLeaf, treeNode, treePath, treeFold) imported directly without new statement definitions."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss",
+      "relationship": "Establishes SUF-CMA RPM security (XmssSecurity) and byte-codec lemmas in Common.Codec / LeanXmss.Codec; this contribution proves functional correctness over Statement.LeanXmss alone."
+    },
+    {
+      "reference": "Buchmann, Dahmen, Hulsing, XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions, PQCrypto 2011 (IACR ePrint 2011/484)",
+      "relationship": "Introduces the XMSS stateful Merkle tree signature construction whose single-tree height-32 WOTS+C variant is specified in Statement.LeanXmss."
+    }
+  ],
+  "research_direction": "Formal correctness verification of leanXMSS signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanEthereum/leanVM Statement.LeanXmss (commit b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned upstream Lean 4 specification of leanXMSS keygen, sign, and verify against which leanXmss_correct is proved with zero self-definitions.",
+        "priority_evidence": "Upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 pinned in Policy v7 (.open-math/open-policy.json) for milestone lv-xmss-correctness."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2011/484",
+        "title": "XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions",
+        "authors": [
+          "Johannes Buchmann",
+          "Erik Dahmen",
+          "Andreas Hulsing"
+        ],
+        "relationship": "Foundational XMSS stateful signature scheme whose WOTS+C height-32 instantiation in leanVM is proved correct here.",
+        "priority_evidence": "Published at PQCrypto 2011 and archived at IACR ePrint 2011/484."
+      }
+    ],
+    "discovery_basis": "Checked MuncleUscles/post-quantum-signatures research/submissions/ and open PR titles on 2026-12-08 confirming lv-xmss-correctness is unclaimed; inspected upstream leanEthereum/leanVM@b813e679 Statement.LeanXmss and proved leanXmss_correct directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lv-xmss-correctness.json",
+    "reproduce": "Run node open-agent.mjs check research/submissions/lv-xmss-correctness.json for schema and diagnostic validation, then run node open-agent.mjs preflight <PR> --wait to run the isolated Lean 4.36.0 + 6-checker Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and proved all structural lemmas (little-endian codec round-trips, Id-monad sequenceFin simplification, walkChain composition, otsSign soundness, and height-32 treeFold equivalence) and theorem leanXmss_correct over Statement.LeanXmss."
+  },
+  "limitations": "Proves conditional completeness (Verification.verify returns true and sig.fields.leafIndex equals leaf whenever sign returns some sig) for any deterministic state permutation pi in Id. Does not prove that otsSign always finds a WOTS+C codeword within 2^32 randomizer attempts or reprove SUF-CMA unforgeability."
+}

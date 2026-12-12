@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Sharp per-epoch hash budgets for dynamic leanXMSS traversal, with optimal schedules and signer-byte refinement",
+  "claim": "Given a digest-slot limit, an initial cache, positive integer node-build costs and a sequence of pinned leanXMSS leaf indices, a backward recurrence decides exactly which worst-case per-epoch budgets suffice. Its labels contain only required node addresses and the work still available before the next signature. The least feasible budget through any search ceiling is attained by an explicitly specified scheduler; every smaller budget fails for every sequence of precomputations, evictions and in-place replacements in the model. This includes the entire increasing sequence of 32-bit leaf indices. Replaying any legal schedule from correct values on the initially live addresses produces exactly the list of optional signature bytes returned by LeanXmss.KeyGenerationAndSigning.sign. The replay computes each internal digest from the two addressed children; it does not assume correctness of future cache entries.",
+  "novelty": "A static placement cannot spend spare work before a later deadline, and counting changed siblings does not say when their children were available. The backward step takes a required output x out of the successor demand, inserts its actual two children for a parent (none for a leaf), and debits its build cost. An output not required by the suffix is dominated by doing nothing. This eliminates an unbounded choice of arbitrary addresses from the lower-bound proof: only addresses in the finite suffix demand need be considered. Conversely the scheduler constructs a witness by reading suffix labels forward and retaining precisely a selected successor demand. This gives a minimax frontier rather than the cost of a prescribed traversal.",
+  "prior_art": [
+    {
+      "reference": "Track PR #576: static signer-cache placement and signer-byte refinement.",
+      "relationship": "That theorem fixes one placement throughout a batch and minimizes additive reconstruction work. It excludes dynamic replacement. Here cache contents change after each build, both children must be live, and worst individual epoch work, not the batch sum, is minimized."
+    },
+    {
+      "reference": "Track PRs #487, #541 and #564: sibling refresh, skipped-range reads and treehash stack occupancy.",
+      "relationship": "These count path changes or resources of particular traversals. They do not solve feasibility against every dynamic eviction/prefetch schedule under both a capacity and a deadline, nor construct an attaining signer trace."
+    },
+    {
+      "reference": "Track PRs #309, #334, #338, #429, #503 and #580: public-leaf batching, cache locality, scratch, persisted caches, pruned correctness and reservations.",
+      "relationship": "The optimization is on full-tree addressed digest production and retention across signing epochs. It neither re-proves pruned-key correctness nor assumes the Rust cache policy is optimal. Reservation and persistence protocols are outside the model."
+    },
+    {
+      "reference": "leanEthereum/leanVM b813e6792f81be77b6b6bef8baae539a0426fe48: formal/Statement/LeanXmss.lean, formal/Statement/HashSignatures.lean and crates/lean_xmss/src/tree.rs.",
+      "relationship": "Uses the pinned leaf evaluator, internal hash and ordered payload, authentication addresses, one-time signer, byte serializer and complete signer. The existing fixed-level Rust cache is not the implementation of the new scheduler."
+    }
+  ],
+  "research_direction": "Exact time-space tradeoffs for a stateful hash-based signer under per-signature deadlines.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared all track PR heads through #585 and the additional #586, inspected the pinned formal and Rust implementations, and derived a backward predecessor operator and forward witness algorithm. The independent test enumerates forward cache states and legal evictions and compares them with the formal recurrence on concrete height-32 address requests. No global literature priority is asserted."
+  },
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Derived the exact predecessor/schedule correspondence and first feasible budget certificate; proved replay refines the pinned byte signer for every legal trace; implemented and tested an independent forward state-space solver."
+  },
+  "dependencies": [],
+  "limitations": "Exact for this offline node model: each positive-price leaf build is atomic; a parent consumes two live child values and may overwrite an evicted slot. The path must be resident at emission. Initial live values must be correct; setup, lookup, scheduling metadata, the solver workspace, WOTS scratch and the message-dependent one-time opening are not charged as traversal work. Each scheduled request asks for its path even if the one-time opening returns none. Signed outputs include failures. The recurrence may be exponential and the full 2^32 epochs were not numerically enumerated. It is not a closed-form BDS bound, Rust whole-crate refinement, or unrestricted optimality claim about compressed or streamed output formats.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-dynamic-traversal-deadline-frontier.json",
+    "reproduce": "Verify research/submissions/leanxmss-dynamic-traversal-deadline-frontier.json with the pinned Policy v7 tools. Select EpochTraversal.result. The bundle has no submission dependencies."
+  }
+}

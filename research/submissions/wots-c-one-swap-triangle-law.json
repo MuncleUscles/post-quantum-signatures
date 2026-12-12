@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact triangle count of the constant-sum WOTS+C one-swap graph: C(v,3)(M(S-1)+M(S-2)) for all c, v, S",
+  "claim": "WotsCTriangles.result proves, in core Lean 4.36.0 with imports [], exact moment laws and the exact triangle count of the one-swap graph on every constant-sum WOTS+C layer. Fix cap c>=1 (radix b=c+1), v chains, digit sum t. wordUnsatMoment c k v t is the sum of C(u(x),k) over all length-v words x with digits in [0,c] and digit sum t, where u(x) counts unsaturated coordinates (x_i<c); wordPosMoment c k v t is the sum of C(p(x),k), p(x) counting positive coordinates; wordMixedCount c k v t counts length-v words of digit sum t with k distinguished coordinates capped at c-1 and the other v-k capped at c. The theorem states for all c>=1, v, k, t: wordUnsatMoment c k v t = C(v,k)*wordMixedCount c k v t and wordPosMoment c k v (t+k) = C(v,k)*wordMixedCount c k v t. For the layer of sum S=t+2, triangles in the one-swap graph (vertices the layer words, edges the unit transfers of pr-621) split into two disjoint types: a common base a of sum S-1 with three distinct unsaturated target coordinates, counted by wordUnsatMoment c 3 v (S-1), and a common cap d of sum S+1 with three distinct positive source coordinates, counted by wordPosMoment c 3 v (S+1); no triangle has both forms, since a cap dominating a+e_i, a+e_j, a+e_l would exceed the base sum by at least 3, not 2. The third component is therefore the exact triangle count C(v,3)*(M(S-1)+M(S-2)) with M=wordMixedCount c 3 v. Instances by exact DP evaluation of M: leanXMSS (c,v,S)=(3,58,106) has 30856*(113188494356874495958510484679342+148395454753544920943847849294258)=8071434333751101527939168753089401600 triangles; SPHINCS- C13 (7,43,151) has 299882296133592182144942763257584496830126. The proof is a digit recurrence: peeling one coordinate, Pascal splits C(u+1,k) and C(p+1,k), digit-sum operators for two coordinates commute, and adding a distinguished cap-(c-1) coordinate to the mixed count is the same operation on both sides.",
+  "novelty": "Checked 2026-12-12 against all 723 post-quantum-signatures PR titles (205 open) and the research-branch tree: zero hits for triangle, clique, girth, or unsaturated/positive digit moments of constant-sum layers. Credited pr-621 proves one-swap distance and connectivity and pr-669 the exact diameter; neither counts triangles or any cycle/clustering quantity of the graph. Credited pr-99/pr-101/pr-102 give swap-neighbour and exposure minima, and open pr-501 counts full-support words; none gives the k-th unsaturated or positive moment for general k, which is the mechanism here and is stated for all k, not only k=3. This is not a parameter instantiation or sweep: the closed form C(v,3)*(M(S-1)+M(S-2)) holds for every cap, chain count and layer sum, with the two triangle types proved disjoint by the sum argument in the claim. The moment identities also give, at k=1, exact total unsaturated and positive coordinate counts over any layer as a corollary.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #669: Exact diameter of the constant-sum WOTS+C one-swap graph: min S ((v - ceil(S/c)) * c), C13 diameter 147 not 150",
+      "relationship": "Nearest graph result: exact diameter of the same one-swap graph. This record counts its triangles exactly for all parameters, a clustering quantity the diameter result does not determine."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Defines the one-swap adjacency (unit transfer between distinct coordinates) and exact distance used here to classify triangles into common-base and common-cap types."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #99: Close Goal1_GeneralSwapMin for every interior constant-sum layer",
+      "relationship": "Sharp minimum one-swap degree. Degree minima do not determine the triangle count; the present law is exact for every layer, including interior and boundary sums."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #501: Exact full-support count for constant-sum WOTS+C layers",
+      "relationship": "Counts words with all coordinates positive. The positive-moment law here sums C(p(x),k) over the whole layer for general k, a different quantity; no overlap in statement."
+    }
+  ],
+  "research_direction": "Exact triangle count and digit moments of constant-sum WOTS+C one-swap graph",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Neighbour-pair analysis at a layer word x: two one-swap neighbours of x are adjacent exactly when the transfers share a source or share a target coordinate, giving the two triangle types (common base of sum S-1, common cap of sum S+1) and their disjointness by a sum argument. Counting each type by choosing the three distinguished coordinates gives C(v,3) times a mixed-cap word count. The formula was verified by brute force in Python for c=1..4, v=3..6, every layer sum S, and the deployed instances were evaluated by exact integer DP. The general-k moment identities were then formalized in core Lean via digit recurrences and digit-sum commutation.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- parameter sets including C13 (WOTS+C radix 8, 43 chains, target sum 151) instantiated in the claim; the triangle law itself is new combinatorics on the constant-sum layer.",
+        "priority_evidence": "The C13 tuple (8,43,151) is taken from this study as recorded in the track README; no triangle or moment law for the layer appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-one-swap-triangle-law.json",
+    "reproduce": "pnp check research/submissions/wots-c-one-swap-triangle-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 4s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over c=1..4, v=3..6, all layer sums confirms the triangle formula against explicit graph enumeration, and exact DP evaluation gives the leanXMSS and C13 instance counts in the claim."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: triangle classification of the one-swap graph, general-k unsaturated/positive moment identities, Python brute-force verification over small parameters and exact DP evaluation at deployed parameters, core-Lean formalization via digit recurrences, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Combinatorial encoding law only: it does not prove unforgeability, a QROM bound, or any gas/byte floor, and claims no new signature parameters or 5-tuple. Words are digit lists with digits in [0,c] and fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure. The formal theorem states the two moment identities and the sum of the two triangle-type counts; the identification of that sum with the graph triangle count rests on the classification argument in the claim (shared source/target, disjointness by sum), verified by brute force at small parameters but not itself a separate Lean graph formalization. Layer sum S=t+2 covers S>=2; the boundary layers are elementary: S=0 is a single word with no triangles, and S=1 is the complete graph on the v unit words with exactly C(v,3) triangles, matching C(v,3)*(M(0)+0). Mixed counts M are exact DP values, not closed-form polynomials in S."
+}

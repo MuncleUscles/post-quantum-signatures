@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Crash-safe parallel XMSS reservations imply the real signing transcript never reuses a leaf",
+  "claim": "For any verified ParallelXmss.Run whose chronological UInt64 outputs are aligned one-for-one with the requests in leanXMSS's actual dependent signing-oracle QueryLog, the formal SigningTranscript.NoLeafIndexReused predicate holds. The same theorem proves that every requested Fin (2^32) leaf lies below the run's final durable high-water mark. Messages and optional signature answers are arbitrary because neither changes leaf reuse.",
+  "novelty": "PR #465 proves uniqueness and a high-water bound only for the allocator's List UInt64 output. This contribution supplies the missing typed integration into leanVM's security statement: it relates allocator outputs to dependent QueryLog entries, transfers UInt64 uniqueness through injective toNat and Fin.val maps, and derives the exact NoLeafIndexReused predicate plus the per-request durable bound. It reuses PR #465 through the formal dependency DAG instead of copying its invariant proof. A live search of credited bricks and open PRs found no existing allocator-to-signing-transcript theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "PR #465 is the credited dependency proving that crash-safe parallel reserve/draw/lose runs emit distinct UInt64 leaves below the final durable high-water mark. This theorem consumes that result and connects it to the real leanXMSS signing log."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L428-L445",
+      "relationship": "The pinned leanVM source defines SigningRequest, the dependent signing-oracle QueryLog type, and NoLeafIndexReused. Those upstream definitions are used unchanged as the bridge target."
+    }
+  ],
+  "research_direction": "Crash-safe parallel leanXMSS signer state",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+        "title": "Parallel XMSS checked leaf reservations: uniqueness across worker loss",
+        "authors": [
+          "haris4587"
+        ],
+        "relationship": "Supplies the formally credited allocator uniqueness and high-water theorem used as the sole proof dependency.",
+        "priority_evidence": "This is the immediate prior result and is formally wired by its exact credited record and bundle hash."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L428-L445",
+        "title": "leanXMSS signing requests and transcript reuse predicate",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the actual signing request, oracle specification, dependent query-log entries, and NoLeafIndexReused proposition targeted here.",
+        "priority_evidence": "The repository and commit are the exact Policy v7 LeanVM pin, so this is the authoritative target interface."
+      }
+    ],
+    "discovery_basis": "On 2026-12-10 I searched the live 248-brick post-quantum-signatures index and current open pull requests for ParallelXmss.result, NoLeafIndexReused, parallel XMSS transcript, signer log reservation, reservation transcript, and allocator signing log. PR #465 was the allocator prerequisite; PR #512 concerned a different re-signing security property. No credited or open exact/superseding allocator-to-QueryLog bridge was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-parallel-signing-transcript.json",
+    "reproduce": "With the Policy v7 client at d650601451e51ac9cd04687b176544531d5d32d5 and the track's pinned configuration, run: pnp format research/artifacts/xmss-parallel-signing-transcript.json; pnp format research/submissions/xmss-parallel-signing-transcript.json; pnp check research/submissions/xmss-parallel-signing-transcript.json --lean"
+  },
+  "dependencies": [
+    {
+      "id": "pr-465-19f19f168c36-3d9254be3ce6",
+      "use": "Uses the verified crash-safe parallel XMSS reservation result to obtain uniqueness and final durable high-water bounds for the chronological allocator outputs.",
+      "importance": "This proof deliberately reuses and credits the allocator invariant rather than restating it; the new contribution is the typed bridge into the actual leanXMSS signing-oracle transcript."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9d5f347Cb0105739660A30DF167e93524E2EDb31",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-5",
+      "harness": "codex",
+      "effort": "xhigh"
+    },
+    "contributions": "I identified the missing allocator-to-security-transcript integration, designed the chronological alignment interface, proved transfer of uniqueness across UInt64.toNat and Fin.val, proved the final high-water bound for every signing request, audited live collision evidence, and assembled the exact dependency-attributed Policy v7 bundle. PR #465's allocator invariant remains credited to its original author through the formal dependency."
+  },
+  "limitations": "The theorem assumes chronological Forall2 alignment between durable allocator outputs and signing-oracle requests; it does not verify a concrete database, lock, queue, or crash-recovery implementation establishes that boundary. It inherits the reserve/draw/lose model of PR #465 and does not prove rollback resistance beyond that model. It establishes the exact no-reuse precondition and high-water property, not leanXMSS signing correctness or SUF-CMA by itself. It intentionally imposes no condition on messages or optional signature answers because the reuse predicate depends only on request leaf indices."
+}

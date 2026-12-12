@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Multi-key SUF-CMA from leanVM's one-key game: N keys lose at most a factor N in the random-permutation model, for every SufCma.Scheme (formal)",
+  "claim": "Proves MultiKey.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), whose SUF-CMA game (forgeryGame) has one key, the gap named in leanVM formal/LIMITATIONS.md. The N-key game is stated as forgeryGame of multiScheme scheme N, the N-fold product scheme: N keys generated in index order from fresh seeds (sequenceFin), a signing request (i, r) names a key, and a forgery (i, f) wins when f wins against key i on the requests made of key i (keyLog i) and verifies under public key i. For every Scheme whose generateKeys makes at most K and whose sign makes at most S calls of pi/pi^-1 on every path (QueryCostAtMost): (1) every N-key adversary with at most q own calls and Qs signing requests (all keys together) yields N single-key adversaries, one per guessed index i, with at most q + N*K + Qs*S calls and Qs signing requests each, such that Pr[N-key win] <= sum over i of Pr[single-key win of adversary i], both under runWithRandomPermutation; (2) hence StronglyUnforgeable scheme maxSignings slack bits implies Pr[N-key win] <= N * (q + N*K + maxSignings*S + slack) * 2^-bits for every N-key adversary with at most q calls and maxSignings requests. Adversary i embeds the challenge key at index i, generates all N keys itself, routes key i's requests to its signing oracle and signs the others with its own secret keys. Proof: (a) the lazily sampled permutation is the average over all permutations sigma of a run against fixed sigma (our merged verified-ethereum #509, restated in the bundle), and from the full log of sigma the lazy oracle is the fixed-sigma ProbComp; (b) the reduction's handler nested in the single-key game's logging handler equals the N-key handler with its log restricted to key i, as an equality of computations; (c) under a fixed sigma independent computations commute, so the challenge key generated first and placed at index i is distributed like N keys generated in order (the step that a lazily sampled permutation blocks directly); (d) union bound over the index the forgery names; (e) query budgets by IsQueryBound induction. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry, dependencies [], formal_statement 29,634 bytes, statement_hash a953420c5c0d7ea2ac7c41344780a6115b3339dd4bc967a2264a5d0c2189ddc2.",
+  "novelty": "leanVM proves SUF-CMA for leanXMSS and leanSPHINCS in a one-key game only, and LIMITATIONS.md lists several keys as not covered. No result on this track, verified-ethereum or pq-evm-blueprints states a multi-key or multi-user signature game; we checked all PR titles on the three repositories (all states) on 2026-12-10 for multi-key, multi-user, several keys and hybrid. The multi-target QROM bounds here (#460, #470) are about hash targets inside one scheme, not about several key pairs. The textbook N-loss reduction is not automatic in this model: every party shares one lazily sampled permutation, so the reduction's own key generation runs after the challenger's and changes the lazy table. The result is generic over every SufCma.Scheme, so it applies to leanXMSS and leanSPHINCS once their key generation and signing costs K and S are bounded.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "States that each scheme's unforgeability game has one key (Statement/SufCma.lean, forgeryGame) and several keys are not covered; this result covers N independent keys."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned Scheme, forgeryGame, StronglyUnforgeable, QueryCostAtMost and cost functions are used unchanged; the N-key game is forgeryGame of a product scheme."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/509",
+      "relationship": "Ours, merged: the lazily sampled permutation equals an average over fixed permutations. Restated in this bundle as the tool that lets the reduction reorder key generation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/512",
+      "relationship": "Ours, merged: an exact reduction in the same one-key game for leanXMSS re-signing. A different statement (one key, relaxed winning condition); nothing is shared."
+    },
+    {
+      "reference": "Galbraith, Malone-Lee, Smart, Public key signatures in the multi-user setting, Information Processing Letters 83(5), 2002",
+      "relationship": "The standard guessing reduction from multi-user to single-user unforgeability with loss N, formalized here in leanVM's random-permutation model."
+    }
+  ],
+  "research_direction": "Multi-key and pruned-key security of leanXMSS/leanSPHINCS in leanVM's random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+        "title": "leanVM formal LIMITATIONS (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Names the one-key gap that this result closes for N independent keys.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "The track's 3-hour targets are taken. PQS scouting lanes skipped the multi-key SUF-CMA item of leanVM LIMITATIONS.md as too big for 3-4 h, and this long lane took it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multikey-sufcma-reduction.json",
+    "reproduce": "pnp check research/submissions/multikey-sufcma-reduction.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest, which runs Lean 4.36.0 and the six kernels on the bundle (import Statement.HashSignatures, theorem MultiKey.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the N-key SUF-CMA game as forgeryGame of an N-fold product scheme, and the multi-key to single-key reduction in the random-permutation model: the fixed-permutation form of the lazy oracle, the nested-handler simulation equality with key-restricted logs, the key-order exchange under a fixed permutation, the union bound, the query-budget transfer and the corollary bound.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Keys are independent (one fresh seed each). Several pruned leanXMSS keys of one seed, which LIMITATIONS.md also mentions, are correlated and not covered. The loss is N, and the single-key budget grows by N*K + maxSignings*S permutation calls; K and S are hypotheses. The leanXMSS and leanSPHINCS key-generation and signing costs are not computed here, so no numeric multi-key bound for those schemes is stated. The signing budget counts requests to all keys together. Classical adversaries only, as in the pinned model."
+}

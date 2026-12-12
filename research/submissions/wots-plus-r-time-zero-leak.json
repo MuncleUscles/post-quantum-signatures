@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Universal r-time WOTS+ zero-unseen-exposure theorem: min |Exp_r| = r for all r <= w (including 16-time SLH-DSA zero leak)",
+  "research_direction": "Generalize RFC 8391 / FIPS 205 WOTS+ two-time reuse (PR #304 / PR #326) to arbitrary r <= w reused signatures with zero unseen exposure.",
+  "claim": "Strictly generalizes the two-time (`r = 2`) minimum-exposure theorem of credited PR #304 and PR #326 to arbitrary **`r`-time key reuse up to the full radix `r <= w`** for RFC 8391 / FIPS 205 base-`w` checksum WOTS+, proved constructively in zero-import Lean 4.36 (`WotsPlusRTimeZeroLeak.result`, axioms strictly `[propext, Quot.sound]` without even `Classical.choice`). `WotsPlusRTimeZeroLeak.result` proves three theorems: (1) **Reuse-count monotonicity (`exposedR_mono`)**: for every `r1 <= r2`, any message exposed by the first `r1` signatures remains exposed under `r2` signatures (`ExposedR w l1 l2 r1 f z -> ExposedR w l1 l2 r2 f z`). (2) **Universal `r`-time zero-unseen-exposure theorem (`wots_plus_r_time_zero_leak`)**: for EVERY radix `w >= 2`, message length `l1 >= 2`, checksum length `l2 >= 1`, and reuse count `r <= w`, the explicit anti-diagonal family `diagMsg w k = (k, w - 1 - k, w - 1, ..., w - 1)` (`k < r`) consists of `r` pairwise distinct valid base-`w` messages (all having constant integer checksum `C = w - 1`) whose combined `r`-time exposure contains **ZERO unseen messages**: `ExposedR w l1 l2 r (diagMsg w) z` holds **if and only if** `ValidMsg w l1 z` and `∃ k < r, ∀ i < l1, z i = diagMsg w k i` (so `min_{|S| = r} |Exp(S)| = r` for every `1 <= r <= w`). The proof formalizes the exact two-sided checksum digit-0 barrier: for any candidate `z` with tail `w - 1`, `z 0 + z 1 < w - 1` triggers a base-`w` carry wrapping `C(z) % w = C(z) - w <= w - 2 < w - 1`, while `z 0 + z 1 > w - 1` strictly lowers `C(z) < w - 1`, leaving only the signed anti-diagonal `z 0 + z 1 = w - 1`. (3) **FIPS 205 SLH-DSA 16-time specialization (`slh_dsa_16_time_zero_leak`)**: for `w = 16, l1 = 32, l2 = 3`, even after **`r = 16` distinct signatures** on the same WOTS+ key, `diagMsg 16` exposes ZERO unseen messages (`|Exp_16| = 16`). No SPHINCS- parameter tuple or cost/gas formula is proposed.",
+  "novelty": "Strictly extends credited PR #304 (prose `r = 2` witness) and our merged PR #326 (`r = 2` formalization `wots-plus-min-exposure-formal`) from two signatures to **arbitrary `r <= w` signatures** (`min |Exp_r| = r`, up to `r = 16` for FIPS 205 SLH-DSA). Directly contrasts with constant-sum WOTS+C `r`-codeword exposure lower bounds (PR #101 and open PR #292, where minimum exposure grows strictly above `r` even at `r = 2`): on base-`w` checksum WOTS+, the anti-diagonal carry barrier holds across the entire radix `r <= w` with zero leaked unseen messages. Verified locally in zero-import Lean 4.36.0 (`0.65s`, zero warnings, constructive axioms `[propext, Quot.sound]`).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/326",
+      "relationship": "Contributor's merged formalization of `r = 2` WOTS+ minimum exposure and antichain soundness; this bundle strictly generalizes `min |Exp| = 2` to arbitrary `r <= w` (`min |Exp_r| = r`) with reuse monotonicity and the `r = 16` SLH-DSA specialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/304",
+      "relationship": "Credited prose research note introducing the `r = 2` WOTS+ witness; this bundle discovers and formally proves the full `r <= w` anti-diagonal zero-leak generalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/101",
+      "relationship": "Credited formal theorem proving strictly larger minimum exposure bounds on constant-sum WOTS+C layers; provides the contrasting separation against base-`w` checksum WOTS+."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "Standardizes SLH-DSA WOTS+ (`w = 16, l1 = 32, l2 = 3`), specialized here to prove 16-time zero-unseen-exposure."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/326",
+        "title": "Formal WOTS+ antichain soundness, universal minimum two-time exposure = 2, and total-compromise bounds across all radices",
+        "authors": [
+          "wallechj"
+        ],
+        "relationship": "Merged `r = 2` formalization extended here to arbitrary `r <= w` signatures.",
+        "priority_evidence": "Merged into MuncleUscles/post-quantum-signatures research branch on 2026-12-07 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/304",
+        "title": "Worst-case vs. average-case two-time reuse inversion between RFC 8391 / FIPS 205 WOTS+ and constant-sum WOTS+C",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "Prose `r = 2` witness that inspired the `r <= w` anti-diagonal generalization proved here.",
+        "priority_evidence": "Merged into research (`e1cfc997`) on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "While formalizing PR #304's `r = 2` witness in PR #326, observed that the entire anti-diagonal `diagMsg w k = (k, w - 1 - k, w - 1, ..., w - 1)` (`k < r <= w`) preserves constant checksum `w - 1` and enforces the exact two-sided digit-0 carry barrier for every `r <= w`. Proved the general `r <= w` theorem constructively in zero-import Lean 4.36.0 (`0.65s`, zero warnings, axioms `[propext, Quot.sound]`)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-r-time-zero-leak.json",
+    "reproduce": "Run `pnp check research/submissions/wots-plus-r-time-zero-leak.json` or `lean --trust=0` on the extracted Lean source; selected theorem is `WotsPlusRTimeZeroLeak.result` with axioms `[propext, Quot.sound]`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Discovered and formally proved the universal `r <= w` WOTS+ anti-diagonal zero-unseen-exposure theorem (`min |Exp_r| = r`), reuse-count monotonicity, and the `r = 16` FIPS 205 SLH-DSA specialization constructively in zero-import Lean 4.36.0."
+  },
+  "limitations": "Proves deterministic minimum `r`-time exposure (`min |Exp_r| = r`) for `r <= w` on RFC 8391 / FIPS 205 checksum WOTS+ using the 2-coordinate anti-diagonal family. Does not determine the exact minimum exposure for `r > w`, nor analyze average-case random-digest reuse probabilities or hash-function preimage hardness beyond chain-index domination."
+}

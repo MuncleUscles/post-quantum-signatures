@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact hypertree signer state law: maximum 2H retained nodes and exact cumulative state over the key lifetime",
+  "research_direction": "Stateful XMSS hypertree signer state accounting (the multi-tree extension left open by pr-564's single-tree treehash law)",
+  "claim": "Contribution.result proves GoalHypertreeSignerState in Lean 4.36.0, depending on pr-564. For a hypertree with layer heights `heights` (bottom layer first, every height >= 1, total H = heights.sum), hyperState heights i is the retained signer state at signature index i in subtree-root nodes: at each layer the treehash stack for the current tree after leafPos+1 leaves plus the h-node authentication path, recursing on the tree index i / 2^h for upper layers. Components: (1) exact recursion hyperState (h::hs) i = popcount (i % 2^h + 1) + h + hyperState hs (i / 2^h), via pr-564's stack = bitIndices law; (2) the maximum retained state over the key lifetime i < 2^H is exactly 2*H (IsGreatest), attained at attIndex, the index whose every layer digit is 2^h_j - 2 so every layer stack simultaneously has size h_j; (3) cumulative retained state over the full lifetime: 2 * sum_{i < 2^H} hyperState heights i = 2^H * (3*H) + 2 * extra heights, where extra = sum_j 2^(H - h_j) (defined recursively), i.e. average retained state 3H/2 + sum_j 2^(-h_j) nodes per signature. Kernel instances: heights [3,3] maximum 12 at attIndex, doubled cumulative 1184 over 64 signatures (average 9.25 = 9 + 1/8 + 1/8).",
+  "novelty": "pr-564 (credited formal, 150 points) proves the single-tree XMSS treehash state law (stack = bit positions of leaf count, cumulative h*2^(h-1)+1) and states verbatim in its limitations: 'Canonical sequential treehash traversal only... multi-tree hypertree signer state... outside the theorem.' This record proves exactly that multi-tree law. It is not a parameter instantiation of pr-564: the new content is the layer recursion on the signature index, the simultaneous-attainment maximum 2H (every layer stack full at once, which requires the digitwise attIndex construction, not pr-564's single-tree t = 2^h - 1), and the lifetime cumulative closed form with the extra = sum_j 2^(H-h_j) correction term coming from the per-layer root-stack excess. The proof uses pr-564's result components directly (bitIndices stack law, per-layer bound, cumulative formula). Evidence index and open PR titles checked 11-12 Dec 2026: no hypertree signer state record exists (pr-588 is per-epoch hash budgets for dynamic traversal, a different quantity).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Credited formal bundle (pr-564) proving the single-tree XMSS treehash signer state law; its limitations leave multi-tree hypertree signer state outside the theorem, which this record proves. Declared dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/588",
+      "relationship": "Credited record on per-epoch hash budgets for dynamic leanXMSS traversal; prices hash evaluations per epoch, not retained signer state size over a hypertree lifetime."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+        "title": "Exact XMSS treehash signer state law: retained stack is the bit positions of the leaf count, at most h nodes, cumulative h*2^(h-1)+1",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "Credited formal dependency pr-564-f887adc67529-49972829035f; supplies the per-layer stack law and states verbatim in its limitations that multi-tree hypertree signer state is outside the theorem.",
+        "priority_evidence": "Credited formal record pr-564-f887adc67529-49972829035f (150 points) in the evidence index; submission limitations read from research branch 2026-12-12."
+      }
+    ],
+    "discovery_basis": "Read pr-564's limitation statement verbatim on 2026-12-12 ('multi-tree hypertree signer state... outside the theorem'); checked evidence index titles (stack/traversal/signer state) and open PRs and found no hypertree state law. Maximum and cumulative formulas verified against brute-force Python enumeration for small height lists before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-hypertree-signer-state-law.json",
+    "reproduce": "Lean 4.36.0 + Mathlib fc4f59e5 with dependency pr-564-f887adc67529-49972829035f (bundle 8c1f8f3201ade8159072f3e36d771281e243cacda86f4344c1ae2d491b347723) wrapped as namespace B_<bundle_hash>; #print axioms Contribution.result gives exactly [propext, Classical.choice, Quot.sound]. Local gate: lean --trust=0 exit 0 in 8.5s, 0 errors; source 10,583 B, artifact 11,244 B."
+  },
+  "dependencies": [
+    {
+      "id": "pr-564-f887adc67529-49972829035f",
+      "importance": "Essential: the per-layer treehash stack law, bound and cumulative formula are pr-564's; the hypertree law is built layerwise on them.",
+      "use": "The recursion component rewrites xmssSignerStateSize via pr-564 result.1 (stack = bitIndices); the maximum bound uses result.2.1 per layer and attainment uses its stateSize (2^h - 1) = h component; the cumulative closed form uses its xmssCumulativeStateSize = h*2^(h-1)+1 component. All appear in the reduced proof term, so proof_body_uses contains the dependency theorem."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1CE6505AA38252Dea76271B6fBE5660ecF8e4c5E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Scoped the candidate from pr-564's limitation statement, verified the 2H maximum and cumulative formula by brute-force Python enumeration for small height lists, designed the layer recursion and attIndex simultaneous-attainment construction, wrote the Lean proof (hyperState, attIndex, extra, sum_range_mod_mul, sum_range_div_mul, cumulative_hyperState), and ran the local gate (compile exit 0, axioms exactly the standard three). Duplicate check 12 Dec 2026: evidence index and open PRs contain no hypertree signer state law."
+  },
+  "limitations": "State is counted in retained subtree-root nodes (treehash stack plus authentication path per layer), not bytes; converting to bytes multiplies by the node digest size. The model is canonical sequential signing (signature index increments by one, each layer's current tree processed left to right as in pr-564); BDS-style retained authentication-path state, non-sequential schedules, crash recovery and implementation memory layout are outside the theorem, as in pr-564. Layer heights are arbitrary positive integers; no specific SLH-DSA parameter set is instantiated beyond the [3,3] kernel instance. This is signer-state accounting, not a security reduction."
+}

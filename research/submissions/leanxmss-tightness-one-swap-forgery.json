@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS tightness attack, machine-checked: one signature plus a one-step chain preimage forges on the pinned verifier and wins SUF-CMA",
+  "claim": "Proves XmssTightness.result in Lean 4.36.0 over the pinned Statement.LeanXmss (leanEthereum/leanVM@b813e679), for every permutation pi (Id monad, any function, not only bijections). doc/lean_xmss Section Security, paragraph Tightness, bounds leanXMSS at about 127.2 bits with a classical attack given in prose: take one signature at leaf index idx with codeword x, grind a message and randomizer whose digest at idx is x - e_i + e_j, find a one-step preimage z of the revealed chain value y_i, replace y_i by z and y_j by its next chain step, keep the rest. Statement: for every pk, idx, msg, msg', sigma, rho', i, j, z: if verify pi pk msg sigma = true, the digest of (msg', rho') at sigma's leaf index has digit i one lower and digit j one higher than sigma's codeword and all other digits equal, and the chain step of chain i leaving position x_i - 1 maps z to y_i, then for sigma' = SignatureFields.toSignature <leaf, rho', y[i := z][j := step(y_j)], path> (bytes, via the statement's codec): (1) verify pi pk msg' sigma' = true; (2) RandomPermutationModel.sufCmaScheme.winningCondition on the one-request transcript [(<idx, msg>, some sigma)] and the forgery (msg', sigma') is true: no leaf index reused, and the signer did not return the forgery. So one signing request suffices and the forged message may equal the signed one: a strong forgery. sigma need not be honest. Key lemmas: a chain walk of a + b steps splits at a; a one-step preimage read one digit lower and a step read one digit higher reach the same chain end; a one-swap neighbour keeps the digit sum (so it is a codeword, Valid = sum 133); verifyFields accepts any digest-valid message whose recovered chain ends match an accepted signature's, with the same leaf index and path. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry (a sorry negative control is rejected by nanoda), dependencies [], no definitions in the statement, formal_statement 9,577 bytes, statement_hash b6393efffcfdae8db913f2c6d20d5c476872e1ace087d22c9a1eab6805e32d3e. No new parameter tuple is claimed.",
+  "novelty": "Upstream proves only the upper bound (XmssSecurity.leanXmss_rpm_security, (q + 2^10) * 2^-127). The matching attack that makes it tight is prose in doc/lean_xmss; this is its first machine check against the deployed verifier and game, on bytes. It also checks the attack's structural premise that a single signature (no leaf reuse) exposes the key once a nearby codeword and one chain preimage are found. Reuse forgeries (#123, #220, #296, #299) need two signatures at one leaf. Swap-neighbour counts (#97, #99, #195, #271, #303, #308) are combinatorics on abstract constant-sum layers with no verifier. Our #503, #512 and #514 are other leanXMSS facts (pruned keys, re-sign, permutation counts). Checked 516 PR titles on this track (all states) on 2026-12-10 for tightness / 127.2 / one-step preimage / one-swap forgery.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+      "relationship": "Section Security, paragraph Tightness, states the attack in prose (codeword search, one-step chain preimage, swap) and the resulting 127.2-bit estimate; this result machine-checks its forgery step."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned verifier (Verification.verify, verifyFields, recoverChain, chainWalk, messageDigest), the codec and the SUF-CMA scheme sufCmaScheme whose winning condition the statement uses, unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/308",
+      "relationship": "Sharp one-swap maximum on constant-sum WOTS+C layers: counts one-swap neighbours combinatorially. This result is the verifier-level forgery that each such neighbour enables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/123",
+      "relationship": "Forgery bounds when one leaf signs r random digests (r >= 2). This result needs one signature, at the cost of one chain preimage."
+    }
+  ],
+  "research_direction": "Tightness of the leanXMSS 127-bit random-permutation bound: machine-checked attacks against the pinned verifier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_xmss/main.tex",
+        "title": "leanXMSS specification, Section Security, paragraph Tightness (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "States the one-swap attack formalized and proved against the pinned verifier here.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read doc/lean_xmss and formal/Statement/LeanXmss.lean at the pinned leanVM commit: the tightness attack is prose only. Checked all PR titles on this track on 2026-12-10: none formalizes it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-tightness-one-swap-forgery.json",
+    "reproduce": "pnp check research/submissions/leanxmss-tightness-one-swap-forgery.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest, which runs Lean 4.36.0 and the six kernels on the bundle (import LeanXmss.Codec, theorem XmssTightness.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the leanXMSS tightness attack over the pinned verifier: chain-walk splitting, one-step back and forward chain lemmas, digit-sum invariance of a one-swap, transfer of acceptance to any digest-valid message with matching chain ends, the byte-level swapped signature, and the SUF-CMA winning condition for the one-request transcript.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Proves the forgery step of the attack, deterministic over every pi. It does not prove the attack's success probability (about 0.965 for the codeword search, 0.1193 for the preimage, 2^127.2 calls overall) and does not build a game adversary or bound its query cost. The nearby codeword and the one-step preimage are hypotheses, which the attack finds by brute force. Swap-neighbour counts (the doc's 855) are not re-proved here; see #97, #99 and #308. The win is shown for the one-request transcript; longer transcripts win the same way when they do not contain (msg', sigma')."
+}

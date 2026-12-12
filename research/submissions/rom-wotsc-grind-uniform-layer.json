@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C counter grinding over a random oracle: the signed codeword is exactly uniform on the layer, and the capped signer fails w.p. (1 - |layer|/w^l)^K",
+  "claim": "RomWotsCGrind.result, in VCVio's classical random-oracle model. H_wots : (node, counter) -> (Fin l -> Fin w) is VCVio's lazy random oracle (OracleSpec.randomOracle, run by simulateQ from a cache). The grinder grind node K 0 is the WOTS+C signer's counter search as an OracleComp: it queries counters 0, 1, ..., K-1 at node in order and returns the first (counter, digits) whose l base-w digits sum to T, or none.\n\nFrom any cache that has not answered (node, j) for j < K, with miss = |{c : sum c != T}| and p0 = miss / w^l:\n(0) miss + |layer_T| = w^l, so p0 = 1 - |layer_T| / w^l;\n(1) Pr[grind returns none] = p0^K;\n(2) for every j < K and every c on the layer, Pr[grind returns (j, c)] = p0^j / w^l, the same for every c;\n(3) it never returns a digit vector off the layer.\n\nSo the signed codeword is exactly uniform on the layer given success, and the counter is geometric (capped at K) and independent of it. The proof first shows that the oracle run equals the same loop over fresh uniform draws (the counters are distinct and uncached), then solves that loop by induction on K.",
+  "novelty": "The WOTS+C reuse records on this track take the signed codeword to be uniform on the layer: #220's exact reuse law, and #486's transcript bound. VCVio's own C13 code (HashSig/SLHDSA/C13/Scheme.lean) takes the counters as inputs and lists 'a full SignatureAlg instance with a grind model' as missing. This record proves the law for the actual capped grinding signer, run against a random oracle, rather than assuming it. VCVio's FirstSuccess/Measure gives, for a loop over one repeated sampler, the exhaustion mass as a power and the total success mass. Clause (1) is that fact for this loop. It has no law for which value is returned, and no random-oracle version. New here: the per-(counter, codeword) law (2)-(3), and the bridge from the oracle run, at distinct uncached inputs, to fresh uniform draws. The credited grinding records (#282, #289, #295, #306, #318, #322, #373, #374, #489) are work and retry-count laws over Bernoulli trials.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/220",
+      "relationship": "Credited: exact WOTS+C forgery probability after random leaf reuse, with the signed codewords uniform on the layer as a model assumption; this record derives that input law for the grinding signer. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/373",
+      "relationship": "Credited grinding record (with #282, #289, #295, #306, #318, #322, #374): retry and work laws over Bernoulli trials; this record is the oracle-level output law, not a work law."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio",
+      "relationship": "The framework (in the Policy v7 image): OracleComp, simulateQ, OracleSpec.randomOracle, randomOracle.run_eq, prEvent_bind_eq_tsum, SampleableType.prEvent_uniformSample. Its HashSig/SLHDSA/C13/WotsC.lean defines WOTS+C's digits and sum gate, and C13/Scheme.lean names the grind model as missing glue."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2203",
+      "relationship": "WOTS+C (ePrint 2025/2203): the counter grind to a fixed digit sum that this record models."
+    }
+  ],
+  "research_direction": "Signer grinding distributions in the random-oracle model: the WOTS+C counter grind as an oracle computation, with its exact output law.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio",
+        "title": "VCVio: a formal framework for reasoning about oracle computations",
+        "authors": [
+          "D. Tuma",
+          "Q. Dao",
+          "VCVio contributors"
+        ],
+        "relationship": "The random-oracle semantics and the probability calculus the proof uses.",
+        "priority_evidence": "Pinned in the Policy v7 image before this submission."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/2203",
+        "title": "WOTS+C: the compact Winternitz one-time signature (C-series)",
+        "authors": [
+          "ePrint 2025/2203"
+        ],
+        "relationship": "The grinding signer this record models.",
+        "priority_evidence": "IACR ePrint 2025/2203."
+      }
+    ],
+    "discovery_basis": "The WOTS+C reuse bounds on this track (#220, #486) assume uniform signed codewords, and VCVio's C13 code names a grind model as missing. The capped grind's queries are distinct and uncached, so the random-oracle run equals the same loop over fresh uniform draws (randomOracle.run_eq, by induction), and that loop solves by one-step unfolding (prEvent_bind_eq_tsum). Merged and open PRs of the track were searched on 2026-12-09 through #495: none derives the grinding signer's output law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rom-wotsc-grind-uniform-layer.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/rom-wotsc-grind-uniform-layer.json --lean (Policy v7 image; no dependencies; six-kernel check of RomWotsCGrind.result). Imports four VCVio modules (random oracle, SimulateQ, EvalDist.Sum, SampleableType.Measure)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. VCVio supplies the random-oracle semantics and the probability calculus."
+  },
+  "limitations": "(1) Classical random oracle only. (2) The oracle's range is the digit vector Fin l -> Fin w. C13 (VCVio C13/Params: w = 8, l = 43) slices the digits from a 256-bit keccak output, which is uniform on digit vectors because l*lgw = 43*3 = 129 <= 256; that step is not formalised here. (3) One node and one key. Independence across the r signatures of a reused leaf follows from distinct nodes in the same cache argument, but it is not stated. (4) No adversary: this is the signer's output law that forgery bounds take as their input distribution, not a forgery bound. (5) The counter starts at 0 with a fixed cap K; C13's 32-bit counter is K = 2^32."
+}

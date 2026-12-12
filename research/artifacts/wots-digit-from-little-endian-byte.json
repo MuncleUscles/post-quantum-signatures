@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Statement.HashSignatures"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace WireWinternitzDigits\n\nopen HashSig\n\nprivate theorem byteDigit (word slot : Nat) (within : slot < 4) :\n    ((word % 256) >>> (2 * slot)) % 4 = (word >>> (2 * slot)) % 4 := by\n  have positions : slot = 0 ∨ slot = 1 ∨ slot = 2 ∨ slot = 3 := by omega\n  rcases positions with h | h | h | h <;> subst slot <;>\n    simp [Nat.shiftRight_eq_div_pow] <;> omega\n\n/-- The pinned base-four digit can be decoded by loading its one serialized byte\nand selecting the corresponding pair of bits. -/\ntheorem digest_digit_from_byte (digest : Digest) (i : Fin 64) :\n    (digestDigits digest i).val =\n      (((littleEndianBytes 16 digest).getD (i.val / 4) 0).toNat >>>\n        (2 * (i.val % 4))) % 4 := by\n  have inside : i.val / 4 < 16 := by have h := i.isLt; omega\n  have byte :\n      (littleEndianBytes 16 digest).getD (i.val / 4) 0 =\n        UInt8.ofBitVec (digest.extractLsb' (8 * (i.val / 4)) 8) := by\n    simp only [littleEndianBytes, List.getD_eq_getElem?_getD, List.getElem?_ofFn,\n      dite_eq_left inside, Option.getD_some]\n    rfl\n  rw [byte]\n  simp [digestDigits, BitVec.extractLsb', winternitzBits]\n  have offset : 2 * i.val = 8 * (i.val / 4) + 2 * (i.val % 4) := by omega\n  rw [offset, Nat.shiftRight_add]\n  exact (byteDigit _ _ (Nat.mod_lt _ (by decide))).symm\n\nend WireWinternitzDigits\n",
+  "theorem": "WireWinternitzDigits.digest_digit_from_byte",
+  "dependencies": []
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS FORS recombination forgery, machine-checked: openings copied tree by tree from returned signatures forge on the pinned verifier",
+  "claim": "Proves ForsRecombination.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), for every permutation pi (Id monad, any function). doc/lean_sphincs Section FORS says a FORS instance may sign several digests and, short of breaking the hash, a forgery at it needs in every tree a selected leaf whose secret is already revealed. This proves the converse on the deployed verifier, with no hash inversion: the revealed leaves suffice. Statement: for every secret key sk, signatures the signer returned (sign pi sk m0 = some s0, and sign pi sk (src k).1 = some (src k).2 for each of the 24 FORS trees k, sources may repeat), and every message m' and randomizer r' whose digest under keygen pi sk selects the index of s0 and, in each tree k, the leaf that (src k).2 opened there at that same index, the bytes sigma' = SignatureFields.toSignature <r', tree k's opening copied from (src k).2, the hypertree layers of s0> satisfy (1) verify pi (keygen pi sk) m' sigma' = verify pi (keygen pi sk) m0 s0, which is true by the merged correctness record #435; (2) RandomPermutationModel.sufCmaScheme.winningCondition log (m', sigma') = true for every signing transcript whose entries for m' are the signer's answer, unless the signer's own signature of m' has randomizer r'. So m' may be a message already signed, and the forgery is then a strong one. Key lemmas: a returned signature carries the honest opening of its instance at its digest leaves; an honest opening recovers the honest tree root whichever leaf is opened; the verifier depends on the FORS opening only through the recovered FORS key and on the rest only through the layers and the digest index. Checked locally with the official scripts/verify_open.py at protocol 18e5ad97 on Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext / Classical.choice / Quot.sound, no sorry (a sorry negative control is rejected), dependencies [], no definitions in the statement, formal_statement 9,337 bytes, statement_hash 45fec0e593fb37cc6a8db8f00807763766b1c1b12cb819584eaac681f587514b. No new parameter tuple is claimed.",
+  "novelty": "Upstream proves only the random-permutation upper bound (LeanSphincsStronglyUnforgeable, (q + 2^19) 2^-127). The FORS few-time forgery that the occupancy laws of #418, #419 and #421 count is prose; this is its first machine check against the deployed verifier and game, on bytes. It also checks the structural premise those laws assume: the hypertree part of a signature depends only on the index, so it transfers to every message whose digest hits that index. Our #507 proves the other direction (any accepted signature yields a located collision, a WOTS+C one-time event, or the honest FORS opening) and #511 the canonical per-key WOTS+C signatures; neither builds a forgery. #520 (ours) is a leanXMSS WOTS+C forgery that needs a chain preimage; this one needs no hash break. #348 (open) counts the exposed leaf box combinatorially, with no verifier. Checked the 519 PR titles on this track (all states) on 2026-12-10: none formalizes a FORS recombination forgery.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_sphincs/main.tex",
+      "relationship": "Section FORS, paragraph Opening: a forgery at an instance needs, in every tree, a selected leaf whose secret is already revealed. This result proves on the verifier that such leaves are also enough."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned signer (sign, signWithExpandedKey, forsOpen), verifier (verify, verifyFields, forsRecover, verifyLayers, messageDigest, digestIndex, digestForsLeaves), codec and SUF-CMA scheme sufCmaScheme, all used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "leanSPHINCS correctness (every returned signature verifies). With it, clause (1) gives acceptance of the forgery; this record does not import it and states the equality instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "The SPHINCS+ FORS occupancy sum is the exact forgery probability over the signing transcript. This result is the verifier-level forgery that each occupied event yields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/348",
+      "relationship": "Open, zero-import combinatorics: the leaf tuples exposed by r FORS signatures form a box (|Exp| = prod |S_i|). That count is about abstract index tuples; this result shows that every tuple in such a box, reached by the digest at the same instance, is an accepted forgery on the pinned verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/507",
+      "relationship": "Ours: forgery extraction over the same verifier (necessity direction). This record proves the sufficiency direction for honest openings; no lemma statement is shared."
+    }
+  ],
+  "research_direction": "Tightness of leanSPHINCS FORS few-time security: machine-checked forgeries against the pinned verifier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/doc/lean_sphincs/main.tex",
+        "title": "leanSPHINCS specification, Section FORS (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "States the few-time property whose forgery direction is formalized and proved against the pinned verifier here.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Read doc/lean_sphincs and formal/Statement/LeanSphincs.lean at the pinned leanVM commit: the recombination forgery is prose only. Checked all PR titles on this track on 2026-12-10: none formalizes it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-recombination-forgery.json",
+    "reproduce": "pnp check research/submissions/leansphincs-fors-recombination-forgery.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest, which runs Lean 4.36.0 and the six kernels on the bundle (imports Sphincs.Codec and Mathlib.Data.Nat.Bitwise, theorem ForsRecombination.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the leanSPHINCS FORS recombination forgery over the pinned verifier: the signer's FORS opening at its digest, honest openings reaching the honest roots at any leaf, a congruence of the verifier in the recovered FORS key and the layers, the byte-level recombined signature, and the SUF-CMA winning condition. The Merkle-level lemmas follow our earlier ForsBinding record (#507).",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Deterministic over every pi; no probability is proved. The forger must find (m', r') whose digest hits the target instance and opened leaves: the probability of that is the occupancy law of #418, which is not re-proved here, and no game adversary or query-cost bound is built. Source signatures are honest outputs of the signer; acceptance of the forgery is stated as equality with the acceptance of s0, which #435 makes true. The win needs the logged answers for m' to be the signer's answer and that answer's randomizer to differ from r'."
+}

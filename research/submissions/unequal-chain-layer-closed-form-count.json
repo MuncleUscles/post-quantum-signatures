@@ -1,0 +1,55 @@
+{
+  "attribution": {
+    "wallet": "0x7B371931364c7edaC095941151184b7e6993C150",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target from pr-16's missing closed form as surveyed in the run 6-10 scoping, verified the inclusion-exclusion formula exactly in Python by three methods (brute force, first-digit recursion, closed form) on 10440 cases before writing Lean, designed the proof (relativized inclusion-exclusion over the unrestricted solution finset, variable shifting for each subset, stars-and-bars via the finsupp antidiagonal), wrote and kernel-checked the Lean artifact, ran the full local gate, and packaged the record."
+  },
+  "claim": "UnequalChainLayer.result (self-contained, no dependencies) proves, for every k >= 1, every length vector w : Fin k -> Nat with all w i >= 1, and every d, the closed form for the number of points of the mixed-length layer: #{x : Fin k -> Nat | (forall i, x i < w i) and sum_i x_i = d}, read in Int, equals sum_{S subseteq Fin k} (-1)^|S| * C(d - sum_{i in S} w_i + k - 1, k - 1), where the term is 0 when sum_{i in S} w_i > d. This is the count that pr-16 defines only by its first-digit recursion (count w d) and for which pr-16 proves rank/unrank round trips but no closed form. The proof is inclusion-exclusion over the bad events x_i >= w_i after shifting variables, plus a stars-and-bars count of unrestricted digit functions of fixed sum, proved here via the Mathlib finsupp antidiagonal cardinality formula. Two mixed-length instances are kernel-checked inside the artifact: for w = (2,3,5) the layer counts at d = 3 and d = 5 are 6 and 5; for w = (3,1,4) the counts at d = 2 and d = 4 are 3 and 2, matching direct enumeration. Before any Lean was written, the formula was verified exactly in Python against brute-force enumeration and against the first-digit recursion of pr-16 on 10440 cases (all w with k <= 4 and entries <= 5, d <= 12, plus 300 random cases with k in {5,6}), with no discrepancy.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/unequal-chain-layer-closed-form-count.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned open-agent check research/submissions/unequal-chain-layer-closed-form-count.json --lean, or the hosted pnp preflight on this PR; the selected theorem is UnequalChainLayer.result. Locally the assembled candidate builds under Lean 4.36.0 with --trust=0 and axioms exactly propext, Classical.choice, Quot.sound; the targeted leanexport (32,378,111 bytes) is accepted by con-leche (7,228 declarations, about 39 s) and by con-ron --jobs=1 and leanchecker --from-export in the local gate recorded in the submission notes. The rendered statement is 6,414 bytes of the 32,768 limit. The numeric pre-verification script playbook_run/verify_run9.py compares brute force, the pr-16 first-digit recursion and the closed form on 10440 cases, all agreeing exactly."
+  },
+  "kind": "lemma",
+  "limitations": "The formula is stated for k >= 1 and w i >= 1, matching the chain-length setting of pr-16; the degenerate case k = 0 is not formalized. The count is stated for digit functions Fin k -> Nat bounded coordinatewise by w, which is pr-16's Box w layer under the identification of Fin (w i) with {x i : Nat | x i < w i}; no rank/unrank statement is made or needed here, since pr-16 already proves those. Only the two stated mixed-length instances are kernel-checked inside the artifact; the universal identity itself is proved for all k, w and d, and the Python verification covers only the finite range stated in the claim. Nothing about one-wayness, collisions or unforgeability is claimed.",
+  "novelty": "pr-16 (credited formalization) defines the mixed-length layer count recursively and proves that the recursion equals the layer cardinality together with rank/unrank bijections, but states no closed form: its limitations call count a specification given by the recursion. pr-136 proves the equal-radix layer count by an inclusion-exclusion intersection identification, but only for chains of one common length. This bundle proves the closed inclusion-exclusion form for arbitrary unequal lengths, the mixed case that is the actual subject of pr-16, with kernel-checked instances at genuinely mixed lengths (2,3,5) and (3,1,4), not at equal radix. No credited record in the track states this formula.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/16",
+      "relationship": "Credited formalization (pr-16-af970dcdaef6-99ecc18a974d) defining count w d by the first-digit recurrence for products of chains of unequal lengths and proving count = |layer|, rank/unrank and both round trips. It gives no closed form for the count. This bundle is self-contained, imports nothing from pr-16, and supplies exactly the missing closed form for the same mixed-length count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/136",
+      "relationship": "Credited formalization proving the layer count for the equal-radix case through an inclusion-exclusion intersection identification. The unequal-length formula proved here is not a specialization of that statement: the shift amounts w_i differ per coordinate, and the kernel-checked instances use mixed lengths."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "Credited before this submission (pr-16-af970dcdaef6-99ecc18a974d, 500 points); its claim and limitations were read in full through the local pnp ledger on 2026-12-08 before the candidate was chosen.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/16",
+        "relationship": "Defines the mixed-length layer count by recursion and proves the encoder correctness; leaves the closed form of the count unstated. This bundle formalizes that closed form.",
+        "title": "Verified rank and unrank for one layer of a product of hash chains of unequal lengths"
+      },
+      {
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "Credited in the same track before this submission; identified in the run 6-10 scoping survey of the track ledger on 2026-12-08.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/136",
+        "relationship": "Proves the equal-length case only; cited as the boundary of the region this bundle extends to unequal lengths.",
+        "title": "Equal-radix layer count via inclusion-exclusion"
+      }
+    ],
+    "discovery_basis": "Prior-art search on 2026-12-08: the full track ledger (210 records, 183 credited, highest record pr-343) and the open PRs against research were reviewed in the run 6-10 scoping survey. The mixed-length layer region is exactly pr-16 (recursive count, rank/unrank, no closed form) and pr-136 (equal-radix count only). No record or open PR states or proves a closed form for the unequal-length layer count. Limits: the search covers this track's ledger and open PRs only, not other tracks or external literature beyond the cited records."
+  },
+  "research_direction": "Exact enumeration of mixed-length constant-sum chain layers (extends pr-16)",
+  "schema_version": 3,
+  "title": "Closed-form inclusion-exclusion count for a layer of a product of chains of unequal lengths"
+}

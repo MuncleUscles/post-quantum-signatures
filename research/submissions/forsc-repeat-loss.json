@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS+C exposure after capped signing with repeated oracle inputs",
+  "claim": "AdaptiveDigest.RepeatGame.result bounds measured post-signing FORS+C digest exposure on one initially uniform finite additive oracle after a capped classical batch. A row stops on the first forced-zero digest. An aborted batch contributes zero. The next evaluated address may depend on all prior replies and may repeat another evaluated address. The attacker sees the full completed transcript, makes q quantum queries, and wins when its measured address differs from all winning addresses and its actual digest satisfies the leaf-coverage predicate. Its success mass is at most (2q+1)^2 * prob(N,m,T,Z,W,q_s) * (1-(1-1/Z)^K)^q_s plus the exact probability that the same batch completes after revisiting an evaluated address. The selected inequality equivalently subtracts that repeat mass. The source also proves the concrete legacy C13 instantiation.",
+  "novelty": "The fixed-schedule #515 and bounded prefix-fresh #521 leave signing-path input revisits outside their conclusions. A repeated-address transcript is realizable exactly when the repeated replies agree, and a realizable history fixes one coordinate per distinct queried address. The complement coordinates stay uniform and coherent histories admit the same post-signing conditional search bound. The proof sums the actual finite path weights and charges only the exact completed-repeat event in the closed occupancy bound. The source also checks the 160-byte C13 preimage and balanced C13 parser, whose fields leave 101 unused bits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/521",
+      "relationship": "Our submitted baseline formalizes adaptive capped signing with distinct comparable prefixes. This proof accepts arbitrary repeats, counts distinct table coordinates, and uses the exact completed repeat mass."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/515",
+      "relationship": "Our fixed-schedule baseline uses a single injective table of inputs indexed by row and counter, with an exact capped completion factor. The present proof reconstructs the path on which the addresses were reached."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+      "relationship": "Uses a balanced parser for the admitted transcript model. Its balanced-parser counting library is reused with license and provenance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "Proves the classical occupancy term for FORS+C."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/460",
+      "relationship": "Proves QROM search on a programmed table."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/blob/041097ee0e1bbd1c264dbf8a2e3908b883e51d15/legacy/script/signer.py",
+      "relationship": "Pins the five 32-byte words, top-half randomizer, forced 19-bit word and subsequent 22-bit hypertree field. The model uses the source layout and idealizes the digest oracle."
+    }
+  ],
+  "research_direction": "Concrete FORS+C signing-transcript exposure in the quantum random oracle model",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/521",
+        "title": "Bound FORS+C digest exposure after reply-adaptive capped signing",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Reuses our operational counter-row model, history trace, fresh-history conditioning, and finite winner marginal. The repeat-aware cylinder, mixture, layout and parser are new here.",
+        "priority_evidence": "PR #521 and verified artifact ecfbd977fb7cae1564235d1f9a6da975269201bbc1991412650de5eafc8c058f."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/515",
+        "title": "A QROM exposure bound for capped FORS+C signing on the adversary’s oracle",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Reuses auxiliary finite-mean lemmas, target and occupancy-density counts, and the balanced-parser rejection ratio. The adaptive trace, actual batch, and successful-path mixture are new here.",
+        "priority_evidence": "Credited record pr-515-c76567922f92-3d15eb349151, artifact fe01460cbb28f331a42f80216e9eceb8e62b7e43619f072dbdf010cf0a022f65."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/475",
+        "title": "FORS/FORS+C forgery targets in the QROM over the random signing transcript",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The bundle incorporates with its SPDX grant the balanced-parser counting source and occupancy-event definitions through alg_avg, plus the small use2 helper. It uses those counts without importing the earlier transcript search theorem or C7 specialization.",
+        "priority_evidence": "Credited record pr-475-444fc69f9dea-04b522ae87a7, artifact e964ca536270b3a582958e25987784a0959782c953fb6417eb7845b6fa1ab019."
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCS-/blob/041097ee0e1bbd1c264dbf8a2e3908b883e51d15/legacy/script/signer.py",
+        "title": "Legacy SPHINCS- C13 reference signer",
+        "authors": [
+          "nconsigny"
+        ],
+        "relationship": "The Lean layout and parser are transcriptions of its data format and field offsets; this contribution includes no signer source code.",
+        "priority_evidence": "Public official SPHINCS- commit 041097ee0e1bbd1c264dbf8a2e3908b883e51d15."
+      }
+    ],
+    "discovery_basis": "Extended the fixed-output table cylinder from our #521 to any coherent repeated-address transcript, derived the exact mixture and repeat loss, then tied the collision event to the public C13 input encoding and digest parser."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forsc-repeat-loss.json",
+    "reproduce": "Run pnp check research/submissions/forsc-repeat-loss.json --lean on the pinned Policy v7 verifier. The selected theorem is AdaptiveDigest.RepeatGame.result. Supporting declarations include adjustedExposure_eq, repeat_history_probability, completed_repeat_mass, and RepeatFors.exact_history_bound. The source also checks C13.preimageArray_bytes, C13.parser_balanced and C13.c13_exposure_with_pair_repeat_loss."
+  },
+  "dependencies": [
+    {
+      "id": "pr-419-34c320f89c1c-a408e07a7375",
+      "use": "target_density_sum applies clause 3 of ForsCGrind.result to compute the classical occupancy term of the clean-history bound for any balanced parser.",
+      "importance": "Provides the classical exposure coefficient for the FORS+C predicate and its plain limit."
+    },
+    {
+      "id": "pr-460-0afac5ac887d-4d5b8fdfbf39",
+      "use": "observation_search_bound invokes QromSearch.result clause 1 on each clean history of the original digest table. The separate repeat-aware conditional bound invokes the same clause for arbitrary coherent histories.",
+      "importance": "Provides the quantum search loss over the original remaining uniform table at the unchanged q-query budget."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Implemented with Codex in Lean. Original work includes the coherent revisited-table inverse, exact completed-repeat law, repeat-loss reduction, and the pinned C13 address and parser models. Reused helper source is attributed to our #515 and #521, and to acastellana’s #475.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "Codex",
+      "effort": "high",
+      "workflow": "native Lean build and pinned host proof audit"
+    }
+  },
+  "limitations": "The selected bound concerns a balanced FORS+C parser on a single ideal finite additive digest oracle. The completed-repeat probability is a term of the bound and can be large if a policy repeats inputs. It uses classical signing followed by quantum queries. The checked legacy C13 specialization treats evaluated randomizer and message pairs as arbitrary functions of prior replies. The result leaves out distributional claims for a concrete nonce generator, Keccak instantiation, pre-signing quantum access, verification of concrete signatures, and full forgery."
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS message hash across N keys in leanVM's random-permutation game: exact multi-target law, no loss in N, and an attack attaining it (formal)",
+  "claim": "Proves LeanXmssMU.result in Lean 4.36.0 (imports Statement.LeanXmss, Common.Codec, Mathlib.Data.List.GetD) about leanXMSS's message hash D = Th(P, A_msg(e), M || rho) as pinned in leanVM@b813e679 (Statement/LeanXmss.lean, Verification.messageDigest), in the track's random-permutation model (Statement/RandomPermutation.lean: pi and pi^-1 lazily sampled over Keccak-f[1600] states). Game: N keys with public parameters params, a list of returned signatures (key, leaf index, message, rho), any record E0 of earlier pi calls (key generation, signing, rejected trials); the adversary makes at most q calls of pi/pi^-1 (QueryCostAtMost ... permutationCallCost q) and claims (key, leaf, M', rho'); it wins if (M', rho') was not hashed in E0 and its digest equals a returned signature's under the same key and leaf. (1) If at most m >= 1 returned signatures share a domain (parameter, leaf) and there are at most 2^1088 of them: Pr[win] <= 1 - (1 - m 2^1472/(2^1600 - L))^(q+1), L = |E0| + q + 1. (2) With pairwise distinct parameters and no leaf index signed twice by a key, m = 1: the bound does not depend on N or on the number of signatures. (3) The attack that hashes q fresh distinct candidates at a signed leaf (and a last one) makes q calls and wins with probability >= 1 - (1 - (t 2^1472 - L)/2^1600)^(q+1), t the distinct digests returned there (t = m = 1 in case 2). (4) For L <= 2^128 the per-call rates agree: m 2^1472/(2^1600 - L) <= (2^1300 + 1)(m 2^1472 - L)/2^2900, i.e. within a factor 1 + 2^-1300, so (1) and (3) are the same law. (5) A win is a forgery: over every permutation in every monad, if the message digests of (M', rho') and (M, rho) agree at the signature's leaf, the returned signature with rho' verifies on M' exactly when it verifies on M (Verification.verifyFields). Proof: the 80-byte input is one padded block, so the hash is one pi call on a state that determines P, the leaf, M and rho, and the digest is lanes 0-1 of the answer (2^1472 preimage states per digest); a product-form no-hit induction over forward and inverse calls of the lazy permutation (fresh answers uniform outside the used points) with per-call hit counts m 2^1472 (forward, via input injectivity) and T 2^384 (inverse). Checked with the official scripts/verify_open.py at protocol 18e5ad97, Policy v7: pass, production_verified, all six kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron), axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 31,314 bytes, statement_hash bfa0425f2519402c982dbc6c425d8acfd7bb6d08d90f99d24f9ae32c6d256167.",
+  "novelty": "Our merged #532 reduces N-key SUF-CMA to leanVM's one-key game with a factor N, for every scheme. For leanXMSS's message-hash route this result shows the factor is not there: the parameter and the leaf index in the hash input make every pi call target at most the signatures of one domain, and the matching attack shows the law is exact (rates within 1 + 2^-1300). The closest record is #542 (acastellana, open): WOTS+C's message hash for U users in VCVio's random-oracle model, key-prefixed vs unprefixed, with union bounds, one signature per user, and the replay's verification left to inspection. This record is about the pinned leanXMSS hash in the track's own random-permutation game (inverse calls, answers drawn without replacement, the Keccak block and digest fibres), gives the exact product law on both sides with any number of signatures and leaf reuse (the count m), and proves the forgery step on the pinned verifier. Our #540 is the single-key analogue for leanSig in a random oracle; #520 is a different leanXMSS forgery route (chain preimage).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines leanXMSS's tweakable hash, Verification.messageDigest, verifyFields and the SUF-CMA statement; the game hashes claims with messageDigest over queryPermutation and conjunct 5 is about verifyFields."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation (pi and pi^-1), QueryCostAtMost and permutationCallCost that the game and the bounds use unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/542",
+      "relationship": "Closest (acastellana, open): key-prefixed WOTS+C message hash across U users in the random-oracle model with union bounds. Same phenomenon; we prove it for leanXMSS in the random-permutation game, exactly on both sides, with any number of signatures and the forgery step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Ours, merged: generic N-key reduction with loss N. Here, for leanXMSS's message-hash route, no loss in N."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/540",
+      "relationship": "Ours, open: leanSig codeword-reuse optimum for one key in a random oracle. Analogous shape for another scheme and model; this record adds multiple keys, the permutation model and the transplant on the pinned verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Ours, merged: leanXMSS forgery from one signature and a chain preimage. A different forgery route; complementary."
+    },
+    {
+      "reference": "Hulsing, Rijneveld, Song. Mitigating Multi-Target Attacks in Hash-based Signatures. PKC 2016 (ePrint 2015/1256)",
+      "relationship": "The keyed/addressed hashing argument against multi-target attacks; this record is its exact, machine-checked instance for leanXMSS's message hash."
+    }
+  ],
+  "research_direction": "Multi-user and multi-target tightness of leanXMSS and leanSig in leanVM's random-permutation model",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statements (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned leanXMSS hash and verifier the statement uses.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/1256",
+        "title": "Mitigating Multi-Target Attacks in Hash-based Signatures",
+        "authors": [
+          "Andreas Hulsing",
+          "Joost Rijneveld",
+          "Fang Song"
+        ],
+        "relationship": "Origin of the multi-target concern and of keyed hashing as its fix.",
+        "priority_evidence": "Published at PKC 2016 (ePrint 2015/1256, December 2015)."
+      }
+    ],
+    "discovery_basis": "A long lane asked whether the factor N of the generic multi-key reduction is needed for leanXMSS; reading the pinned hash layout showed the message hash is one Keccak block keyed by parameter and leaf, which gives the exact law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-multikey-message-hash-exact.json",
+    "reproduce": "pnp check research/submissions/leanxmss-multikey-message-hash-exact.json for format; then pnp preflight PR --wait, or scripts/verify_open.py at protocol 18e5ad97 with the track policy and an empty dependency manifest (Lean 4.36.0, six kernels, theorem LeanXmssMU.result, bundle_hash 2a8c958f0a01b5dabbec70c3a6438ad185559af077311ae149cc76ccb9bbdb64)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the multi-key message-hash game in leanVM's permutation model, proved the one-block sponge unfolding, input injectivity and digest fibres, the product-form no-hit induction over pi and pi^-1, the upper bound, the attack's exact miss recursion, the rate comparison and the forgery transplant. Reused our own lazy-permutation and padding lemmas from #534.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Only the message-hash route: a full forgery can also come from chain or tree events (e.g. #520), which this record does not price, so it is not a multi-user bound for all of leanXMSS. The record E0 is arbitrary and the returned signatures are a fixed list, so signing queries are not adaptive during the adversary's run. The count m and distinct parameters are hypotheses; that honestly generated parameters are distinct (they are 128-bit hashes of the seed) is not proved. The bounds hold for logs of any length; the rate comparison (4) assumes L <= 2^128 and is stated over 2^2900. Classical adversaries only."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS: every accepting run of the pinned verifier queries at least 93 distinct Keccak-f inputs, so at most 7 of its 100 calls can repeat (formal)",
+  "claim": "Proves XmssVerifierSupport.result in Lean 4.36.0 over the pinned Statement.LeanXmss (leanEthereum/leanVM@b813e679). Run Verification.verifyFields over the writer monad 'trace pi', which applies the permutation pi and records its input. For every permutation pi, public key, message and signature: if the verifier accepts, the recorded list contains at least 93 pairwise distinct permutation inputs. They are the message-digest call, every chain step the verifier walks (exactly 59: a codeword's 64 digits sum to 133, so sum(3 - x_i) = 59), the 32 authentication-path nodes, and the first block of the 1,056-byte leaf hash. Each of these is absorbed into the all-zero sponge state, so its permutation input determines the first 136 bytes it absorbed; bytes 16 to 31 are the call's address (type, chain step, tree level) and, for chain steps, bytes 48 to 63 name the chain, which makes the 93 inputs pairwise distinct. With PR 514 (an accepting run makes exactly 100 permutation calls) at most 7 calls, the later leaf-hash blocks, can repeat another input, for every permutation.",
+  "novelty": "No ledger result lower-bounds the distinct permutation inputs of leanXMSS verification. PR 592 proves that a full-state replay cache's miss list is exactly the set of distinct inputs and that its length is IsLeast among sufficient input sets, but never evaluates that length: for a batch of one accepting row it is left as the length of a computed list, so it is consistent with any value from 1 to 100. Its second clause counts address-keyed Merkle parents only for coherent paths of one honest key-generation tree, not distinct permutation inputs of an arbitrary accepted signature. This PR supplies the missing number: for every permutation and every accepted signature, that support has at least 93 elements (so #592's least replay set for one row is between 93 and 100). PR 619 (open) and our PR 623 bound distinct inputs for leanSPHINCS FORS and hypertree. leanXMSS needs a different separation: its chain steps share their address (key and step) across all 64 chains, the chain index sits only in the payload, so lanes of the address alone cannot separate them. The bundle instead recovers the absorbed bytes themselves from a zero-state input (both padded single blocks and the first whole block of a long input), using the pinned library's lane and byte round trips, with no bv_decide and no native axioms. It also counts the leaf hash's first block, which neither earlier bound counts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "misaka-eth, credited: the leanXMSS verifier uses at most 100 Keccak-f permutations, exactly 100 on accept. Not a dependency; with it, this bound leaves at most 7 repeatable calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/592",
+      "relationship": "Lord-Bogdanoff, credited: exact batch replay support of leanXMSS verification (the support is IsLeast, no numeric size). This gives a structural lower bound on the support of one accepting verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+      "relationship": "chuanqili77, open: 264 distinct Keccak inputs in leanSPHINCS FORS recovery. Origin of the single-block idea and of the padding helpers used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/623",
+      "relationship": "Ours, credited: at least 221 distinct inputs in the leanSPHINCS hypertree walk, by recovering the address from four state lanes. This bundle is its leanXMSS counterpart, with byte-level recovery in place of the address lanes."
+    }
+  ],
+  "research_direction": "Exact oracle requirements of the pinned hash-based verifiers: which permutation calls are distinct and which can be shared.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+        "title": "Prove 264 distinct Keccak inputs in leanSPHINCS FORS recovery",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "The single-block idea (a short addressed input absorbed into the zero state determines its address) and the padding helpers.",
+        "priority_evidence": "Opened on this ledger 2026-12-11 12:01 UTC."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/623",
+        "title": "leanSPHINCS: every root-recovering hypertree walk of the pinned verifier queries at least 221 distinct Keccak-f inputs",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Our own earlier bound for leanSPHINCS; same trace monad and combinator lemmas (walk, fold, sequence).",
+        "priority_evidence": "Merged and credited on this ledger 2026-12-11."
+      }
+    ],
+    "discovery_basis": "On 2026-12-11 I searched this ledger's PRs (all states, last 400) for 'distinct', 'support', 'replay', 'cache' and leanXMSS permutation counts. Only PR 592 (support characterization, no count) and PR 514 (call count) concern leanXMSS. Limits: this ledger only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-distinct-permutation-inputs.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-distinct-permutation-inputs.json --lean. Locally: leanVM@b813e679 formal (Lean 4.36.0) `lake env lean` on the source; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner) wrote the Lean bundle and record."
+  },
+  "limitations": "A lower bound, not an exact count: the 7 later blocks of the leaf hash are not shown distinct (for some permutations they can coincide with other inputs). Stated for accepted signatures; the proof only uses that the message digest is a codeword (lemma accepted_mem), so rejections at the final root comparison are covered by the same argument but not by the selected theorem."
+}

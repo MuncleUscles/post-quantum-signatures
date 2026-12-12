@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact covering radius of the constant-sum WOTS+C layer in the capped cube is v - min(S, v*c-S)/c",
+  "claim": "WotsCCoveringRadius.result proves, in core Lean 4.36.0 with imports [], the exact Hamming covering radius of the constant-sum WOTS+C layer inside the capped cube. Words are digit functions on v coordinates with digits in [0,c]; the layer is digit sum exactly S (0<=S<=v*c, c>=1), and dist is Hamming distance. The theorem states both bounds at R = v - min(S, v*c-S)/c (integer division): (1) every capped word y has a layer word z with dist y z <= R, by keeping the first r=min(S,v*c-S)/c coordinates of y (their sum is at most r*c<=min(S,v*c-S)<=S) and reassigning the remaining v-r coordinates, which can realize every target sum up to (v-r)*c, in particular S minus the kept sum; (2) R is attained: the all-c word when S<=v*c-S, resp. the all-0 word otherwise, is at distance at least R from every layer word, since each differing coordinate changes the digit sum by at most c while the sum gap is max(S,v*c-S)=v*c-min(S,v*c-S). Hence the covering radius is exactly R, and the extremal centers are the two constant corner words. Instances: leanXMSS (c,v,S)=(3,58,106) has covering radius 58-68/3=36; SPHINCS- C13 (7,43,151) has covering radius 43-150/7=22. In particular a uniformly random capped digest word must be moved in at least R coordinates in the worst case to reach a valid constant-sum encoding, and R coordinates always suffice.",
+  "novelty": "Checked 2026-12-12 against all 783 post-quantum-signatures PR titles and the research-branch tree: zero hits for covering radius, deep hole, Hamming distance, or nearest codeword. Credited pr-621 (one-swap distance/connectivity), pr-669 (one-swap diameter), and pr-730/pr-778 (triangle count and chromatic number, ours) are invariants of the graph induced on the layer itself; none measures distance from ambient capped words to the layer, and the covering radius is not determined by them. Credited pr-99/pr-101/pr-102 give swap-neighbour and exposure minima inside the layer. This is not a parameter sweep: the formula R=v-min(S,v*c-S)/c holds for every cap c>=1, chain count v, and layer sum S, with matching construction and extremal corner witnesses.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #669: Exact diameter of the constant-sum WOTS+C one-swap graph",
+      "relationship": "Internal transfer-graph diameter between layer words. Covering radius measures Hamming distance from arbitrary capped words to the layer; different metric and ambient space."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Defines one-swap adjacency inside the layer; does not bound Hamming distance from non-layer words to the layer."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #778: Exact chromatic number of the constant-sum WOTS+C one-swap graph is v on every interior layer with cap c>=2",
+      "relationship": "Graph coloring invariant of the same layer by the same wallet; chromatic number does not determine covering radius."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #99: Close Goal1_GeneralSwapMin for every interior constant-sum layer",
+      "relationship": "Sharp minimum one-swap degree inside the layer; no ambient covering statement."
+    }
+  ],
+  "research_direction": "Exact Hamming covering radius of constant-sum WOTS+C layer in capped cube",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute-force covering radii for c=1..4, v=2..5, every layer sum S in Python fit R=v-floor(min(S,v*c-S)/c) exactly, with constant corner words as extremal centers. The upper bound keeps r=floor(min(S,v*c-S)/c) coordinates: their sum is at most r*c<=S, and the remaining v-r coordinates have capacity (v-r)*c>=S, so any needed residual sum is realizable by a greedy capped assignment. The lower bound is the sum-gap argument at the farther corner word. Formalized in core Lean with explicit finite sums, a capped-assignment lemma, and a division-form lower bound.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C13 WOTS+C shape (radix 8, 43 chains, target sum 151) instantiated in the claim; the covering-radius law itself is new combinatorics on the constant-sum layer.",
+        "priority_evidence": "The C13 tuple (8,43,151) is taken from this study as recorded in the track README; no covering radius or Hamming-distance-to-layer law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-layer-covering-radius.json",
+    "reproduce": "pnp check research/submissions/wots-c-layer-covering-radius.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true in about 2s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute-force covering radii for c=1..4, v=2..5, all layer sums S confirm R=v-min(S,v*c-S)//c exactly."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact covering-radius formula with keep-r-coordinates construction and corner-word extremal witnesses, Python brute-force discovery over small parameters, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Encoding-geometry law only: it does not prove unforgeability, a QROM bound, a grinding-work estimate, or any gas/byte floor, and claims no new signature parameters or 5-tuple. Words are digit functions on the first v coordinates with digits in [0,c] and fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure. Hamming distance counts changed coordinates, not total digit movement; the one-swap transfer distance inside the layer is the separate pr-621/pr-669 quantity."
+}

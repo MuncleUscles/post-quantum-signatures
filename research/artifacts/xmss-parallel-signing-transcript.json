@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "imports": [
+    "Statement.LeanXmss"
+  ],
+  "source": "namespace XmssParallelSigningTranscript\n\nopen LeanXmss\n\n/-- An allocator output and a signing-log entry refer to the same XMSS one-time key. -/\ndef Aligned (leaf : UInt64) (entry : (t : SigningOracleSpec.Domain) ×\n    SigningOracleSpec.Range t) : Prop :=\n  leaf.toNat = entry.1.leafIndex.val\n\nprivate theorem alignedValues {released : List UInt64} {log : SigningOracleSpec.QueryLog}\n    (aligned : List.Forall₂ Aligned released log) :\n    log.map (fun entry => entry.1.leafIndex.val) = released.map UInt64.toNat := by\n  induction aligned with\n  | nil => rfl\n  | cons relation _ induction =>\n    change _ = _ at relation\n    simp only [List.map_cons, induction, relation]\n\n/-- A crash-safe parallel allocation run, when consumed in order by the real signing oracle,\nproduces a transcript with no reused one-time key. Every requested key is also below the final\ndurable high-water mark. -/\ntheorem result (high : UInt64)\n    (last : _root_.B_dbf7f95d56783bb54f2bf68ec78c789a74343d48a4b04d69d6b29f8b36a82e09.ParallelXmss.State)\n    (released : List UInt64)\n    (run : _root_.B_dbf7f95d56783bb54f2bf68ec78c789a74343d48a4b04d69d6b29f8b36a82e09.ParallelXmss.Run\n      ⟨high, fun _ => none⟩ released last)\n    (log : SigningOracleSpec.QueryLog)\n    (aligned : List.Forall₂ Aligned released log) :\n    SigningTranscript.NoLeafIndexReused log ∧\n      ∀ entry ∈ log, entry.1.leafIndex.val < last.high.toNat := by\n  obtain ⟨releasedNodup, releasedBelow⟩ :=\n    _root_.B_dbf7f95d56783bb54f2bf68ec78c789a74343d48a4b04d69d6b29f8b36a82e09.ParallelXmss.result\n      high last released run\n  have values :\n      log.map (fun entry => entry.1.leafIndex.val) = released.map UInt64.toNat :=\n    alignedValues aligned\n  have releasedValues : (released.map UInt64.toNat).Nodup :=\n    releasedNodup.map (fun _ _ equality => UInt64.toNat_inj.mp equality)\n  have logValues : (log.map (fun entry => entry.1.leafIndex.val)).Nodup := by\n    rw [values]\n    exact releasedValues\n  constructor\n  · apply (List.nodup_map_iff Fin.val_injective).mp\n    rw [List.map_map]\n    change (log.map (fun entry => entry.1.leafIndex.val)).Nodup\n    exact logValues\n  · intro entry member\n    have valueMember : entry.1.leafIndex.val ∈\n        log.map (fun item => item.1.leafIndex.val) :=\n      List.mem_map.mpr ⟨entry, member, rfl⟩\n    rw [values] at valueMember\n    obtain ⟨leaf, leafMember, equality⟩ := List.mem_map.mp valueMember\n    simpa [equality] using releasedBelow leaf leafMember\n\nend XmssParallelSigningTranscript\n",
+  "theorem": "XmssParallelSigningTranscript.result",
+  "dependencies": [
+    {
+      "id": "pr-465-19f19f168c36-3d9254be3ce6",
+      "bundle_hash": "dbf7f95d56783bb54f2bf68ec78c789a74343d48a4b04d69d6b29f8b36a82e09"
+    }
+  ]
+}

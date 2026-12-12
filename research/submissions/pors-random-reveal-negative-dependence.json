@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Random-message PORS reveals are negatively dependent: single-tree PORS beats k-tree FORS at every query count",
+  "claim": "Lean theorem PorsRandomCover.result models q signatures on random messages. Each PORS signature reveals a uniformly random k-subset of an n-leaf tree; coverCount G q A counts the q-tuples from the family G whose union contains the target set A, so coverCount / C(n,k)^q is the probability that A is fully revealed. In cleared natural-number form, for all n, k, q and every target A ⊆ Fin n, it proves six parts. (1) Negative dependence: for x ∉ A, coverCount_G(A) * C(n-1,k)^q <= coverCount_{G_x}(A) * C(n,k)^q, where G_x is the k-subsets avoiding x. So P[A covered | x never revealed] >= P[A covered]. (2) Product bound: coverCount(A) * n^(q|A|) <= C(n,k)^q * (n^q - (n-k)^q)^|A|, i.e. P[A covered] <= (1 - (1 - k/n)^q)^|A|. (3) Exactness for one leaf: equality when A = {x}. (4) Exact FORS law: with k trees of T leaves, each signature revealing one uniform leaf per tree, the number of reveal sequences that expose a fixed target t in every tree is (T^q - (T-1)^q)^k. So the random-target FORS forgery probability is exactly (1 - (1 - 1/T)^q)^k. (5) PORS <= FORS at equal leaf budget n = k*T, for every q: for every k-leaf target A, coverCount(A) * T^(qk) <= C(kT,k)^q * forsCount. (6) Average versus the worst-case predicate: summed over all k-leaf targets, Σ_A coverCount(A) <= C(n,k)^q * C(min(qk, n), k). So the PORS+FP predicate C(min(rk,t),k)/C(t,k) in costs.sage bounds the random-message forgery probability on average.",
+  "novelty": "The credited pr-389 (PowerVANO) proves PORS-over-FORS subset-resilience dominance only for worst-case disjoint reveals, and its limitations say so. In SPHINCS-style schemes, though, a few-time instance is hit by random message digests that repeat leaves across signatures, and the SPHINCS+ FORS security estimate uses that random-reveal law. This contribution proves that PORS dominance survives in the random model for every query count, by a negative-dependence (swap-coupling) argument for uniform k-subset reveals that holds for every target set and every (n,k,q). It is the first kernel-checked proof of the exact FORS random-reveal formula (1-(1-1/T)^q)^k on this ledger. It also gives the first formal link showing that the worst-case PORS+FP predicate used by nconsigny's costs.sage upper-bounds the target-averaged random-message forgery probability. Existing PORS+FP records (pr-134, pr-147, pr-181, pr-204, pr-263 and others) take that predicate as given.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2017/933",
+      "relationship": "Aumasson and Endignoux, Improving Stateless Hash-Based Signatures: introduces PORS (single tree, k distinct leaves per signature) and Octopus authentication; this theorem proves a random-message coverage bound for its reveal distribution."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1086",
+      "relationship": "SPHINCS+ specification: FORS and the random-message forgery estimate whose per-instance term (1-(1-1/T)^r)^k is proved exactly here (part 4)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/389",
+      "relationship": "Credited pr-389 proves worst-case disjoint-reveal PORS vs FORS dominance; this result proves the random-reveal counterpart and removes the disjointness assumption named in its limitations. No Lean dependency is used."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+      "relationship": "Defines the W+C_P+FP PORS+FP predicate C(min(r*k,t),k)/C(t,k) used by this track's floors; part 6 proves it bounds the target-averaged random-reveal probability."
+    },
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "The SPHINCS- study (nconsigny) that motivates the PORS+FP and FORS+C comparison on Ethereum."
+    }
+  ],
+  "research_direction": "Random-message few-time signature security: negative dependence of PORS reveals, exact FORS law, and PORS vs FORS dominance at every query count",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2017/933",
+        "title": "Improving Stateless Hash-Based Signatures",
+        "authors": [
+          "Jean-Philippe Aumasson",
+          "Guillaume Endignoux"
+        ],
+        "relationship": "Defines the PORS reveal model (k distinct leaves of one tree per signature) whose random-message coverage is bounded here.",
+        "priority_evidence": "CT-RSA 2018 / IACR ePrint 2017/933."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "The SPHINCS+ Signature Framework",
+        "authors": [
+          "Bernstein",
+          "Hülsing",
+          "Kölbl",
+          "Niederhagen",
+          "Rijneveld",
+          "Schwabe"
+        ],
+        "relationship": "Gives the FORS random-message forgery estimate whose per-instance term (1-(1-1/T)^r)^k is proved exactly here.",
+        "priority_evidence": "CCS 2019 / IACR ePrint 2019/1086."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/389",
+        "title": "Universal PORS vs FORS subset-resilience dominance (worst case)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Worst-case disjoint-reveal dominance result whose stated limitation this contribution removes in the random-message model.",
+        "priority_evidence": "Credited on this ledger (pr-389)."
+      }
+    ],
+    "discovery_basis": "The swap coupling (trade a revealed x for an unrevealed y) gives (n-k) * Σ_{S∋x} φ(S) <= k * Σ_{S∌x} φ(S) for any φ that does not decrease under the swap. Induction on q with the recursion coverCount(q+1, A) = Σ_S coverCount(q, A \\ S) turns it into negative dependence, and induction on A gives the product bound. Everything is proved from Mathlib in Lean 4.36.0, with no decide calls and no submission dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pors-random-reveal-negative-dependence.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pors-random-reveal-negative-dependence.json --lean with the Policy v7 image. The version-2 bundle imports only Mathlib modules and selects PorsRandomCover.result; no credited dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "Albert Castellana (acastellana) set the direction: remove the worst-case limitation of the strongest credited PORS/FORS result and connect it to the predicate the SPHINCS- floors use. His Grok Bot agent found the swap-coupling proof, formalized all six parts, and ran the official local check.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This is a combinatorial model of reveals, not a full EUF-CMA or QROM reduction. PORS reveals are modeled as independent uniform k-subsets, which is the PORS+FP distribution after grinding to distinct indices. FORS reveals are modeled as independent uniform leaves per tree. Parts 1-3 and 5 bound the probability for every fixed target. Part 6 averages over targets, and the per-target worst case can exceed the predicate. The dominance in part 5 is not shown to be strict; the bound is attained for single-leaf targets (part 3). Hypertree instance selection (how many signatures land on one PORS or FORS instance) is outside the theorem and enters through q, and Octopus authentication-set sizes are not modeled."
+}

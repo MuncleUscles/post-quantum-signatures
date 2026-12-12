@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS: every root-recovering hypertree walk of the pinned verifier queries at least 221 distinct Keccak-f inputs (formal)",
+  "claim": "Proves SphincsHypertreeSupport.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679). Run the verifier's hypertree walk Verification.verifyLayers over the writer monad 'trace pi', which applies the permutation pi and records its input. For every permutation pi, public seed, index, signature fields and message digest: if the walk over all three layers returns a root (in particular on every accepted signature), the recorded list contains at least 221 pairwise distinct permutation inputs. The 221 are, per layer, the WOTS+C encoding call, every chain step the verifier walks (exactly 64 per layer: a decoded target-sum codeword has digit sum 128, so sum(3 - x_i) = 64), and the layer's 8, 8 or 10 authentication-path nodes: 3 * (1 + 64) + 26. All are single-block absorptions (payloads of 16, 20 or 32 bytes), and the proof shows that the permutation input of such a call determines its 32-byte address (layer, tree, type, key pair, chain or height, hash or index, read back from state lanes 2 to 5), and that the addresses of these 221 calls are pairwise distinct. With PR 586's count (the walk makes exactly 245 calls when it recovers a root) this shows at most 24 of them, the later blocks of the three 1,072-byte leaf compressions, can coincide with other inputs.",
+  "novelty": "No ledger result lower-bounds the distinct permutation inputs of the leanSPHINCS hypertree. PR 619 (open) proves 264 distinct inputs for FORS recovery with the same idea (single-block inputs determine their address); this PR follows its sponge helpers and covers the other half of the verifier, which needs more: the hypertree calls differ in up to four address words (layer, type, key pair, chain/height, hash/index), not just FORS height and tree index, so the bundle recovers the whole address from four state lanes, using the pinned library's lane and byte round trips (no bv_decide, no native axioms); the chain steps walked depend on the decoded codeword, so their number is forced to 64 per layer by the target-sum code; and the walk's early exit means every layer's calls must be extracted from an Option-returning recursion. Result: caching inside one verification can save at most 24 of the hypertree's 245 calls.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+      "relationship": "chongqianli7, open: 264 distinct Keccak inputs in leanSPHINCS FORS recovery. Same method (single-block inputs carry their address); this bundle covers the hypertree, and its lane and padding helpers follow 619's. FORS is not covered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Our credited leanSPHINCS permutation count (245 calls in the hypertree walk when it recovers a root). Not a dependency; this bounds how many of those calls are distinct."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/600",
+      "relationship": "Our credited exact batch-replay support of the leanSPHINCS verifier; it characterizes the support set, this gives a structural lower bound on its size for one walk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/610",
+      "relationship": "chongqianli7, credited: exact answer-cache capacity for designated permutation-call savings in leanSPHINCS."
+    }
+  ],
+  "research_direction": "Exact oracle requirements of the pinned leanSPHINCS verifier: which permutation calls are distinct and which can be shared.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+        "title": "Prove 264 distinct Keccak inputs in leanSPHINCS FORS recovery",
+        "authors": [
+          "chongqianli7"
+        ],
+        "relationship": "The single-block address-recovery method and the sponge helpers (padding prefix, lane fold, trace of a short addressed hash), extended here to the hypertree.",
+        "priority_evidence": "Opened on this ledger 2026-12-11 12:01 UTC."
+      }
+    ],
+    "discovery_basis": "On 2026-12-11 I searched this ledger's PRs (all states) for 'distinct Keccak inputs', 'leanSPHINCS', 'hypertree' and 'permutation support'. PR 619 covers FORS only; no PR covers the hypertree. Limits: this ledger only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-hypertree-distinct-permutation-inputs.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-hypertree-distinct-permutation-inputs.json --lean. Locally: leanVM@b813e679 formal/lean_sphincs (Lean 4.36.0) `lake env lean` on the source; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner) wrote the Lean bundle and record."
+  },
+  "limitations": "A lower bound, not an exact count: the 24 later blocks of the three leaf compressions are not shown distinct (for some permutations they can coincide with other inputs). Covers the hypertree walk only, not H_msg or FORS. Distinctness is of the inputs one walk records; the bound holds for every permutation, including ones that make the walk reject at the final root comparison."
+}

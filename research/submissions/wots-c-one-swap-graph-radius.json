@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact one-swap graph radius of the constant-sum WOTS+C layer: the balanced word is a center",
+  "claim": "WotsCOneSwapRadius.result proves, in core Lean 4.36.0 with imports [], the exact radius of the constant-sum WOTS+C layer in transfer (one-swap) distance. Words are digit functions on v coordinates with digits in [0,c] and digit sum S (c>=1, v>=1, 1<=S<=v*c); distT x z is sum_i (x_i - min(x_i,z_i)), half the L1 distance, which is the one-swap graph distance between layer words. Write a=S/v, r=S%v, L=v-r, k=ceil(S/c)=(S+c-1)/c, u=S-(k-1)*c in [1,c]. The theorem states both bounds at R = S - ((k-1)*a + (k-1-L) + min(a+[L<k], u)), where [L<k] is 1 if L<k and 0 otherwise and k-1-L is truncated subtraction: (1) some balanced word b (every digit a or a+1) is a center: distT b z <= R for every layer word z; (2) R is attained from every starting word: for every layer word x there is a layer word z with R <= distT x z. Hence the graph radius (minimum eccentricity) is exactly R and balanced words are centers. The proof concentrates z by moving units from smaller to larger partial digits, which never increases overlap with a balanced word because its digits differ by at most one, reducing to a concentrated word with k-1 full digits and one digit u; and it balances x toward b, where each balancing transfer does not decrease eccentricity by a pairing inequality against the coordinate swap. Instances: leanXMSS (c,v,S)=(3,58,106) has radius 45 (diameter 68, so radius is well above ceil(diameter/2)=34); SPHINCS- C13 (7,43,151) has radius 84 (diameter 147); leanSPHINCS (3,64,128) has radius 42.",
+  "novelty": "Checked 2026-12-12 against all 852 post-quantum-signatures PR titles and the research-branch tree (801 paths): zero hits for graph radius, eccentricity, or center/centre of the one-swap graph (the only centre hit is an unrelated q-tolerant bound, pr-95). Credited pr-621 (one-swap distance/connectivity) and pr-669/pr-472 (diameter, the maximum eccentricity) do not determine the minimum eccentricity: at leanXMSS the diameter is 68 while the radius is 45, not ceil(68/2). Our pr-730/pr-778 (triangle count, chromatic number) and pr-819 (Hamming covering radius from ambient capped words to the layer) are different objects; this is the internal 1-center radius in transfer distance. Open pr-848 (label number), pr-832 (clique number), pr-824 (4-cycle count), pr-822 (Wiener index) and pr-821 (pairwise Hamming/L1 law) also do not give the radius or centers. This is not a parameter sweep: the formula holds for every cap c>=1, chain count v, and layer sum S, with matching center and antipode constructions.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #669: Exact diameter of the constant-sum WOTS+C one-swap graph",
+      "relationship": "Maximum eccentricity (diameter). The radius is the minimum eccentricity; it is not determined by the diameter (leanXMSS diameter 68, radius 45)."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Identifies transfer distance with one-swap graph distance; does not compute eccentricity, centers, or radius."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #819: Exact covering radius of the constant-sum WOTS+C layer in the capped cube",
+      "relationship": "Hamming distance from ambient capped words to the layer, by the same wallet. Graph radius here is internal: centers and targets both lie in the layer, in transfer distance."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #472: Exact minimum two-codeword overlap and diameter of a constant-sum WOTS+C layer",
+      "relationship": "Minimum overlap over all pairs (diameter). Radius needs, for each word, its minimum overlap, then maximised over words; the balanced maximiser and its value are new."
+    }
+  ],
+  "research_direction": "Exact one-swap graph radius and centers of constant-sum WOTS+C layer",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute-force eccentricities for c=1..4, v=1..6, every layer sum S in Python (234 layers) showed the balanced word is always a center and the radius fits R=S-((k-1)*a+(k-1-L)+min(a+[L<k],u)) exactly, with concentrated antipodes (k-1 full digits, one digit u, placed on low balanced coordinates first). Two exchange arguments formalise it: concentration of the target word against a balanced center (sorted partial-digit transfers never increase overlap, since balanced digits differ by at most one; sum of squares is the termination measure), and balancing of the starting word toward the center (each balancing transfer does not decrease eccentricity, by pairing a target with its coordinate swap). Formalized in core Lean with explicit finite sums and indicator counting for the terminal concentrated case.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- C13 WOTS+C shape (radix 8, 43 chains, target sum 151) instantiated in the claim; the graph-radius law itself is new combinatorics on the constant-sum layer.",
+        "priority_evidence": "The C13 tuple (8,43,151) is taken from this study as recorded in the track README; no graph radius, eccentricity, or center law appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-one-swap-graph-radius.json",
+    "reproduce": "pnp check research/submissions/wots-c-one-swap-graph-radius.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute-force eccentricities for c=1..4, v=1..6, all layer sums S (234 layers) confirm the radius formula and that the balanced word is a center."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact graph-radius formula with balanced centers and concentrated antipodes, Python brute-force discovery over small parameters, core-Lean formalization via concentration and balancing exchange arguments, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Encoding-geometry law only: it does not prove unforgeability, a QROM bound, a grinding-work estimate, or any gas/byte floor, and claims no new signature parameters. Words are digit functions on the first v coordinates with digits in [0,c] and fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure. Distance is transfer (half-L1) distance inside the layer; the Hamming covering radius from ambient words is the separate pr-819 quantity, and the diameter is pr-669/pr-472."
+}

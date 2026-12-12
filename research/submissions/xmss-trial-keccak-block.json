@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Prove the exact leanXMSS reusable Keccak trial block at both layers",
+  "claim": "For every 128-bit base, bounded 32-bit trial and admissible prefix state, the two XOR updates used by the batched leanXMSS randomizer trial yield the same complete padded final block as scalar hashing. The theorem checks wrapping addition, the little-endian two-word split and both live top and bottom padding positions.",
+  "novelty": "The exact pre-permutation state now has a universal proof for 64- and 80-byte preimages, including randomizer wraparound and both Keccak delimiter bits. This is the concrete byte-to-lane bridge required by trial-fast-path equivalence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/360",
+      "relationship": "The rejected least-counter partition theorem did not model the encoder, byte packing, or state update. This proof concerns the actual leanXMSS Keccak block, not search composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/352",
+      "relationship": "Proves trial-cap bounds in a probability model. This proof connects one concrete trial input to its accelerated Keccak prestate."
+    }
+  ],
+  "research_direction": "Byte and lane conformance of the deployed leanXMSS WOTS+C trial hashing fast path.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/wots.rs#L63-L109",
+        "title": "Pinned scalar message digest and batched trial code",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The trial code computes base wrapping_add c and XORs the two randomizer halves into the final padded template.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_xmss/src/wots.rs L63-L109."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_xmss/src/wots.rs#L117-L133",
+        "title": "Pinned randomizer serialization",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The signer constructs public parameter, address and message bytes, with the randomizer inserted at the end in little-endian order.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/lean_xmss/src/wots.rs L117-L133."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lib.rs#L122-L137",
+        "title": "Pinned Keccak byte packing and padding",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The final block places the first delimiter immediately after the payload and the final bit in the rate's last lane.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/keccak256/src/lib.rs L122-L137."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/keccak256/src/lanes.rs#L505-L537",
+        "title": "Pinned batched final-state XOR operations",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Both implementations XOR only the two consecutive lanes containing the randomizer before permutation.",
+        "priority_evidence": "Fixed leanVM revision d3228718029c792de015f75f469624ba2ac8f080, crates/keccak256/src/lanes.rs L505-L537."
+      }
+    ],
+    "discovery_basis": "Compared the fixed implementation and the cited nearest PRs. The exact pre-permutation state now has a universal proof for 64- and 80-byte preimages, including randomizer wraparound and both Keccak delimiter bits. This is the concrete byte-to-lane bridge required by trial-fast-path equivalence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-trial-keccak-block.json",
+    "reproduce": "Run the current pinned six-checker PnP preflight. The selected Lean 4.36.0 theorem is XmssTrialBlock.trial_prestate."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) audited the pinned implementation, wrote the formal result and reproduced its local axiom check."
+  },
+  "limitations": "The selected result ends at the pre-permutation state. Equality after applying a shared permutation follows by congruence. It does not verify the hardware permutation or the search implementation."
+}

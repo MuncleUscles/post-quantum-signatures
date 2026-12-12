@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS: the pinned verifier uses at most 515 Keccak-f[1600] permutations, exactly 515 on every accepted signature (formal)",
+  "claim": "Proves SphincsPermCount.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679). Cnt is the counting monad (a state of calls made), tick f the permutation f counting one call. For every f and every public key, 32-byte message and signature, Verification.verify (tick f) makes at most 515 calls of f, and exactly 515 whenever it returns true. Moreover verifyLayers over the three hypertree layers makes at most 245 calls and exactly 245 whenever it recovers a root (all three WOTS+C encodings decode), so a signature rejected only at the final root comparison also costs exactly 515. The decomposition is proved, not assumed: keccakHash on an L-byte input makes floor(L/136) + 1 permutations (the sponge's whole blocks plus the padded block); H_msg is two 84-byte calls (2); each of the 24 FORS trees is one leaf plus 10 path nodes (11), and the 432-byte roots compression T_k absorbs 4 blocks (268 for fors_pkFromSig); each layer is one encoding call (68 bytes), exactly 64 chain steps (a decoded target-sum codeword has digit sum 128, so sum(3 - x_i) = 64), and the 1,072-byte leaf compression T_v of 64 chain ends, 8 permutations (73 per layer); and 8 + 8 + 10 authentication-path nodes. Total 2 + 268 + 3*73 + 26 = 515.",
+  "novelty": "No ledger result counts the deployed leanSPHINCS verifier's permutations. PR 514 did this for leanXMSS (one tree, one-block hashes). leanSPHINCS differs structurally: a FORS forest of 24 trees plus a 3-layer hypertree, two-call H_msg, and multi-block absorptions (the 1,072-byte WOTS+C leaf compression takes 8 permutations and the 432-byte FORS roots compression 4), so the permutation count exceeds the Keccak-256 call count by 24 and must be derived from the sponge's block structure. Exactness on every accepted signature needs the target-sum code: the verifier's chain work is data-dependent per chain but sums to exactly 64 per layer for every decodable codeword. The library's random-oracle analysis charges verification 879 hash calls (a worst-case figure in FORS's model); this pins the exact deployed cost. The bundle's cost lemmas (sponge blocks, sequenceFin, walkChain, foldPath, OCosts for early-reject computations) are generic over the Statement's HashSig helpers and reusable for other schemes on the same library.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "misaka-eth, credited: leanXMSS verifier uses <= 100 Keccak-f permutations, exactly 100 on accept. Same question for leanXMSS; this bundle answers it for leanSPHINCS with its FORS forest, hypertree and multi-block absorptions. No code reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "using-system, credited: leanSPHINCS correctness (every returned signature verifies), so the exact-on-accept case is attained by honest signatures."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/365",
+      "relationship": "xiaoyu7799, credited: leanSPHINCS verification from borrowed wire fields; byte boundary, not permutation cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/511",
+      "relationship": "misaka-eth, credited: leanSPHINCS stateless signer laws; signer side, not verifier cost."
+    }
+  ],
+  "research_direction": "Exact verification cost of the pinned leanSPHINCS (Keccak-f permutations), for EVM and zkVM cost models.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e679",
+        "title": "leanVM formal library, Statement/LeanSphincs.lean, Statement/Keccak.lean",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The pinned verifier and sponge whose permutation calls are counted.",
+        "priority_evidence": "Pinned library commit b813e679 of the track's Policy v7 configuration."
+      }
+    ],
+    "discovery_basis": "On 2026-12-11 I searched this ledger's PRs (all states) for 'leanSPHINCS', 'Keccak-f permutations', 'permutations verifier' and 'Keccak calls leanSPHINCS'. Only PR 514 (leanXMSS) counts verifier permutations; no leanSPHINCS count exists. Limits: this ledger only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-verifier-keccak-permutation-count.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-verifier-keccak-permutation-count.json --lean. Locally: leanVM@b813e679 formal/lean_sphincs (Lean 4.36.0, Mathlib fc4f59e5) `lake env lean` on the source; about 2 s after the library build; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner) found the gap, derived the count and wrote the Lean bundle and record."
+  },
+  "limitations": "Counts calls of the permutation only (no byte handling, lane packing or EVM opcode costs). The count is for the pinned Statement verifier run over a counting monad; the value it returns is the generic verifier's at the same permutation, which this bundle does not restate against verifyWithKeccak. Rejections before the last layer (an encoding that does not decode) cost less than 515; their exact values are not tabulated."
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact 3-signature WOTS+ constant-checksum simplex exposure and off-simplex C = 2w - 1 carry-wrap forgery barrier",
+  "research_direction": "Exact 3-coordinate WOTS+ reuse exposure characterization on l1 >= 3: prove the C = w - 1 vs C = 2w - 1 carry-wrap breakdown.",
+  "claim": "Establishes the exact sharp boundary between 2-coordinate zero-leak WOTS+ reuse (merged PR #335, where up to `r <= w` signatures on two coordinates expose zero unseen messages because `C(z) <= 2*(w - 1) < 2*w - 1`) and 3-coordinate constant-checksum reuse (`l1 >= 3`), proved constructively in zero-import Lean 4.36 (`WotsPlusSimplexLeak.result`, axioms strictly `[propext, Quot.sound]`). Consider the three unit-zero basis messages on the `C = w - 1` simplex for any `w >= 2, l1 >= 3, l2 >= 1`: `basisMsg w 0 = (0, w-1, w-1, ...)`, `basisMsg w 1 = (w-1, 0, w-1, ...)`, `basisMsg w 2 = (w-1, w-1, 0, ...)`, all having identical integer checksum `C = w - 1`. `WotsPlusSimplexLeak.result` proves: (1) **Exact iff characterization of 3-signature exposure (`basis_triple_exposure_iff`)**: a valid base-`w` message `z` is exposed by `{basisMsg w 0, basisMsg w 1, basisMsg w 2}` **if and only if** `z i = w - 1` for all `3 <= i < l1` AND `(z 0 + z 1 + z 2 = 2*(w - 1) ∨ z 0 + z 1 + z 2 = w - 2)` — i.e., the exact disjoint union of the entire `C = w - 1` 3-simplex AND the second-carry-wrapped `C = 2*w - 1` layer (all other sums `<= 3*(w - 1)` are strictly blocked by checksum digit 0, including the `2*w <= C(z) <= 3*w - 3` branch whose remainder `C(z) - 2*w <= w - 3 < w - 1`). (2) **Explicit off-simplex carry-wrap forgery witness (`carry_wrap_unseen_forgery`)**: `carryForgery w = (0, 0, w - 2, w - 1, ..., w - 1)` is a valid base-`w` message exposed by the three `C = w - 1` signatures across ALL `l1` data chains and ALL `l2` base-`w` checksum chains simultaneously, yet has integer checksum `C(carryForgery w) = 2*w - 1 != w - 1` (proving that unlike the 2-coordinate anti-diagonal in PR #335, the 3-coordinate constant-checksum simplex breaks zero-leak via second-carry wraparound `(2*w - 1) % w = w - 1` and `(2*w - 1) / w = 1 >= 0`). No SPHINCS- parameter tuple or cost/gas formula is proposed.",
+  "novelty": "Completes the structural phase-transition picture for RFC 8391 / FIPS 205 base-`w` checksum WOTS+ reuse across coordinate support size: merged PR #326 proved `min |Exp_2| = 2`, merged PR #335 generalized zero-unseen-exposure to arbitrary `r <= w` signatures on 2 active coordinates (`C <= 2*(w - 1)`), and this bundle proves that moving to 3 active coordinates (`l1 >= 3`, even with just 3 signatures all sharing `C = w - 1`) opens the second-carry-wrap channel `C = 2*w - 1`, characterizing `Exposed3` exactly as the union of the `C = w - 1` and `C = 2*w - 1` layers with explicit off-simplex forgery witness `(0, 0, w - 2, w - 1, ...)`. Zero overlap with constant-sum WOTS+C bundles or PR #326/#335. Locally verified in zero-import Lean 4.36.0 (`2.43s`, zero warnings, constructive axioms `[propext, Quot.sound]`).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/335",
+      "relationship": "Contributor's merged `r <= w` zero-unseen-exposure theorem on 2 active coordinates (`C <= 2*(w - 1)`); this bundle proves the dual 3-coordinate carry-wrap breakdown (`C = 2*w - 1`) and exact `Exposed3` characterization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/326",
+      "relationship": "Contributor's merged `r = 2` WOTS+ antichain soundness and minimum-exposure formalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/304",
+      "relationship": "Credited prose note introducing `r = 2` WOTS+ reuse analysis; does not treat 3-coordinate `C = 2*w - 1` carry-wrap exposure."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "Standardizes the general base-`w` WOTS+ checksum encoding analyzed here."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/335",
+        "title": "Universal r-time WOTS+ zero-unseen-exposure theorem: min |Exp_r| = r for all r <= w (including 16-time SLH-DSA zero leak)",
+        "authors": [
+          "wallechj"
+        ],
+        "relationship": "Establishes the 2-coordinate zero-leak regime whose 3-coordinate `C = 2*w - 1` carry-wrap obstruction is characterized here.",
+        "priority_evidence": "Merged into MuncleUscles/post-quantum-signatures research branch on 2026-12-07 before this submission."
+      }
+    ],
+    "discovery_basis": "After proving `r <= w` zero-unseen-exposure on 2 active coordinates in PR #335, investigated whether the `C = w - 1` constant-checksum simplex extends zero-leak to 3+ coordinates (`l1 >= 3`). Discovered that 3 unit-zero basis signatures open the exact second-carry-wrap channel `C = 2*w - 1` (witnessed by `(0, 0, w - 2, w - 1, ...)`), proved the exact dual-layer iff characterization constructively in zero-import Lean 4.36.0 (`2.43s`, `[propext, Quot.sound]`)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-simplex-carry-leak.json",
+    "reproduce": "Run `pnp check research/submissions/wots-plus-simplex-carry-leak.json` or `lean --trust=0` on the extracted Lean source; selected theorem is `WotsPlusSimplexLeak.result` with constructive axioms `[propext, Quot.sound]`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Discovered and formally proved the exact 3-signature WOTS+ constant-checksum exposure iff characterization (`C = w - 1` union `C = 2*w - 1`) and explicit off-simplex carry-wrap forgery witness `(0, 0, w - 2, w - 1, ...)` constructively in zero-import Lean 4.36.0."
+  },
+  "limitations": "Characterizes exact exposure for the three unit-zero basis signatures on the `C = w - 1` simplex for arbitrary `w >= 2, l1 >= 3, l2 >= 1` within the deterministic hash-chain domination model. Does not compute cardinalities or random-digest exposure probabilities for general `k`-signature subsets, nor model hash preimage hardness beyond chain-index domination."
+}

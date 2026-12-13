@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS persist-before-release crash frontier: ordering iff, one wasted leaf per crash, exact block-reservation writes/waste tradeoff (formal)",
+  "claim": "For a stateful hash-based signer (XMSS/LMS style) whose attempt on leaf c consists of two events -- atomically persist counter c+1 and release the signature on leaf c -- with a crash possible between the events, restart resuming from the persisted counter and released signatures staying released, XmssPersistRelease.result proves: (1) ordering iff: a fixed relative order of the two events guarantees no leaf reuse under every crash schedule and initial counter if and only if it is persist-before-release; release-before-persist on the schedule crash-then-clean releases leaf c exactly twice; (2) exact waste accounting under persist-before-release: final counter = initial counter + attempts, released leaves + crashes = attempts, so wasted leaves equal the number of crashes (at most one per crash, attained when the crash falls between persist and release), and released leaves are pairwise distinct inside [init, final counter); (3) block-reservation frontier: persisting a watermark B>=1 leaves ahead and releasing from the reserved block releases N>=1 signatures with exactly persists N B = (N+B-1)/B watermark persists, which is minimal ((p-1)*B < N <= p*B, and N <= q*B implies p <= q); a crash after r<B releases inside a block skips exactly B-r leaves on recovery, so waste per crash lies in 1..B with every value attained; hence any block size with worst-case crash waste at most W>=1 needs at least persists N W persists, attained at block size W. This is the exact crash-safety price of stateful signing: persist-before-release is necessary and sufficient, one wasted leaf per crash at block size 1, and the writes-versus-waste tradeoff is exactly the block frontier. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "Sweep of 352 open PR titles to research and 594 credited research/submissions slugs on 2026-12-13 found no persist/release ordering law (zero hits for release, snapshot, restore, clone, write-ahead, atomic, durability in titles/slugs; crash hits only open PR #879). Nearest neighbours: open PR #879 (hypertree crash recovery reconstructing layer counters from an already-persisted global index; assumes persistence happened, no ordering iff or waste accounting), credited xmss-counter-torn-write-ambiguity-law (atomicity of the counter write itself, assumed here and orthogonal), credited xmss-watermark-rollback-recovery and xmss-parallel-lease-watermark-rollback / xmss-parallel-reservations (multi-signer leases and rollback guards; no single-signer ordering dichotomy or writes-versus-waste frontier), open PR #887 (fencing tokens for reassigned leases), and xmss-minimum-persistent-signer-state-law (state size floor, not event ordering). This bundle proves the ordering iff over all crash schedules, the exact per-crash waste identity, and the minimal block-reservation persists frontier in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting; contribution is the exact persist/release ordering iff and crash-waste frontier formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #879 hypertree crash recovery",
+      "relationship": "Reconstructs layer counters from an already-persisted global index; assumes persistence, no ordering law. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-counter-torn-write-ambiguity-law",
+      "relationship": "Atomicity of the counter write itself; assumed atomic here, orthogonal property. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-watermark-rollback-recovery and xmss-parallel-reservations",
+      "relationship": "Multi-signer lease/rollback guards; no single-signer ordering iff or writes-versus-waste frontier. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures xmss-minimum-persistent-signer-state-law",
+      "relationship": "Persistent-state size floor; different property (size, not ordering). Not used."
+    }
+  ],
+  "research_direction": "XMSS/LMS stateful signer crash safety: persist/release ordering and reservation waste",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS stateful leaf-index setting for the crash-ordering law.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 352 open PR titles and 594 credited slugs on 2026-12-13 for crash/release/snapshot/restore/clone/write-ahead/atomic/durability/reserve/watermark/rollback/torn; nearest PR #879, torn-write, watermark-rollback, parallel-reservations and minimum-state claims checked. Title/slug sweep plus nearest-neighbour claims, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-persist-before-release-crash-frontier.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to PersistRelease.lean and run lean PersistRelease.lean; #print axioms XmssPersistRelease.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored crash-schedule signer model, ordering/waste/block-frontier proofs in core Lean; ran novelty sweep and nearest-neighbour checks; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract two-event model only: the counter persist is atomic (torn writes are a separate, already-credited law), a crash may fall between persist and release or not at all in an attempt, restart resumes exactly from the persisted counter, and released signatures stay released; crashes during signature computation before either event, durable-storage rollback to older values, and multi-signer concurrency are outside the model. Block reservation assumes recovery resumes at the persisted watermark and never re-enters a reserved block. No claim about any deployed signer's actual ordering or block size, and no security statement beyond the reuse/waste laws. Novelty sweep was titles/slugs plus nearest claims, not full text of all credited bundles; crash-recovery, torn-write and watermark results are adjacent and disclosed."
+}

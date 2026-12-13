@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fresh coefficients are exactly what batch verification needs: known coefficients admit cancelling invalid signatures, fresh accept with probability 1/|K|",
+  "claim": "BatchCoeff.result machine-checks the exact order-of-moves dichotomy for linear batch verification over a finite field K: a batch of n signatures has error vector e (e i = 0 iff signature i individually verifies, as in the linear verification equation of a lattice signature), and the batch verifier accepts coefficients c exactly when sum_i c_i e_i = 0. The theorem proves: (i) completeness - the zero error vector is accepted under every coefficient vector; (ii) cancelling pair - if two coefficients c_i, c_j are known and nonzero, there is an error vector with both entries i and j nonzero (both signatures individually invalid) that the batch verifier accepts; (iii) a zero coefficient leaves its entry completely unchecked, with an accepted error supported on that entry alone; (iv) known-coefficient collapse - for every coefficient vector fixed before the errors are chosen (deterministic coefficients, coefficients reused across batches, or coefficients revealed before the batch is assembled), some nonzero error vector is accepted, as soon as the batch has two entries; (v) fresh-coefficient soundness is exact - for every fixed nonzero error vector, exactly |K|^(n-1) of the |K|^n coefficient vectors accept it, so uniform fresh coefficients accept an invalid batch with probability exactly 1/|K|, independent of the batch size n, and at most 2^-128 once |K| >= 2^128; (vi) grinding - t fixed nonzero error vectors tried against one fresh coefficient vector succeed for at most t*|K|^(n-1) coefficient vectors, probability at most t/|K|, so Fiat-Shamir-style transcript grinding buys only a linear factor; (vii) a single-entry batch cannot cancel: a nonzero coefficient forces the error to vanish, so the collapse needs at least two entries. Repair cost: draw coefficients uniformly after the batch is fixed (or derive them from a transcript binding the whole batch), never reuse or reveal them in advance; zero extra signature bytes and zero extra verifier hashes. 5-tuple framing: this is a verifier soundness dichotomy for the batching layer, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s of the underlying signatures are unchanged by the repair, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies to this layer.",
+  "novelty": "Credited batch work replays or audits per-signature verification: exact distinct-permutation support for faithful batch replay, shared Keccak work for replaying a byte verifier on a batch, and the exact escape law for sampling audits of aggregates. None asks whether the batch check itself can be replaced by one linear equation, or what that replacement costs in soundness. This bundle settles that layer exactly: the linear batch equation is completely unsound when its coefficients are known before the errors are chosen - two individually invalid signatures cancel - and exactly 1/|K|-sound, independent of batch size, when coefficients are fresh, with a linear grinding bound and a sharp two-entry threshold for the collapse. It is the soundness frontier underneath batch-verification gas savings, not a restatement of replay or audit results.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution audit-escape-law",
+      "relationship": "Exact escape probability for re-verifying a random subset of an aggregate. Sampling audits keep per-signature verification; this bundle prices replacing it by one linear equation, where the failure mode is cancellation, not escape. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution leansphincs-exact-batch-replay-support",
+      "relationship": "Exact minimum distinct-permutation support for faithfully replaying a batch of pinned verifications. It assumes every signature is replayed; the linear batch equation here is the alternative that skips replay, and its exact soundness is outside that statement."
+    },
+    {
+      "reference": "Accepted track contribution leanxmss-exact-batch-verifier-support",
+      "relationship": "Exact shared Keccak work for replaying the leanXMSS byte verifier on a batch. Again a replay-cost result; it does not compare deterministic, reused, and fresh batch coefficients or their cancellation behaviour."
+    }
+  ],
+  "research_direction": "Exact fresh-coefficient soundness frontier for linear batch verification",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/audit-escape-law.json",
+        "title": "Sampling audits cannot replace verification in EIP-8288 aggregates: exact escape law and a sharp 128-bit skip budget",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited aggregate-audit result showing sampling cannot replace verification. This bundle prices the other replacement - one linear batch equation - and proves its exact fresh-versus-known coefficient dichotomy. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the aggregate audit model in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (batch verification, aggregate signature, cancellation, rogue key, proof of possession, coefficient, linear combination) returned no linear-batch-coefficient result; the 478 credited submissions on research contain no coefficient-cancellation slug, and near neighbours audit-escape-law, leansphincs-exact-batch-replay-support and leanxmss-exact-batch-verifier-support replay or sample per-signature verification rather than replacing it by a linear equation. Open aggregate-verification work models recursive claim trees, a different mechanism. Topic chosen as an exact soundness frontier for the batching layer rather than another replay-cost count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/batch-verification-fresh-coefficient-cancellation-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/batch-verification-fresh-coefficient-cancellation-dichotomy.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The batch-audit context follows the credited line cited in prior_art; the cancelling-pair construction, exact fresh-coefficient count, grinding bound and two-entry threshold are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Linear-equation model only: each signature is summarised by one field error entry, so this does not prove unforgeability of any concrete scheme, a full batch SUF-CMA reduction, or soundness of norm/range checks that lattice verification also needs; it isolates exactly what the coefficient choice adds on top of the verification equation. Coefficients are uniform over the field K; small-coefficient distributions, ring (non-field) coefficients, and Fiat-Shamir derivation details are outside the statement, with grinding priced only through the t/|K| bound. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged by the repair."
+}

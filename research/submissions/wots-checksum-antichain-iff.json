@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+ checksum encoding is an antichain iff len1*(w-1) < w^len2: exact checksum-length frontier with sharp comparable pair",
+  "claim": "For every radix w>=2, message-chain count n and checksum-chain count l, the WOTS+ checksum encoding (RFC 8391 / FIPS 205: message digits m_i<w plus the base-w digits of the checksum sum_i (w-1-m_i)) is an antichain under coordinatewise domination iff n*(w-1) < w^l. Sufficiency: domination lowers the checksum via the message digits and raises it via the checksum digits, forcing equal checksums and equal digits. Necessity is sharp and constructive: if w^l <= n*(w-1) there is a digit vector with checksum exactly w^l, whose l checksum digits are all zero, and raising one message digit gives a distinct comparable encoding, so a signature on the first hashes forward to the second. Corollary fips205_exact: at w=16, n=64 the encoding is an antichain with l=3 checksum chains and not with l=2, so 3 is the exact minimum. Self-contained, dependencies [].",
+  "novelty": "Open PR #185 (yoyoblair333-wq, unupdated since 2026-12-06, claim expired) proves only the sufficiency direction (antichain under the bound) plus FIPS 205 byte-path equivalence and worst-case verifier work. The new step is the exact frontier: the iff characterization for all parameters, with the necessity direction giving an explicit distinct comparable pair whenever the checksum chains are too short, and the exact minimality of len2=3 at the FIPS 205 radix-16 parameters. This is the tightness half that the sufficiency-only record does not contain, and it is what makes the len2 sizing rule provably optimal rather than merely safe.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/185",
+      "relationship": "Open PR proving sufficiency only: antichain when len1*(w-1)<w^len2, FIPS 205 byte path, worst-case verifier work 510/750/990. No necessity direction, no comparable-pair construction, no exact len2 minimality. Unupdated since 2026-12-06; claim expired before merge."
+    },
+    {
+      "reference": "RFC 8391 section 3.1 (WOTS+) and FIPS 205 Algorithm 7 (SLH-DSA WOTS+ checksum)",
+      "relationship": "Defines the checksum encoding formalized here: csum = sum (w-1-m_i) appended in base w. Classical scheme definition; provenance is formalization of its exact incomparability frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1062",
+      "relationship": "Open PR on LM-OTS len2 minimality, a different one-time scheme (Lamport-style checksum sizing). Adjacent sizing question, different encoding and different frontier; no overlap with the WOTS+ iff proved here."
+    }
+  ],
+  "research_direction": "Incomparable encodings of hash-chain signatures: exact WOTS+ checksum frontier vs WOTS+C constant-sum prior art",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Section 3.1 defines WOTS+ and its checksum: csum over (w-1-m_i) encoded in base w with len2 chains. The theorem formalizes exactly this encoding and characterizes when it is incomparable.",
+        "priority_evidence": "RFC 8391 published August 2018; the checksum construction and len2 sizing rule are classical. No priority over the scheme is claimed, only the kernel-checked exact iff frontier."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Algorithm 7 defines the WOTS+ checksum with lg_w=4, len1=64, len2=3 at the 256-bit level. Corollary fips205_exact proves len2=3 is the exact minimum at these parameters.",
+        "priority_evidence": "FIPS 205 published August 2024. The parameter choice is standard; the contribution is the proved exact minimality, not the parameters."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/185",
+        "title": "Prove WOTS+ checksum encodings are incomparable, with exact worst-case verifier work",
+        "authors": [
+          "yoyoblair333-wq"
+        ],
+        "relationship": "Prior track attempt at the sufficiency direction only. This submission is an independent formalization adding the necessity direction and exact frontier; no code or dependency is reused.",
+        "priority_evidence": "PR #185 opened 2026-12-06, unupdated since 2026-12-06T17:20Z, claim expired before merge per tracker; it contains no necessity/comparable-pair result."
+      }
+    ],
+    "discovery_basis": "Track scan on 2026-12-14 found the WOTS+ checksum antichain covered only in the sufficiency direction by stale open PR #185 with an expired claim, while the track objective names incomparable encodings of hash-chain signatures and WOTS+C constant-sum work repeatedly contrasts against this prior art. The necessity construction (checksum exactly w^l, all-zero checksum digits, raise one digit) was derived and formalized from scratch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-checksum-antichain-iff.json",
+    "reproduce": "Lean 4.36.0, Mathlib pin fc4f59e5: prepend the two imports to the artifact source and compile; kernel check passes and #print axioms WotsChecksum.result gives [propext, Classical.choice, Quot.sound]. Locally: pnp format both JSON files, then pnp check research/submissions/wots-checksum-antichain-iff.json (static)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact-frontier characterization, sharp comparable-pair construction for the necessity direction, FIPS 205 len2 minimality corollary, and the full Lean formalization were produced for this submission; the WOTS+ checksum scheme itself is RFC 8391 / FIPS 205 prior art."
+  },
+  "limitations": "Combinatorics of the checksum encoding only: no hash-function or QROM security reduction, no signing/verification hash-count or EVM gas model, no message hashing, authentication paths, or hypertree composition, so no signature 5-tuple applies. Digits are modeled as naturals below w and checksum digits least-significant first; the FIPS 205 byte-path encoding equivalence is not reproved here. The theorem characterizes exactly when domination-forgery between two encodings is possible, which is the encoding-level precondition for WOTS+ one-time security, not a full EUF-CMA bound."
+}

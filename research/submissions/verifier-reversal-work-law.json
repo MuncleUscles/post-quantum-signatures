@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact reversal-randomized verifier work law for hash-based signatures: adaptive invalid forces full work, reversal caps expected work at (W+max)/2",
+  "claim": "VerifierOrder.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact verifier-work law for a hash-based signature (FORS trees, WOTS+C chains, hypertree paths) checked component by component, stopping at the first invalid component. With component hash costs w i, checking ranks r i, and unique invalid component j, work w r j n is the cost of all components checked up to and including j, workRev is the same under the reversed order, and total w n is the full cost. The theorem is the conjunction of: (1) deterministic exploitability: for every cost/rank assignment with n>0 some invalid component forces work = total, so an adversary who knows the checking order forces the full verifier work; (2) exact reversal identity: if every other rank differs from r j then work + workRev = total + w j, so uniform choice between an order and its reversal has expected work exactly (total + w j)/2; (3) cap: twice that expected work is at most total + m for any bound m on w j, in particular at most total + max component cost; (4) sharpness: the most expensive component attains the cap exactly; (5) model instantiation at the SPHINCS- C7 verifier total: costs 200+150+100 = 450 hashes (model split of the 450 total, not a claimed implementation split), deterministic adversary forces 450, reversal randomization caps twice expected work at 650, i.e. expected work at most 325 for the most expensive group. C7 5-tuple from the track README: (sig_bytes 3704, verifier_hashes 450, eip7623_total_gas 182773, signing_hashes 3940352, q_s 2^16 and 2^20); the work law itself is predicate-independent and does not use either the plain k-tree or the compressed (k-1)-tree x 2^-z FORS predicate.",
+  "novelty": "Checked 2026-12-13 against this track's open and merged PR titles for reversal, random order, randomized verifier, invalid component, first failure, check order, component order, verification order, adaptive invalid, Smith rule and expected work: no reversal-randomized verifier-work law. Nearest neighbours are staged-check ordering for joint grinding (#1049, signer-side Smith-rule ordering of two grinding conditions), fail-fast signing-job order (#291/#305, signer queue scheduling), and spot-check batches (#1115, sampling signatures in a batch). None addresses a single signature's component checking order against an adaptive invalid component, the exact order/reversal identity work + workRev = total + w j, or the resulting (W+max)/2 expected-work cap with sharpness. The pairing argument is elementary; the contribution is the exact machine-checked dichotomy (deterministic order fully exploitable versus reversal randomization cap) specialized to hash-based signature verification components, with the 450-hash C7-total instantiation.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1049 (staged-check ordering for joint grinding)",
+      "relationship": "Nearest ordering result: signer-side Smith-rule ordering of two grinding conditions checked per trial. It does not model verifier component order, an adaptive invalid component, or reversal randomization of a checking order."
+    },
+    {
+      "reference": "post-quantum-signatures PR #291 / #305 (fail-fast signing-job order)",
+      "relationship": "Fail-fast ordering for capped hash-chain signing jobs and signature queues. Signer scheduling, not verifier work against an adversary-chosen invalid component; no reversal identity or expected-work cap."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1115 (spot-check frontier for signature batches)",
+      "relationship": "Randomized batch verification by sampling whole signatures. Different randomization: here a single signature's internal component order is randomized between an order and its reversal, with an exact identity for every invalid component."
+    }
+  ],
+  "research_direction": "Exact verifier-work frontiers for hash-based signatures under adaptive invalid components and randomized component checking orders.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "title": "Post-Quantum Signature Aggregation research brief",
+        "relationship": "Track brief giving the SPHINCS- C7 baseline 5-tuple (3704 bytes, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes, q_s 2^16 and 2^20) used for the model instantiation; the theorem itself is about component checking order and is predicate-independent.",
+        "priority_evidence": "README verified 5-tuple table lists C7 at (h=24, d=2, a=16, k=8, w=8, l=43, swn=151) with 3704 B, 450 hashes and 182773 gas.",
+        "authors": [
+          "MuncleUscles"
+        ]
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-13: swept this track's open PR titles (100 most recent against research, plus keyword searches over open/merged/closed) for reversal, random order, randomized verifier, invalid component, first failure, check/component/verification order, adaptive invalid, Smith rule, expected work, fail-fast, spot-check and batch verification. Hits were signer-side grinding/queue ordering (#1049, #291, #305) and batch spot-checking (#1115), none of which states the verifier order/reversal identity. The model, identity, cap, sharpness argument and Lean development were written for this submission; the C7 total is taken from the track README as cited."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-reversal-work-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/verifier-reversal-work-law.json --lean (core Lean 4.36.0, imports [], theorem VerifierOrder.result), or comment Open-Mathematics-Check on the PR for hosted 6-checker preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x03ff5df98782c62ea5368c7587151681fcf18bf1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse-app"
+    },
+    "contributions": "Wrote the complete core-Lean development (sumTo/work/workRev/total definitions, reversal identity, deterministic exploitability, cap, sharpness, 450-hash model instantiation) and the submission record, with AI agent assistance (Muse Spark via Muse)."
+  },
+  "limitations": "Theorem about the stated checking model only: components are checked sequentially in a fixed rank order, checking stops at the first invalid component, exactly one component is invalid, and its cost is paid. It does not model parallel verification, batch verification, caching, early digit-sum/checksum rejection before hashing, hash-function cost variation within a component, or concrete EthLib/leanSPHINCS verifier code; the 200+150+100 split of the C7 450-hash total is a model instantiation, not a measured implementation split. Reversal randomization caps expected work, not worst-case work: a single run can still pay the total. No security reduction, signature-size or gas improvement is claimed; the C7 5-tuple is context from the track README and neither FORS predicate is used."
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hedged randomizer derivation: RNG failure cannot force reuse iff seed, opt_rand and message are all bound (formal)",
+  "claim": "Proves Hedged.result in Lean 4.36.0, core only (imports []), for an abstract randomizer derivation H seed opt msg modelling FIPS 205 SLH-DSA R = PRF_msg(SK.prf, opt_rand, M) (and FIPS 204 hedged ML-DSA signing). Ten conjuncts: (1) under injectivity in (opt,msg) for a fixed seed, a stuck, constant or attacker-known opt_rand still gives distinct randomizers to distinct messages, so RNG failure cannot force randomizer reuse across messages; (2) fresh opt_rand gives distinct randomizers when re-signing one message, so there is no deterministic repeat to link or fault-differential; (3) the exact iff: randomizer equality is exactly (opt,msg) equality; (4) with no injectivity assumed, a repeated randomizer across distinct (opt,msg) pairs exhibits an explicit distinct-input derivation collision; (5) necessity per omitted input: omitting the message repeats the randomizer on every message under a stuck RNG, omitting opt_rand repeats deterministically on every re-signing, omitting the secret seed makes the derivation seed-independent; (6) query-list extraction: a fresh (opt,msg) pair repeating a prior signing query's randomizer yields that prior query as an explicit collision witness; (7) a seedless derivation is publicly grindable: any weak randomizer reachable by some opt is reachable by the attacker for every seed, keylessly; (8) multi-user form: joint injectivity in (seed,opt,msg) makes randomizer equality exactly triple equality, so different keys never share a randomizer; (9) batch form: distinct messages under one stuck opt_rand give a duplicate-free randomizer list, no instance reuse in the batch; (10) byte accounting at SLH-DSA-128 (n=16): opt_rand and R are 16 B each and R already sits in the 7,856 B signature, so hedging costs 16 B of input and 0 B of signature. Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "No hedged-signing, opt_rand or RNG-failure result exists on this track: live GitHub search on 2026-12-14 over post-quantum-signatures for hedged and for opt_rand returned zero PRs in any state. Nearest neighbours differ in kind: #857 (open) and #711 (closed) separate signer hash inputs of leanXMSS/leanSPHINCS from each other, but say nothing about randomizer reuse when the RNG sticks, repeats or is attacker-controlled; the FORS/XMSS instance-reuse results (#851, #1222, #817) quantify damage after reuse happens, while this bundle proves the derivation-side condition that prevents reuse exactly, with a necessity clause for each of the three inputs and collision extraction against a query list. The deterministic FIPS 205 variant (opt_rand = PK.seed) is the constant-opt case of conjunct (1), and the randomized variant is conjunct (2); both are covered by one statement.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard, SLH-DSA signing (PRF_msg(SK.prf, opt_rand, M), randomized and deterministic variants)",
+      "relationship": "Normative source of the derivation formalised here: secret seed SK.prf, opt_rand fresh or PK.seed, message M."
+    },
+    {
+      "reference": "NIST FIPS 204, Module-Lattice-Based Digital Signature Standard, hedged ML-DSA signing",
+      "relationship": "The hedged-signing pattern in the lattice track: fresh randomness mixed with secret seed and message so RNG failure degrades to deterministic signing, not reuse."
+    },
+    {
+      "reference": "post-quantum-signatures PR #857 (open): signer hash inputs of leanXMSS and leanSPHINCS, complete meeting matrix",
+      "relationship": "Separates hash-input domains inside the signers; does not treat opt_rand, RNG failure or randomizer reuse across messages."
+    },
+    {
+      "reference": "post-quantum-signatures PR #851 (open) and #1222 (open): FORS/XMSS instance-reuse collision-pair and few-time reuse laws",
+      "relationship": "Quantify forgery exposure once instances repeat; this bundle proves the derivation condition under which the randomizer seeding instance selection cannot repeat across distinct messages."
+    }
+  ],
+  "research_direction": "Hedged hash-based signing and RNG-failure resilience of the FIPS 205 randomizer derivation",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-14, gh as think0988): search/issues over MuncleUscles/post-quantum-signatures for hedged = 0 hits, opt_rand = 0 hits, PRF_msg and randomizer derivation = only #857 (open, signer hash-input meeting matrix) and #711 (closed, hash-input separation), neither about RNG failure or randomizer reuse. Variant-transformation series checked the same run: proxy #1042 merged, designated-verifier #1107 open, threshold #1129 open, rogue-key #1220 open, blind #1225 open, ring #1193 open, sanitizable #1221 open, redactable #1183 open, forward-secure #1141 open, key-insulated #1233 open; hedged signing was the unclaimed transformation with direct FIPS 205 relevance.",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines PRF_msg(SK.prf, opt_rand, M) and the randomized/deterministic opt_rand variants.",
+        "priority_evidence": "Published by NIST as FIPS 205, final, August 2024."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/204/final",
+        "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hedged ML-DSA signing mixing fresh randomness with secret seed and message.",
+        "priority_evidence": "Published by NIST as FIPS 204, final, August 2024."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hedged-randomizer-rng-failure-dichotomy.json",
+    "reproduce": "pnp check research/submissions/hedged-randomizer-rng-failure-dichotomy.json for format; then pnp preflight PR --wait (core Lean, imports [], theorem Hedged.result, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the abstract hedged randomizer derivation H seed opt msg for FIPS 205 PRF_msg, proved the RNG-failure dichotomy (stuck opt_rand cannot force reuse across messages, fresh opt_rand cannot repeat on one message, exact iff), collision and query-list extraction without injectivity assumptions, necessity for each omitted input, seedless public grinding, the multi-user triple-equality form, the duplicate-free batch form, and SLH-DSA-128 byte accounting. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Abstract derivation H: injectivity in (opt,msg) is the ideal-PRF abstraction, stated as a hypothesis; the collision-extraction conjuncts (4) and (6) need no such hypothesis and are the form a concrete PRF_msg reduction uses. No concrete hash function, encoding of (SK.prf, opt_rand, M), or birthday bound for randomizer collisions is proved; collision probability in a concrete instantiation is the usual PRF/birthday term, not quantified here. Fault injection beyond RNG failure (bit flips inside the signer) is not modelled. Classical adversaries only. Byte accounting uses SLH-DSA-128 parameters (n=16, 7,856 B signature) as constants."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "r staged collisions give 2^r messages with one digest: Joux multicollision amplification transfers one hash-then-sign signature to all of them",
+  "claim": "MultiColl.result machine-checks Joux multicollision amplification for iterated-hash-then-sign, the digest layer of the SHA-2 instantiations of FIPS 205 SLH-DSA and RFC 8391 XMSS, whose message digest is a Merkle-Damgard fold of the SHA-256 compression function. The digest is List.foldl f s m for a compression function f and initial state s; a staged collision family offers, at each of r stages, two distinct blocks that drive the common state to the same next state (MultiColl.Coll), with the two offered block lists pointwise distinct. The theorem proves: (i) exactly 2^r messages arise by choosing one offered block per stage, and they are pairwise distinct (the choice list has length 2^r and is Nodup); (ii) every one of them has the same length, r blocks, and the same digest t; (iii) appending any common suffix preserves the collision, so identical length-strengthening padding does not separate them; (iv) signature transfer: for any verifier V and signature sig, if V sig accepts the digest of one of the 2^r messages it accepts the digest of every one, so a single hash-then-sign signature is simultaneously valid for all 2^r messages with no signer cooperation after the staged collisions are found; (v) necessity: a nonempty staged family contains a genuine compression collision at some stage, and if every f s is injective in the block then no nonempty staged family exists. Cost accounting: each stage is one ordinary collision search for the compression function; at a 256-bit digest that is a birthday search of about 2^128 evaluations, so r = 128 stages cost about 128 * 2^128 = 2^135 evaluations (proved in the bundle) and yield 2^128 distinct same-length messages sharing one digest, where a generic multicollision of that size is far beyond birthday reach. Repair: use a wide-pipe or otherwise non-iterated digest, or salt/randomize the digest so staged collisions cannot be precomputed against a fixed initial state; the underlying signature bytes and verifier hashes are unchanged. 5-tuple framing: this is a digest-layer amplification law, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s of the underlying scheme are unchanged, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies to this layer.",
+  "novelty": "Credited hash-then-sign work prices the digest layer in the random-permutation game: prehashing loses only a birthday term, and salting removes even that, while leanXMSS message-binding work makes one signature valid for two messages through a signer-chosen randomizer at birthday cost. None of it uses iterated structure. This bundle proves the structural amplification those models cannot see: r ordinary compression collisions, chained stage by stage, multiply into exactly 2^r distinct same-length messages with one digest, so collision resistance of an iterated digest degrades exponentially in the number of stages an attacker can afford, one signature transfers to all 2^r messages, common suffixes and length padding do not help, and injectivity of the compression function in the block is exactly the dividing line. It is the exact frontier separating iterated digests from wide-pipe or salted ones for hash-based signing. The pinned SHA-2 SLH-DSA/XMSS digest is exactly such an iterated fold, while the Keccak sponge digests of the lean variants are not, so the law also separates the two instantiation families.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution salted-hash-then-sign-linear-suf-cma",
+      "relationship": "Salted hash-then-sign keeps SUF-CMA with a linear hashing loss in the random-permutation game. That model has no iterated compression structure, so staged collisions are invisible in it; this bundle proves what the iterated structure adds and why salting or a wide pipe is the repair. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution leanxmss-message-binding-birthday",
+      "relationship": "A signer makes one leanXMSS signature valid for two messages at about 2^72.5 Keccak calls by choosing the randomizer. Here the attacker needs no signer cooperation and gets 2^r messages, not two, from r staged compression collisions against a fixed initial state. Different mechanism and exact count."
+    },
+    {
+      "reference": "Joux, Multicollisions in iterated hash functions, CRYPTO 2004",
+      "relationship": "Classical source of the staged-collision construction. This bundle machine-checks the exact count, distinctness, equal length, suffix extension, signature transfer and injectivity dividing line in Lean for hash-then-sign; no code was copied."
+    }
+  ],
+  "research_direction": "Exact multicollision amplification frontier for iterated hash-then-sign digests",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/salted-hash-then-sign-linear-suf-cma.json",
+        "title": "Salted hash-then-sign keeps SUF-CMA in the random-permutation game with a linear hashing loss",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited digest-layer result in the random-permutation model. This bundle adds the iterated-structure effect that model excludes, with the exact 2^r amplification and transfer law. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the salted hash-then-sign model in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (1036 titles) and the 482 credited submission slugs on research, plus search-API queries for multicollision, multi-collision, Joux, length extension, iterated hash and herding: no multicollision, iterated-hash or Joux result exists on the track (multi-collision search hits are multi-signature/multi-target/multi-user work). Near neighbours salted-hash-then-sign and leanxmss-message-binding-birthday were read at statement level: random-permutation digest pricing and signer-chosen-randomizer two-message binding, neither using staged compression collisions. Topic chosen as an exact structural frontier for the digest layer rather than another parameter or replay count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/joux-multicollision-iterated-hash-signature-transfer.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/joux-multicollision-iterated-hash-signature-transfer.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The staged-collision construction follows the classical multicollision idea cited in prior_art; the exact count, distinctness, suffix, transfer and injectivity statements and their Lean proofs are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Iterated-digest model only: the digest is a fold of a compression function over blocks from a fixed initial state, so this does not attack Keccak-256 or any sponge/wide-pipe digest, does not price finding the staged collisions beyond the birthday accounting stated in the claim, and does not prove a full SUF-CMA break of any concrete scheme. The verifier is modelled as seeing only the digest, which is exactly the hash-then-sign interface; schemes binding extra context outside the digest are outside the statement. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged by the repair."
+}

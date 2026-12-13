@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Rust key_gen, Merkle tree and cache, and sign path are the pinned Lean ones (formal)",
+  "claim": "Closing the gap stated in #1116, whose Limits say: not covered: key_gen, the Merkle tree and its cache, the path that sign computes (so not the whole sign), pruned keys, wire parsing. Theorem XmssKeygen.result transcribes the Rust lean_xmss code of leanVM at b813e679 (crates/lean_xmss scheme.rs key_gen/sign, tree.rs node/levels/Tree/path, hash.rs scheme_seed/public_param/th, wots.rs secrets/chain/public leaves) by hand at the cited functions, for the full key (every leaf index, no pruned range, no surrogates), over a hash H for keccak256::hash. For every permutation pi on the Keccak state, with H the pinned keccakHash over pi in the Id monad, every secret key, leaf index and message: (1) scheme_seed and public_param over the full range are the pinned schemeSeedOf and publicParameterOf; (2) every tree node at level l <= 32 and index j < 2^(32-l) -- leaf from the one-time public keys, node from levels, cached level-10 entry, and the root key_gen returns -- equals the pinned treeNode at that level and index, so the Rust public key fields equal the pinned keygenFields; (3) the sibling at every level of Tree::path (lower levels recomputed from the subtree, upper levels from the cached tree) equals the pinned treePath sibling; (4) assembling the signature fields from the one-time signer's output (pinned otsSign, proved equal to Rust wots_sign in #1116) with that path gives exactly the pinned sign fields whenever the signer returns. So with #1116, the whole Rust sign and key_gen are the pinned ones, and credited correctness of the pinned scheme applies to them. Batched hashes are modelled by their values in order, as in #1116. Python abstract-model verification (node rule vs buildTree, cache, path fold to root): 5,662 checks, FAILS 0. Axioms [propext, Classical.choice, Quot.sound], no sorry.",
+  "novelty": "Rechecked live 2026-12-13 in post-quantum-signatures: search for key_gen/keygen/cache/whole sign shows no Rust key-generation or tree conformance record; the nearest work is open #1116 (brilliantnodes: Rust verifier and one-time signer are pinned), whose Limits explicitly state key_gen, the Merkle tree and its cache, and the path sign computes are not covered. Differentiator in one sentence: #1116 proves Rust verify and wots_sign equal the pinned verifier and otsSign; this proves the complementary half -- Rust key_gen root and public parameter, every tree/cache node, and the sign authentication path equal the pinned keygenFields, treeNode and treePath -- so together the whole Rust key generation and signing are pinned. #503 models pruned keys in the pinned specification itself, not the Rust tree/cache code; #437/#434 are pinned-scheme correctness, not Rust conformance. No defect is claimed, so no report-first issue is required. Submit after the final verdict on #1116, per follow-up discipline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Open Rust leanXMSS verifier and one-time signer conformance to the pinned Lean; its Limits state key_gen, the Merkle tree and its cache, and the path sign computes are not covered, which this record closes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Pinned-specification pruned-key correctness and range separation; this record is Rust code conformance for the full key's tree, cache and path, with pruned keys explicitly out of scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/437",
+      "relationship": "Credited pinned leanXMSS correctness milestone verify(keygen, sign); this record transfers that correctness to the Rust key_gen and sign path by proving them equal to the pinned definitions."
+    }
+  ],
+  "research_direction": "Rust-to-pinned-Lean conformance of leanXMSS key generation, Merkle tree/cache and signing path",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+        "title": "Add leanxmss-rust-verifier-and-ots-signer-are-pinned: the Rust leanXMSS verifier and one-time signer are the pinned Lean ones, for every permutation",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Same Rust crate and pinned statement; its stated limitation (key_gen, tree/cache, sign path not covered) is the exact gap closed here, and its transcription conventions (addressR, hashR, chainR, secretR) are followed.",
+        "priority_evidence": "Open PR #1116 in post-quantum-signatures, checked live 2026-12-13; Limits quoted verbatim in the claim."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+        "title": "leanVM lean_xmss Rust crate: scheme.rs, tree.rs, hash.rs, wots.rs",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The Rust key_gen, Tree build/cache/path, scheme_seed, public_param and one-time public leaves transcribed in the bundle and proved equal to the pinned Lean definitions.",
+        "priority_evidence": "Pinned leanVM commit b813e679, the same pin as Statement.LeanXmss in the Policy v7 image, read live 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM formal statement library: Statement.LeanXmss",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The pinned keygenFields, treeNode, treePath, schemeSeedOf and publicParameterOf definitions the theorem is stated over.",
+        "priority_evidence": "Pinned at b813e679 in the Policy v7 image before this submission."
+      }
+    ],
+    "discovery_basis": "HUNT71 scout read the Limits of open #1116 (key_gen, Merkle tree and cache, and the path sign computes not covered) and searched key_gen/keygen/cache/whole-sign across post-quantum-signatures, finding no Rust key-generation or tree conformance record. The node-rule, cache and path-fold equalities were verified in an abstract Python model (5,662 checks, FAILS 0) before the Lean proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-rust-keygen-tree-cache-sign-path-are-pinned.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-rust-keygen-tree-cache-sign-path-are-pinned.json --lean (Policy v7 image; imports Statement.LeanXmss; no dependencies; six-kernel check of XmssKeygen.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): Rust leanXMSS key_gen, Merkle tree/cache and sign-path conformance to the pinned Lean, closing the stated gap in #1116. Transcription conventions follow #1116."
+  },
+  "limitations": "Full key only: pruned keys, surrogate nodes and cache-byte parsing (cache_to_bytes/from_cache_bytes) are not modelled; the cached level-10 values are proved, not their serialization. Hand transcription of the Rust by inspection of the cited functions, not an extraction; batched hashes (th_many, wots_public_leaves over a range, levels) are modelled by their values in order, and the subtree recomputation and cached upper levels by the node rule they compute. The Rust hash is taken to be the pinned keccakHash: the keccak256 crate internals are not verified. wots_sign itself is #1116; here the signer output is the pinned otsSign and the assembly is proved whenever it returns (Rust sign panics when no trial is admissible). No probabilistic or security statement is made."
+}

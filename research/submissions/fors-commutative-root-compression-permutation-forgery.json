@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Commutative FORS root compression forges k! index tuples from one signature: ordered root concatenation is the exact dividing line",
+  "claim": "ForsPerm.result machine-checks the exact order-binding frontier of FORS root compression in SLH-DSA/SPHINCS+ (FIPS 205), where the FORS public key is a hash of the k tree roots concatenated in tree order. The verifier folds the presented opening at each tree position t (secret leaf plus authentication path) using the digest-selected leaf index d t, recovering a root per position. Two public-key checks are compared: the ordered check (recovered roots equal the public roots position by position, as in FIPS 205) and the commutative check (the public key depends only on the multiset of recovered roots, as under sorted-root, XOR, or sum compression of the k roots). Under pairwise distinct roots and honest indices, and the authentication-path binding property that an opening recovers a public root only at its own index and only its own root (any other case is a path forgery or hash collision), the theorem proves: (i) the honest presentation verifies under both checks; (ii) every permutation of tree positions, applied to both the openings and the digest-index tuple, is accepted by the commutative check, so one honest signature is simultaneously valid for every permuted index tuple with no further signer cooperation and no hash inversion; (iii) the permuted tuples are pairwise distinct and there are exactly k! of them: 14! = 87178291200 at SLH-DSA-128s (k = 14, tree height 12, so a random digest tuple is a permutation of the honest one with probability 14!/2^168, about 2^-132, against 2^-168 ordered), 24! = 620448401733239439360000 at the 24-tree leanSPHINCS FORS, and 33! = 8683317618811886495518194401280000000 at SLH-DSA-128f (k = 33, height 6, probability 33!/2^198, about 2^-75, against 2^-198 ordered); (iv) exactness: any tuple accepted by the commutative check with permuted honest openings is exactly that permutation of the honest tuple, while any tuple accepted by the ordered check with permuted openings forces the permutation to be the identity and the tuple to be honest, so ordered concatenation is exactly the dividing line between one forgeable tuple and k!; (v) for k >= 2 swapping the first two trees is an explicit accepted forgery tuple different from the honest one that the ordered check rejects. Repair: keep the FIPS 205 ordered concatenation (or otherwise bind each root to its tree position, e.g. by the ADRS tree index) in the FORS public-key compression; signature bytes and verifier hashes are unchanged. 5-tuple framing: this is a verifier-compression law, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s of the underlying scheme are unchanged, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) is altered.",
+  "novelty": "Credited FORS work prices recombination across signatures (openings copied tree by tree from returned signatures forge when each tree's selected leaf was revealed), index-only leaf derivation in an open neighbour collapses tree binding in secret derivation, and ADRS records prove address injectivity without pricing what losing order binding costs. None of it addresses the compression of the k recovered roots into the FORS public key. This bundle proves that if that compression is commutative (sorted, XOR, or sum, as a batch or multiproof optimisation might introduce), a single honest signature becomes valid for exactly k! distinct digest-index tuples, an amplification of 2^36 at SLH-DSA-128s, 2^79 at the 24-tree leanSPHINCS FORS and 2^123 at SLH-DSA-128f over the single tuple the ordered FIPS 205 concatenation admits, with an exact converse showing no other tuple is reachable from the permuted openings and that ordered checking admits only the honest tuple. Order binding of the root list is therefore load-bearing at factorial scale, not a formatting detail.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution leansphincs-fors-recombination-forgery",
+      "relationship": "Openings copied tree by tree from returned signatures forge on the pinned ordered verifier when every tree's selected leaf was revealed at the same index. Here one signature suffices and no leaf beyond the honest openings is used: the amplification comes from permuting tree positions against a commutative root compression, a different mechanism with an exact k! count. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution leansphincs-adrs-domain-hypertree-spec",
+      "relationship": "Proves ADRS and hypertree coordinate injectivity for leanSPHINCS. That binds addresses inside hash inputs; this bundle prices the separate question of whether the recovered root list is bound to tree order in the FORS public-key compression, and shows the exact factorial cost when it is not."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA, FORS public key generation and verification",
+      "relationship": "Defines the FORS public key as a hash of the k tree roots concatenated in tree order and the 128s/128f parameters k = 14 and k = 33 used for the exact counts. This bundle proves why the ordered concatenation in that definition is security-load-bearing."
+    }
+  ],
+  "research_direction": "Exact order-binding frontier for FORS root compression in hash-based signatures",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-fors-recombination-forgery.json",
+        "title": "leanSPHINCS FORS recombination forgery, machine-checked: openings copied tree by tree from returned signatures forge on the pinned verifier",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited recombination result on the ordered verifier. This bundle adds the commutative-compression permutation amplification from a single signature, with exact count and converse. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the per-tree revealed-leaf recombination model in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs and the 514 credited submission slugs on research, plus search-API queries for sorted roots FORS, permutation FORS openings, order-insensitive FORS, commutative compression FORS roots, XOR roots FORS, factorial FORS forgery, root compression order, permuted index tuple and order binding FORS roots: no commutative/sorted root-compression permutation result exists on the track (hits are sorted-pair Merkle hashing within one tree, FORS recombination across signatures, and position binding). Near neighbours leansphincs-fors-recombination-forgery, leansphincs-adrs-domain-hypertree-spec and sphincs-digest-fibers were read at statement level: per-tree revealed-leaf recombination, address injectivity, and digest selector fibers, none pricing root-list order binding. Topic chosen as an exact factorial amplification frontier for the FORS verifier rather than another parameter or exposure count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-commutative-root-compression-permutation-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-commutative-root-compression-permutation-forgery.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The permutation-amplification observation, exact count, exactness converse and their Lean proofs are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Verifier-compression model only: the commutative check is modelled as equality of recovered roots up to permutation, which covers sorted-root, XOR and sum compression but does not claim any deployed SLH-DSA or leanSPHINCS verifier compresses commutatively; FIPS 205 ordered concatenation is exactly the repair proved sufficient here. Authentication-path binding is assumed in the stated form (an opening recovers a public root only at its own index and only its own root); breaking it is a path forgery or hash collision outside this statement. Distinct honest indices are assumed for the exact k! count; repeated indices give fewer distinct tuples. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged by the repair."
+}

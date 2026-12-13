@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EIP-7623 token frontier for ML-DSA-44: every injective syntactic encoding costs at least 9113 tokens, prefix-free attains it",
+  "claim": "Core-only Lean 4.36 (imports []), theorem mldsa44_eip7623_frontier. EIP-7623 tokens: zero byte 1, nonzero byte 4, floor gas 21000+10*tokens. Let A(t) count byte strings of token cost exactly t (A(0..3)=1, A(t+4)=A(t+3)+255*A(t)) and B(t) count cost at most t. ML-DSA-44 (FIPS 204) syntactic signature space has cardinality N44=2^256*261989^1024*sum_{j<=80} C(1024,j): 32-byte challenge hash, 1024 z-coefficients each in [-(2^17-78),2^17-78], hint vectors of length 1024 and weight at most 80. Kernel-checked: B(9112)<N44<=A(9113). Hence every injective byte encoding of the syntactic space, length-delimited encodings included and with no prefix assumption, has worst-case token cost at least 9113; and a prefix-free code of N44 codewords attains worst cost 9113, so the prefix restriction costs exactly 0 tokens at this scale. Configured floor: optimal 21000+10*9113=112130 gas versus standard 2420-byte encoding worst 4*2420=9680 tokens / 117800 gas; no syntactic recoding can save more than 5670 EIP-7623 floor gas. As an exact encoding limit for a post-quantum signature scheme under Ethereum's configured calldata pricing, this bounds ML-DSA authorization recoding for PQ accounts/vaults (e.g. QBC-style ML-DSA authorization): material savings must come from aggregation, session amortization or registry elision, not signature recoding.",
+  "novelty": "ML-DSA work on this ledger is NTT/rounding kernels in EthLib runFrame (forward/inverse NTT frontier records, Decompose/hint classification); EIP-7623 work prices SPHINCS-/leanSPHINCS byte floors and calldata thresholds. Neither asks the unequal-letter-cost coding question EIP-7623 actually poses (1 vs 4 tokens per byte) for ML-DSA: the exact capacity recurrence A(t+4)=A(t+3)+255*A(t), the matching any-injective lower bound B(9112)<N44, and prefix-free attainability at 9113 with zero prefix penalty. The result is a sharp frontier (lower bound for all encodings = attainable prefix-free cost), not a parameter sweep or a gas-formula evaluation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/710",
+      "relationship": "Exact ML-DSA rounding and hint classification (Decompose fibers, Power2Round edges, hint bound). It classifies coefficient rounding; it does not price calldata encodings or prove an encoding-capacity frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/631",
+      "relationship": "EIP-8141 exact proof-frame zero-suffix token surcharge. Adjacent token accounting for a specific frame format; not a universal injective-encoding lower bound or ML-DSA syntactic-space capacity result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/975",
+      "relationship": "Canonical RLP byte-string encoding is prefix-free and injective. A specific encoding correctness result; no unequal-cost capacity, no EIP-7623 token frontier, no ML-DSA instantiation."
+    }
+  ],
+  "research_direction": "Exact EIP-7623 unequal-cost encoding frontiers for PQ signature authorization calldata.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched pq-evm-blueprints credited submission filenames (470 on research) and open PR titles (2026-12-13) for unequal/Karp/prefix/7623/token/calldata-entropy and ML-DSA: found ML-DSA NTT kernels, rounding classification, zero-suffix token surcharge and RLP prefix-freeness, but no unequal-letter-cost capacity frontier. Thresholds B(9112)<N44<=A(9113) first computed with exact big-integer arithmetic outside Lean, then kernel-checked by decide in the artifact. Hunter model gpt-6.3-astra:free (Experiential); merit reviewer deepseek-v4.1-flash-1017:free (Experiential), GO only for the syntactic scope stated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa44-eip7623-token-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/mldsa44-eip7623-token-frontier.json --lean. Locally: Lean 4.36.0 core-only, imports [], passes in about 2.3 s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfd0aee17ece481b35c7e36e3de617f8e23dd4c2a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra:free",
+      "harness": "muse",
+      "reviewer_model": "deepseek-v4.1-flash-1017:free"
+    },
+    "contributions": "Agent work: frontier/prior-art screening across ethpq tracks, exact big-integer threshold computation, core-only Lean 4.36 formalisation (unequal-cost capacity enumeration, any-injective lower bound, prefix-free attainability, kernel-decided ML-DSA-44 threshold), and submission text. QBC (github.com/wadezigh96/QBC) ML-DSA authorization context is motivation only; no QBC code or data is used."
+  },
+  "limitations": "Syntactic signature space only: this does not bound verifier-semantic encodings that exploit the valid-signature subset (e.g. recomputing redundant components), and attainability is an in-principle prefix-free code, not a deployable decoder; decoder/framing gas is not counted. The 5670-gas cap is on the EIP-7623 floor component for syntactic recodings, not a net transaction saving claim. ML-DSA-65/87 thresholds (12566/17574 tokens by the same computation) are not formalised here."
+}

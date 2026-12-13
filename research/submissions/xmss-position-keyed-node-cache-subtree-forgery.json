@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Position-keyed XMSS node caching forges the whole cached subtree: at the height-32 midpoint, 16 hashes either bind the leaf or free 65536 leaves",
+  "claim": "NodeCache.result machine-checks the exact soundness frontier of position-keyed Merkle node caching in XMSS batch verification, for an arbitrary node hash H. An honest leaf (compressed WOTS/WOTS+C public key) reaches a cached internal node through a lower authentication path of length l, and the cached node reaches the XMSS root through an upper path of length u. The theorem proves: (i) the honest leaf verifies fully; (ii) a batch verifier that caches the internal node by its (level, index) position and, on a hit, folds only the upper path without recomputing the node from the presented leaf accepts every presented leaf and every lower path, including an attacker's own WOTS keypair signing any message with the lower path omitted entirely, so all 2^l leaf positions of the cached subtree are forgeable and l sibling nodes can be dropped from the presented signature; (iii) order dependence: the same forged presentation that does not fully verify is rejected on a cache miss and accepted on a cache hit, so one honest signature in the subtree earlier in a batch (or mempool verification cache) is exactly what arms the forgery; (iv) the repaired verifier, which recomputes the node from the presented leaf and compares it with the cached node before reusing the cached upper-path root check, accepts the honest leaf and every leaf it accepts recomputes to exactly the cached node, restoring leaf binding; (v) work accounting is exact: full verification costs l+u node hashes, the unsound skip costs u and saves l, the sound repair costs l and saves u, and at the midpoint of a height-32 tree (l=u=16) both cost exactly 16 node hashes while the skip frees all 65536 subtree leaves and the repair binds the leaf; (vi) content-keyed reuse, keyed by the recomputed node value itself, accepts exactly the presentations full verification accepts, at every cache level. Repair cost: compare the recomputed node with the cached node (or key the cache by node content); zero extra signature bytes. 5-tuple framing for the height-32 instance: the underlying XMSS signature is unchanged by the repair (sig_bytes delta 0; the unsound skip would also let a presenter drop 16 sibling nodes, 512 bytes at 32 bytes per node, with the EIP-7623 calldata term falling accordingly), verifier_hashes for the authentication path are 32 full, 16 under either midpoint cache discipline, signing_hashes and q_s (at most 2^32 leaves) are unchanged, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies because this is the XMSS/WOTS authentication-path layer, which has no FORS stage. This is a verifier-state soundness dichotomy, not a parameter set or a full SUF-CMA reduction.",
+  "novelty": "Credited and open cache work for this track prices trusted caches: exact answer-cache capacity for designated permutation-call savings, offline Keccak frontiers for batched verification, and a sibling-traffic/trusted-cache work frontier for batch path verification. Those results assume the cached node can be trusted for the presented leaf. This bundle proves that assumption is exactly load-bearing: position-keyed reuse without recomputing and comparing the node from the presented leaf converts one honest signature into a subtree-wide forgery capability with order-dependent batch acceptance, while the compare-or-content-key repair is sound and, at the height-32 midpoint, costs exactly the same 16 node hashes. Authentication-path position binding and fault-tolerant FORS verification study single-verification path and root-match checks; neither models cross-signature verifier cache state, cache-miss versus cache-hit order dependence, or the exact work-versus-binding tradeoff of the repair.",
+  "prior_art": [
+    {
+      "reference": "Open track contribution #731, exact sibling traffic, trusted cache and distinct Keccak work frontier for leanSPHINCS batch path verification",
+      "relationship": "Prices batch path verification with a trusted cache and memo bypass. This bundle shows the trust assumption is exactly the soundness boundary: position-keyed reuse without recomputing the node from the presented leaf forges the whole cached subtree, and gives the sound compare/content-key repair with exact work accounting. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution sphincs-replay-cache-width (exact answer-cache capacity for designated permutation-call savings)",
+      "relationship": "Sizes a cache that avoids designated repeated permutation calls in the pinned verifier. It does not ask whether a position-keyed node cache entry may replace recomputation from a presented leaf; that cross-signature state question, with order-dependent acceptance, is settled here. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution xmss-auth-path-position-binding-law",
+      "relationship": "Proves single-verification XMSS path position binding under tagged injective node hashing. Here the hash is arbitrary and the failure is verifier state across signatures: a cache hit skips the leaf-to-node recomputation entirely, so position binding of the upper path no longer binds the presented leaf. No theorem of it is used."
+    },
+    {
+      "reference": "Open track contribution #992, fault-tolerant FORS verification collapse",
+      "relationship": "Tolerating f mismatched FORS roots inside one verification deletes f trees from the forgery exponent. The mechanism here is different: no mismatch is tolerated, but a prior honest signature populates a position-keyed cache whose hit makes a later forged XMSS leaf accept, with exact midpoint work equality for the sound repair. No theorem of it is used."
+    }
+  ],
+  "research_direction": "Exact soundness frontier of position-keyed node caching in XMSS batch verification",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "leanSPHINCS: exact answer-cache capacity for designated permutation-call savings",
+        "priority_evidence": "Credited cache-capacity record sphincs-replay-cache-width on the research branch, plus the open trusted-cache work frontier.",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited cache-capacity line for the pinned verifier. This bundle extends the cache question from capacity/work to soundness of position-keyed node reuse across signatures in XMSS batch verification.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sphincs-replay-cache-width.json"
+      }
+    ],
+    "discovery_basis": "Audited the credited cache-capacity and open trusted-cache work results, then isolated the soundness question they assume away: whether a position-keyed node cache hit may skip recompute-and-compare in XMSS batch verification, and proved the subtree-forgery dichotomy in the authentication-path fold model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-position-keyed-node-cache-subtree-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-position-keyed-node-cache-subtree-forgery.json --lean (no dependencies, core Lean only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The batch-verifier cache context follows the credited/open cache line cited in prior_art; the position-keyed subtree-forgery construction, cache-miss/cache-hit order dichotomy, compare-or-content-key repair and exact midpoint work equality are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Abstract authentication-path fold model: the node hash is an arbitrary function and the leaf is an arbitrary node value, so this does not prove unforgeability of any concrete XMSS/WOTS parameter set, a full SUF-CMA reduction, or that any deployed verifier actually skips the recomputation; it isolates exactly what position-keyed cache reuse without comparison adds on top of the path fold. The cache is modeled as one entry for the cached subtree position; eviction policies, multi-entry caches, cache key collisions in concrete hash tables, and side channels are outside the statement. Work counts node-hash evaluations on the authentication path only, not WOTS chain completion or message hashing, which are identical under both cache disciplines."
+}

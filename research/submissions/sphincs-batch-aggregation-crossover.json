@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact SPHINCS- batch-aggregation crossover: merge-DAG error budget, stripping, sharp byte/gas/hash thresholds",
+  "claim": "PROVED: exact batch-size crossover for proof-friendly aggregation of SPHINCS- signatures against the C7 standalone baseline (5-tuple sig_bytes=3704, verifier_hashes=450, eip7623_total_gas=182773, signing_hashes=3940352, q_s=2^16 and 2^20; neither FORS predicate is evaluated here - the accounting crossover is conditional on the baseline tuple and holds under either predicate). AggregateCrossover.result proves in core Lean 4.36: (1) a full binary merge tree over B signature claims has exactly B-1 internal merge nodes, so per-node error budget e plus per-signature budget s totals exactly (B-1)*e + B*s with no hidden terms; (2) invalid-claim stripping by filter keeps exactly the valid claims (no false-positive leakage, no valid claim dropped); (3) with one aggregate proof of P bytes plus a 96-byte public-input commitment per claim, aggregation strictly beats standalone C7 bytes iff P < B*3608, the sharp minimal batch is exactly P/3608+1, and a 100,000-byte proof first wins at exactly B=28 (B=27 fails); (4) EIP-7623 calldata-floor gas (40/byte) strictly beats standalone 182773*B iff 40*P < B*178933, sharp minimal batch (40*P)/178933+1; (5) the analogous verifier-hash crossover against 450 hashes/signature. This answers the track README Target 2 crossover question exactly for the stated cost model and bounds the merge-DAG soundness-error accounting it requires.",
+  "novelty": "Prior credited work on this track optimizes single-signature parameters (pr-111/pr-119/pr-132 byte/hash floors) and codeword combinatorics; the README Target 2 batch-aggregation crossover B* and its merge-DAG error accounting were stated as open. This bundle gives the exact sharp thresholds (iff characterizations plus minimal-batch formulas, not asymptotic estimates) jointly for bytes, EIP-7623 floor gas and verifier hashes, with the exact B-1 merge-node error budget and exact stripping characterization, machine-checked in dependency-free core Lean.",
+  "prior_art": [
+    {
+      "reference": "Track README Target 2 (proof-friendly batch aggregation bounds), MuncleUscles/post-quantum-signatures",
+      "relationship": "States the open problem this closes for the stated cost model: merge-DAG error sum, stripping, and exact batch crossover B* against C7."
+    },
+    {
+      "reference": "pr-132 SPHINCS- FORS+C 3204 B / 316 hashes / 148750 gas at q_s=2^16 (compressed predicate)",
+      "relationship": "Improved single-signature baseline; the general crossover theorem applies to it with per-signature saving 3204-96=3108 bytes."
+    },
+    {
+      "reference": "EIP-7623 calldata floor pricing (40 gas/byte floor)",
+      "relationship": "Source of the 40 gas/byte floor used in the exact gas crossover; compute-gas regime is outside the floor characterization."
+    }
+  ],
+  "research_direction": "Proof-friendly batch verification economics for hash-based signatures: exact aggregation crossovers and merge-DAG error accounting.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Post-Quantum Signature Aggregation track README and AGENTS.md",
+        "relationship": "C7 baseline tuple (3704 B, 450 hashes, 182773 gas), 96-byte per-claim commitment model and Target 2 crossover question are taken from this track brief.",
+        "priority_evidence": "README Target 2 asks for the exact batch-size crossover B* and merge-DAG error bound; C7 tuple is tabulated in the README 5-tuple table.",
+        "authors": [
+          "MuncleUscles"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization of elementary exact accounting (binary-tree node count, filter characterization, integer division thresholds) applied to the track's stated C7 baseline and Target 2 model; no new cryptographic assumption or security reduction is claimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-batch-aggregation-crossover.json",
+    "reproduce": "Lean 4.36.0 core only (imports []): extract artifact source and run lean --trust=0 -DwarningAsError=true; axioms are propext, Classical.choice, Quot.sound. Or run pnp preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0F311243171C88A10e1996C2a7c80F9C0C6E1d48",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the Lean formalization and proof (merge-tree counts, stripping, sharp crossover thresholds) and the submission record; baseline constants and problem statement from the track brief."
+  },
+  "limitations": "Exact accounting theorem about the stated cost model only: it does not construct an aggregation scheme, prove its cryptographic soundness, or evaluate either FORS predicate. Error budgets are abstract Nat units assuming per-node/per-signature bounds compose additively. Gas result characterizes the EIP-7623 calldata-floor regime, not the compute-gas regime or a concrete verifier circuit. Proof size P and per-claim hash cost are parameters, not measured from an implementation."
+}

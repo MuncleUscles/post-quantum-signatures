@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact varint encoding frontier for PQ signature wire lengths: prefix-free LEB128, length intervals, and the Kraft defect",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact frontier of canonical unsigned LEB128 (varint) encoding, the length-prefix encoding used for PQ signature/aggregate wire formats in this track's encodings territory. The theorem states: (1) the encoding is prefix-free and injective, with an explicit decoder inverting it even in a stream (decode of codeword followed by arbitrary rest returns the value); (2) exact length frontier: vlen n <= k iff n < 128^k for k >= 1, and vlen n = k iff 128^(k-1) <= n < 128^k for k >= 2, so the values of each length k >= 2 form exactly the interval [128^(k-1), 128^k) of size 127 * 128^(k-1); (3) exact scaled Kraft sum over lengths 1..K: 256^K * sum_{k=1..K} count_k / 256^k = 255 * 256^(K-1) - 127 * 128^(K-1), i.e. the Kraft sum is 255/256 - 127/2^(K+7), approaching the defect 1/256 from below and never reaching 1, pricing exactly how much prefix-code space canonical varint leaves unused; (4) instances: the 7740-byte leanSPHINCS signature length prefixes in exactly 2 bytes, a height-20 XMSS leaf index (max 1048575) in exactly 3 bytes, an EIP-8288 batch count of 1024 in exactly 2 bytes, with the 127/128 one-to-two-byte cliff exact. It claims no conformance about any specific pinned serializer.",
+  "novelty": "Checked 2026-12-13 against all 4,353 open and closed PR titles to research across the six ethpq tracks, fetched fresh via gh: zero hits for varint, LEB128, or length-prefix encoding frontier. Nearest work: verified-ethereum open #975 (canonical RLP byte-string encoding prefix-free and injective: RLP, not varint length intervals or Kraft), open #941 (domain-separated Merkle leaf/node wire encoding exact sizes and stream prefix-freeness: fixed-size preimages, not variable-length integer coding), open #332 (streaming length-prefixed wire framing round-trip: length-prefixed frames, not the varint length/Kraft frontier), and this track's leanSPHINCS serialization bijection PRs (fixed 7740-byte layout, not its length-prefix cost), and open #825 (Kraft defect identity for generalized XMSS/FORS Merkle authentication paths: tree-profile Kraft, not varint codeword-length Kraft). LEB128 is classical (disclosed in provenance); the contribution is the exact two-sided package: stream prefix-freeness with decoder, the iff length intervals, exact per-length counts 127 * 128^(k-1), the closed-form scaled Kraft sum with its 1/256 defect, and PQ wire instances. Distinct from the author's invalid-claim stripping (PR #943), dyadic accumulator frontier, aggregation depth-slot frontier, and hash-to-field bias frontier: different object (wire length encoding) and proof (fuel recursion on value/128 plus Kraft induction).",
+  "prior_art": [
+    {
+      "reference": "Classical unsigned LEB128 / DWARF varint encoding and Kraft's inequality for prefix codes (textbook)",
+      "relationship": "That LEB128 is prefix-free with 7 payload bits per byte is classical. This record formalizes the exact frontier in core Lean: stream decoder inversion, vlen n <= k iff n < 128^k, length-k interval [128^(k-1), 128^k) of exact size 127 * 128^(k-1), scaled Kraft sum 255 * 256^(K-1) - 127 * 128^(K-1) with defect approaching 1/256, and PQ signature wire instances (7740-byte length in 2 bytes, height-20 leaf index in 3)."
+    },
+    {
+      "reference": "verified-ethereum open PR #975 (RLP prefix-free), open #941 (Merkle wire encoding), open #332 (length-prefixed framing)",
+      "relationship": "Adjacent wire-encoding prefix-freeness results for RLP, fixed-size Merkle preimages, and length-prefixed frames. None states the varint length intervals, per-length counts, or Kraft defect for variable-length integer length prefixes."
+    },
+    {
+      "reference": "post-quantum-signatures leanSPHINCS 7740-byte serialization bijection PRs (Goal 3b series)",
+      "relationship": "Fixed-size signature layout bijection; they do not price the variable-length prefix encoding of signature lengths, leaf indices, or batch counts, nor its Kraft space usage."
+    }
+  ],
+  "research_direction": "Exact varint length-prefix encoding frontier for PQ signature and aggregate wire formats",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Unsigned LEB128 and Kraft's inequality are classical. The extension is the exact frontier package for PQ wire length prefixes: fuel recursion on n/128 gives stream prefix-freeness via an explicit decoder; induction on fuel and length gives vlen n <= k iff n < 128^k and the length-k interval [128^(k-1), 128^k) of size 127 * 128^(k-1); summing count_k * 256^(K-k) by induction gives the scaled Kraft closed form 255 * 256^(K-1) - 127 * 128^(K-1), defect 127/2^(K+7) below 255/256. Instances price the 7740-byte leanSPHINCS length (2 bytes), height-20 XMSS leaf index (3 bytes), and 1024-claim batch count (2 bytes). Prior-art search 2026-12-13: all open/closed PR titles on all six ethpq tracks fetched via gh (4,353 titles); varint/LEB128 zero hits; nearest verified-ethereum open #975/#941/#332 and this track open #825 (Kraft defect for Merkle authentication paths: tree profile, not varint codeword lengths).",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-varint-encoding-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-varint-encoding-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: varint encoding frontier model, stream prefix-freeness via decoder, exact length intervals and per-length counts, scaled Kraft closed form with 1/256 defect, PQ wire instances, core-Lean formalization, and duplicate check against all open and closed track PR titles."
+  },
+  "limitations": "The model is canonical unsigned LEB128 over Nat values with an abstract byte stream: it does not model signed LEB128, non-canonical overlong encodings' acceptance by any specific decoder, protobuf field tags, or conformance of any pinned serializer, and it makes no claim that current leanSPHINCS/leanXMSS wire formats use varint length prefixes. The Kraft sum is over the canonical codeword lengths only; optimality against arbitrary prefix codes is Kraft's classical theorem, not reproved here beyond the exact defect of this code. Instances price length-prefix bytes for the stated magnitudes only."
+}

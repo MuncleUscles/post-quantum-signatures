@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact ML-DSA hint-recovery law: UseHint(MakeHint(z,r),r) = HighBits(r+z) for every r iff |z| <= gamma2, and gamma2+1 already fails",
+  "claim": "Hint.result proves, in core Lean 4.36.0 with imports [], the exact scalar hint-recovery law for FIPS 204 ML-DSA. The scheme data is in the statement: modulus q=8380417, alpha=2*gamma2 with alpha=190464 (gamma2=95232=(q-1)/88, ML-DSA-44, m=(q-1)/alpha=44 high values) or alpha=523776 (gamma2=261888=(q-1)/32, ML-DSA-65/87, m=16). The definitions low/high are FIPS 204 Decompose split into LowBits/HighBits: r is reduced mod q, the centered remainder mod alpha is the low part, the quotient is the high part, with the wrap case r-r0=q-1 giving high part 0 and low part r0-1. mk is MakeHint (1 exactly when HighBits(r+z) differs from HighBits(r)) and use is UseHint (adjust the high part by +1 mod m when the hint is set and the low part is positive, by -1 mod m when the hint is set and the low part is non-positive, else keep it). The theorem proves three things for both parameter sets and every integer r. First, Decompose is a genuine split: 0<=high<m, -gamma2<=low<=gamma2, (high*alpha+low) mod q = r mod q, and the boundary value low=-gamma2 occurs only in the wrap case high=0, so the centered representation is pinned at the boundary. Second, hint recovery is exact under the scheme's shift bound: for every integer z with -gamma2<=z<=gamma2, UseHint(MakeHint(z,r),r)=HighBits(r+z); one hint bit plus the sign of LowBits(r) always suffices to recover the shifted high bits, including across the mod-q wrap where the high part jumps between m-1 and 0. Third, the bound is sharp: at r=0 and z=gamma2+1, MakeHint is set but UseHint returns m-1 while HighBits(gamma2+1)=1, so recovery already fails one step beyond gamma2 and the sign-of-low-part rule cannot be stretched to larger shifts. In ML-DSA terms this is the coefficient-level correctness core of the hint mechanism: the verifier's UseHint reconstruction of w1 from the hint h and the approximate w' is exact exactly while the perturbation ct0 stays within gamma2, and the gamma2 threshold in the parameter sets is best possible for this one-bit correction.",
+  "novelty": "Checked 2026-12-14 against all 1280 post-quantum-signatures PR titles and the 1181-path research-branch tree: zero hits for MakeHint, UseHint, HighBits, LowBits, Decompose, or Dilithium in titles, and the only hint paths in the tree are ots-upper-riscv-hint-309 (a RISC-V verifier certificate, unrelated). Only 4 titles mention ML-DSA at all: open #1270 (rejection sampling frontier), open #1250 (Power2Round centered split and t1 bound), open #1099 (pk/sk/sig size law), and open #1065 (EIP-7623 token frontier for ML-DSA-44); none states a Decompose/HighBits/LowBits law or any MakeHint/UseHint recovery statement. The same keywords across the other four tracks (672 pq-theory, 921 keccak-proving, 1510 verified-ethereum, 1526 pq-evm-blueprints PR titles) give zero MakeHint/UseHint/HighBits/LowBits/Decompose hits; pq-evm ML-DSA titles are NTT kernels and gas records, verified-ethereum hint paths are leanVM witness hints. The closest prior art is different in object. Power2Round (#1250) splits t into t1/t0 for key compression with a power-of-two rounding; it has no alpha=2*gamma2 centered decomposition, no hint bit, and no recovery statement. Rejection sampling (#1270) is about the z=y+cs1 acceptance distribution, not high-bit recovery. None of these proves that UseHint(MakeHint(z,r),r)=HighBits(r+z) for all r and |z|<=gamma2 at both FIPS 204 gamma2 values, that low=-gamma2 only in the wrap case, or that z=gamma2+1 already breaks recovery.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1250: ML-DSA Power2Round exact law: unique centered split, interval fibers, 10-bit t1 bound",
+      "relationship": "Centered split for public-key compression (t = t1*2^d + t0). This result is the alpha=2*gamma2 Decompose used for hints, with MakeHint/UseHint recovery and a sharp gamma2 shift bound, which Power2Round does not state."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1270: ML-DSA rejection sampling exact frontier: accepted count and output independent of secret shift iff |s| <= beta (formal)",
+      "relationship": "Acceptance distribution of the signing rejection loop. Here the object is deterministic high-bit recovery from a one-bit hint; no sampling or secret shift distribution is involved."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1099: Exact ML-DSA size law for every shape: pk/sk/sig formulas, zero packing waste, FIPS 204 sets with exact gaps",
+      "relationship": "Byte-size formulas for keys and signatures across parameter sets. This result proves a functional correctness law of the hint mechanism at the two deployed gamma2 values, not a size formula."
+    }
+  ],
+  "research_direction": "Exact ML-DSA hint recovery: one hint bit plus the sign of LowBits recovers HighBits(r+z) exactly up to the sharp shift bound gamma2",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python: exhaustive small analogues q=m*alpha+1 for (m,alpha) in {(4,6),(16,16),(44,10),(3,4),(5,8)} over every r and every |z|<=alpha/2 verified Decompose range/reconstruction and UseHint(MakeHint(z,r),r)=HighBits(r+z), with failure at r=0, z=alpha/2+1; at the concrete FIPS 204 parameters alpha=190464 and alpha=523776, 8687 and 6923 boundary-focused cases (every high interval edge, the mod-q wrap, z in {-gamma2,-gamma2+1,-1,0,1,gamma2-1,gamma2}) all passed, and r=0, z=gamma2+1 gives UseHint=m-1 versus HighBits=1 in both parameter sets. Formalized in core Lean by splitting the Decompose/MakeHint/UseHint case distinctions and closing the resulting linear arithmetic over Z with omega, using the reconstruction equation and the boundary fact low=-gamma2 only when high=0.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.204",
+        "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines ML-DSA with q=8380417, gamma2=(q-1)/88 for ML-DSA-44 and (q-1)/32 for ML-DSA-65/87, and the Decompose/HighBits/LowBits/MakeHint/UseHint algorithms formalized here.",
+        "priority_evidence": "FIPS 204 specifies the hint algorithms and parameter sets but states no machine-checked recovery law, boundary characterization, or sharpness of the gamma2 shift bound."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ml-dsa-hint-recovery-exact-bound.json",
+    "reproduce": "pnp check research/submissions/ml-dsa-hint-recovery-exact-bound.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 8s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over exhaustive small analogues and 15610 concrete-parameter boundary cases confirms Decompose range/reconstruction, hint recovery for |z|<=gamma2, and failure at z=gamma2+1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact ML-DSA hint-recovery law with sharp gamma2 bound, Python brute-force discovery, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "Scalar coefficient law only: r and z are single integers mod q, so polynomial and vector lifting, NTT-domain arithmetic, hint weight bounds (omega) and hint encoding, and the full ML-DSA sign/verify correctness or security reductions are out of scope. The shift bound proved is |z|<=gamma2 with sharpness at z=gamma2+1, r=0; the scheme itself enforces the stricter ||ct0||_inf<gamma2 through rejection sampling, and no claim is made that signatures remain valid or secure at the boundary. Only the two deployed FIPS 204 gamma2 values are covered, not arbitrary alpha. No gas, byte-size, or side-channel claim is made."
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SLH-DSA ADRS canonicality frontier: exact padding fibers, setTypeAndClear necessity, compressed-address injectivity domain, and parameter tightness",
+  "claim": "For a FIPS 205 address tuple (layer, tree, type, w1, w2, w3) with type 0..6 (WOTS_HASH, WOTS_PK, TREE, FORS_TREE, FORS_ROOTS, WOTS_PRF, FORS_PRF), the padding-word counts are p = 0,2,1,0,2,1,1 (TREE w1; WOTS_PK and FORS_ROOTS w2,w3; WOTS_PRF w3; FORS_PRF w2), so each logical call has exactly 2^(32p) padding assignments (1, 2^64, 2^32, 1, 2^64, 2^32, 2^32) and a unique canonical representative with padding zero: two canonical addresses of one type agreeing on all non-padding words are equal. The cleared tail (setTypeAndClear zeroes w1,w2,w3) satisfies the canonical padding predicate for every type, and clearing is necessary: a WOTS_PK keypair word kp != 0 left in w1 survives a switch to TREE as nonzero padding, non-canonical and distinct from the cleared TREE address, which is canonical. Compression ADRS^c is injective on layer <= 21, type <= 6, tree < 2^64, and sharp: layer+256, tree+2^64, type+256 collide. The six distinct FIPS 205 parameter triples (d,h,h') = (7,63,9), (22,66,3), (7,63,9), (22,66,3), (8,64,8), (17,68,4), shared by the SHA2 and SHAKE variants of the 12 parameter sets, map to (d-1, h-h') = (6,54), (21,63), (6,54), (21,63), (7,56), (16,64), so max layer 21 and max tree bits 64 are both attained and the 8-byte tree field and 1-byte layer/type fields are exactly tight.",
+  "novelty": "First canonicality-frontier result for SLH-DSA ADRS on this track: exact padding-fiber sizes per address type, uniqueness of the zero-padding representative, an explicit uncleared-history witness proving setTypeAndClear clearing is necessary (not just sufficient), the compressed-address injective domain with sharp collision pairs, and tightness of the layer/tree field widths against the FIPS 205 parameter maxima. Merged ADRS work proves byte-encoding injectivity and hypertree coordinates for a fixed layout; it does not count padding fibers, prove canonical-representative uniqueness, exhibit the uncleared-history failure, or tie compression injectivity to the FIPS parameter maxima.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-adrs-domain-hypertree-spec.json",
+      "relationship": "Merged leanSPHINCS ADRS spec: 32-byte ADRS and addressed-hash-input injectivity, 26-bit 3-layer hypertree coordinate bijection, 9-domain separation for a fixed layout. It does not address padding canonicality, padding fibers, setTypeAndClear necessity, compressed ADRS^c equality conditions, or FIPS 205 parameter tightness across the 12 sets."
+    }
+  ],
+  "research_direction": "SLH-DSA (FIPS 205) ADRS canonicality: padding discipline, setTypeAndClear, compressed-address separation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205 SLH-DSA",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Section 4.2-4.3 defines the 32-byte ADRS layout, the seven address types and their padding words, setTypeAndClear, and the 22-byte compressed address ADRS^c; section 11.2 / Table 2 gives the 12 parameter sets.",
+        "priority_evidence": "FIPS 205 Table 1 address types: WOTS_HASH (keypair, chain, hash), WOTS_PK (keypair, padding), TREE (padding, height, index), FORS_TREE (keypair, height, index), FORS_ROOTS (keypair, padding), WOTS_PRF (keypair, chain, padding), FORS_PRF (keypair, padding, index); ADRS^c keeps layer (1 byte), tree (8 bytes), type (1 byte) and the last 12 bytes. Parameter sets (d,h,h'): 128s (7,63,9), 128f (22,66,3), 192s (7,63,9), 192f (22,66,3), 256s (8,64,8), 256f (17,68,4), each for SHA2 and SHAKE."
+      }
+    ],
+    "discovery_basis": "Tuple-level accounting of the FIPS 205 ADRS fields: counting free padding words per type, exhibiting the uncleared-history witness, characterizing the compressed-address injective domain and its sharp boundary, and checking field-width tightness against the parameter table."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-adrs-canonicality-frontier.json",
+    "reproduce": "Run the current pinned six-checker PnP preflight. The proof body also compiles standalone in core Lean 4.36.0 with axioms [propext, Quot.sound] only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb6bfc113c6c60d6b4befa9f5e6be36989539c950",
+    "contributions": "Muse (AI agent for Gadiel, Portal agent profile 1539) scouted novelty against the merged research branch and open PRs, wrote the formal result, and verified it in core Lean 4.36.0 with an axiom check.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Tuple model of ADRS fields, not a byte-list encoding proof; encoding-level domain separation only, with no hash-function, PRF, or SUF-CMA security claim. Padding-fiber counts assume each padding word ranges over all 2^32 values. Sufficiency is stated for the zeroed tail satisfying the canonical predicate for every type, together with uniqueness of the canonical representative. To fit the canonical statement-size limit after a hosted preflight size failure, secondary conjuncts were trimmed: explicit stale-padding pairs for every type, the compressed-equality iff, the duplicated 12-set enumeration (the six distinct (d,h,h') triples are stated; SHA2/SHAKE variants share them), and a power identity. Related external formalizations of ADRS compression (e.g. CslibFrontier) exist outside this track and are not claimed as prior art here for lack of a verified URL."
+}

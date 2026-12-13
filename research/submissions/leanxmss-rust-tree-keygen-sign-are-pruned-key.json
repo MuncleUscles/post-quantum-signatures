@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Rust tree (level vectors, level-10 cache, node_or_surrogate), key generation and sign are #503's pruned key on every range (formal)",
+  "claim": "One Lean theorem, `XmssKey.result`, for leanVM at b813e679 (the commit this track pins), `Statement.LeanXmss` imported unchanged, one dependency: credited pr-503-dde02afd3c78-aca61c6b4720 (pruned keys are correct). #503 defines the pruned key at the level of the document (`prunedNode`, one value per node through `buildTree`) and its record says this is not the Rust implementation. This theorem transcribes the Rust key code by hand and proves that it computes #503's key, for every key range first..=last and every function pi on the Keccak state (Id monad), the Rust hash read as the pinned keccakHash over pi.\n\nRust transcribed (crates/lean_xmss): tree.rs node, above, node_or_surrogate, levels, subtree_leaves, subtree, Tree::build, over, root, path (L14-137); scheme.rs key_gen, sign, new, pruned (L108-175); hash.rs scheme_seed, public_param (L142-156); wots.rs wots_public_leaves (L183-196), as scalar leaves. The model keeps the Rust data layout: a level is the vector of its real nodes only, indexed from above(first, level); the stored part runs from level 10 to the root; the levels below are recomputed per signature for the block of 1024 leaves cut to the range; a lookup outside a vector returns the type-6 surrogate hash.\n\n(1) Path. Tree::path on the tree that Tree::build made equals `prunedPath`, at all 32 levels, for every leaf index.\n(2) Key generation. The public key of pruned(seed, first..=last), root and public parameter, equals `prunedKeygenFields`.\n(3) Signing. sign equals `prunedSignFields`: none outside the range or without an admissible encoding (where the Rust panics), else the leaf index, the one-time signature and the path.\n(4) Hence, by #503's theorem: if the Rust signer returns a signature, the leaf is in the range, the signature carries that leaf index, and the pinned `Verification.verify` accepts it under the Rust public key.\n(5) Full range. key_gen (0..=u32::MAX) gives the pinned `keygen`, and its signer the pinned `sign`, as the bytes of the fields.\n\nAuxiliary theorems in the artifact, outside the selected statement: every stored level of the Rust tree, 10 to 32, is exactly the list of #503's real nodes of that level (`upper_range`); the same for the eleven recomputed levels of a block (`subtree_range`).\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes, with #503's accepted artifact as the dependency. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New: no merged record equates the Rust key generation, the Rust tree or the whole Rust signer with a Lean definition. #503's record says its prunedNode is a value-level definition, unlike the Rust implementation; this is that implementation. Earlier records on this Rust code are about cost: #309 (batched public leaves refine the scalar ones), #334 (reuse distance of the signer cache).\n\nOpen and overlapping, found in the search: #1145 (busrolana1212; its commit is dated 09:55 UTC on 2026-12-13, before this record). It answers the limits of open #1116 (same account as this record) for the full key only: one value per (level, j) by the node rule, no level vectors, and its record says pruned keys, surrogate nodes and the vector code are not modelled. Its conclusions (key_gen = keygenFields, path = treePath) coincide with item (5) here, for its model. Different here: every range; the surrogates; the vector layout with offset indexing and node_or_surrogate lookups; subtree_leaves; the link to #503 and item (4). If #1145 is credited first, item (5) is not new and items (1) to (4) are.\n\nNot new, and not claimed: the pinned definitions (leanEthereum); the pruned key and its correctness (#503, imported as the dependency); wots_sign = otsSign (open #1116).\n\nSearch, 2026-12-13 12:04 UTC: records and artifacts on research at 48821d1, heads of open PRs #1116 to #1180, the evidence index, upstream formal/ and doc/ at b813e679.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+      "relationship": "Credited (325 award), the dependency: the document-level pruned key (prunedNode through buildTree, prunedPath, prunedKeygen, prunedSign) is correct and at the full range is the specification's key. Its record states the definition is value-level, unlike the Rust implementation. Items (1) to (3) prove the Rust code computes these definitions; items (4) and (5) apply its theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1145",
+      "relationship": "Open, by busrolana1212, commit dated 09:55 UTC on 2026-12-13, before this record. Rust key_gen, tree and sign path equal the pinned ones for the full key, with a value per node by the node rule; its limits exclude pruned keys, surrogates and the vector code. Overlaps item (5) only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Open, same account as this record: the Rust verify and wots_sign equal the pinned verifyFields and otsSign. Its limits name key_gen, the tree and the path of sign as not covered. Here wots_sign is read as the pinned otsSign, which is its item (3); this record does not depend on it formally."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Credited (alaminvyn, 300 award): the batched public-leaf generator wots_public_leaves refines the scalar computation, hand-transcribed, with hash counts. Here the leaves are the scalar ones, proved equal to the pinned leaf; the batching is its subject."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Credited (400 award): reuse distance and bottom-tree rebuild counts of a signer cache policy. A cost model of caching; it does not state what the Rust tree stores or returns."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Credited milestone (acastellana): the pinned sign and verify are correct for the specification's key. With item (5) its conclusion is about the Rust key_gen and sign as transcribed; #503 reuses its structural arguments."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned specification, imported unchanged: treeNode, buildTree, otsSign, keygen, sign, Verification.verify, thInput, tweakFields, seedTag."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+      "relationship": "The Rust source transcribed, with scheme.rs, hash.rs and wots.rs of the same crate at the cited lines. Its test root_follows_the_rule checks the root of Tree::build against a recursive rule on five ranges of one seed; items (1) and (2) prove root and path for every range and seed."
+    }
+  ],
+  "research_direction": "Rust-to-Lean conformance of the leanXMSS implementation: the key tree, pruned keys and the whole signer",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/503",
+        "title": "leanXMSS pruned keys are correct: every in-range signature verifies, and the full range is exactly the specification's key",
+        "authors": [
+          "post-quantum-signatures contributor of #503"
+        ],
+        "relationship": "Extended and imported as the dependency: its record leaves the Rust implementation of the pruned key out. This record proves the Rust tree, key generation and signer compute its definitions, and applies its theorem to them.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-503-dde02afd3c78-aca61c6b4720 before this work started."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/tree.rs",
+        "title": "leanVM crates/lean_xmss (tree.rs, scheme.rs, hash.rs, wots.rs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed and compared with the Lean definitions. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-13 as the part that open #1116 lists as not covered (key_gen, the Merkle tree and its cache, the path of sign), then widened to every range after reading credited #503, whose record says its pruned key is not the Rust implementation. A search of the merged records and artifacts, the evidence index and the open PR heads found open #1145 on the full key (disclosed above) and no record on the Rust tree for pruned keys. The search is dated (12:04 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-rust-tree-keygen-sign-are-pruned-key.json",
+    "reproduce": "pnp check research/submissions/leanxmss-rust-tree-keygen-sign-are-pruned-key.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-503-dde02afd3c78-aca61c6b4720. Selected theorem XmssKey.result; imports Statement.LeanXmss, LeanXmss.Codec and Mathlib.Tactic. A local run of scripts/verify_full_lean.py at pnp 3e136388, with the accepted artifact of #503 passed as --dependencies, passed all six checkers in 89 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 30132 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-503-dde02afd3c78-aca61c6b4720",
+      "use": "Its definitions prunedNode, prunedPath, prunedKeygenFields and prunedSignFields are the right-hand sides of items (1) to (3). Its selected theorem PrunedXmss.result is applied in the proof: the first conjunct gives item (4) (a returned signature is in range, carries its leaf index and verifies), the second gives item (5) (at the full range the pruned key and signer are the pinned keygen and sign).",
+      "importance": "Without it the theorem would only relate the Rust code to a definition of this record's own. With it the Rust key is a key whose correctness is already credited, and the full-range case is the pinned key."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code and the pinned definitions are by leanEthereum contributors; the pruned key and its correctness are the work of #503's author."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines. Byte arrays are read as their little-endian numbers, as the pinned keccakHash reads them. A Vec is a List; an index outside it is read as a default value, and the proofs show no such index is reached where the Rust indexes directly. u32 and usize arithmetic is on naturals: leaf & !mask is leaf AND 0xFFFFFC00, proved equal to leaf / 1024 * 1024 below 2^32; overflow is not modelled.\nThe Rust hash is taken to be the pinned keccakHash: the keccak256 crate is not verified. wots_public_leaves hashes in batches; the model is the list of scalar leaves, and the batching is #309's subject. th_digests_many is read as one hash per node. wots_sign is read as the pinned otsSign; that reading is the subject of open #1116 and is not proved here.\nnew returns None for an empty range, and sign panics outside the range or without an admissible encoding. keyGenR is the value new computes; signR returns none for a panic. Items (2) and (3) are equalities with #503's definitions for all first and last, the empty range included; item (4) only speaks of ranges that contain the signed leaf.\nNot covered: Tree::load and the cache bytes (cache_to_bytes, from_cache_bytes), so a key loaded from a cache is not related to a built one; the serialization of keys and signatures (item (5) uses the pinned byte encoding of the fields, not the Rust one); the no_std build; time and memory.\nThe per-level results (upper_range, subtree_range) are compiled by Lean but are outside the selected theorem, so the six checkers do not replay them as part of the statement; items (1) and (2) depend on them in the proof.\nEquality is in the Id monad for a pure function pi. No probabilistic or security statement is made."
+}

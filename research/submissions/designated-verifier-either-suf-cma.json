@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Designated-verifier signatures keep SUF-CMA: either party signs, either component verifies, non-transferability exact (formal)",
+  "claim": "Proves DV.result in Lean 4.36.0 (imports Statement.SufCma, no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. Statement definition: DV.dv A B, the designated-verifier scheme of signer scheme A and designated-verifier scheme B: seeds and keys are pairs; a tagged request inl rA is answered by the signer and inr rB by the designated verifier (a simulation), answers tagged likewise; a tagged forgery inl fA or inr fB verifies when its component verifies under the respective public key (either component is accepted) and wins when it wins against its own component on that party's part of the transcript. (1) Outsider preservation with exact cost accounting, by reduction to an adversary against A alone with q + KB + Qs*SB calls and Qs requests and one against B alone with q + KA + Qs*SA calls and Qs requests (KA/SA, KB/SB the key-generation/signer call bounds; q the outsider's own permutation calls, Qs its signing and simulation requests together): a forgery is tagged, so it splits into an A-forgery or a B-forgery. StronglyUnforgeable A at bitsA and B at bitsB give the explicit two-term bound (q + KB + Qs*SB + slackA)*2^-bitsA + (q + KA + Qs*SA + slackB)*2^-bitsB. (2) Exact non-transferability frontier: verification of a simulation inr fB equals B.verify as an equality of computations, so the designated verifier's simulated signatures verify exactly when the component does, in the same either-component form as the signer's, while DV.signerOnly (signer component only) rejects every simulation deterministically (pure false): designated-verifier acceptance is exactly what destroys transferability, a dichotomy stated and proved in the same theorem. Local hosted-exact measurement: canonical statement 27,714/32,768 bytes.",
+  "novelty": "No designated-verifier, non-transferable, or either-component combiner result exists in the track: title searches on 2026-12-13 over open+closed+merged PRs for designated verifier, designated-verifier, non-transferable, nontransferable, simulation designated, either combiner, OR combiner and verifier simulation returned no relevant hits (the only designated hit is an unrelated answer-cache capacity paper). The nearest neighbour is credited pr-537 (Hybrid), which is the exact dual: both parties sign every request and both components must verify, giving a min bound from either component alone. Here either party produces and either component verifies, so neither component alone suffices: the bound is a sum over the tag split, the reductions must answer the other party's oracle (signing resp. simulation) with their own key, and the winning condition is per-party transcript projection rather than a conjunction. The non-transferability frontier (simulation verifies iff the verifier component does; signer-only verification rejects simulation always) has no counterpart in pr-537, BUFF pr-569 (key binding) or MultiKey pr-532 (many keys, one scheme). The obstacle is the handler equality for the either-oracle (each reduction forwards one tag and simulates the other, with the log projecting to the forwarded party) plus the tag union bound under a fixed permutation with key-order commutation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-537, hybrid signatures)",
+      "relationship": "The dual combiner: both sign, both verify, min bound. This submission proves the either/either designated-verifier dual with a sum bound and the non-transferability frontier; no dependency is declared, the fixed-permutation machinery is restated standalone."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged."
+    },
+    {
+      "reference": "Jakobsson, Sako, Impagliazzo, Designated Verifier Proofs and Their Applications, EUROCRYPT 1996",
+      "relationship": "The designated-verifier notion: only the designated verifier is convinced, because it can simulate transcripts itself. Formalized here in the pinned random-permutation SUF-CMA game with signing and simulation oracles."
+    }
+  ],
+  "research_direction": "Designated-verifier and either-component signature combiners in the pinned random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-13: GitHub PR title searches (open+closed+merged) for designated verifier / designated-verifier / non-transferable / nontransferable / simulation designated / either combiner / OR combiner / verifier simulation returned no relevant hits; the 1000 most recent PR titles were scanned for designated/non-transferable/simulation/either (only an unrelated designated-permutation-call cache paper). Near neighbours read at statement level: credited Hybrid pr-537 (both/both dual), BUFF pr-569, MultiKey pr-532. Limits: search covers this track's credited corpus and PR titles at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-537)",
+        "title": "Hybrid signatures in leanVM's random-permutation SUF-CMA game (pr-537)",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Dual both/both combiner and fixed-permutation reduction machinery, restated and adapted to the either/either case.",
+        "priority_evidence": "Credited record pr-537-ee69fe7de6bc-71f040717bdd on the research branch."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "Statement/SufCma.lean at leanVM b813e679",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned SUF-CMA game definition.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/designated-verifier-either-suf-cma.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/designated-verifier-either-suf-cma.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined DV.dv (either-party tagged signing/simulation oracle, either-component verification, per-party transcript projections logA/logB) and DV.signerOnly; proved the handler equalities simA/simB, the game decompositions, the tag union bound unionBool and fixSum under a fixed permutation, per-request query-cost accounting for both reductions, and DV.result: sum bound with explicit costs, two-term StronglyUnforgeable bound, and the exact non-transferability frontier."
+  },
+  "limitations": "The outsider is given both the signing oracle (inl requests) and the simulation oracle (inr requests), the strong designated-verifier unforgeability notion; Qs counts both together and each reduction is charged Qs requests and Qs times the other party's signing cost, an overestimate when requests split unevenly. Non-transferability is the deterministic frontier (simulation verifies iff the verifier component does; signer-only rejects always), not a distributional indistinguishability statement: the tag reveals which party produced a signature, so form-indistinguishability is at the level of the verification predicate, as stated. Forgery types are assumed nonempty for the reductions' default output on the opposite tag. No concrete scheme instantiation is given; A and B are arbitrary schemes of the pinned game."
+}

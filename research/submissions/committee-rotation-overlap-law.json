@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Committee rotation overlap law: two epoch quorums need exactly t1+t2-min(s,t1,t2) distinct signers; entry counting collapses to one shared signer",
+  "claim": "CommitteeRotationOverlap.committee_rotation_overlap_bundle machine-checks the exact distinct-signer budget across a validator committee rotation. Two epochs have committees A and B (finite signer sets) with overlap s = |A cap B| and distinct-counting thresholds t1 <= |A|, t2 <= |B|, where each quorum member carries an individually verified post-quantum signature. (a) Lower bound: any epoch quorums X subset A, Y subset B with |X|=t1, |Y|=t2 use at least t1+t2-min(s,t1,t2) distinct signers in total, because cross-epoch reuse X cap Y is capped by the overlap s and by each threshold. (b) The bound is attained in both regimes: if s <= t1,t2, taking all overlap signers in both epochs and filling each quorum from its own side attains t1+t2-s exactly; if t1 <= s and t1 <= t2, the whole first quorum sits inside the overlap and is reused, attaining t2 (symmetrically for t2). Hence the exact minimum distinct-signer count across the rotation is t1+t2-min(s,t1,t2): rotation overlap is worth exactly min(s,t1,t2) reused signers, no more. (c) Entry counting collapses across epochs: if the committees share even one signer, that single signer repeated meets both epoch entry thresholds for any t1,t2, including thresholds above both committee sizes, so entry counting makes rotation overlap worthless as a soundness parameter. (d) Safety-floor frontier: the distinct-signer guarantee stays at or above a floor F (F <= t1+t2) iff min(s,t1,t2) <= t1+t2-F; in the overlap-limited regime this is the exact overlap cap s <= t1+t2-F above which rotation silently drops the guarantee below F. (e) Byte pricing: two n-signer bitfields cost 2*ceil(n/8) bytes and a uint16 index list of the exact minimum distinct signers costs 2*(t1+t2-min(s,t1,t2)) bytes, with the bitfields no larger iff n <= 8*(t1+t2-min(s,t1,t2)). Repair cost is zero hashes and zero extra signature bytes: count distinct signers per epoch and budget reuse by min(s,t1,t2); underlying scheme bytes, verifier hashes, gas and signing hashes are unchanged.",
+  "novelty": "The credited unweighted dichotomy (threshold-aggregation-distinct-signer-counting-dichotomy, PR #971) states in its limitations that the committee is fixed with no rotation, weighting, or stake. This bundle closes the rotation part: two committees, an exact overlap budget min(s,t1,t2) for cross-epoch signer reuse, attainment in both the overlap-limited and threshold-limited regimes, the entry-counting collapse across epochs, and the exact overlap cap at which a distinct-signer safety floor breaks. Credited and open rotation work on this track prices cache and Keccak work for overlapping committee rotations (e.g. open PR #763); collision search on 2026-12-13 over open PR titles and credited submission slugs for rotation, overlap and committee found no threshold-soundness counting law across epochs.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution threshold-aggregation-distinct-signer-counting-dichotomy (PR #971)",
+      "relationship": "Single fixed committee: entry counting collapses t-of-n to 1-of-n, distinct counting needs exactly t. Its limitations explicitly exclude rotation; this bundle proves the two-epoch rotation frontier with exact overlap reuse budget."
+    },
+    {
+      "reference": "Open track contribution: exact cache and Keccak work frontier for overlapping dual-root leanXMSS committee rotations (PR #763)",
+      "relationship": "Prices verifier cache and Keccak work across committee rotations. It does not state a distinct-signer counting or soundness budget across epochs, which is the law proved here."
+    },
+    {
+      "reference": "Boneh, Drijvers, Neven, Compact Multi-Signatures for Smaller Blockchains, ASIACRYPT 2018",
+      "relationship": "Aggregate signature verification over a signer set; the signer-set distinctness layer across rotating committees is formalised here. No code or text reused."
+    }
+  ],
+  "research_direction": "Exact distinct-signer budget across validator committee rotation with overlap reuse cap",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/threshold-aggregation-distinct-signer-counting-dichotomy.json",
+        "title": "Threshold aggregation soundness is exactly distinct-signer counting: entry counting collapses t-of-n to 1-of-n, even past n",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited single-committee dichotomy whose stated limitations exclude rotation; this formalisation extends the counting model to two rotating committees with exact overlap budget. Model restated self-containedly; no bundle reused.",
+        "priority_evidence": "Credited merged PR #971 precedes this formalisation and states the fixed-committee model and its rotation gap in its limitations."
+      }
+    ],
+    "discovery_basis": "Extension of the credited threshold counting dichotomy to committee rotation, closing the rotation gap stated in its limitations. Collision search on 2026-12-13 over open PR titles and credited submission slugs for rotation, overlap and committee returned only cache/Keccak work frontiers, no counting law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/committee-rotation-overlap-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/committee-rotation-overlap-law.json (imports Mathlib.Data.Finset.Card, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The counting model extends the credited single-committee dichotomy cited in prior_art; the rotation overlap budget, both attainment regimes, cross-epoch entry collapse, safety-floor frontier and byte pricing and their proofs are the contribution here."
+  },
+  "limitations": "Counting-rule model only: each quorum member is assumed to carry an individually verified signature, so this does not prove signature unforgeability, committee membership against a root, or a threshold SUF-CMA reduction. Committees are abstract finite sets with a known overlap size; stake weighting, more than two epochs, and Byzantine behaviour inside the overlap are not modelled, and byte figures assume uint16 signer indices and uncompressed bitfields. The overlap budget arithmetic is classical; the contribution is the exact two-epoch frontier package formalised against the credited single-committee result. No new parameter set is proposed and underlying scheme byte, gas and hash figures are unchanged."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Truncated root fingerprints cap hash-based key substitution at exactly 8t bits: 256^(n-t) accepting roots, full comparison divides",
+  "claim": "RootPrint.result machine-checks the exact fingerprint-truncation frontier for hash-based public roots. An n-byte Merkle root (the 16-byte SLH-DSA-128 root of FIPS 205, or a 32-byte Keccak-256 root) is modelled as a big-endian natural below 256^n, and a verifier or committee roster that stores only its t-byte prefix fingerprint accepts a recovered root exactly when the fingerprints match. The theorem proves, for every t <= n: (i) the honest root is accepted by both prefix and full comparison; (ii) the roots accepted by t-byte prefix comparison are exactly pref * 256^(n-t) + s over suffixes s < 256^(n-t); (iii) the accepting roots are in explicit bijection with Fin (256^(n-t)), so there are exactly 256^(n-t) of them: an attacker who grinds its own keypair until its root fingerprint matches the victim's, then signs with its own key, faces target density exactly 256^(-t), i.e. key-substitution resistance is capped at exactly 8t bits however large n is; (iv) the count identity 256^(n-t) * 256^t = 256^n makes the accepting roots exactly a 256^(-t) fraction of all roots; (v) at t = n prefix comparison is full comparison and exactly one root is accepted; (vi) at every t < n an explicit accepting root different from the public root exists and full comparison rejects it, so full-length comparison is exactly the dividing line between one accepting root and at least 256. Instances: a 32-byte root fingerprinted to t = 4 bytes admits 256^28 = 2^224 accepting roots (32-bit cap), t = 8 admits 2^192 (64-bit cap), and keeping a 128-bit cap forces t >= 16; the 16-byte SLH-DSA-128 root at t = 8 admits 256^8 = 2^64 accepting roots against exactly one at t = 16. For a 512-member committee roster, storing 16-byte fingerprints of 32-byte roots saves 512 * 16 = 8,192 bytes at a 128-bit cap, while 8-byte fingerprints save 12,288 bytes but cap substitution resistance at 64 bits: the byte saving is bought at exactly 8 bits per dropped byte. Repair: compare the full root, or store at least 16 fingerprint bytes for a 128-bit target; the repair costs zero extra signature bytes and zero verifier hashes. 5-tuple framing: this is a verifier comparison-rule dichotomy, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 total gas, signing_hashes and q_s of the underlying scheme are unchanged at both q_s = 2^16 and q_s = 2^20, and neither FORS predicate (plain k-tree nor compressed (k-1)-tree) applies at the root-comparison layer.",
+  "novelty": "Credited truncation work prices other objects: the WOTS checksum truncation law shortens checksum digits inside one-time signing, and index-aliasing work truncates the authentication-path leaf index. Credited leanXMSS key substitution shows a signature does not bind the public parameter, with exactly one accepting key per qualifying parameter under full root comparison. None of these prices the root comparison itself: here the public root is fixed and honest, and dropping bytes from its stored fingerprint multiplies the accepting roots by exactly 256 per dropped byte, with an explicit bijection and a strict-collapse witness at every t < n. The roster byte-versus-cap frontier (8,192 bytes saved at 128 bits, 12,288 at 64 bits, for 512 members) is the aggregation-layer consequence no credited counting or encoding result states.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution leanxmss-key-substitution-exact",
+      "relationship": "Shows a leanXMSS signature does not bind the public parameter, with exactly one accepting key per qualifying parameter under full root comparison. Here the parameter and root are fixed and honest, and the accepting-root count is multiplied by exactly 256 per fingerprint byte dropped from the stored root. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution wots-checksum-truncation-forgery-law",
+      "relationship": "Prices truncating WOTS checksum digits inside one-time signing. This bundle truncates a different object, the public Merkle root at verification/roster storage, and gives the exact accepting-root bijection and roster byte frontier."
+    },
+    {
+      "reference": "Accepted track contribution threshold-aggregation-distinct-signer-counting-dichotomy",
+      "relationship": "Prices verifier counting rules over a 512-member committee. This bundle prices what the same roster may store per member: fingerprint length trades roster bytes against an exact 8t-bit substitution cap, a storage-layer frontier orthogonal to counting."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA, public key and verification",
+      "relationship": "Defines the 16-byte SLH-DSA-128 public root and full root comparison in verification. This bundle proves why the full-length comparison in that definition is security-load-bearing and prices every shorter fingerprint."
+    }
+  ],
+  "research_direction": "Exact root-fingerprint truncation frontier for hash-based signature verification and committee rosters",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-key-substitution-exact.json",
+        "title": "leanXMSS signatures do not bind the public key: exact accepting keys, and a 2^17.09-hash key substitution attaining the RP-game bound (formal)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited key-substitution result under full root comparison. This bundle adds the complementary comparison-layer cap: fingerprinting the stored root multiplies accepting roots by exactly 256 per dropped byte. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the accepting-key characterization under full comparison in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs and the 535 credited submission slugs on research, plus search-API queries for truncated root comparison, partial root comparison verifier, prefix comparison public key, fingerprint truncation key substitution, compare first bytes root, root fingerprint committee roster, short key identifier signature, key ID truncation attack, accepting roots count verifier and fingerprint length security frontier: no root-fingerprint truncation result exists on the track (hits are WOTS checksum truncation, authentication-path index aliasing, SSZ limb aliasing and leanXMSS key substitution under full comparison). Near neighbours leanxmss-key-substitution-exact, wots-checksum-truncation-forgery-law and threshold-aggregation-distinct-signer-counting-dichotomy were read at statement level: parameter non-binding, checksum-digit truncation, and counting rules, none pricing root-comparison length. Topic chosen as an exact accepting-root bijection frontier for the verifier/roster storage layer rather than another parameter, exposure or encoding count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/truncated-root-fingerprint-substitution-cap.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/truncated-root-fingerprint-substitution-cap.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The fingerprint-cap observation, exact accepting-root bijection, strict-collapse witness and their Lean proofs are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Comparison-rule model only: roots are modelled as n-byte big-endian naturals and prefix acceptance as fingerprint equality; this does not claim any deployed SLH-DSA or leanXMSS verifier truncates its root comparison, and FIPS 205 full comparison is exactly the repair proved sufficient here. The grinding density is the exact accepting-root fraction; turning it into a keypair-grinding work bound assumes ground roots are uniform over the root space, as in the random-oracle reading of the root hash, and no QROM statement is made. Signature unforgeability under a fixed full root is assumed, not reproved: the cap is on key substitution against a fingerprinted roster entry, composing with, not replacing, the underlying scheme bound. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged by the repair."
+}

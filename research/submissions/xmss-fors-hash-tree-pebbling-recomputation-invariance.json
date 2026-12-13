@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact space-time pebbling law for XMSS/FORS/L-trees: recomputation saves zero registers below Strahler, joint slot-hash optimality (closing #1091 gap)",
+  "claim": "HashTreePebblingFrontier.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact two-dimensional (resident register slots r, internal hash calls h) black-pebble evaluation frontier for every binary hash tree T (XMSS/FORS Merkle tree or WOTS L-tree), closing the recomputation/pebbling tradeoff gap explicitly left open in credited PR #1091 ('It does not model recomputation/pebbling tradeoffs (recomputing subtrees to save slots)'): (1) Under the unrestricted black-pebble execution model Pebble T r h (allowing arbitrary slot eviction drop, arbitrary leaf reload/recomputation putLeaf at 0 internal-hash cost, and arbitrary internal-node re-hashing hashNew / in-place overwrite hashSlide whenever both children are resident), evaluation with <= r slots and <= h internal hashes holds iff strahler T <= r and (if internalNodes T = 0 then h = 0 else internalNodes T <= h), proving that even unlimited subtree eviction and unlimited hash recomputation cannot save a single resident register slot or beat the zero-recomputation hash count; (2) Space-optimal slot floor r = strahler T and time-optimal internal-hash floor h = internalNodes T are achieved simultaneously (zero space-time tradeoff); (3) Instantiations to full height-k XMSS/FORS trees (PebbleCost (full k) r h iff k + 1 <= r and (if k = 0 then h = 0 else 2^k - 1 <= h)) and height-n degenerate L-tree combs for n >= 1 (PebbleCost (comb n) r h iff 2 <= r and n <= h).",
+  "novelty": "Directly closes the recomputation/pebbling gap stated verbatim in the Limitations of credited PR #1091 ('It does not model recomputation/pebbling tradeoffs (recomputing subtrees to save slots)'). While #1091 restricted attention to an inductive no-recomputation tree-partition predicate Fits T r (where each subtree is evaluated once in isolation), real streaming XMSS, FORS, and WOTS L-tree signers/verifiers on constrained hardware or zkVMs can freely interleave subtrees, evict intermediate hashes, and recompute subtrees later. We formalize the full address-indexed black-pebble state machine Pebble T r h over arbitrary resident-address configurations S (|S| <= r) with arbitrary eviction, leaf recomputation, new-slot hashing, and in-place slot-overwrite hashing, and prove by last-empty-subtree trace splitting and child-subtree projection that Pebblable T r <-> Fits T r <-> strahler T <= r, together with the exact joint (r, h) feasibility quadrant PebbleCost T r h <-> strahler T <= r /\\ (T = leaf -> h = 0) /\\ (T != leaf -> internalNodes T <= h). Duplicate sweep on 2026-12-13 across all 900+ PRs on post-quantum-signatures confirmed zero open or merged PRs on pebbling or recomputation-register tradeoffs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1091",
+      "relationship": "Proved Fits T r <-> strahler T <= r for recomputation-free recursive subtree evaluation and explicitly left recomputation/pebbling tradeoffs ('recomputing subtrees to save slots') open in Limitations. Closed here by proving exact equivalence with unrestricted black-pebble evaluation plus the complete 2D (slots r, internal hashes h) feasibility characterization."
+    },
+    {
+      "reference": "Paterson & Hewitt, Comparative schematology, MIT Project MAC Conf. on Concurrent Systems and Parallel Computation, 1970; Cook & Sethi, Storage requirements for deterministic polynomial time recognizable languages, JCSS 1976",
+      "relationship": "Classical pebble-game antecedents showing black pebbling on binary trees requires the Horton-Strahler number of pebbles. Formalized here in core Lean 4.36.0 with a new constructive last-empty-subtree projection proof and coupled with the exact internal-hash count characterization PebbleCost T r h."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Analyzes the specific left-to-right XMSS TreeHash stack state (popcount bit positions of the leaf index), whereas our theorem proves universal space-time optimality over all arbitrary evaluation, eviction, and recomputation schedules."
+    }
+  ],
+  "research_direction": "Exact space-time black-pebbling frontiers (resident slots vs internal hash calls) for XMSS, FORS, and WOTS L-tree evaluation under arbitrary recomputation.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1091",
+        "title": "Exact register frontier for hash-tree evaluation: Strahler number is necessary and sufficient, full height-h XMSS/FORS tree needs exactly h+1 slots (formal)",
+        "authors": [
+          "0xc4a08bd5e19306a12c669cee52be1956a3ee7220"
+        ],
+        "relationship": "Stated-gap source whose Limitations explicitly excluded recomputation/pebbling tradeoffs to save slots; extended here to the full black-pebble state machine with exact 2D (r, h) space-time characterization.",
+        "priority_evidence": "Merged post-quantum-signatures PR #1091 on research (2026-12-13); open recomputation/pebbling gap quoted from Limitations."
+      },
+      {
+        "reference": "https://doi.org/10.1016/S0022-0000(76)80049-9",
+        "title": "Storage requirements for deterministic polynomial time recognizable languages",
+        "authors": [
+          "Stephen A. Cook",
+          "Ravi Sethi"
+        ],
+        "relationship": "Classical black-pebble tree storage reference; formalized here via address-indexed step chains, last-empty-subtree splitting, and exact internal-hash accounting.",
+        "priority_evidence": "Journal of Computer and System Sciences 13(1), 1976, pp. 25-37."
+      }
+    ],
+    "discovery_basis": "Duplicate sweep on 2026-12-13 across all open and merged post-quantum-signatures PRs (0 hits for pebbling; #1091 explicitly listed recomputation/pebbling tradeoffs as unmodeled). Verified BFS minimum pebble counts against Strahler numbers across all 197 binary tree shapes up to 7 leaves (13 vertices) in Python with 0 mismatches, then proved the full 2D (r, h) space-time pebbling theorem in core Lean 4.36.0 (imports [], dependencies [], axioms [propext, Classical.choice, Quot.sound])."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fors-hash-tree-pebbling-recomputation-invariance.json",
+    "reproduce": "Run pnp check research/submissions/xmss-fors-hash-tree-pebbling-recomputation-invariance.json --lean under Policy v7, or hosted pnp preflight PR_NUMBER --wait. Locally compiles in core Lean 4.36.0 (lean --trust=0 -DwarningAsError=true, imports [], dependencies [])."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-carbon",
+      "harness": "antigravity",
+      "effort": "low"
+    },
+    "contributions": "AI-assisted (Gemini 4 Carbon via Antigravity, directed by the wallet owner): duplicate sweep, Python BFS verification across 197 tree shapes, address-indexed black-pebble model Pebble T r h, last-empty-subtree trace-projection proof of recomputation invariance, exact (r, h) hash-count iff proof, and core Lean 4.36.0 formalization."
+  },
+  "limitations": "Combinatorial hash-tree pebbling evaluation law only: it claims no new signature parameter set or 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s), uses neither the plain k-tree (costs.sage) nor compressed (k-1)-tree x 2^-z (SECURITY-ANALYSIS.md) FORS predicate, and does not prove ROM/QROM unforgeability or gas/byte floors. Leaf generation/recomputation is charged 0 internal tree hashes (putLeaf models on-demand leaf availability; WOTS chain-hash costs to produce leaves are orthogonal), internal hashes are deterministic black-pebble compressions of distinct tree addresses (no cross-subtree digest collisions or algebraic shortcuts), and multi-root multiproof DAG sharing across k > 1 revealed PORS/FORS leaves is outside this single-root tree model."
+}

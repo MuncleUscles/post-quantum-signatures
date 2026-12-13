@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Biased stateless index selection amplifies the most likely leaf exponentially in h, and XOR of two sources multiplies the bias exactly",
+  "claim": "BiasIndex.result machine-checks the exact law for biased stateless index selection in hash-based signing. Model: the h-bit hypertree/FORS index is drawn from an independent bit source where each true bit carries count a and each false bit count b (0 < b <= a), so an index x has weight wt a b x = prod_i (a if x i else b) and probability wt / (a+b)^h; the uniform source assumed by stateless-signing analyses is a = b. The theorem proves: (i) total weight is exactly (a+b)^h; (ii) the all-true index is the unique extremal weight a^h, every index has weight at most a^h, the all-false index has weight b^h and every index has weight at least b^h, so the max/min leaf probability ratio is exactly (a/b)^h; (iii) the collision numerator is exact: sum_x (wt a b x)^2 = (a^2+b^2)^h, hence two independent indices collide with probability exactly ((a^2+b^2)/(a+b)^2)^h, which is at least the uniform 2^-h; (iv) all indices are equiprobable iff a = b (h >= 1), so any per-bit bias breaks index uniformity; (v) the most likely leaf guessing probability is exactly 2^-h * (2a/(a+b))^h: a fixed per-bit bias amplifies the best leaf guess exponentially in the index length h, i.e. min-entropy loss grows linearly in h; (vi) XOR repair is exact (piling-up): XOR-ing two independent sources with counts (a1,b1) and (a2,b2) gives counts A = a1*b2+b1*a2 and B = a1*a2+b1*b2 with A+B = (a1+b1)(a2+b2) and signed bias numerator B-A = (a1-b1)(a2-b2), so biases multiply and one uniform source (a1 = b1) makes the XOR exactly uniform whatever the other source does; (vii) numeric frontier at h = 64: a 5:3 bit source (bit probability 5/8) amplifies the most likely index by more than 2^16 over uniform, losing over 16 bits of guessing entropy, while XOR-ing two independent 5:3 sources (counts 30:34) cuts the amplification below 2^7. 5-tuple framing: this is a signer randomness/index-selection law, not a parameter set; sig_bytes, verifier_hashes, EIP-7623 gas, signing_hashes and q_s of the underlying signatures are unchanged, and neither FORS predicate (plain k-tree vs compressed (k-1)-tree) applies to this layer. The repair costs one extra independent randomness draw and zero extra signature bytes or verifier hashes.",
+  "novelty": "Credited stateless-signing and decoder work assumes the index/digest source is uniform: the unbiased WOTS+C prefix decoder removes modulo bias in word decoding from uniform inputs, and exposure/reuse laws price index collisions under uniform selection. None prices a biased bit source itself. This bundle proves the exact amplification: per-bit bias compounds exponentially over the h index bits in both the best-leaf guessing probability and the two-index collision probability, uniformity holds iff the source is exactly balanced, and the XOR-of-two-sources repair multiplies signed biases exactly, with a numeric h = 64 frontier showing over 16 bits of guessing entropy lost at 5:3 bias and under 7 bits after XOR repair. It is the quantitative failure mode of the uniformity assumption underneath stateless index selection, not a restatement of decoder unbiasedness or uniform collision pricing.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution unbiased-wots-prefix-width",
+      "relationship": "Least prefix widths for balanced decoding of uniform inputs into WOTS+C words. It removes decoder modulo bias given a uniform source; this bundle prices a biased source itself, which no decoder width can repair. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution measured-gas-unbiased-decoder",
+      "relationship": "Executed verifiers with the unbiased decoder and exact grinding-cost ceilings under uniform digest outputs. Uniformity of the source is an input assumption there; the amplification law here quantifies what breaks when it fails."
+    },
+    {
+      "reference": "Accepted track contribution randomized-antichain-average-cost",
+      "relationship": "Average verifier cost of randomized hash-chain encodings under uniform message/randomness models. It does not model biased index bits, guessing amplification, or XOR bias repair."
+    }
+  ],
+  "research_direction": "Exact bias amplification and XOR repair law for stateless hash-based index selection",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/unbiased-wots-prefix-width.json",
+        "title": "Least unbiased prefix widths for two byte-optimal WOTS+C profiles",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited decoder-unbiasedness result whose uniform-source assumption this bundle stress-tests quantitatively. Model restated self-containedly; no code or bundle dependency.",
+        "priority_evidence": "Credited merged contribution precedes this formalization and states the uniform-input decoder model in its claim."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (biased, piling, min-entropy, non-uniform, entropy, xor, guessing, randomness, hedged, fingerprint, linkability, revocation) returned no biased-index amplification or XOR-repair law; the 471 credited submissions on research contain no bias/entropy/guessing slug beyond decoder unbiasedness, and near neighbours (ticket-deletion sampling bias, uniform random-index birthday pricing, unbiased prefix decoding) assume or restore uniformity at a different layer. Topic chosen as an exact signer-randomness frontier rather than another encoding, floor, or verifier-work law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/biased-index-selection-amplification-xor-repair.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/biased-index-selection-amplification-xor-repair.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The biased-source model, exact amplification and collision laws, XOR piling-up repair and numeric frontier are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Independent-bit source model only: bits are independent with a common count ratio a:b, so correlated or adversarially adaptive randomness, digest-function bias structure, and fault injection are outside the statement. Probabilities are exact rationals in this counting model, not a QROM or SUF-CMA reduction; the guessing and collision figures price index selection only and do not by themselves bound forgery. The XOR repair needs the two sources independent; a single uniform source repairs any independent second source, but two correlated biased sources are not covered. No new parameter set is proposed; byte, gas and hash figures of the underlying scheme are unchanged."
+}

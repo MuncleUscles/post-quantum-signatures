@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Chameleon hashing makes hash-based signatures redactable: one outer SLH-DSA signature serves every message, non-trapdoor redaction extracts a forgery",
+  "claim": "Proves ChameleonRedact.result in core Lean 4.36.0 (no imports, no dependencies). Construction: for a hash-based scheme (WOTS+/XMSS/SLH-DSA) with verification predicate V and trapdoor signing function S, and a domain-separated pair encoding enc, a chameleon opening of hash value r to message m is a signature on enc m r; the hash value is r itself and the opening randomness is that signature. A redactable package pairs such an opening with an outer signature on r alone, which never sees m. The theorem proves eight clauses. (i) Every hash value opens to every message under the trapdoor, with explicit opening S (enc m r), so r is attainable independently of the message. (ii) Trapdoor redaction: any package for m at hash value r with outer signature tau becomes a package for any other message m' at the same r with the same tau, so one outer signature serves every message and redaction changes no byte of r or tau. (iii) Package existence is message-independent given the trapdoor: (exists sigma, pkg m r sigma tau) iff (exists sigma, pkg m' r sigma tau) for all m, m', r, tau. (iv) Extraction: if enc is injective on pairs and a transcript L of signed pairs contains no pair (m, r), then any valid opening of r to m is a digest-level forgery: enc m r is not among the signed digests L.map (fun p => enc p.1 p.2). (v) Collision extraction: two openings of one hash value r to distinct messages m != m', where the transcript signed at most m at r, make the second opening a digest-level forgery, so a non-trapdoor collision or redaction extracts an underlying signature forgery. (vi) Selective delegation: openings delegated for m and m' at r do not extend to a third message m'' distinct from both; any opening to m'' is again a digest-level forgery outside the transcript. (vii) Pair-encoding injectivity is the exact dividing line: if enc m r = enc m' r for some m != m', one and the same signature opens r to both messages, a free collision needing no trapdoor and no forgery. (viii) Byte accounting at FIPS 205 parameters: SLH-DSA-128s (n = 16, signature 7,856 B) gives a 16 + 7856 + 7856 = 15,728 B redactable package with 0 B redaction cost; SLH-DSA-192s (n = 24, signature 16,224 B) gives 24 + 16224 + 16224 = 32,472 B. Significance: post-quantum redactable signatures for on-chain records that must support erasure or correction without invalidating the outer attestation, with the exact condition (injective pair encoding, fresh hash value) under which redaction power is confined to the trapdoor holder.",
+  "novelty": "First chameleon-hash / redactable-signature result on this track: title and full-text search over open, closed and merged PRs for chameleon, redactable, sanitizable, trapdoor collision, trapdoor hash and redaction returns no prior paper, and none of the 479 credited artifact slugs on research matches. The construction adapts the Krawczyk-Rabin chameleon hash to hash-based schemes and adds what the classical statement does not carry: the outer-signature package with message-independent existence, selective-delegation extraction to a third message, the pair-encoding injectivity dividing line with its free-collision converse, and exact FIPS 205 byte accounting for SLH-DSA-128s/192s packages. Distinct from salted hash-then-sign (no trapdoor, no redaction), adaptor pre-signatures (chain-shift extraction inside one codeword) and designated-verifier/proxy transformations (different trust object).",
+  "prior_art": [
+    {
+      "reference": "Krawczyk and Rabin, Chameleon signatures, NDSS 2000 (ePrint 1998/010)",
+      "relationship": "Classical chameleon hash from a signature scheme: hash value is a randomizer, opening randomness is a signature on the message/randomizer pair, trapdoor collisions by re-signing. This bundle formalizes it for hash-based schemes in Lean and adds the outer-signature redactable package, selective-delegation extraction, the encoding-injectivity dividing line and FIPS 205 byte accounting. No code is copied."
+    },
+    {
+      "reference": "Accepted track contribution salted-hash-then-sign-linear-suf-cma",
+      "relationship": "Prices salted hash-then-sign SUF-CMA in the random-permutation game. That construction has no trapdoor and no redaction: the salt binds one message. Here the randomizer is the hash value and the trapdoor holder re-opens it to any message, with extraction for everyone else. No theorem of it is used."
+    },
+    {
+      "reference": "Accepted track contribution wots-c-adaptor-forgeable-exact-count",
+      "relationship": "Adaptor pre-signatures inside one WOTS+C codeword, with shift extraction. This bundle works at the scheme level: redaction replaces the whole message under a fixed outer signature, and extraction yields an underlying digest forgery rather than a chain shift."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA parameter sets",
+      "relationship": "Defines SLH-DSA-128s (n = 16, signature 7,856 B) and SLH-DSA-192s (n = 24, signature 16,224 B), the instantiations used for the exact redactable-package byte accounting."
+    }
+  ],
+  "research_direction": "Chameleon hashing and redactable post-quantum signatures from hash-based schemes, exact redaction frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/1998/010",
+        "title": "Chameleon hashing and signatures",
+        "authors": [
+          "Hugo Krawczyk",
+          "Tal Rabin"
+        ],
+        "relationship": "Classical construction adapted here to hash-based signature schemes and formalized in Lean with the redactable-package, selective-delegation, encoding-dividing-line and byte-accounting clauses, which are new here.",
+        "priority_evidence": "The 1998 ePrint / NDSS 2000 paper precedes this formalization and states the trapdoor-collision idea; the Lean statement and proofs here are original."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-13 over open/closed/merged PRs (title and full-text queries: chameleon, redactable, sanitizable, trapdoor collision, trapdoor hash, redaction, Krawczyk) and the 479 credited artifact slugs on research: no chameleon/redactable paper exists on the track; nearest neighbours are salted hash-then-sign and adaptor pre-signatures, read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chameleon-hash-redactable-hash-based-signatures.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chameleon-hash-redactable-hash-based-signatures.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The chameleon/redactable formalization, extraction and dividing-line clauses, byte accounting and their Lean proofs are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Abstract deterministic model: underlying unforgeability is assumed, not proved; no random-permutation/QROM probability bound, gas floor or parameter-optimality claim is made. The trapdoor is the underlying signing capability itself, so trapdoor compromise is total redaction power, and the extraction clauses require an injective pair encoding and a transcript that signed at most the stated messages at the hash value r (fresh r per package). Byte figures are package accounting at the FIPS 205 signature sizes, not a new signature-size floor; the 5-tuple of the underlying SLH-DSA sets is unchanged and no FORS predicate is invoked."
+}

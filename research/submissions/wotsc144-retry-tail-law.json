@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact 144-bit WOTS+C signer retry tail law: mean in [69,70), variance in [4692,4830), failure <=2^-13 at 700 attempts",
+  "claim": "For the deployed 144-bit WOTS+C leaf (w=16, l=36, target sum s=270), the constant-sum layer has N=320307742708793762181614088179478590425104 codewords out of 16^36=2^144 uniform digests, so one signer grinding attempt succeeds with exact rational probability p=N/2^144. Contribution.wotsC144_retry_tail_law proves with no hypotheses, in core Lean 4.36.0 rational arithmetic: (1) 1/70<p<=1/69, from the exact integer sandwich 69*N<=2^144<70*N; (2) mean attempts 1/p in [69,70) (actual 69.6229) and geometric variance (1-p)/p^2 in [4692,4830) (actual 4777.72, sd 69.12); (3) failure probability after any budget B, (1-p)^B, is trapped between (68/69)^B and (69/70)^B; (4) block budgets via a quadratic Bernoulli bound: failure after 70 attempts <=2/5 (actual 0.3632), after 700 attempts <=1/8192=2^-13 (actual 4.00e-5), after 1400 attempts <=1/67108864=2^-26 (actual 1.60e-9) -- i.e. a 1400-hash signer budget, far inside the 50k-hash hardware-wallet envelope, fails with probability below 2^-26 per leaf; (5) truncated mean and second moment of the attempt count are exactly the survival sums survSum/survSqSum with closed forms p*survSum n=1-(1-p)^n and p^2*survSqSum n=(1+(1-p))-(1-p)^n*((2n+1)*p+2*(1-p)), limiting to 1/p and (2-p)/p^2.",
+  "novelty": "First exact retry distribution law at the deployed 144-bit (N=18-byte) WOTS+C leaf parameters: prior 144-bit work gives capacity/grinding mean (closed PR #411, 69*N<=2^144<70*N) and byte/gas floors, while credited grinding records give the general finite-transcript moment laws and the ROM uniform-layer law without instantiating mean, variance, two-sided tail trap, or concrete hash budgets at (16,36,270). This bundle instantiates them with exact rational constants and a self-contained core-Lean proof (imports: [], no Mathlib), so the 6-checker export is minimal. The general survival-sum identities are stated only as the bridge identifying mean/variance; the new content is the exact 144-bit instantiation and budgets.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/411",
+      "relationship": "Closed PR giving exact layer count N at (w=16,l=36,s=270) and 69*N<=2^144<70*N grinding mean; this work extends it to variance, tail trap and budgets. Layer count independently recomputed by DP over 36 nibbles."
+    },
+    {
+      "reference": "research/submissions/grinding-retry-truncation-exact.json (credited, post-quantum-signatures research)",
+      "relationship": "General finite-transcript truncated first/second grinding moments and exponential halving; not instantiated at the 144-bit leaf, no variance interval or 700/1400 budgets."
+    },
+    {
+      "reference": "research/submissions/rom-wotsc-grind-uniform-layer.json (credited, post-quantum-signatures research)",
+      "relationship": "ROM capped-grinder law: failure (1-|layer|/w^l)^K and uniform signed codeword; abstract layer, no numeric 144-bit constants."
+    },
+    {
+      "reference": "research/submissions/leansig-wotsc-retry-quantiles.json (credited, post-quantum-signatures research)",
+      "relationship": "Exact 99%/99.9% retry caps for the different lifetime-2^32 leanSig signer (target sum 200); different parameters and model."
+    },
+    {
+      "reference": "research/submissions/sphincs144-shared-signing-budget.json (credited, post-quantum-signatures research)",
+      "relationship": "Pooled multi-stage 144-bit FORS+C/WOTS+C signing deadline; not the single-leaf exact retry distribution."
+    }
+  ],
+  "research_direction": "144-bit WOTS+C/FORS+C multi-query security and encoding bounds; signer retry/hash budgets for the Hegota leaf.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/411",
+        "title": "144-bit WOTS+C constant-sum capacity & grinding at the deployed Hegota leaf (w=16,l=36,s=270)",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Supplies the exact layer count N and capacity sandwich that this theorem extends to the full retry tail law; count independently recomputed.",
+        "priority_evidence": "Public PR #411 in post-quantum-signatures (closed 2026-12-08, unmerged)."
+      }
+    ],
+    "discovery_basis": "Surveyed open PRs (313) and credited research submissions (405 files) on 2026-12-12: no 144-bit retry tail/variance/budget law found; nearest records are the general grinding moments, ROM uniform-layer law, leanSig quantiles, and pooled signing budget, all cited in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc144-retry-tail-law.json",
+    "reproduce": "Prepend nothing: run Lean 4.36.0 on the artifact source (imports: []); selected theorem Contribution.wotsC144_retry_tail_law. Locally verified: lean source.lean exits 0 in ~3s; #print axioms gives [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5dD5C2c7BAEf45e8bEbc9B77F95B0c78f132F26C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse"
+    },
+    "contributions": "Designed the exact 144-bit instantiation, quadratic-Bernoulli block bound, survival-sum moment bridge, and core-Lean rational proof; independently recomputed the layer count by nibble DP and duplicate-checked open/credited records."
+  },
+  "limitations": "Ideal independent uniform-digest trial model for one WOTS+C leaf: p=N/2^144 assumes each grinding attempt yields a uniform 36-nibble digest (ROM-style); it does not formalize the Keccak counter construction, multi-leaf/hypertree pooling, FORS+C grinding, timing, or unforgeability. Budgets 700/1400 are proved upper bounds, not exact quantiles (exact 2^-13 crossing is at 623 attempts numerically). Layer count N is taken as the exact integer in successProb and cross-checked by DP/PR #411, not re-derived inside Lean."
+}

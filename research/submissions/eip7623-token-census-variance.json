@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EIP-7623 token census and variance for PQ signature calldata: C(B,k)255^k strings at B+3k tokens, mean 1021B/256, variance 2295B/65536 (formal)",
+  "claim": "For every byte length B and every k, exactly B.choose k * 255^k of the 256^B B-byte strings have EIP-7623 token count B + 3k (zero byte = 1 token, nonzero byte = 4 tokens), i.e. exactly k nonzero bytes; no other token value occurs, and every token count T satisfies B <= T <= 4B and T = B (mod 3). The exact first moment over all strings is 256 * sum(tokens) = 1021 * B * 256^B (mean 1021B/256 tokens, against the all-nonzero bound 4B), and the exact second moment is sum((256*tokens - 1021*B)^2) = 256^B * B * 2295, i.e. token variance 2295*B/65536 and EIP-7623 floor-gas (10 gas/token) standard deviation 10*sqrt(2295*B)/256 gas. The total floor-gas saving against the all-nonzero bound 40B, times 256, is exactly 30*B*256^B. All statements are for arbitrary B at once, in exact integer form, kernel-checked in Lean 4.36 with only the standard axioms.",
+  "novelty": "Prior EIP-7623 work on this track computes floor-gas arithmetic at fixed signature byte floors (pr-784) and the exact expected zero-byte saving 30B/256 with grinding tail bounds (open PR #934). Neither gives the exact distribution: this submission proves the full census of token counts (which values occur, with exact multiplicities C(B,k)255^k), the mod-3 step law, and the exact variance/second moment for arbitrary B, from which the expectation is only one corollary. The variance is what sizes calldata-floor fluctuations around the mean for any SPHINCS-/leanXMSS signature length, and it is not implied by the expectation correction alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/934",
+      "relationship": "Open PR: exact expected EIP-7623 zero-byte saving 30B/256 and grinding bounds. This work proves the full token census and exact variance for arbitrary B; the expectation appears only as a corollary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/784",
+      "relationship": "Open PR: EIP-7623 floor-gas arithmetic instantiated at fixed PORS+FP byte floors. This work is the distribution law over all B-byte strings, not a fixed-length floor instantiation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1065",
+      "relationship": "Open PR: EIP-7623 token frontier for ML-DSA-44 parameter sets. Different object (parameter frontier vs exact census/variance over byte strings)."
+    }
+  ],
+  "research_direction": "EIP-7623 calldata token economics for hash-based PQ signatures: exact distribution, moments and floor-gas fluctuation laws.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/934",
+        "title": "Zero-byte grinding cannot rescue the SPHINCS- EIP-7623 gas floor",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Predecessor expectation correction motivating the full census and variance law.",
+        "priority_evidence": "Open PR #934 on the track (exact expectation 30B/256); no census or variance statement found in merged submissions or open PR titles searched 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Prior-art search before submitting (2026-12-13): GitHub PR searches on MuncleUscles/post-quantum-signatures for 'EIP-7623 token', 'calldata', 'token census', 'zero byte' and 'floor gas', plus a scan of all 516 merged submission slugs on the research branch (no token-census slug). Found pr-784 (floor arithmetic at fixed byte floors), open PR #934 (exact expectation correction and grinding bounds) and open PR #1065 (ML-DSA token frontier); none states the exact census C(B,k)255^k at token count B+3k, the mod-3 step law, or the exact variance 2295B/65536 for arbitrary B. The census was derived by the nonzero-byte recurrence census(B+1,k+1) = census(B,k+1) + 255*census(B,k) and the moments from the three binomial sums, all formalized in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7623-token-census-variance.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the pinned Mathlib (imports listed in the artifact), or run the hosted Open-Mathematics-Check preflight on this PR; selected theorem Eip7623TokenLaw.result. Local compile verified clean with no sorry; #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x692805aA827C81Ce247416222D5609A1f825dE92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Derived the exact EIP-7623 token census, step law, first moment and variance for arbitrary byte length, and formalized the proof in Lean 4.36."
+  },
+  "limitations": "Exact counting over all 256^B byte strings under EIP-7623 token pricing as defined in the artifact (zero byte 1 token, nonzero byte 4 tokens, floor 10 gas/token); it is a distribution law for signature calldata of any length B, not a signature parameter set, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple or FORS predicate applies, and no byte/gas floor G* or N* is claimed. Real signature bytes are not literally uniform over all strings; the law is exact for the uniform model that expectation corrections already use. Under different calldata pricing (e.g. EIP-7976) the constants change."
+}

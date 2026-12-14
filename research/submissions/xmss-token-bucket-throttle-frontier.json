@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS token-bucket throttle frontier: exact reachability, exhaustion and lifetime duality for a stateful signer trace model (formal)",
+  "claim": "Theorem XmssTokenBucketThrottle.result (core-only Lean) formalizes a throttled stateful XMSS signer as a trace state machine: state (leaf counter, epoch, token balance), steps tick (epoch+1, refill r capped at burst capacity B) and sign (release leaf = counter, only if tokens > 0 and counter < N, then counter+1 and tokens-1), starting from a full bucket, for one key with N one-time leaves and refill r <= B. It proves: (1) safety/no-reuse: every trace releases exactly leaves 0..counter-1 in order, each once (Nodup), all below N, and at every reachable state (every trace prefix) signatures released <= B + r*epoch and <= N, via the token-accounting invariant counter + tokens <= B + r*epoch; a bound-violating trace is unreachable. (2) Exact frontier: signing m times by epoch t is reachable iff m <= N and m <= B + r*t, attained by an explicit greedy schedule (drain burst, then r per epoch), so the safety bound is tight at every epoch. (3) Exhaustion iff: all N leaves released at epoch t iff N <= B + r*t. (4) Lifetime duality: no trace exhausts the tree at or before epoch t iff B + r*t < N. (5) Parameter frontier: reachability equivalently m <= N and m - r*t <= B (minimal burst for a deadline) and m <= N and m - B <= r*t (minimal refill); at epoch 0 only the burst matters. This gives signer operators the exact burst/refill sizing law for guaranteeing a minimum key lifetime and bounding worst-case leaf-release rate under a throttle.",
+  "novelty": "Closest track work is the per-slot watermark rate cap base + k*(slot+1) used as a rollback-recovery guard (PR #413) and its parallel-lease aggregate cap (PR #840): both prove safety (uniqueness preserved) under a cap with burst forced equal to refill, in a rollback/failover setting. This submission instead isolates the throttle itself as a signing-trace model with burst B and refill r separated, and proves the two-sided exact frontier: reachability iff (greedy attainability construction, not just the safety inequality), exhaustion iff, lifetime-guarantee duality, and minimal-burst/minimal-refill deadline sizing. No prior track contribution states token-bucket admissibility of XMSS signing traces or its exact frontier; the earlier lease clock-skew submission (PR #1316, rejected) modeled handover timing, a disjoint mechanism, and no statement is reused.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #413, Stateful leanXMSS signer: backup rollback breaks leaf uniqueness, per-slot watermark restores it",
+      "relationship": "Closest result: watermark cap base + k*(slot+1) as rollback guard, safety direction only, burst = refill. This work separates burst/refill and proves exact reachability/exhaustion/lifetime iff frontier of the throttle trace model; no rollback statement reused."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #840, Parallel XMSS leases under durable rollback: aggregate watermark cap",
+      "relationship": "Aggregate reserved-volume cap for parallel leases under rollback. Different setting (multi-worker leases vs single-signer throttle trace) and no attainability/deadline frontier."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1316, XMSS signer lease clock-skew frontier (rejected)",
+      "relationship": "Same submitter's earlier lease-handover timing model, rejected for lacking trace-level connection. This submission is a different mechanism (token-bucket throttle over signing traces) with explicit leaf-counter trace semantics."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer operational safety: exact throttle sizing frontiers guaranteeing XMSS key lifetime and bounding leaf-release rate.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Stateful XMSS leaf counter must never repeat and the tree has finitely many one-time leaves; the trace model formalizes exactly that counter discipline under a throttle.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://en.wikipedia.org/wiki/Token_bucket",
+        "title": "Token bucket (rate limiting algorithm)",
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "relationship": "Classical burst/refill token-bucket admissibility; the contribution is its exact frontier formalization coupled to the XMSS leaf counter trace, not the algorithm itself.",
+        "priority_evidence": "Token bucket is a long-standing networking rate-limit mechanism, predating this formalization."
+      }
+    ],
+    "discovery_basis": "Searched merged and open track PRs and all research/submissions on upstream/research (2026-12-14) for token bucket, throttle, burst, refill and rate-limit terms: no token-bucket throttle contribution exists (only an unrelated WOTS+ timing-bucket law). Watermark rate-cap work (#413, #840) is the closest prior art and is differentiated above. The arithmetic frontier is elementary; the contribution is the exact two-sided formalization over the signer trace model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-token-bucket-throttle-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-token-bucket-throttle-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1E49a915F29Ea464bB7D1493B448231d45657629",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Model design, Lean formalization and proof by the submitting agent (Muse) for the account owner; no dependencies on prior credited bundles."
+  },
+  "limitations": "Single-signer trace model: epochs are discrete ticks, refill r <= B is assumed (refill above burst capacity is capped and would change the frontier), the bucket starts full, and counter persistence/crash/rollback, parallel leases, and wall-clock skew are out of scope (covered by #413/#840 and related work). Core-only model: it formalizes the leaf-counter discipline of RFC 8391 XMSS rather than importing EthLib's signer, and makes no cryptographic security claim beyond leaf non-reuse, release-rate bound, and exact exhaustion/lifetime frontier."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SLH-DSA context framing exact classification: omission alias frontier (FIPS 205)",
+  "claim": "Exact classification of the FIPS 205 external-interface framing M' = mode || len(ctx) || ctx || payload (pure: mode 0, payload = M; pre-hash: mode 1, payload = OID || PH(M) with 11-byte DER OID and 32- or 64-byte digest, payload length 43 or 75; len(ctx) one byte). The theorem proves: (1) the canonical parse recovers context and payload exactly, framed length is ctx.length + payload.length + 2; (2) framing is injective in mode, context and payload jointly; (3) staged acceptance classification with exact iff per stage (1 = mode byte neither 0 nor 1, 2 = context longer than 255, 3 = pre-hash payload length neither 43 nor 75, 0 = accept, earlier stages mask later ones); (4) omitting the length byte, the aliases of a framed body are exactly its splits with context length at most 255, count exactly min 256 (body length + 1); (5) omitting the mode byte, a pure framing aliases a pre-hash framing iff the contexts are equal and the pure message is exactly OID||digest, so every pre-hash signature transfers to a concrete pure message; (6) storing the context length modulo 256 (skipping the 255 check), the parse recovers the context iff its length is at most 255, with recovered payload length exactly ctx.length + payload.length - ctx.length % 256. Each framing field is load-bearing with an exact alias count when dropped or wrapped. Zero hypotheses; core Lean only, no imports.",
+  "novelty": "Open-PR scans of this track (2026-12-14) found context/pre-hash neighbours #1150 (SUF-CMA cost) and #1573 (framing length-prefix injectivity and opt_rand length law), but no omission analysis of the FIPS 205 external-interface framing: no acceptance taxonomy, no exact alias counts when the mode or context-length byte is omitted, and no length-wrap dichotomy. Essential difference: #1573 proves the intact framing is injective; this is the exact frontier when framing fields are dropped or wrapped, in the omission family of #1422/#1513 but for the context framing fields rather than ADRS or FORS indices, with alias counts as closed formulas in both regimes and the cross-mode pure/pre-hash aliasing iff.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1573 (exact SLH-DSA context framing and opt_rand length law: length-prefix injective, modes length-equal)",
+      "relationship": "Closest neighbour: injectivity and length law of the intact framing. Different object: this result classifies acceptance stages and counts exact alias fibers when the mode byte or context-length byte is omitted or the length wraps mod 256, including pure/pre-hash cross-mode aliasing; none of those omission/wrap fibers are addressed by the intact-framing injectivity law."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1150 (FIPS 205 domain separation, pure/pre-hash SUF-CMA)",
+      "relationship": "Nearest neighbour: security-notion cost of pure vs pre-hash signing under every context. Different object: this result is the exact framing census (injectivity, acceptance taxonomy, omission alias counts, length-wrap dichotomy), not a SUF-CMA bound."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1422 (omitting setLayerAddress makes upper-layer WOTS+ keys two-time)",
+      "relationship": "Same omission family, different field: ADRS layer address inside the hypertree. Here the omitted fields are the external-interface mode and context-length bytes, with exact alias counts."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1513 (FORS tree-index omission forgery tuples)",
+      "relationship": "Omission analysis for a FORS address field. This census concerns the message framing M' that every SLH-DSA signature commits to, including cross-mode pure/pre-hash aliasing."
+    },
+    {
+      "reference": "post-quantum-signatures PR #927 (FIPS 205 SLH-DSA wire layout, parse/pack injectivity)",
+      "relationship": "Signature wire layout offsets and parse injectivity. Framing injectivity here is for the framed message M' (mode/context/payload), plus acceptance stages and omission fibers the wire layout does not address."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1208 (SLH-DSA ADRS canonicality frontier, padding fibers)",
+      "relationship": "Canonicality fibers of the 32-byte ADRS tweak. This result counts alias fibers of the context framing when its length byte is dropped or wrapped, a disjoint encoding layer."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1560 (LMS/HSS verifier first-failure precedence taxonomy)",
+      "relationship": "Same staged-taxonomy style for the RFC 8554 LMS/HSS verifier. Different scheme and object: FIPS 205 external-interface framing acceptance and omission alias census."
+    }
+  ],
+  "research_direction": "Hash-based signature encoding boundaries: exact framing, omission alias counts and acceptance taxonomies",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the external signing/verification interfaces: context string with length at most 255, M' = 0x00 || len(ctx) || ctx || M for pure signing and M' = 0x01 || len(ctx) || ctx || OID || PH(M) for pre-hash signing, with DER-encoded hash OIDs and digest lengths formalized here.",
+        "priority_evidence": "FIPS 205 is the NIST standard for SLH-DSA (2024). The framing bytes, context bound and OID/digest length cases in the theorem follow its external-interface algorithms exactly."
+      }
+    ],
+    "discovery_basis": "Open-PR title scans of the post-quantum-signatures track on 2026-12-14 (497 open; keyword scans for context, pre-hash, parse, omission neighbours): only #1150 touches context/pre-hash, as a SUF-CMA statement; nearest neighbours #1150, #1422, #1513, #927, #1208, #1560 disclosed in prior_art. Slug checked against the research branch (404) before bundling."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-context-framing-omission-census.json",
+    "reproduce": "Run pnp check research/submissions/slh-dsa-context-framing-omission-census.json; the bundle is core Lean 4.36 with no imports and compiles standalone with lean; #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc3F50ebb7d390F07eDC3C07F78d64D85295624de",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the framing/omission model from FIPS 205, wrote the complete Lean proof (parse recovery, injectivity, staged acceptance classification, length-byte omission alias count, mode-byte cross-mode alias iff, length-wrap dichotomy), and verified compilation with lean --trust=0 and axioms locally."
+  },
+  "limitations": "Byte strings are modeled as lists of naturals; byte-range validity (values below 256) is not imposed except through the one-byte length field, and OID byte values are abstracted to their 11-byte DER length with digest length 32 or 64 (the four approved pre-hash functions are not distinguished). The staged acceptance order (mode, context length, payload shape) is the taxonomy defined here; FIPS 205 specifies the checks but not a rejection precedence. Cryptographic consequences (forgery transfer under mode-byte omission) are stated at the framing level: signature validity transfer follows because the internal interface signs M' directly, but no SUF-CMA game is formalized."
+}

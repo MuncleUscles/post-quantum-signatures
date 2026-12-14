@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS signer run releases leaves in strict order: exact order, record monotonicity and sharp realizability",
+  "claim": "Proves xmss_signer_run_released_order_exact over EthLib@7e6e4b91 for the pinned EthLib leanXMSS signer state machine (XmssSignerRun: persist, sign, crash, restart): (1) every run releases its leaves in strictly increasing order (Pairwise (<)), the persisted record never moves back, every released leaf lies strictly below the final persisted record, and every released leaf satisfies leaf.toNat + 1 < 2^64, so the top 64-bit leaf is never released; (2) sharpness: every strictly increasing list of leaves each satisfying leaf.toNat + 1 < 2^64 is exactly the released list of some signer run, constructed leaf by leaf by persist, restart, persist, sign, crash. Together the released lists of signer runs are characterized exactly: strictly increasing and bounded away from the top leaf.",
+  "novelty": "Closest credited work is PR #1297 (xmss-leaf-counter-exact, 900 pts), which characterizes a single counter draw and k draws (succeeds iff start + k < 2^64, top leaf unreachable), and PR #413 (stateful leanXMSS signer rollback/watermark within the 2^32 lifetime). EthLib's Leaves module proves a signer run releases no leaf twice (XmssSignerRun.nodup) and that the bare counter history increases, but states no order law for the full persist/sign/crash/restart signer run, no record monotonicity across a run, and no realizability characterization. The exact new step is the strict-order law for released leaves across crashes and restarts, with the matching sharp converse that every strictly increasing sub-top list occurs. Screened 2026-12-14: PR searches for XmssSignerRun and released increasing returned 0 hits, XmssSigner returned only #413; research tree (1341 paths, 609 artifacts) has no signer-run order record.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297 (xmss-leaf-counter-exact, merged 2026-12-14)",
+      "relationship": "Closest credited exact law (900 pts): single-draw and k-draw counter characterization, top leaf unreachable. It does not treat the persist/sign/crash/restart signer state machine, the order of released leaves across a run, or which leaf lists a run can release; this result is that exact run-level order characterization."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #413 (stateful leanXMSS signer rollback and watermark, merged 2026-12-08)",
+      "relationship": "Credited signer-state law about backup rollback breaking leaf uniqueness and a per-slot watermark restoring it within the 2^32 lifetime. Different quantity: rollback/watermark safety, not the strict order and sharp realizability of released lists in the pinned EthLib XmssSignerRun model."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.Leaves (EthLib@7e6e4b91)",
+      "relationship": "Library proves XmssSignerRun.nodup (no leaf released twice), XmssLeafHistory.increasing for the bare counter, and Below preservation across steps. It states no Pairwise (<) order for a signer run, no record monotonicity across a run, and no converse realizability; those are proved here from the Below invariant."
+    }
+  ],
+  "research_direction": "leanXMSS signer state: exact strict order and sharp realizability of released leaf lists across persist/sign/crash/restart.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against the pinned EthLib leanXMSS signer state machine (XmssSigner, XmssSignerStep, XmssSignerRun) and its Below invariant.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for XmssSignerRun, XmssSigner and released increasing (only #413, 2026-12-14) and the research tree for signer-run order records (none); read EthLib Leaves to confirm run order, record monotonicity and realizability are unproved gaps beyond nodup. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-xmss-signer-run-order-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-xmss-signer-run-order-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: strict-order invariant for used++released across signer steps via EthLib's Below preservation, induction over XmssSignerRun, record monotonicity, sub-top leaf bound from the final record, and the sharp realizability construction (persist, restart, persist, sign, crash per leaf)."
+  },
+  "limitations": "Order and realizability of released leaf lists in the pinned EthLib XmssSignerRun model only, with existential initial signer for the converse: no claim about a fixed initial record/memory, about leaves within the 2^32 leanXMSS lifetime versus the 64-bit counter range, about backup rollback (the model never moves the record back), or about signature validity at the released leaves."
+}

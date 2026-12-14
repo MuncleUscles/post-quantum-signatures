@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Adaptive-corruption and per-key-budget multi-key SUF-CMA reduction in leanVM's random-permutation model (formal)",
+  "research_direction": "Multi-key security of post-quantum signature schemes under adaptive key corruption and heterogeneous per-key signing budgets in Statement.HashSignatures.",
+  "claim": "AdaptiveCorruptMultiKey.result proves in Lean 4.36.0 over pinned Statement.HashSignatures (leanEthereum/leanVM@b813e679, dependencies []) an exact adaptive-corruption and per-key-budget multi-key SUF-CMA reduction closing the two explicit limitations of merged PR #532 (MultiKey.result). corruptMultiScheme scheme N extends the N-key random-permutation game with sum-type queries ((Fin N × SigningRequest) ⊕ Fin N): signing queries .inl (j, r) return scheme.sign (sks j) r, while adaptive key-corruption queries .inr j expose the raw secret key sks j in the clear at zero query cost under adversaryPermutationCost, totalSignCost, and perKeySignCost i. A forgery (i, f) wins iff isUncompromised i log = true (key i was never corrupted) and scheme.winningCondition (keySignLog i log) f = true and scheme.verify (pks i) f = true. For every scheme with keygen permutation cost <= K and signing permutation cost <= S, and any adaptive adversary making q permutation calls, Qtotal total signing queries, and Qkey i signing queries to key i: (1) there exist N single-key adversaries (reduction scheme adversary i) making at most q + N*K + Qtotal*S permutation calls and only Qkey i signing queries to key i such that Pr[corrupt-multi-key win] <= sum_i Pr[single i win], both under runWithRandomPermutation; (2) if StronglyUnforgeable scheme (Qkey i) (slack i) (bits i) holds per key i, then Pr[corrupt-multi-key win] <= sum_i (q + N*K + Qtotal*S + slack i) * 2^(-(bits i)). In particular, few-time or stateful schemes (e.g. leanXMSS / WOTS+ / FORS+) retain their exact per-key signing budget Qkey i instead of suffering an N * Qtotal signing-budget blowup even under unbounded adaptive corruptions of the other N-1 keys.",
+  "novelty": "Checked 2026-12-13 across 800 post-quantum-signatures PRs (all states): 'per-key' returns 0 hits, and merged PR #532 (MultiKey.result) covers only non-corruptible keys with a shared global signing budget Qs across all N keys (meaning a Qtotal = N * Q_key attacker forced each single-key simulator in #532 to carry Qtotal oracle queries). AdaptiveCorruptMultiKey.result strictly strengthens #532 along two independent axes at once: (a) unbounded zero-cost adaptive secret-key corruption queries via an until-corrupt coupling inequality (postM_zero + sim_le) under fixed permutations (the moment the guessed challenge key i is corrupted, the multi-key winning condition fails permanently across every suffix trace); and (b) exact per-key signing-budget accounting via perKeySignCost i so each single-key simulator uses only Qkey i signing-oracle queries and heterogeneous security levels (slack i, bits i).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Defines the pinned random-permutation SUF-CMA game (Scheme, forgeryGame, StronglyUnforgeable, QueryCostAtMost, runWithRandomPermutation) over which corruptMultiScheme and result are formalized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Merged multi-key SUF-CMA without key corruption and with shared Qs signing budget. This work explicitly reuses its fixed-permutation lazy-oracle averaging, swapKey key-reordering, and union-bound infrastructure (restated self-contained in the bundle) while closing both limitations via until-corrupt coupling and per-key budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1127",
+      "relationship": "Merged arbitrary-depth stateless hypertree + FTS SUF-CMA composition with binomial per-leaf budgets; complementary single-root hypertree vs independent/corruptible multi-user keys."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2015/794",
+      "relationship": "C. Bader, T. Jager, Y. Li, S. Schäge, On the Impossibility of Tight Cryptographic Reductions and standard multi-user signature security with adaptive corruptions (MU-SUF-CMA^corr), formalized here in leanVM's random-permutation model."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the pinned Scheme and forgeryGame over which the multi-key adaptive-corruption game is formalized.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Prior non-corruptible multi-key SUF-CMA reduction whose lazy-permutation averaging, swapKey, and union helpers are restated inside this bundle and extended to adaptive corruptions and per-key budgets.",
+        "priority_evidence": "Merged and credited PR #532."
+      }
+    ],
+    "discovery_basis": "Audited merged PR #532's limitations (no adaptive key corruption, single aggregate signing budget Qs across all N keys) and formalized corruptMultiScheme with Sum-typed signing/corruption queries, an inductive until-corrupt probability coupling (sim_le + postM_zero) showing LHS <= RHS with probability 0 after corruption of key i, and dual totalSignCost / perKeySignCost accounting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/adaptive-corrupt-perkey-multikey-sufcma.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0 + 6 checkers over Policy v7, imports Statement.HashSignatures, theorem AdaptiveCorruptMultiKey.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfABeE64bb4790b34e3375F81495e0063fb4BBba3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Formulation of corruptMultiScheme with zero-cost adaptive secret-key corruptions and perKeySignCost accounting, proof of the until-corrupt coupling inequality (postM_zero + sim_le) and per-key budget transfer (qca_implB), and Lean 4.36.0 formalization of AdaptiveCorruptMultiKey.result (restating PR #532's lazy-permutation and swapKey infrastructure)."
+  },
+  "limitations": "Keys are independent (one fresh seed each); correlated derived keys share seed entropy not covered here. The coupling loses a factor N in the union bound (matching the tight N-loss for adaptive-corruption guessing) and assumes classical adversaries in leanVM's random-permutation game."
+}

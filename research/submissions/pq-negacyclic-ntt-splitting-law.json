@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Negacyclic NTT splitting law: zeta^(2^k) = -1 gives X^(2^k)+1 exactly 2^k distinct roots zeta^(2i+1); certified for ML-DSA and Falcon, ML-KEM provably quadratic",
+  "claim": "PqNttSplit.result proves: (1) in any integral domain with -1 != 1, if zeta^(2^k) = -1 then zeta is a primitive 2^(k+1)-th root of unity, the 2^k odd powers zeta^(2i+1) (i < 2^k) are roots of X^(2^k) + 1, they are pairwise distinct, and every root of X^(2^k) + 1 is one of them, so X^(2^k)+1 splits into 2^k distinct linear factors and the length-2^k negacyclic NTT is complete; (2) kernel-checked certificates (by decide in ZMod q, primes by norm_num): 1753^256 = -1 mod 8380417 (FIPS 204 ML-DSA, n = 256), 10302^512 = -1 and 1945^1024 = -1 mod 12289 (FN-DSA/Falcon-512 and -1024), and 17^128 = -1 mod 3329 (FIPS 203 ML-KEM); hence the ML-DSA and both Falcon rings split completely; (3) ML-KEM cannot have a complete NTT: for every prime p with gcd(2^(k+1), p-1) | 2^k, X^(2^k)+1 has no root in ZMod p, so with gcd(512, 3328) = 256 the polynomial X^256 + 1 has no root mod 3329, and for every root y of Y^128 + 1 (exactly the 128 values 17^(2i+1) by (1)) X^2 - y has no root, so X^256+1 is exactly the product of 128 irreducible quadratics and FIPS 203's degree-2 base-case multiplication is forced; (4) inverse-transform scalings 256 * 8347681 = 1 mod 8380417 (FIPS 204), 128 * 3303 = 1 mod 3329 (FIPS 203), 512 * 12265 = 1 and 1024 * 12277 = 1 mod 12289.",
+  "novelty": "Track work on ML-DSA covers coefficient samplers, Decompose/Power2Round, hints, sizes and rejection sampling (#1099, #1250, #1283, #1343, #1353, #1359, #1369, #1381, #1408, #1435), Falcon only the norm-bound alias (#1362), ML-KEM the noise sampler (#1405) and the centered lift for ML-KEM/ML-DSA moduli (#1363). No record or PR (searched NTT, primitive root, root of unity, zeta, 1753, 12289, cyclotomic) proves the algebra behind the NTT these schemes and proposed EVM NTT precompiles rely on. We prove a generic exact splitting law (roots of X^(2^k)+1 are exactly the odd powers of zeta, all distinct), a general non-splitting criterion, and kernel-checked certificates showing that ML-DSA and Falcon-512/1024 split completely while ML-KEM provably splits only into 128 irreducible quadratics.",
+  "research_direction": "Formal foundations of NTT-based polynomial arithmetic for ML-DSA, FN-DSA and ML-KEM verifiers on EVM and zkVM, including NTT precompile parameter choices.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/204/final",
+      "relationship": "FIPS 204 NTT/NTT^-1 (Alg. 41-42) use zeta = 1753, a 512th root of unity mod 8380417, and the scaling f = 8347681; certified here."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/203/final",
+      "relationship": "FIPS 203 NTT uses zeta = 17 (a 256th root mod 3329), degree-2 base multiplication and the scaling 3303; we prove the degree-2 base case is forced."
+    },
+    {
+      "reference": "https://falcon-sign.info/falcon.pdf",
+      "relationship": "Falcon specification: q = 12289 with NTT over Z_q[X]/(X^n+1) for n = 512, 1024; we certify complete splitting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1363",
+      "relationship": "Centered lift for ML-KEM/ML-DSA moduli: modular arithmetic on the same primes, not the NTT root structure; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1362",
+      "relationship": "Falcon norm-bound alias at q = 12289; different property of the same modulus; no proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/204/final",
+        "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Gives q, zeta and the NTT scaling certified here.",
+        "priority_evidence": "Published NIST standard (August 2024)."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/203/final",
+        "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Gives q, zeta and the incomplete NTT whose necessity is proved here.",
+        "priority_evidence": "Published NIST standard (August 2024)."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles/sources and open and closed PR titles on this track (through #1436, 14 Dec 2026) for NTT, primitive root, root of unity, zeta, 1753, 12289, cyclotomic, splits, ML-KEM, FIPS 203, Falcon and FN-DSA; found sampler/rounding/hint ML-DSA records, #1362, #1363 and #1405, but no NTT root-structure or splitting result. The underlying algebra is classical; the contribution is the exact, kernel-checked law and certificates. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-negacyclic-ntt-splitting-law.json",
+    "reproduce": "Run pnp check with --lean. PqNttSplit.result bundles prim, odd_roots, odd_distinct, all_roots, the four decide certificates, mlkem_no_linear, mlkem_quadratic and scalings; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: formulated the generic splitting and non-splitting laws, found the certificates and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Classical algebra; novelty is the kernel-checked exact statement and the scheme certificates, not the mathematics. Roots are stated as an exact root set (distinct, complete) rather than as a Polynomial.Splits/product identity. Falcon roots 10302 and 1945 are certified roots, not necessarily the ones a given implementation tabulates. Bit-reversed ordering, butterfly correctness and Montgomery arithmetic of concrete NTT code are not covered."
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS behind EthLib's crash-safe leaf counter: the adversary picks only messages, and plain SUF-CMA holds with leanVM's bound (q + 2^10) / 2^127 (formal)",
+  "claim": "Proves `Lc.result` (imports Statement.LeanXmss, Common.QueryCost, EthLib.Cryptography.Proofs.Xmss.Leaves, Mathlib.Tactic; no dependency) over the pinned EthLib and leanVM b813e679.\n\nleanVM's statement for leanXMSS, LeanXmssStronglyUnforgeable, is about a game where the adversary chooses the leaf index of every signing request, and a run that requests one leaf twice is a loss (SigningTranscript.NoLeafIndexReused). A deployed signer is not asked for a leaf: it chooses it. EthLib models that signer (XmssSigner: a persisted counter and a counter in memory; steps persist, sign, crash, restart; XmssSignerRun.nodup: a run releases no leaf twice) and has no security game; leanVM has no signer state. This record joins the two in leanVM's own game.\n\nDefinitions. Cmd: sign a message, persist a counter, crash, restart: the four steps of EthLib's XmssSignerStep. step s cmd: the next signer state and the released leaf, if any. A sign draws the leaf with EthLib's getNextXmssLeafIndex from the counter in memory and releases it only if the persisted counter is above it; a persist is taken only forward. request s cmd: for a sign, its message at the released leaf, if the leaf is below lifetime = 2^32. front: coins and permutation calls pass through; a command moves the signer by step, and its request, if any, goes to leanVM's signing oracle. wrap start A: the adversary A, which sends commands and never a leaf, run through front from the signer state start; an adversary of leanVM's game. plain: leanVM's sufCmaScheme with the winning condition \"the signer did not return this signature for this message\", without the proviso on reused leaves. win scheme B: the probability that B wins leanVM's forgeryGame of scheme under runWithRandomPermutation.\n\n(1) The front end is EthLib's signer: every command is a run of EthLib's steps (XmssSignerRun) that releases exactly the command's leaf; every step of XmssSignerStep is a command; a running signer whose record is ahead of its counter sends the request for the counter's leaf.\n(2) No hypothesis: for every first state and every A, win plain (wrap start A) = win sufCmaScheme (wrap start A).\n(3) No hypothesis: if A makes at most q permutation calls on every path, so does wrap start A; and wrap start A makes at most 2^32 signing requests on every path, with no bound on A's commands.\n(4) So if LeanXmssStronglyUnforgeable: every A with at most q permutation calls wins the plain game through the front end with probability at most (q + 2^10) / 2^127, for every first state and any number and order of commands.\n\nProof. inv, by induction on the adversary's computation: for all oracle answers, the leaves of the logged requests are, in order, a sublist of the leaves released by one run of EthLib's signer. EthLib's XmssSignerRun.nodup then gives NoLeafIndexReused for every reachable log, so the two winning conditions agree on the support. For (3), a lower bound on the leaves still to be released never decreases, and each request raises it.",
+  "novelty": "leanVM's game lets the adversary choose leaves and excludes reuse by definition; EthLib proves that its signer does not reuse a leaf and stops there. No merged record and no PR head to #1484 bounds forgeries against a signer that chooses its own leaves: searched on 2026-12-14 07:21 to 07:55 UTC for stateful, XmssSigner, NoLeafIndexReused, counter, crash and leaf reuse. Dated, not exhaustive. Nearest:\n- #580 (130): if the outputs of an abstract parallel allocator are aligned one-for-one with the requests of leanXMSS's signing log, NoLeafIndexReused holds. The alignment is an assumption, and it says it does not give SUF-CMA. Here nothing is assumed about the log: the front end makes the requests, and the statement is about the game's winning probability and budgets.\n- #512 (475): leanVM's game with identical repeated requests allowed equals leanVM's game for a caching adversary. The adversary still chooses the leaves.\n- #413 (225), #465, #840: watermark and reservation rules that keep leaves unique. No game.\n- #1297 (900): EthLib's counter draw is exact. No signer state and no game.\n- #547 (475): what reuse costs (k signatures at one leaf forge), the reason for the proviso.\n- Open #1390, #1418, #1477 (other wallets): laws of EthLib's signer runs (composition, capacity, strict order of the released leaves). They say they prove nothing about keys, signatures or signature validity. The helpers run_append, step_low and step_leaf here are facts of that kind and are not claimed.\n\nNew: (a) EthLib's signer as an oracle front end, with the proof that it is exactly EthLib's relation; (b) inv, which ties the log of leanVM's game to a run of EthLib's signer for all oracle answers; (c) the equality of the plain game and leanVM's game through the front end; (d) the lifetime budget that the counter enforces on every path, with no bound on the commands.\n\nNot claimed: leanVM's statement and its proof, EthLib's definitions and its nodup theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/XmssSecurity/Rpm.lean",
+      "relationship": "Upstream, not imported: leanXmss_rpm_security proves LeanXmssStronglyUnforgeable, the SUF-CMA bound (q + 2^10) / 2^127 for a game where the adversary chooses the leaves and a reused leaf is a loss. Part 4 takes that proposition as a hypothesis and carries it to the signer that chooses its own leaves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/580",
+      "relationship": "Credited (130, 0x9d5f347C): a parallel reservation allocator whose outputs are assumed aligned with the requests of the signing log gives NoLeafIndexReused. It states that the alignment is assumed and that SUF-CMA is not established. Here the alignment holds by construction and is proved (inv), for EthLib's signer, and the bound in the game is concluded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/512",
+      "relationship": "Credited (475, 0x1C906659): leanVM's game with identical repeated requests allowed, reduced exactly to leanVM's game. Same kind of statement (a changed winning condition with the same probability), other change: the adversary still chooses leaves there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Credited (225, 0x495972db): EthLib's signer extended with a slot clock and a watermark; rollback breaks leaf uniqueness and the watermark restores it. No security game. The front end here has EthLib's rule only (no rollback step), so a signer that restores an old record is outside this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1297",
+      "relationship": "Credited (900, 0x0d6979c7): EthLib's getNextXmssLeafIndex is exact. It says it proves nothing about signature security or persistence across restarts. This record uses the same draw inside the signer with restarts, in the game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1390",
+      "relationship": "Open, another wallet (0x91aBd301): laws of EthLib's signer runs (composition, monotone record, capacity). It says it has no statement about key material or signature validity. run_append here is the same composition fact, proved independently as a helper."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1418",
+      "relationship": "Open, another wallet (0x6510d6C3): EthLib's signer runs release at most as many leaves as the counter advances. Abstract counter model only; no game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1477",
+      "relationship": "Open, another wallet (0x6510d6C3), opened 2026-12-14 07:43 UTC: a run of EthLib's signer releases its leaves in strictly increasing order, with a converse. It makes no claim about signature validity or the 2^32 lifetime. This record needs only that leaves are distinct (EthLib's nodup) and a lower bound that grows (step_low, step_leaf), and claims no order law."
+    }
+  ],
+  "research_direction": "Put the deployed signer's state (leaf counter, crashes, restarts) inside leanVM's security game for leanXMSS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "EthLib (pinned by the track's Policy v7): Cryptography/Xmss/Leaves.lean, Cryptography/Xmss/Checks.lean, Cryptography/Proofs/Xmss/Leaves.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The source of the signer: XMSSLeafCounter, getNextXmssLeafIndex, XmssSigner, XmssSignerStep, XmssSignerRun and the theorem XmssSignerRun.nodup, which is applied in the proof of part 2. The definitions are imported unchanged.",
+        "priority_evidence": "Present in the EthLib sources of the track's pinned verifier image (ba418ed1)."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/Statement/LeanXmss.lean",
+        "title": "leanXMSS security statement (sufCmaScheme, SigningTranscript.NoLeafIndexReused, LeanXmssStronglyUnforgeable)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The source of the game, of the scheme whose winning condition is changed, and of the hypothesis of part 4. Imported unchanged.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/580",
+        "title": "Crash-safe parallel XMSS reservations imply the real signing transcript never reuses a leaf",
+        "authors": [
+          "post-quantum-signatures contributor of #580"
+        ],
+        "relationship": "Extended in scope: it derives NoLeafIndexReused from an assumed alignment between an allocator and the signing log and names SUF-CMA as not established. Not imported; no proof text is taken.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-580-3e2e455f6af6-64e930a2120c."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the pinned EthLib's Xmss modules: Proofs/Xmss/Leaves.lean proves that the signer never repeats a leaf and has no game, while leanVM's game counts a repeated leaf as a loss of the adversary and lets the adversary choose leaves. With EthLib's signer in front of leanVM's signing oracle the proviso has to disappear, and #580 says that this step (alignment with the real log, and SUF-CMA) is not established. A search of the merged records and of all PR heads found no bound for a signer that chooses its leaves. The search is dated (2026-12-14 07:21 to 07:55 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-ethlib-leaf-counter-front-end-plain-suf-cma.json",
+    "reproduce": "pnp check research/submissions/leanxmss-ethlib-leaf-counter-front-end-plain-suf-cma.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Lc.result; imports Statement.LeanXmss, Common.QueryCost, EthLib.Cryptography.Proofs.Xmss.Leaves and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 e2bad7d0d597b0a8e6117e09ee3f6dd0726bc92021abb1618488d8dcd49542b4, 33756 bytes) passed all six checkers in 2 min 33 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 24482 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The security statement and the game are by leanEthereum contributors; the signer model and its no-reuse theorem are by EthLib contributors."
+  },
+  "limitations": "Part 4 takes LeanXmssStronglyUnforgeable as a hypothesis. leanVM proves it (XmssSecurity.leanXmss_rpm_security), but a bundle cannot apply that proof: its export is 185 MB and the checker con-leche is killed for memory on it.\nOne key, leanVM's full key over all 2^32 leaves, and one signer instance. Two instances that share a key are outside the model (EthLib shows that they repeat a leaf).\nThe game is leanVM's forgeryGame played by the adversary composed with the front end. The front end holds the two counters and no key material. No separate game with a stateful signing oracle is defined; the composition is the statement.\nThe adversary controls the schedule: when to crash and restart, and which counter to persist, as EthLib's relation allows (any counter not below the record). So it can waste leaves: nothing is claimed about liveness or about how many signatures a key gives.\nA sign whose leaf is at or above 2^32 moves the counter and returns nothing. A command that EthLib's relation does not allow changes nothing and returns nothing.\nSteps are atomic, as in EthLib: no torn writes. A persist that moves the record back, as a restored old backup would, is not a step of EthLib's relation and the front end refuses it; a signer that accepts it can release a leaf twice (#413) and is not covered.\nThe model is leanVM's: a lazily sampled random permutation in place of Keccak-f[1600], classical adversaries, and the signer's own hashing is not charged to q.\nThe commands are a sum type (message, counter, or a Bool: false is crash, true is restart), and the definitions avoid match, to keep the rendered statement small.\nRendered statement: 24,482 of 32,768 bytes."
+}

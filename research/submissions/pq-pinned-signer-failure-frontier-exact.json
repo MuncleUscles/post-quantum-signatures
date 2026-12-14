@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS/leanXMSS signer failure frontier exact: layer fails iff all 2^32 counters fail, first failing layer in order, success fields exact",
+  "claim": "Proves pinned_signer_failure_frontier_exact over EthLib@7e6e4b91 (EthLib.Cryptography.Proofs.LeanSphincs.Permutations, exposing the pinned leanSPHINCS and leanXMSS schemes), for every permutation pi in the identity monad, every expanded key, message, cache, index and layer. (1) Layer frontier: signLayer at any layer, tree and leaf returns none if and only if every counter c below 2^32 fails to encode the layer message (Verification.encode at that layer/tree/leaf with counter BitVec.ofNat 32 c is none); the underlying counter search succeeds exactly at the least tried counter that encodes, opening each of the 64 chains to that encoding's digit from its secret. (2) Whole-signer frontier: given keygenInternal = (pk, top), randomizer = prfMessage SK.prf PK.seed msg, digest = messageDigest pk randomizer msg and forsOpen at the digest index/leaves = (forsKey, forsOpening), signWithExpandedKey returns none if and only if the first failing layer in bottom-middle-top order fails: bottom on forsKey, else middle on the bottom root, else top on the middle root; equivalently none if and only if one of those three layer messages has no valid counter among all 2^32. It returns some sig if and only if all three layers succeed with roots chaining forsKey to bottom root to middle root, and sig is exactly the randomizer, the FORS opening and layerSignatures of the three layer signatures, whose dispatch at layers 0, 1, 2 is exact and whose top root is discarded. (3) signFields fails exactly when signWithExpandedKey of the expanded key fails, and sign fails exactly when signFields fails, succeeding exactly with fields.toSignature. (4) leanXMSS analogue: signWithSchemeSeed returns none if and only if every tried randomizer base + t for t below 2^32 fails to decode, where base is the tag-7 derivation from seed and message; it succeeds exactly at the least such t that decodes, with leaf index, randomizer base + t, chain values opened to the encoding's digits and the tree path exact.",
+  "novelty": "Closest credited work is the canonical leanSPHINCS one-time signer and signing-retry records (least admissible counter/randomizer and retry laws for a single one-time key), the cached-top signer record (the pinned signer factors through keygen's top tree), and the queued key-material separation, top-cache read-set and otsLeaf read-set laws (dependence of signer/verifier phases on key material, cache entries and chain values). None states the failure frontier of the whole pinned signers: that a hypertree layer fails exactly when all 2^32 counters fail to encode, that signWithExpandedKey fails exactly at the first of its three layers in bottom-middle-top order on the FORS key, bottom root and middle root respectively, the equivalent three-message no-valid-counter characterization, the exact success fields with the top root discarded, or the leanXMSS signWithSchemeSeed failure iff over all 2^32 tried randomizers with exact success fields. That ordered failure/success frontier for the pinned signers is the new step; adjacency to the canonical-signer, retry, cache and read-set work is disclosed, and no count, volume, depth, truncation, zero-byte, input-length, FORS-bijection, constructor-aliasing, key-material, cache-read-set, ots-read-set or checks-frontier law is reclaimed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-canonical-ots-signer, leanxmss-leansphincs-signing-retry, sphincs-cached-top-signer",
+      "relationship": "Closest credited signer work: canonical least-counter one-time signing, retry laws, and factorization through the cached top tree. This result does not reclaim least-counter canonicity as its headline; it characterizes when the whole three-layer leanSPHINCS signer and the leanXMSS signer return none at all, in which layer order, and the exact fields when they succeed, which those records do not state."
+    },
+    {
+      "reference": "Queued records pq-pinned-signer-key-material-separation-exact, pq-sphincs-top-cache-read-set-exact, pq-pinned-ots-leaf-endpoint-read-set-exact, pq-xmss-checks-assumption-frontier-exact",
+      "relationship": "Closest in-flight structural laws from the same programme: key-material dependence, top-cache read-set, verifier otsLeaf read-set and the abstract checks assumption frontier. This result is the complementary signer failure/success frontier; it reuses none of their statements and claims no dependence, read-set or assumption law."
+    },
+    {
+      "reference": "Open PR #1532 (pinned leanSPHINCS WOTS+C counter search), #1616 (two-level cache), #1321 closed (top-tree cache)",
+      "relationship": "In-flight/closed adjacent work, disclosed. Those address counter-search counting and signer caching; none states the three-layer ordered failure iff, the no-valid-counter characterization of whole-signer failure, or the leanXMSS randomizer failure iff proved here."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.LeanSphincs.Permutations library and the pinned leanSPHINCS/leanXMSS definitions it exposes (signLayer, signWithExpandedKey, otsSignFrom, signWithSchemeSeed)",
+      "relationship": "Library prior art, disclosed: the definitions and verifier permutation counts. The library states no signer failure characterization; the counter/randomizer search iff laws, layer frontier, ordered three-layer decomposition and exact success fields are proved here from the definitions."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS/leanXMSS signers: exact ordered failure frontier and success fields.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module exposing the leanSPHINCS and leanXMSS signer definitions.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree on 2026-12-14 (1,417 paths, 706 submission records; no signer-failure, sign-failure, failure-frontier or signer-order record; signer records are canonical-ots-signer, cached-top-signer, signer-cache and retry family) and PR searches: signWithExpandedKey 2 hits (open #1616 two-level cache, closed #1321 top-tree cache), signFields Sphincs 3 hits (#1370 correctness milestone, #786 keygen/signing cost, #1321), signer failure SPHINCS 6 hits (open #1532 counter search, #343 abstract signer model, others cache/grinding). Screened out as already credited, queued or in flight: count/volume/depth/truncation/zero-byte/input-length/FORS-bijection/constructor-aliasing/key-material/cache-read-set/ots-read-set/checks-frontier families, canonical signer and retry laws, digest partition, hypertree geometry, domain separation, codec round-trips and Merkle reconstruction. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata and record claims only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-signer-failure-frontier-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-signer-failure-frontier-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: counter-search and randomizer-search iff characterizations by induction on attempts (failure exactly when every tried counter/randomizer fails, success exactly at the least that encodes/decodes with chain values opened to its digits), the signLayer frontier with exact counter, chain values, authentication path and root, the three-layer ordered failure/success decomposition of signWithExpandedKey with the equivalent no-valid-counter form and layerSignatures dispatch, signFields/sign failure and success forms, and the leanXMSS signWithSchemeSeed failure iff with exact success fields.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "The frontier is for the pinned signer definitions over an arbitrary permutation in the identity monad: no failure probability, grinding distribution, hash-collision or security claim is made, and whether a given key and message actually fail depends on the concrete permutation. Least-counter/least-randomizer exactness inside the search lemmas is adjacent to the credited canonical-signer/retry work and is used only to pin the success fields; the claimed new step is the whole-signer ordered failure frontier. The top layer's returned root is discarded by signWithExpandedKey, so success fields do not determine it. No verifier acceptance, cache-dependence or key-material law is claimed."
+}

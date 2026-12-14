@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the rollback signing oracle (sign/snapshot/restore queries) in the pinned SUF-CMA model, the two transcript disciplines (append-only vs snapshot-restored), the exact simulation by a filtered adversary answering control queries itself, the query-cost transport with unlimited free control queries, and the one-signing one-restore sure-forgery collapse under correctness and freshness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves RollbackSigning.bound, RollbackSigning.collapse and RollbackSigning.result in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A rollback adversary interleaves signing requests with snapshot and restore queries (VM snapshot / backup restore of a signing service); key generation, verification and the winning condition are exactly pinned. (1) Append-only transcript: if A is strongly unforgeable up to Qs signings at bits security bits, every rollback adversary with q permutation calls, Qs signing requests and unlimited snapshot/restore queries wins with probability at most (q+slack)*2^-bits, by an exact simulation equality with the pinned game of the filtered adversary that forwards signings and answers control queries itself. Snapshot/restore costs exactly 0 security bits and 0 extra signing budget at every restore count; a 127-bit credit with 2^10 signings is unchanged. (2) Snapshot-restored transcript: if restore also rolls the signing log back to the snapshot (log stored in the same image/backup as signer state), the adversary that signs one request, restores to the initial empty snapshot and outputs the signed pair wins surely (win probability exactly 1, 1 signing query, 1 restore, 0 permutation calls) under correctness and freshness alone, at any security level. Transcript placement, not restore prevention, is the exact security boundary: the signing log must live outside every rollback-able snapshot.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/rollback-signing-oracle-dichotomy.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/rollback-signing-oracle-dichotomy.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Restore returns the transcript to the last snapshot (initially the empty transcript); the bound side models signer state abstractly through the transcript, so leaf-reuse effects inside a concrete stateful scheme (XMSS counter rollback) are not claimed and must be handled by the scheme's own state discipline. The collapse assumes scheme correctness (keygen+sign+verify surely accepts) and a freshness winning condition (forgery absent from the transcript wins). Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized. The 0-bit price is exact for this simulation; no black-box lower bound against all reductions is proved.",
+  "novelty": "First rollback signing oracle result in the track: snapshot/restore control queries priced exactly by transcript placement, 0 bits with unlimited restores under an append-only log versus a probability-1 one-query forgery when the log is restored with the signer. Collision searches 2026-12-15 over open+closed+merged PRs: rollback, snapshot, restore, state reuse, leaf reuse, crash recovery, append-only log, signing log, transcript. Nearest neighbours read at claim level: merged #413 backup rollback leaf-uniqueness watermark (concrete EthLib XMSS counter, no SUF-CMA game), open #1304 cloned-signer desync leaf counting, open #1290 persist-before-release crash ordering, open #879 crash-recovery counter reconstruction, open #1372 append-only log consistency proofs; none states a rollback-oracle SUF-CMA bound or transcript-restoration collapse, and none implies this dichotomy. Distinct from related-key (derived verifiers), validity-oracle (verification answers) and fault-substituted signing (different request signed): single signer, requested request signed, only control queries and transcript placement vary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679, imported as Statement.HashSignatures) that the rollback signing games extend with snapshot/restore queries; key generation, verification and winning condition unchanged. Merged #413 (backup rollback leaf watermark) is the nearest concrete-signer neighbour and does not imply this game-level dichotomy."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-15: gh search over open+closed+merged PRs for rollback, snapshot, restore, state reuse, leaf reuse, crash recovery, append-only log, signing log, transcript, plus batch/selective-failure/preprocessing alternatives considered at gate; nearest neighbours read at claim level (merged #413 watermark, open #1304 clone desync, #1290 persist-before-release, #879 crash recovery, #1372 log consistency). No rollback-oracle SUF-CMA result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the rollback signing oracle; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Rollback signing oracle and transcript placement in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Rollback signing oracle: append-only log costs 0 bits, snapshot-restored log forges in 1 query (formal)"
+}

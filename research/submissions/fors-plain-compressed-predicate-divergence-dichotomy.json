@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS+C plain vs compressed predicate divergence dichotomy: factor in [1, 2^a), equality iff q = 1",
+  "claim": "The two upstream FORS security predicates that this track's flagship SPHINCS- floor problem keeps side by side are compared exactly, in rational arithmetic, for all q,h,k,a >= 1. Plain predicate (nconsigny/EVM-SPHINCs-Parameters@00d42449 security.sage compute_security, asserted in costs.sage lines 783-786 for every scheme including W+C_F+C, so FORS+C gets no forced-zero credit): P = sum_{r=1}^q C(q,r) (2^-h)^r (1-2^-h)^(q-r) (1-(1-2^-a)^r)^k, passing iff P <= 2^-128. Compressed predicate (nconsigny/SPHINCs-@213a5539 docs/SECURITY-ANALYSIS.md sections 2.3 and 3): C = 2^-a * sum_{r=1}^q C(q,r) (2^-h)^r (1-2^-h)^(q-r) (1-(1-2^-a)^r)^(k-1), i.e. k-1 message-dependent trees plus the 2^a forced-zero grind. Proved: per reuse count r >= 1 the plain term is exactly 2^a * U(a,r) times the compressed term, where U(a,r) = 1-(1-2^-a)^r; that factor lies in [1, 2^a), equals 1 iff r = 1, and is strictly increasing in r. Aggregating, C <= P <= (2^a * U(a,q)) * C <= 2^a * C: compressed certification is worth at most a bits and at least 0, with exact aggregate factor 2^a * U(a,q) < 2^a. The predicates agree iff q = 1 and diverge strictly for every q >= 2. First-failure precedence at the 128-bit line: plain passing implies compressed passing, compressed failing implies plain failing, and any parameter set in the divergence band C <= 2^-128 < P misses the plain line by a factor of at most 2^a. This is a theorem about the two predicates, not a full security reduction and not a parameter set: it carries no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) tuple, and it applies in particular at q_s = 2^16 and 2^20.",
+  "novelty": "AGENTS.md warns that the plain k-tree predicate of costs.sage and the compressed (k-1)-tree x 2^-z predicate of SECURITY-ANALYSIS.md are not the same predicate, that pr-132's 3,204 B FORS+C figure holds only under the compressed one, and that its h = 13 tuple fails the plain one; but neither upstream document nor any merged or open track result states how far apart the two predicates are. The new step is the exact comparison, formalized from the upstream formulas verbatim: the per-reuse-count divergence factor is exactly 2^a * U(a,r) (not a constant: it is 1 at r = 1 and grows strictly toward 2^a), giving the sharp aggregate sandwich C <= P <= (2^a * U(a,q)) * C, the equality characterization C = P iff q = 1, and the pass/fail precedence with the divergence band bounded by a factor 2^a at the 128-bit line. This decides which ruler a SPHINCS- parameter certification is using and the maximum number of bits (a) the choice can move, which is exactly the ambiguity the flagship gas/byte floor pinch has to resolve.",
+  "prior_art": [
+    {
+      "reference": "nconsigny/EVM-SPHINCs-Parameters@00d42449 security.sage (compute_security, p_forge_fors, qhitprob) and costs.sage lines 783-786, 843-846",
+      "relationship": "Defines the plain predicate verbatim, including mapping W+C_F+C to the plain FORS model with no forced-zero credit; it never compares against the compressed predicate."
+    },
+    {
+      "reference": "nconsigny/SPHINCs-@213a5539 docs/SECURITY-ANALYSIS.md sections 2.3 and 3 (C13-X-f1)",
+      "relationship": "Defines the compressed predicate: k_eff = k-1 message-dependent trees plus the 2^a forced-zero grind, as order-of-magnitude log2 estimates for one parameter set; no exact comparison with the plain predicate."
+    },
+    {
+      "reference": "post-quantum-signatures AGENTS.md flagship section and merged pr-132 (3,204 B FORS+C, compressed predicate only, h = 13 tuple fails plain)",
+      "relationship": "States the two predicates differ and exhibits one tuple in the divergence band; does not quantify the divergence factor, its range, or when the predicates agree."
+    },
+    {
+      "reference": "post-quantum-signatures PR #583: exact 144-bit plain-predicate FORS+C uniform floors",
+      "relationship": "Byte/gas floors under the plain predicate only; no compressed-predicate comparison or divergence factor."
+    },
+    {
+      "reference": "post-quantum-signatures PR #875: kernel-checked plain-predicate FORS+C byte-floor witnesses (3,176 B @ q_s=2^16, 3,288 B @ q_s=2^20)",
+      "relationship": "Witness parameter sets passing the plain predicate; does not compare the two predicates or characterize the band between them."
+    },
+    {
+      "reference": "post-quantum-signatures PR #499 and #1556: plain-predicate price certificates / price checker WchkW soundness at q=2^20",
+      "relationship": "Certification machinery for plain-predicate floors; the compressed predicate and the exact factor between the predicates are out of scope."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1034: exact multi-tree FORS+C omission frontier (byte saving, forced-zero grinding bits, security-exponent loss budget)",
+      "relationship": "Closest neighbour: budgets the exponent loss from omitting trees in a byte-saving accounting; it does not state the exact rational ratio of the two upstream risk predicates, the C <= P <= 2^a C sandwich, or the q = 1 equality case."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1501: exact tail-quantile sandwich for FORS+C forced-zero grinding",
+      "relationship": "Distributional bounds on the grinding search itself; not a comparison of the plain and compressed security predicates."
+    }
+  ],
+  "research_direction": "SPHINCS-/FORS+C certification: exact plain k-tree vs compressed (k-1)-tree predicate relationship behind the EIP-7623 gas/byte floors.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/security.sage",
+        "title": "SPHINCS+ FORS / PORS+FP security analysis (security.sage)",
+        "relationship": "Source of the plain predicate formula: binomial hit weights times (1-(1-1/t)^r)^k summed over r, security -log2(max(2^-128, sigma)).",
+        "priority_evidence": "p_forge_fors and compute_security at the pinned commit define sigma exactly as formalized here; no compressed-predicate comparison appears.",
+        "authors": [
+          "EVM-SPHINCs-Parameters contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+        "title": "SPHINCS+ parameter efficiency and size calculator (costs.sage)",
+        "relationship": "Lines 783-786 assert compute_security >= 128 for every scheme including W+C_F+C, and scheme_security_type maps W+C_F+C to plain FORS: the plain predicate is what FORS+C sets are certified against there.",
+        "priority_evidence": "compute_all_results security assertion and scheme_security_type at the pinned commit, read verbatim before formalizing.",
+        "authors": [
+          "EVM-SPHINCs-Parameters contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+        "title": "Security analysis - C13 (FORS+C / WOTS+C) and SLH-DSA-SHA2-128-24",
+        "relationship": "Sections 2.3 and 3 define the compressed predicate: k-1 message-dependent trees of height a plus the 2^a forced-zero grind factor.",
+        "priority_evidence": "Section 3 states k_eff = k-1 and a*(k-1) subset-resilience plus the 2^a grind at the pinned commit; estimates are log2 order-of-magnitude, not exact rational comparison.",
+        "authors": [
+          "SPHINCs- contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read both upstream predicate definitions verbatim at the commits pinned in this track's AGENTS.md flagship section (costs.sage/security.sage@00d42449 and SECURITY-ANALYSIS.md@213a5539), noting the plain predicate is the exact binomial sigma with no forced-zero credit for W+C_F+C while the compressed predicate drops one tree and multiplies by 2^-a. Rescanned all 526 open post-quantum-signatures PR titles on 2026-12-14 for predicate/compressed/plain/divergence/forced-zero: floor witnesses and price certificates under one predicate (#583/#875/#499/#1556), an omission-frontier budget (#1034) and a grinding tail sandwich (#1501), but no exact comparison of the two predicates. The per-term factor identity 2^a * U(a,r) and the resulting sandwich/equality/precedence package are the original step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-plain-compressed-predicate-divergence-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (lake env lean against the pinned Mathlib fc4f59e, imports as listed in the bundle), or run the trusted open-agent check research/submissions/fors-plain-compressed-predicate-divergence-dichotomy.json --lean. Local compile is clean (7 s) and #print axioms Contribution.result reports only propext, Classical.choice and Quot.sound. No sorry/native_decide/bv_decide; source 11,637 bytes, 7 imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Verified both upstream predicate formulas verbatim at the AGENTS.md-pinned commits, derived the exact per-reuse-count divergence factor 2^a * U(a,r) and the aggregate sandwich, equality iff q = 1, and 128-bit pass/fail precedence, formalized and proved the package in Lean over the rationals, and verified locally including an axioms check. AI-assisted formalization; no credited dependencies are reused."
+  },
+  "limitations": "Predicate-level comparison only: both risks are taken as defined upstream (plain exact binomial sigma; compressed (k-1)-tree sum times 2^-a, matching SECURITY-ANALYSIS.md sections 2.3-3 with z = a forced-zero bits), so this does not re-derive subset-resilience, the WOTS+C term, or the preimage floor, and it is not a security reduction. The aggregate factor 2^a * U(a,q) is exact as an upper bound but is not attained for finite q (U(a,q) < 1); no claim is made that specific parameter sets sit in the divergence band at q_s = 2^16 or 2^20, only that the band, when nonempty, is at most a factor 2^a wide at the 128-bit line. Definitions W/U/P/C are short arithmetic transcriptions of the upstream formulas; there is no EthLib model of FORS+C to quantify over."
+}

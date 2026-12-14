@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Stateless hash-based signer leaf-index collision: exact ordered-pair census 2^(2n-h) over n-bit digests (formal)",
+  "claim": "Stateless hash-based signers (SPHINCS-/SLH-DSA style) derive the hypertree leaf index from an h-bit prefix of an n-bit message digest, so two signatures land on the same leaf exactly when their digests agree on the first h bits. This bundle formalizes that index-collision census in core Lean: sharePrefix h x y is agreement on the first h bits, allPairs n enumerates all ordered pairs of n-bit digests, collisionPairs h n counts ordered pairs sharing the h-bit index prefix, and distinctCollisionPairs h n counts those with distinct digests. The selected theorem LeafIndexCollision.result proves, for h <= n: (1) collisionPairs h n = 2 ^ (2 * n - h): exactly that many ordered digest pairs derive the same leaf index. (2) distinctCollisionPairs h n = 2 ^ (2 * n - h) - 2 ^ n: the same census excluding the 2 ^ n diagonal pairs. (3) collisionPairs h n * 2 ^ h = (2 ^ n) ^ 2: the leaf-index collision probability for two uniform n-bit digests is exactly 2 ^ (-h), independent of n. (4) At h = n no distinct digests collide and the collision count is exactly 2 ^ n. (5) The enumeration has (2 ^ n) ^ 2 ordered pairs, each component an n-bit digest. This is the exact fiber pair census of the prefix index map used by stateless signers, not an asymptotic birthday bound.",
+  "novelty": "Candidate review dated 2026-12-14: searched all 636 merged submission slugs/titles and 300 open PR titles in MuncleUscles/post-quantum-signatures. Closest credited work: the modulo-bias digest-to-index law (fibers and total variation for modulo selection, a different index map with non-uniform fibers), the pinned leanSPHINCS digest-fiber characterization (specific two-block selector, not the general prefix census), and stateless leaf-reuse moment laws (distinct-leaf counts over q signatures, not the ordered-pair fiber census). Open birthday work counts expected colliding pairs among q queries; none states the exact ordered-pair count 2 ^ (2n - h), the distinct-digest count 2 ^ (2n - h) - 2 ^ n, or the exact probability identity collisionPairs * 2 ^ h = (2 ^ n) ^ 2 for the prefix index map. The incremental work is this exact characterization formalized and proved here. This is not a claim that all related literature has been exhausted; prefix fibers are known to be uniform, the exact pair census and boundary cases are what is formalized.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 SLH-DSA: stateless hash-based signatures deriving hypertree leaf indices from digest bits; background for the index-derivation model, no exact pair census stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+      "relationship": "Credited modulo-bias index law, pinned digest-fiber characterization, and stateless leaf-reuse moment laws on this track; related index-selection statements, different map and census."
+    }
+  ],
+  "research_direction": "Stateless hash-based signer leaf-index derivation: exact collision pair census for the prefix index map.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Reviewed the track objective (hash-based and one-time signature schemes, encodings, signer laws) and searched merged submissions plus open PRs on 2026-12-14 after the Lamport submission on this track was credited; the prefix leaf-index pair census was not covered by credited or open work. Model and proof written from scratch in core Lean 4.36.0 (imports []), verified locally: lean exit code 0, axioms propext and Quot.sound only.",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205 Stateless Hash-Based Digital Signature Standard (background)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Stateless index-derivation background; the exact pair census is formalized and proved in this bundle.",
+        "priority_evidence": "Public standard predating this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stateless-leaf-index-collision-census.json",
+    "reproduce": "Run pnp check research/submissions/stateless-leaf-index-collision-census.json --lean. The selected theorem is LeafIndexCollision.result. Locally verified with Lean 4.36.0 (exit code 0; #print axioms LeafIndexCollision.result gives propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D455d22292785FDFcbb275c5d89B4c82F32C0Aa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered prefix leaf-index census after dated dedup review; designed the sharePrefix/allPairs/collisionPairs model; wrote the full Lean proof (exact 2 ^ (2n - h) count by head-bit recursion, diagonal count, distinct-digest partition, probability identity, boundary cases) and verified it locally under Lean 4.36.0 with the allowed axiom set."
+  },
+  "limitations": "Combinatorial digest model: digests are uniform n-bit strings and the leaf index is exactly the first h bits; real stateless signers split digest bits across hypertree layers and FORS indices with domain separation, so this census is for the prefix index map in isolation, not a full SPHINCS- security statement. Hash function behavior is not modeled; the count is over all ordered digest pairs, and the probability reading assumes uniform independent digests. Stateful signers that never reuse an index by construction are outside the model."
+}

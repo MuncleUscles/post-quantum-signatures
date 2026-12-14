@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS leaf-index omission in fors_skGen is a single-slip total break: one SLH-DSA signature presents all 2^(a*k) index tuples (formal)",
+  "claim": "Contribution.result proves the exact frontier for dropping the leaf index from FIPS 205 FORS secret derivation. In SLH-DSA, fors_skGen (Algorithm 14) derives the secret for leaf idx of tree i as PRF(PK.seed, SK.seed, ADRS) with ADRS type FORS_PRF, key pair address idx_leaf, tree address idx_tree, and tree index i * 2^a + idx; fors_sign reveals that secret plus the authentication path in each of the k height-a trees. In the stated ideal model a secret is known exactly when it equals a revealed secret, a leaf node is known when revealed or its secret is known, and an internal node is known when revealed or both children are known, anything else needing a preimage or PRF inversion. (1) Binding: with the leaf index bound into derivation, one signature revealing leaf d i in each tree makes a tuple presentable in every tree if and only if it equals d on every tree, so exactly one index tuple is presentable. (2) Single slip: if derivation drops the leaf index, so every leaf secret of tree i equals the revealed secret of leaf d i (omitting the idx part of setTreeIndex, or the whole tree index, which also identifies secrets across trees), then every leaf of every tree is presentable from that one signature, including every entry of every index tuple. Node hashing may keep its full FORS_TREE address: the known secret hashes to every leaf node and the knowledge closure rebuilds every authentication path bottom-up, so this one slip in secret derivation alone is total for the FORS instance. (3) Count: index tuples over k height-a trees are exactly the length-k lists with entries below 2^a, exactly 2^(a*k) of them against the single honest tuple, and the gain exceeds one tuple if and only if a > 0 and k > 0. For the six FIPS 205 parameter sets a*k is 168, 198, 238, 264, 308, 315 for 128s, 128f, 192s, 192f, 256s, 256f, so one signature under the slip presents all 2^168 to 2^315 index tuples of its instance, and the FORS signature part k*(a+1)*n bytes is 2912, 3696, 6120, 7128, 10560, 11200. A forger reusing the hypertree part of that signature therefore needs a target digest landing on the same hypertree leaf, h bits of matching, but no longer needs the a*k message-digest bits to match the revealed tuple. The slip changes no signature shape: sig_bytes (7856, 17088, 16224, 35664, 29792, 49856 for the six sets), verifier_hashes, eip7623_total_gas, and signing_hashes are unchanged, neither the plain k-tree nor the compressed (k - 1)-tree FORS predicate is invoked, and the law is per-instance, holding at both q_s = 2^16 and q_s = 2^20.",
+  "novelty": "Address-omission frontiers are credited on this track for other fields: WOTS+ PRF address omission (PR #1341, chain and key pair address in secret derivation), the checksum shift and hypertree index mask omissions (PR #1140, #1284), and FORS+C last-tree omission as a design tradeoff (PR #1132). The nearest open neighbour, PR #1513, drops the FORS tree index from secret derivation and node hashing and finds both slips together are needed, because the secret stays bound to the revealed leaf. Here the dropped field is the leaf index inside fors_skGen derivation itself, and the dividing line is opposite: one slip in secret derivation alone is total, with node hashing fully addressed, because equality of all leaf secrets lets the adversary recompute every leaf node and authentication path. No credited or open record states this single-slip frontier, the binding if and only if against it, or the exact 2^(a*k) tuple count for the six FIPS 205 sets. Duplication was checked by searching open, closed, and merged pull requests and the research/submissions index for FORS secret derivation, leaf secret omission, leaf index omission, and same leaf secret immediately before writing.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Section 8: fors_skGen Algorithm 14 sets tree index i * 2^a + idx, fors_sign Algorithm 16, parameter sets Table 2",
+      "relationship": "Source of the derivation address shape and the six (n, h, d, k, a) parameter sets. The standard specifies the binding; here the exact consequence of dropping the leaf index from that binding is proved."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1513 (open): FORS tree-index omission, both address slips forge exactly |R|^k recombined tuples, either binding alone forces the honest tuple",
+      "relationship": "Drops the tree index and needs both secret-derivation and node-hashing slips, since the secret remains bound to the revealed leaf. Here the leaf index itself is dropped from derivation, one slip suffices, and the count is all 2^(a*k) tuples of the instance."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1341 (merged): FIPS 205 WOTS+ secrets without chain address, one zero digit forges any message; without key pair address, zero digits expose chains tree-wide",
+      "relationship": "The WOTS+ analogue in secret derivation, where exposure needs a zero digit to reveal the shared secret. Here the FORS secret is revealed in every signature by design, so no digit condition arises and every leaf is presentable at once."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1132 (merged): exactly-one-zero FORS+C any-tree omission, disjoint exposure law",
+      "relationship": "Omitting a whole FORS tree by design under a forced-zero grinding predicate. Here no tree is omitted and no grinding is involved; the omission is an addressing slip inside fors_skGen."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA address-binding frontiers: which ADRS fields are single points of failure in WOTS+ and FORS secret derivation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines fors_skGen with tree index i * 2^a + idx under type FORS_PRF, fors_sign revealing one secret and authentication path per tree, and the six parameter sets with (k, a) = (14,12), (33,6), (17,14), (33,8), (22,14), (35,9).",
+        "priority_evidence": "FIPS 205 Section 8 algorithms and Table 2 parameter sets; fors_skGen address shape cross-checked against the OpenSSL slh_fors.c implementation of Algorithm 14 on 2026-12-14."
+      }
+    ],
+    "discovery_basis": "A FORS signature always reveals the derived secret itself, unlike a WOTS+ chain value. If derivation does not bind the leaf index, that revealed value is the secret of every leaf in the tree, so every leaf node is computable by hashing it under each leaf address and every internal node by hashing children, which rebuilds all authentication paths; the tuple count is the product of the per-tree leaf counts. With the binding present, presentability in a tree forces the revealed leaf, giving the if and only if. Formalized in core Lean 4.36.0 with no imports, no sorry, no native_decide, and no credited dependencies; axioms propext, Classical.choice, and Quot.sound, checked locally with the pinned toolchain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-leaf-index-omission-frontier.json",
+    "reproduce": "pnp check research/submissions/fors-leaf-index-omission-frontier.json --lean; locally compiled with Lean 4.36.0, core Lean only, no imports, theorem Contribution.result, no sorry or native_decide, axioms propext, Classical.choice, and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the addressing slip in an otherwise FIPS 205 shaped implementation: key generation and signing must use the same slipped derivation for signatures to verify against the resulting public key, since the verifier hashes the revealed secret under the full FORS_TREE leaf address. The model is ideal: secrets are known only by equality with a revealed secret and nodes only by revelation or bottom-up hashing, so no preimage, PRF, or collision advantage is claimed or needed. Presentability is for the compromised FORS instance at one hypertree leaf; forging a new message still needs its digest to land on that leaf, and the hypertree signature part is reused unchanged. Counts are exact tuple counts, not probabilities under a digest distribution."
+}

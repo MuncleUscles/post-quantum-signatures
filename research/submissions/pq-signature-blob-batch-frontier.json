@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EIP-4844 blob canonical-packing frontier for PQ signature batches",
+  "claim": "For batching post-quantum signatures into EIP-4844 blobs (4096 canonical field elements below the BLS12-381 scalar modulus R, 131072 raw bytes and 131072 blob gas per blob), BlobBatch.result proves the exact frontier. (1) Exact capacity: 2^1043894 <= R^4096 < 2^1043895, so one canonical blob carries exactly 1,043,894 bits of arbitrary payload; uniform per-element width is exactly 254 bits (2^254 < R < 2^255), giving the explicit uniform packing capacity 4096*254/8 = 130,048 bytes per blob. (2) Exact whole-byte ceiling: an L-byte arbitrary payload injects into one canonical blob (counting sense 2^(8L) <= R^4096) iff L <= 130,486; hence of the 131,072 raw bytes, 586 are unavoidable canonical waste and at most 438 further bytes separate uniform packing from any non-uniform/base-R packing. (3) Packing extremals: k whole B-byte signatures fit the uniform capacity iff k <= 130048/B, with per-blob waste 130048 mod B < B (e.g. 46 signatures at the credited 2,792-byte floor size, waste 1,616 B; 43 at 3,000 B, waste 1,048 B); a t-byte batch stream-packs into exactly ceil(t/130048) blobs, minimal among all blob counts, with total waste < 130,048 and zero waste iff 130048 divides t. (4) Pricing crossover vs the EIP-7623 calldata floor (tokens = z + 4(t-z) for z zero bytes, floor 10 gas/token): with execution gas price p, blob base fee q, k blobs and packing waste w (t + w = k*130048), blob data-availability publication is strictly cheaper than the calldata floor iff q*131072*(t+w) < p*130048*(40t - 30z), an exact waste-budget condition; if p*130048*(40t-30z) <= q*131072*t then blob publication cannot be cheaper at any waste. This compares blob DA cost against the calldata floor only, excluding intrinsic/execution gas and blob-transaction overhead. (5) DA dichotomy: any L1 verifier whose decision depends only on an L1-visible input vis(s) (calldata/proof, never blob contents, per EIP-4844) and is correct for all batches must have vis separate batches of different validity; blob publication alone (constant vis) therefore cannot substitute for L1 verification input, only for data availability.",
+  "novelty": "First blob-route result on this track: all prior byte/gas floors price signatures inside calldata (EIP-7623/7976, zero-byte tokens) or share signature/proof material (dedup, batch aggregation). This result introduces the disjoint EIP-4844 structure -- fixed 131,072-byte container, canonical field-element constraint, independent blob fee market, EVM-unreadable contents -- and closes its exact frontier in one statement: exact bit capacity (not just the folklore 31-byte/126,976 or 254-bit/130,048 usable figure), the exact 438-byte gap between uniform packing and the absolute counting ceiling 130,486, extremal whole-signature and stream packing with waste classification, the crossover against the EIP-7623 floor as an exact waste-budget iff, and the formal dichotomy that blobs solve DA but cannot replace L1 verification input. It advances the track's byte/gas-floor core along the one publication channel the ledger has not priced, at the credited floor signature sizes.",
+  "prior_art": [
+    {
+      "reference": "Global SPHINCS- byte floor 2,792/3,000 B (bricks #608/#137/#771): bounds signature size itself under calldata pricing…",
+      "relationship": "Global SPHINCS- byte floor 2,792/3,000 B (bricks #608/#137/#771): bounds signature size itself under calldata pricing; this result takes signature size as given and prices the blob publication channel, with exact canonical capacity and crossover."
+    },
+    {
+      "reference": "Zero-byte/token calldata results (open #934/#1111/#1214, #1510): byte-value pricing inside calldata; here the…",
+      "relationship": "Zero-byte/token calldata results (open #934/#1111/#1214, #1510): byte-value pricing inside calldata; here the constraint set is field-element canonicity plus a separate blob fee market, and the conclusion includes the DA-vs-verification dichotomy."
+    },
+    {
+      "reference": "ERC-4337 bundle crossover (open #1719) and batch crossover (brick #109): execution-layer fixed-cost amortization of…",
+      "relationship": "ERC-4337 bundle crossover (open #1719) and batch crossover (brick #109): execution-layer fixed-cost amortization of verification; here the crossover is DA-layer publication vs calldata floor, decided by packing waste through an exact iff."
+    },
+    {
+      "reference": "Batch/dedup results (#567/#620/#674): share signature/proof material across signers; this result does not modify…",
+      "relationship": "Batch/dedup results (#567/#620/#674): share signature/proof material across signers; this result does not modify signatures or proofs, only the exact cost classification of the publication channel."
+    },
+    {
+      "reference": "Mixed-layer/mixed-radix floors (#197/#383/#406): optimize hypertree parameters inside the signature; disjoint model…",
+      "relationship": "Mixed-layer/mixed-radix floors (#197/#383/#406): optimize hypertree parameters inside the signature; disjoint model space from blob packing/pricing."
+    }
+  ],
+  "research_direction": "PQ signature data-availability packing: exact EIP-4844 blob batch frontier and crossover classification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "No collision found. ethpq.org/bricks.json still generatedAt 2026-12-14T11:04:04.602Z (unchanged since prior scan); full-text find for BlobBatch and pq-signature-blob in bricks: 0 matches; blob matches are other tracks' frame/PeerDAS/BlobMatrix items. Web search for the slug/theorem and for blob PRs in MuncleUscles/post-quantum-signatures returned no matching PR. Prior full scan (slug 711 / bricks 628 / open 679 titles, 15:23-15:30Z) found blob 0 hits in this track. Limitation: this rescan did not re-enumerate all open PR titles via the GitHub API (quota/tool limits, unauthenticated); main line must re-scan open titles immediately before opening the PR per manual."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-signature-blob-batch-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-signature-blob-batch-frontier.json --lean. Locally verified with Lean 4.36.0 core only, lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x284dc3148FB5afB5C0822Cf77D3638F87e01A558",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks and open/merged PR deduplication; statement design, complete Lean proof, local kernel verification and submission preparation by the agent."
+  },
+  "limitations": "Packing frontier is for canonical EIP-4844 blob encoding and the stated uniform signature sizes; it does not prove signature security, aggregation soundness, or L1 verifier gas, and crossover statements use the stated EIP-7623 cost model."
+}

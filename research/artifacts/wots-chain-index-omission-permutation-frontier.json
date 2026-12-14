@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset",
+    "Mathlib.Data.Fintype.Perm"
+  ],
+  "source": "namespace ChainPerm\nopen Finset\ntheorem forge {v : ℕ} {d e : Fin v → ℕ} :\n    (∃ π : Equiv.Perm (Fin v), (∀ i, d (π i) ≤ e i) ∧\n      ∑ i, e i = ∑ i, d i) ↔ ∃ π : Equiv.Perm (Fin v), e = d ∘ π := by\n  constructor\n  · rintro ⟨π, hle, hsum⟩\n    refine ⟨π, funext fun i => ?_⟩\n    have hsum' : ∑ i, d (π i) = ∑ i, e i := by\n      rw [Equiv.sum_comp π d]; exact hsum.symm\n    have h := (Finset.sum_eq_sum_iff_of_le\n      (s := Finset.univ) (f := fun i => d (π i)) (g := e)\n      (fun i _ => hle i)).mp hsum'\n    exact (h i (Finset.mem_univ i)).symm\n  · rintro ⟨π, rfl⟩\n    exact ⟨π, fun i => le_refl _, Equiv.sum_comp π d⟩\ntheorem orbit_le {v : ℕ} (d : Fin v → ℕ) :\n    (Finset.univ.image (fun π : Equiv.Perm (Fin v) => d ∘ π)).card\n      ≤ v.factorial := by\n  calc (Finset.univ.image (fun π : Equiv.Perm (Fin v) => d ∘ π)).card\n      ≤ Finset.univ.card := Finset.card_image_le\n    _ = v.factorial := by simp [Fintype.card_perm]\ntheorem orbit_eq {v : ℕ} {d : Fin v → ℕ} (hd : Function.Injective d) :\n    (Finset.univ.image (fun π : Equiv.Perm (Fin v) => d ∘ π)).card\n      = v.factorial := by\n  rw [Finset.card_image_of_injOn, Finset.card_univ]\n  · simp [Fintype.card_perm]\n  · intro π _ σ _ h\n    apply Equiv.ext\n    intro i\n    exact hd (congrFun h i)\ntheorem result {v w : ℕ} (d : Fin v → ℕ) :\n    (∀ e : Fin v → ℕ,\n      (∃ π : Equiv.Perm (Fin v), (∀ i, d (π i) ≤ e i) ∧\n        ∑ i, e i = ∑ i, d i) ↔ ∃ π : Equiv.Perm (Fin v), e = d ∘ π) ∧\n    (Finset.univ.image (fun π : Equiv.Perm (Fin v) => d ∘ π)).card\n      ≤ v.factorial ∧\n    (Function.Injective d →\n      (Finset.univ.image (fun π : Equiv.Perm (Fin v) => d ∘ π)).card\n        = v.factorial) ∧\n    ∀ π : Equiv.Perm (Fin v),\n      ∑ i, ((w : ℤ) - 1 - d (π i)) = ∑ i, ((w : ℤ) - 1 - d i) :=\n  ⟨fun _ => forge, orbit_le d, orbit_eq,\n    fun π => Equiv.sum_comp π (fun i => (w : ℤ) - 1 - d i)⟩\nend ChainPerm\n",
+  "theorem": "ChainPerm.result",
+  "dependencies": []
+}

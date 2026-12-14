@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification: one block per F/H call, ADRSc frontier, six-set totals and SHA-256-precompile gas",
+  "claim": "FIPS 205 Section 11.2 instantiates every SLH-DSA-SHA2 tweakable call as SHA-x(PK.seed || toByte(0, B-n) || ADRSc || payload) with B = 64 for SHA-256 and B = 128 for SHA-512 and the 22-byte compressed address ADRSc. Category 1 (n = 16) uses SHA-256 for every function. Categories 3/5 (n = 24, 32) use SHA-256 for F/PRF and SHA-512 for H, T_l, H_msg and PRF_msg. SlhSha2Cost.result is stated over the pinned EthLib FIPS 180-4 implementation (EthLib.Cryptography.Hash.Sha256.pad / Sha512.pad, whose hash runs one compression per padded block) and proves: (0) EthLib bridge: for every byte string m, (Sha256.pad m).size = 64 * b256(|m|) and (Sha512.pad m).size = 128 * b512(|m|), with b256(L) = ceil((L+9)/64) and b512(L) = ceil((L+17)/128), so every count below is the number of EthLib SHA-2 compressions. (1) Midstate: for every PK.seed s with |s| <= 64, ADRS a and payload x, the EthLib padding of the FIPS 205 input s || toByte(0, 64-|s|) || a || x is exactly one block longer than that of a || x, so after one per-key midstate a call costs b(22 + |payload|). (2) Single-block frontier, stated on the EthLib padding of the real FIPS 205 input (two padded SHA-256 blocks, resp. two SHA-512 blocks, i.e. one compression after the midstate): F/PRF are one SHA-256 compression iff n <= 33, with 1 byte of slack at n = 32. With the uncompressed 32-byte ADRS, F is one block iff n <= 23, so ADRSc is exactly what keeps categories 3/5 at one block. H with SHA-256 is one block iff n <= 16, and with SHA-512 iff n <= 44, so the category-3/5 switch to SHA-512 keeps H at one compression. (3) T_k / T_len compressions: 4/10 (128s), 9/10 (128f), 4/10 (192s), 7/10 (192f), 6/18 (256s), 10/18 (256f). (4) WOTS+ verification work (wots_pkFromSig with the csum<<4 / toByte / base_2b checksum digits, modelled byte-exactly) is in [45, 510/750/990] for len1 = 32/48/64 for every digit vector, both ends attained (all-15 and all-0). (5) slh_verify compressions excluding H_msg and midstates: over every valid choice of the d layer messages, SHA-256 compressions lie in [634, 3889] (128s), [1516, 11746] (128f), [332, 5267] (192s), [1023, 16533] (192f), [382, 7942] (256s), [800, 16865] (256f), both ends attained. The SHA-512 compressions are exactly 0/0/375/557/522/699. (6) H_msg is kept as a separate message-length formula, proved in the auxiliary lemma hmsg_forms in the same artifact (outside the headline, to keep the statement under 20 KB): (|M|+120) div 64 + 2 (128s), + 4 (128f), (|M|+216) div 128 + 2 (192s/f), (|M|+240) div 128 + 2 (256s/f). (7) EVM SHA-256 precompile (0x02, 60 + 12 per word, full padded input, call overhead excluded): slh_verify of SLH-DSA-SHA2-128s costs between 62,844 and 414,384 gas and 128f between 146,160 and 1,251,000, both ends attained. The 192/256 sets need SHA-512, which has no precompile.",
+  "novelty": "Track records price leanSPHINCS/leanXMSS/SPHINCS- verification in Keccak permutations (#586, #606, #623) and WOTS+ chain work (#185, #1050), and study ADRSc injectivity (#1208), hash-input classification (#1504) and the SPHINCs- Lean model's H_msg drift (#370). None prices the standardized FIPS 205 SHA2 instantiation at the compression-function level. This record gives the midstate/padding lemma, the single-block frontiers that explain ADRSc and the category-3/5 SHA-512 switch, exact T_l block counts, six-set verification compression totals with attained extremes, separate H_msg formulas, and the SHA-256-precompile gas range for verifying a standard SLH-DSA-SHA2-128 signature on the EVM.",
+  "research_direction": "Exact signature-verification cost of standardized hash-based signatures (FIPS 205 SLH-DSA) for Ethereum, against the SPHINCS- / leanSPHINCS Keccak verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/185",
+      "relationship": "Prior art credited explicitly: proves WOTS+ checksum incomparability and the worst-case verifier work 510/750/990 at the SLH-DSA widths. We re-prove the per-layer range [45, 510/750/990] self-contained (no proof imported) and use it as the WOTS term of the compression and gas totals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Single-block path hashes and streaming for the leanXMSS Keccak verifier. Here: SHA-256/SHA-512 compression counts for FIPS 205 SHA2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1208",
+      "relationship": "ADRSc injectivity and canonicality. We use ADRSc only for its 22-byte length and prove that this length is what keeps F single-block at n = 24, 32."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/370",
+      "relationship": "Model drift of the SPHINCs- Lean model's SLH-DSA-SHA2 H_msg input. We give the H_msg compression formula only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1504",
+      "relationship": "Classification of SLH-DSA hash-input families (disjointness). Ours is the cost of those inputs."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+      "relationship": "Section 11.2.1-11.2.2 SHA2 instantiations, Figure 18 ADRSc, Table 2 parameters, Algorithms 7/8/13/17/24 call structure (checked against the official PDF)."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative SHA2 instantiation and parameter sets formalised here.",
+        "priority_evidence": "Published August 2024."
+      }
+    ],
+    "discovery_basis": "Searched open and closed PR titles and bodies on this track (through #1522, 14 Dec 2026) for SHA-256 compression, compression calls, midstate, precompile, SLH-DSA-SHA2, SHA-512, verification cost FIPS 205, single block, ADRSc, plus git grep of merged research records. Found Keccak-permutation verifier counts for lean schemes and WOTS work laws, but no compression-level or precompile-gas cost of FIPS 205 SHA2 verification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-sha2-verify-compression-cost.json",
+    "reproduce": "Run pnp check with --lean. SlhSha2Cost.result bundles the midstate and single-block frontier lemmas, six verification-cost Law packages (bounds over every valid layer-message choice plus attained extremes), the four exact SHA-512 counts (packaged with the category-3/5 Laws as LawH) and two SHA-256-precompile gas Law packages. The auxiliary lemma hmsg_forms gives the H_msg formulas. Imports EthLib.Cryptography.Hash.Sha256, EthLib.Cryptography.Hash.Sha512 and EthLib.Cryptography.Proofs.Hash.Padding (pinned EthLib@7e6e4b91); the headline opens with the two EthLib padding bridges and states the midstate and frontier lemmas on Sha256.pad / Sha512.pad; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: stated the FIPS 205 SHA2 compression-cost law, checked it against the NIST PDF and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Cost model: compression-function calls, i.e. padded blocks of the pinned EthLib FIPS 180-4 padding (EthLib's Sha256/Sha512.hash compresses each padded block once) and one per-key midstate (not counted in the totals). SHA-256 and SHA-512 compressions are counted separately and not weighted. The extremes range over the d layer message-digit vectors independently. Whether one real signature attains all-0 or all-15 digits on every layer at once is a hash-output question and is not claimed. H_msg is a separate message-length formula. EVM gas counts only the precompile's 60 + 12 per word and excludes CALL, memory and calldata costs. SHAKE sets are out of scope."
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Concrete linked timestamping for hash-based signatures: length-tagged anchor chain, backdating extracts collision or forgery (formal)",
+  "claim": "Proves LinkedTimestamp.result in core Lean 4.36.0 (no imports, no dependencies). Concrete construction: linked timestamping (Haber-Stornetta) instantiated over a hash-based scheme (WOTS+/XMSS/SLH-DSA, 16-byte SLH-DSA-128 anchors and roots, FIPS 205, or 32-byte Keccak-256 XMSS anchors). From a published genesis anchor g each round folds one document digest into the anchor, chain H g [d1,d2] = H (H g d1) d2, and the timestamping authority signs the length-tagged head digest H (chain H g ds) ds.length under its root; H is injective jointly in (previous anchor, document digest). Nine clauses. (i) Prefix commitment: a token for xs ++ ys is exactly a signature on the head obtained by folding ys from the prefix anchor chain H g xs at round count xs.length + ys.length. (ii) History binding is exact: one signature that is a token for (g, ds) and also for (g', ds') under the same root either has g = g' and ds = ds', or verifies on two distinct head digests under that root -- a multi-digest forgery, with an H collision the only alternative if the digests are identified; inserting, deleting, reordering or backdating a document in a signed history therefore extracts the forgery. (iii) Position binding: a token for xs ++ d :: ys also accepted for xs' ++ d' :: ys' with equal prefix lengths either has xs = xs', d = d', ys = ys' or is a multi-digest forgery. (iv) Round replay: tokens for histories of different lengths sharing one signature verify on two distinct head digests. (v) A token under a different root is a verifying signature there on the identical head digest. (vi)-(viii) Necessity countermodels: a round hash ignoring the previous anchor lets different histories from different geneses share one token; ignoring the document digest lets different documents share one token; signing the bare anchor without the length tag makes inserting an extra document invisible for an explicit anchor hash. (ix) Byte accounting at SLH-DSA-128s (7,856 B signatures, 16-byte anchors/digests, 8-byte round count): one token package for a 1,024-document history is 24,264 B, under 24 B per document, against 8,044,544 B for signing every document separately; a one-document suffix opening from a known prefix anchor is 7,896 B; 32-byte XMSS digests for 1,024 documents occupy 32,768 B; the 16-byte anchor gives 128 second-preimage bits and a 64-bit birthday bound. Significance: a single hash-based signature timestamps an entire ordered history, and every rewrite of that history extracts an H collision or a forgery under the pinned root.",
+  "novelty": "First linked-timestamping construction on this track: search over open, closed and merged PRs for timestamp, linked timestamping, backdating, Haber, Stornetta, anchor chain, transparency, append-only, equivocation, checkpoint and history binding returns no timestamping construction (timestamp/backdating/Haber/Stornetta all 0). Nearest neighbours read at statement level: append-only signing-log consistency proofs (exact dyadic node-set size pc(m)+f(m,n) for Merkle epoch roots, no signed linear anchor chain, no backdating extraction), sequential countersignatures (one signature per roster step binding signer order, no single authority token over a document history, no round replay law), timelock XMSS (sequentiality of key release, no history binding), sorted-pair Merkle hashing (position loss in trees, no timestamp token). The new content is the explicit anchor fold chain H g ds with the signed length-tagged head H (chain H g ds) ds.length, the prefix-decomposition, exact history/position binding and round-replay extraction to an H collision or multi-digest forgery, three omission countermodels (previous anchor, document digest, length tag), and SLH-DSA-128s package accounting.",
+  "prior_art": [
+    {
+      "reference": "Append-only signing-log consistency proofs and sequential countersignatures (track work)",
+      "relationship": "Consistency proofs size the dyadic node set between Merkle epoch roots; sequential countersignatures bind roster order with one signature per step. Neither gives a single signed length-tagged linear anchor chain over a document history nor backdating/round-replay extraction. No theorem of either is used."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA parameter sets",
+      "relationship": "Defines SLH-DSA-128s (n = 16 anchor/root, 7,856 B signature), the instantiation used for the exact token-package and suffix-opening byte accounting."
+    },
+    {
+      "reference": "Linked timestamping (Haber and Stornetta, 1991)",
+      "relationship": "Classical linked timestamping folds each round's documents into a hash chain anchored by a timestamping authority. This bundle gives the hash-based instantiation as an explicit anchor fold with signed length-tagged head and formalizes the extraction frontier, omission countermodels and SLH-DSA byte accounting in Lean, which are new here. No code is copied."
+    }
+  ],
+  "research_direction": "Concrete linked timestamping for hash-based signatures: length-tagged anchor chain with collision-or-forgery extraction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA-128s parameters (16-byte root, 7,856 B signature) used as the pinned hash-based instantiation and byte accounting.",
+        "priority_evidence": "FIPS 205 was published before this formalization; the Lean construction, statement and proofs here are original."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hulsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS hash-based roots and verification, the alternative pinned instantiation named in the construction.",
+        "priority_evidence": "RFC 8391 was published before this formalization; the Lean construction, statement and proofs here are original."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-14 over open/closed/merged PRs (full-text queries: timestamp, linked timestamping, backdating, Haber, Stornetta, anchor chain, transparency, append-only, equivocation, checkpoint, history binding, insertion, reordering): no linked-timestamping construction exists on the track; nearest neighbours are the append-only log consistency-proof, sequential countersignature, timelock and sorted-pair Merkle papers, read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/concrete-linked-timestamping-hash-based-signatures.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/concrete-linked-timestamping-hash-based-signatures.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The concrete linked-timestamping anchor-fold construction for hash-based signatures, extraction frontier, omission countermodels and byte accounting are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Deterministic model of the concrete construction: verification V and anchor hash H are functions, with H assumed injective jointly in (previous anchor, document digest) -- the collision-resistance idealization under which every history rewrite is stated as an H collision or a multi-digest forgery under the authority root. Document digests are modelled as values already folded in; no computational EUF-CMA/QROM probability bound for a specific SLH-DSA implementation, no claim that the authority is honest or that rounds correspond to wall-clock time, and no gas floor is claimed. The length-tag necessity countermodel uses an explicit anchor hash for which bare-anchor insertion is invisible. Byte figures are package accounting at the FIPS 205 signature size."
+}

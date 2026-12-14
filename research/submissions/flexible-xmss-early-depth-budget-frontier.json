@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Flexible-shape XMSS early-depth price: shortening first auth paths by s nodes costs exactly 2^s - 1 budget under a depth cap (formal)",
+  "claim": "Flexible-shape XMSS (FXMSS, the stateful component of SHRINCS) lets the signer choose the Merkle tree shape: an unbalanced tree puts the first one-time leaves at shallow depth so early signatures carry short authentication paths, at the price of total signature budget. This bundle prices that tradeoff exactly in core Lean. An ordered full binary tree T has leaf depths in consumption order (depths t); under a depth cap H a leaf at depth d occupies 2 ^ (H - d) depth-H slots (wsum), so its budget price beyond one slot per leaf is 2 ^ (H - d) - 1. FlexXmss.result proves: (1) scaled Kraft equality wsum H (depths t) = 2 ^ H for every ordered shape with all depths at most H. (2) Ordered-prefix price frontier: for the first Q signatures consumed, wsum H (take Q (depths t)) + (N - Q) <= 2 ^ H where N is the total leaf count (equivalently total price of the first Q paths plus N is at most 2 ^ H), with equality iff every later leaf sits exactly at depth H. So shortening the first Q authentication paths below the cap costs exactly their total price in lost budget, and the frontier is attained exactly by shapes whose remaining leaves are all at the cap. (3) Early-depth cap corollary: if the first Q depths are all at most D then N + Q * (2 ^ (H - D) - 1) <= 2 ^ H; in particular one first signature shortened by s = H - D nodes costs at least 2 ^ s - 1 future signatures. (4) The unbalanced comb tree attains the extreme early shape: comb n has n + 1 leaves at depths 1, 2, ..., n, n with twice the cumulative authentication-node count over its lifetime exactly n * (n + 3). (5) The spine shape node leaf (perf h) attains the single-leaf frontier exactly: depths [1] followed by 2 ^ h leaves at depth h + 1, budget 2 ^ h + 1, and wsum (h + 1) [1] + 2 ^ h = 2 ^ (h + 1), attaining the frontier at Q = 1. (6) Instance at cap H = 20 with 16-byte nodes (spine at h = 19): the first signature saves 304 authentication bytes versus the perfect tree, at budget 524,289 instead of 1,048,576 signatures. Consumption order is essential: permuting leaves changes the prefix price but not any total-path quantity.",
+  "novelty": "Candidate review 2026-12-14, three-way dedup: (i) credited slugs/titles: searched all 636 merged submission slugs/titles on this track; no unbalanced, flexible-shape, SHRINCS, FXMSS or UXMSS entry exists. Closest credited work is the Kraft-defect authentication-path optimality (pr-825): an unordered total-path-length identity over all leaves with balanced-profile uniqueness; no consumption order, prefix, or early-versus-budget price. Our own credited Lamport two-signature count (#1387) and pending stateless leaf-index collision census (#1669) are different families (revealed-secret counting; digest-prefix fibers). (ii) bricks index: live queries unbalanced / flexible / SHRINCS / FXMSS / early signature matched 0 of 628 indexed bricks; Kraft matched exactly pr-825 above. (iii) GitHub open+merged PR search: flexible XMSS and FXMSS matched 0 PRs; unbalanced matched only an XMSS^MT unbalanced L-tree hash-budget PR (#1493, L-tree compression inside multi-tree XMSS, not signer-chosen tree shape or budget price). Nearest open work, each distinguished: #1613 minimizes a separable strictly-convex cost of the unordered depth multiset under Kraft equality (no order, no prefix, no budget-loss price); #1666 is buddy-allocation sufficiency for placing dyadic blocks (a construction, no signature-size frontier); #1432 prices public-key cut nodes versus remaining path length (key size, not early-signature budget); #1450 bounds total path length F(N) over all leaves for any shape (unordered total, balanced optimum, no prefix); #1276 SHRIMPS bounds compact signatures across devices (device-count budget, no tree shape). None states the ordered-prefix price identity wsum(first Q) + (N - Q) <= 2 ^ H with its equality characterization, the 2 ^ s - 1 cost of shortening an early path by s nodes, or the comb/spine attainability for flexible-shape XMSS. Kraft equality is classical; the incremental work is this ordered-prefix budget-price frontier, formalized and proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md",
+      "relationship": "SHRINCS draft specification: flexible XMSS (FXMSS) with unbalanced (UXMSS) and balanced (BXMSS) tree shapes, first signatures smaller in the unbalanced shape; background and motivation, no exact budget-price frontier stated there."
+    },
+    {
+      "reference": "https://blog.blockstream.com/shrincs-324-byte-stateful-post-quantum-signatures-with-static-backups",
+      "relationship": "SHRINCS construction note: unbalanced XMSS first one-time leaf at depth 1, second at depth 2, and so on; the comb shape priced exactly in this bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+      "relationship": "Credited Kraft-defect authentication-path optimality (unordered total path length, balanced optimum) and related dyadic allocation records on this track; different quantity from the ordered-prefix early-depth budget price proved here."
+    }
+  ],
+  "research_direction": "Flexible-shape (unbalanced) XMSS signature-size frontier: exact budget price of shallow early authentication paths under a depth cap.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Reviewed the track objective (OTS/SPHINCS-/XMSS size floors and exact combinatorial laws) and ran the three-way dedup on 2026-12-14: 636 merged slugs/titles, live bricks queries (unbalanced/flexible/SHRINCS/FXMSS: 0 of 628; Kraft: only pr-825), and GitHub open+merged PR search (flexible XMSS/FXMSS: 0; nearest open #1613/#1666/#1432/#1450/#1276/#1493 distinguished in novelty). Model and proof written from scratch in core Lean 4.36.0 (imports []), verified locally: lean --trust=0 exit code 0, axioms propext and Quot.sound only.",
+    "sources": [
+      {
+        "reference": "https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md",
+        "title": "SHRINCS: A Compact Hash-Based Signature Scheme (draft BIP)",
+        "authors": [
+          "SHRINCS contributors"
+        ],
+        "relationship": "Flexible/unbalanced XMSS shape background; the exact ordered-prefix price frontier is formalized and proved in this bundle.",
+        "priority_evidence": "Public draft predating this submission."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/flexible-xmss-early-depth-budget-frontier.json",
+    "reproduce": "Run pnp check research/submissions/flexible-xmss-early-depth-budget-frontier.json --lean. The selected theorem is FlexXmss.result. Locally verified with Lean 4.36.0 (exit code 0 under --trust=0; #print axioms FlexXmss.result gives propext, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1D455d22292785FDFcbb275c5d89B4c82F32C0Aa",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered flexible-shape XMSS family after dated three-way dedup review; designed the ordered tree/depths/wsum/price model; wrote the full Lean proof (scaled Kraft equality by shape induction, ordered-prefix frontier with equality characterization, early-depth cap corollary, comb depths and cumulative count, spine/perfect attainability, cap-20 instance) and verified it locally under Lean 4.36.0 with the allowed axiom set."
+  },
+  "limitations": "Shape model only: leaves are one-time keys consumed in order and signature size is priced through authentication-path depth; the one-time signature component is a constant omitted from the price (the cap-20 instance counts authentication bytes only). Hash function behavior, tweakable hashing, domain separation and security are not modeled. The frontier assumes a hard depth cap H on every authentication path; without a cap, arbitrarily many later leaves fit under any shallow prefix. Attainability is proved for the comb and spine shapes and characterized in general by the equality condition (all later leaves at depth H); a construction realizing an arbitrary prescribed early depth profile is not claimed."
+}

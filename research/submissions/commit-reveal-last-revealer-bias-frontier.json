@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Commit-reveal last-revealer bias frontier: one rushing participant forces any parity-beacon outcome, majority forcing iff colluders outnumber honest",
+  "claim": "CommitReveal.result proves, in core Lean 4.36.0 with imports [], the exact rushing/last-revealer bias frontier for hash-commitment commit-reveal randomness beacons and committee votes (commitments are hash preimages revealed in a second phase; k colluding participants choose or withhold their reveals after seeing the honest reveals, whose parity is p). par is XOR parity of revealed bits; ways k b counts k-bit assignments of parity b by first-bit split. (1) Fiber census: for every k >= 1 and bit b, ways k b = 2^(k-1) exactly, both parities are attained by explicit k-bit assignments, and ways k false + ways k true = 2^k. (2) Parity forcing dichotomy: for every k >= 1, honest parity p and target t there is a k-bit colluder reveal with xor p (par reveal) = t -- one rushing participant forces either beacon outcome regardless of committee size -- while with k = 0 the outcome is exactly p and nothing can be forced. Parity of concatenated reveals is xor of parities, so the law composes over phases. (3) Majority threshold iff: against h honest voters (hy of them yes), k colluders can force a strict majority win for every hy <= h iff k > h, and can force at least a tie for every hy iff k >= h; the witnesses hy = 0 show both thresholds sharp. In a 512-member committee: 257 colluders force a win, 256 force only a tie and cannot force a win. (4) Abort bias: a last revealer with committed bit c and abort-default outcome d can always finish at d (reveal iff xor p c = d, else abort), and exactly ways h (xor d c) = 2^(h-1) of the 2^h honest assignments already reveal to d, so forcing d costs an abort on exactly half the honest assignments. Consequence: parity/XOR beacons are unsafe against a single rushing revealer at any committee size, majority beacons are safe exactly below half collusion, and abort-defaults convert bias into a measurable 1/2 abort rate.",
+  "novelty": "Last-revealer bias in commit-reveal schemes is known folklore, but the exact formalized frontier -- parity fiber census 2^(k-1) with attainability, the k >= 1 forcing dichotomy against arbitrary honest parity, majority win/tie thresholds as iffs in colluder-vs-honest counts with sharp witnesses, the 512-committee 257/256 instantiation, and the abort-default half-assignment count -- is, to our knowledge, not in this track: collision sweep 2026-12-14 found zero commit-reveal / last-revealer / beacon / majority-forcing hits among 658 upstream slugs and in open/recent PR titles. Nearest records are different objects: threshold-signing DKG rushing-abort (open PR #1337) characterizes achievable DKG keys as 2^rank, not beacon outcome forcing; commitment hiding-binding tradeoff (open PR #1212) prices equivocation of a single commitment, not rushing reveal order; rogue-key XOR committee cancellation (open PR #1220) is about aggregate keys, not reveal-phase bias. Distinct from the author's credited records (sparse-Merkle populated count, XMSS parity-bit storage, affine RMFE) and pending Merkle sum-tree bundle: no trees, chains, or encodings here -- this prices reveal-order power in hash-commitment protocols used to select PQ signer committees.",
+  "prior_art": [
+    {
+      "reference": "threshold-signing DKG rushing-abort exact frontier (post-quantum-signatures, open PR #1337)",
+      "relationship": "Achievable DKG keys under rushing abort are 2^rank with span conditions. Same rushing adversary shape, different object: key generation span versus beacon/vote outcome forcing, parity fibers, and majority thresholds proved here."
+    },
+    {
+      "reference": "commitment hiding-binding tradeoff (post-quantum-signatures, open PR #1212)",
+      "relationship": "Equivocation rate and statistical extremes for a single commitment. It does not model reveal order, colluder counts, parity/majority outcomes, or abort defaults."
+    },
+    {
+      "reference": "rogue-key cancellation in XOR-aggregated committee keys (post-quantum-signatures, open PR #1220)",
+      "relationship": "Last registrant steers an XOR aggregate key; proof of possession repairs it. Registration-time key steering, not reveal-time outcome bias in commit-reveal beacons."
+    },
+    {
+      "reference": "Commit-reveal / last-revealer bias folklore in randomness-beacon and voting protocol design",
+      "relationship": "The qualitative attack is standard and not claimed as new. The contribution is the exact formalized frontier: fiber census, forcing dichotomy, majority iffs with sharp witnesses, committee instantiation, and abort half-count."
+    }
+  ],
+  "research_direction": "Hash-commitment commit-reveal beacons and committee votes: exact last-revealer/rushing bias frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Parity fibers are exactly half of all assignments for any k >= 1 by first-bit split, so a single rushing revealer always has a reveal flipping the beacon to either outcome, while majority forcing is a pure count comparison k versus h with the all-opposite honest profile as sharp witness; abort-defaults inherit the same half-fiber count. Formalized from scratch in core Lean: parity, recursive fiber count, attainability witnesses, concatenation law, forcing dichotomy, majority win/tie iffs, abort choice and half-count, 512-committee instantiation. Collision sweep 2026-12-14: zero commit-reveal/last-revealer/beacon/majority hits in 658 upstream slugs and open/recent PR titles; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/commit-reveal-last-revealer-bias-frontier.json",
+    "reproduce": "pnp check research/submissions/commit-reveal-last-revealer-bias-frontier.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports [], 141 lines) in about 1.2 s, zero sorry/admit/native_decide/axiom declarations, no warnings; #print axioms CommitReveal.result gives propext, Quot.sound. Supporting lemmas ways_sum, ways_eq, attain, force_parity, majority_win_iff, majority_tie_iff, abort_force are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: discovery of the parity/majority/abort bias frontier, core-Lean formalization (parity fibers, forcing dichotomy, majority threshold iffs, abort half-count, committee instantiation), and nearest-record collision check."
+  },
+  "limitations": "The model is combinatorial, not cryptographic: hash commitments are assumed perfectly hiding before reveal and perfectly binding after (no collision/preimage statement), honest bits are fixed profiles rather than a probability distribution, and bias is stated as attainability and exact assignment counts, not as advantage over a uniform beacon under a specific abort-penalty or restart rule. Colluders are modeled as choosing reveal bits after seeing honest reveals (rushing) or aborting to a fixed default; threshold-reveal, VDF delay, slashing, and restart-on-abort mitigations are not modeled and change the frontier. Majority clauses count yes-votes only, with no weights, quorum rules, or abstention semantics beyond the abort clause. The formalization is self-contained core Lean, not an import of EthLib types; instantiation is by the stated definitions."
+}

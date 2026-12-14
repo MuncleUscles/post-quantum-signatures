@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS verifier serial-tail frontier: 34 lanes cap latency at 34-35 cycles, speedup at most 50/17 (formal)",
+  "claim": "Exact verifier dispatch frontier for pinned leanXMSS (w,v,T)=(4,58,106) with a height-32 authentication path. On a valid constant-sum codeword the verifier chain lengths 3-d_i sum to exactly 68, each at most 3, and some chain needs at least 2 steps, so the chain critical path is 2 or 3. With P hash lanes a chain phase of t cycles (capacity 68<=P*t, every chain fits) followed by the serial 32-step authentication-path tail has latency at least max q 2 + 32, where q is the least cycle count with 68<=P*q; max q 3 + 32 is attainable in the capacity model, gap at most one cycle, vanishing when q>=3. At P>=34 lanes q<=2 and latency is 34 or 35 cycles however many lanes are added; total work 100 against latency at least 34 caps parallel speedup at 50/17. One lane gives latency exactly 100.",
+  "novelty": "The serial authentication-path tail as the binding dispatch constraint for leanXMSS verification is absent from this track: title sweep of all 1598 post-quantum-signatures PR titles to #1599 on 14 Dec 2026, body search serial tail, auth-path latency, chain phase and latency floor XMSS (all zero), parallel verifier (only FORS latency #1190 and hash-chain deadlines #24). Nearest are parallel FORS verifier latency #1190 (whole-tree assignment, no serial tail after the parallel phase), intra-signature SIMD dispatch for constant-sum WOTS+C chains #649 (chain phase only, radix-16 workload, no Merkle tail), parallel verification deadlines for hash-chain encodings #24 (chain capacity only), whole-verifier accounting #1088 (work totals constant on valid codewords; latency under lane dispatch is not stated), and lockstep latency for batched WOTS+C verification #1187 (across signatures, not the within-signature serial tail). This is a within-signature dispatch statement: the 32-step tail, not the 68 chain steps, caps leanXMSS verifier speedup.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1190",
+      "relationship": "Parallel FORS verifier latency floor under whole-tree lane assignment. A serial authentication-path tail after the parallel phase is not treated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/649",
+      "relationship": "Intra-signature SIMD dispatch bounds for constant-sum WOTS+C chains. The Merkle authentication-path tail and leanXMSS pinned parameters are not treated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/24",
+      "relationship": "Exact parallel verification deadlines for hash-chain encodings. Serial-tail latency and speedup caps are not stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1088",
+      "relationship": "Whole-verifier accounting: digit conservation and constant hashed-byte volume on valid codewords. Latency under hash-lane dispatch is not stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1187",
+      "relationship": "Lockstep latency law for batched constant-sum WOTS+C verification across signatures. The within-signature serial tail is not treated."
+    }
+  ],
+  "research_direction": "leanXMSS verification dispatch: chain phase 68 steps with critical path 2-3, serial 32-step authentication-path tail, 34-lane saturation and 50/17 speedup cap.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures hash-based signature track",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory covering leanXMSS and WOTS+C verification costs, whose serial-tail dispatch frontier is proved here.",
+        "priority_evidence": "FORS latency #1190, SIMD chain dispatch #649, hash-chain deadlines #24 and verifier accounting #1088 predate this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over post-quantum-signatures (all 1598 PR titles to #1599; body search serial tail, auth-path latency, chain phase, latency floor XMSS, parallel verifier). Nearest #1190 FORS latency, #649 SIMD chain dispatch, #24 chain deadlines, #1088 verifier accounting, #1187 lockstep batch latency. The exact frontier (chain work 68, critical path 2 or 3, latency max q 2 + 32 to max q 3 + 32, 34-lane saturation, speedup cap 50/17), formalized in Lean, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-verifier-serial-tail-dispatch-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-verifier-serial-tail-dispatch-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact) in about 7 seconds, sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact leanXMSS verifier serial-tail dispatch frontier in Lean: verifier chain work 68 with critical path 2 or 3 on valid constant-sum codewords, latency between max q 2 + 32 and max q 3 + 32 under P hash lanes, saturation at 34 lanes and parallel speedup cap 50/17. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "Capacity dispatch model: chain steps are unit hash calls that may migrate between lanes between steps, and the authentication path is a serial 32-step tail; message hashing, leaf compression, tweak/address computation and memory traffic are outside the statement. The one-cycle gap at P>=34 is the chain critical path being 2 or 3 depending on the codeword; which case occurs is not classified. Latency is in hash-call cycles, not measured gas or wall time."
+}

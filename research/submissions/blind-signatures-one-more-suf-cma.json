@@ -1,0 +1,61 @@
+{
+  "attribution": {
+    "contributions": "Defined the one-more blind-signing scheme in the pinned game, the counting-freshness pigeonhole and fresh-index selection, the verifyAll probability bound under fixed permutations, the guessing reduction, and the distinctness/count necessity witnesses. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves BlindOneMore.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. A blind signing session is a signing-oracle query on a blinded request: the signer sees only blinded requests (the transcript log), the user unblinds responses locally. BlindOneMore.blindScheme A n is the one-more game as a Scheme in the pinned model: forgery Fin n -> Req x Resp, verify checks every pair (verifyAll), winning is distinct requests with fewer logged sessions than outputs (log.length < n). (1) If A is strongly unforgeable up to Qs signings (winning whenever the forgery request was never queried), every adversary with q own permutation calls and Qs blind sessions wins the Qs+1-output game with probability at most (Qs+1)*(q+slack)*2^-bits: the exact guessing loss for the fresh output. Counting forces a fresh output (Qs+1 distinct requests against a transcript of length at most Qs), but the reduction must commit to its index before the outputs are known; the proof averages over fixed permutations and union-bounds over the output index (pr-532 eager/union), bounding all-pairs verification by fresh-pair verification under every fixed permutation, with reduction costs via pr-532 qca_map. (2) Distinctness is necessary: Qs+1 copies of one returned pair satisfy the count condition deterministically (replay), and are distinct only when Qs=0. (3) The count condition is necessary: honest outputs on distinct requests are distinct, so distinctness alone counts honest execution as a win. (4) A fresh output always exists under the winning condition (pigeonhole), so the Qs sessions / Qs+1 outputs threshold is exact.",
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "importance": "Provides the averaging and union-bound machinery the one-more guessing reduction reduces through",
+      "use": "MultiKey.eager (fixed-permutation averaging), union (index union bound), fixedImpl and qca_map (reduction query costs), referenced directly in the main proof"
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/blind-signatures-one-more-suf-cma.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/blind-signatures-one-more-suf-cma.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Blinding is modelled at the session level: the adversary queries the signing oracle on blinded requests of its choice and unblinds locally, so no concrete blinding bijection, unlinkability statement, or leanXMSS/leanSPHINCS instantiation is formalized; the bound holds for every blinding because sessions are counted, not inspected. The base scheme's winning condition must hold whenever the forgery request was never queried (the usual not-returned form), and its key-generation/signing costs enter only through the StronglyUnforgeable hypothesis. The Qs+1 guessing loss is exact for this reduction shape; no black-box lower bound against all reductions is proved. Classical adversaries only, as in the pinned model.",
+  "novelty": "First one-more unforgeability reduction for blind signing in the track, closing the stated limitation of the open blind-signing combinatorial core (unlinkability fibers and session capacity counting, explicitly not a full SUF-CMA reduction): here the probability bound in the pinned game, with the counting-freshness guessing loss Qs+1 shown as the exact price of committing to the fresh index. Collision searches 2026-12-14 over open+closed+merged PRs: blind, blind signing, unlinkability, one-more, list forgery, many forgeries, extra signature, sessions signatures return only that combinatorial core. Nearest neighbours distinguished at statement level: multisignatures (n-of-n recombination frontier; here one signer, many outputs), threshold signatures (t-of-n corruption factor; here session counting), certificate chains and online/offline and EUF-to-SUF upgrades (guessing a key or request; here guessing which of Qs+1 outputs is fresh against the transcript), sanitizable/designated-confirmer/certificateless product schemes (auxiliary keypair revealed and transcript projection; here no auxiliary party and no projection, freshness is pigeonhole counting), rerandomizable signatures (equivalence-class quotient; here distinctness and count are both necessary, with replay and honest-execution witnesses). The new content is the exact session frontier for blind issuance in the pinned game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "Fixed-permutation averaging (eager), union bound over an index (union), fixedImpl and query-cost map lemma (qca_map), referenced directly in the main proof."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged; the one-more game is a Scheme in the same model."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: gh search over open+closed+merged PRs for blind, blind signing, unlinkability, one-more, list forgery, many forgeries, extra signature, sessions signatures, adaptive/continual leakage, ring/group/adaptor/deniable/message-recovery/structure-preserving notions, plus rejection-lessons check for prior merit rejections; the blind combinatorial core read at statement level (its limitation names the missing SUF-CMA reduction). The construction encodes one-more winning as distinct requests plus log.length < n inside the pinned Scheme, so the counting freshness and both necessity witnesses are stated in the same game. Limits: search covers this track's PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "relationship": "Snapped dependency: MultiKey.eager, union, fixedImpl and qca_map, referenced directly in the main proof.",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "title": "leanVM formal statements (b813e679)"
+      }
+    ]
+  },
+  "research_direction": "Blind signatures and one-more unforgeability in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Blind signatures: Qs sessions cap distinct valid outputs at Qs, one-more bound at exact Qs+1 loss (formal)"
+}

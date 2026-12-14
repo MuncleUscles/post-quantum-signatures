@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash sortition committee-size law: exact census, mean and factorial moment, empty-committee iff, 512-to-32 threshold needs 4 hash bits",
+  "claim": "Sortition.result proves, in core Lean 4.36.0 with imports [], the exact committee-size law for hash-based sortition selecting a PQ signer committee: each of n validators hashes the epoch seed with its key, the hash is uniform over M = a + b values, a = T of them below the selection threshold. cnt a b n s counts hash assignments selecting exactly s validators (split on the last validator); ch is Pascal's rule; sm g (n+1) sums g s over s = 0..n, so the sm clauses are the assignment-weighted total, first-moment and factorial-moment numerators. For all a, b, n: (1) Census: cnt a b n s = ch n s * a^s * b^(n-s) for every s. (2) Total: sm (cnt a b n) (n+1) = (a+b)^n. (3) Mean: (a+b) * sm (fun s => s * cnt a b n s) (n+1) = n * a * (a+b)^n, so expected committee size is exactly n*T/M and an adversary holding k of the keys expects exactly the k/n share of seats -- key grinding buys seats only linearly, at every threshold. (4) Factorial moment: (a+b)^2 * sm (fun s => s*(s-1) * cnt a b n s) (n+1) = n*(n-1) * a^2 * (a+b)^n, pinning the variance to n*(T/M)*(1-T/M). (5) Extremes iff: for n >= 1 an empty committee is attainable iff b > 0 (T < M) and a full committee iff a > 0 (T > 0); at-least-one assignments plus b^n empty ones exhaust (a+b)^n. (6) Threshold granularity: with an n-bit hash (M = 2^n, T <= 2^n), a 512-validator pool has expected committee exactly 32 iff n >= 4 and T = 2^(n-4) -- fewer than 4 hash bits cannot hit the target at any threshold. (7) Instantiation: 512 validators, 128-bit hash, T = 2^124 (a+b = 2^128): mean numerator gives expected size exactly 32, factorial moment gives variance exactly 30 (1022 + 32 - 1024), and empty-committee assignments are exactly (15*2^124)^512 of (2^128)^512, i.e. empty probability (15/16)^512.",
+  "novelty": "Cryptographic sortition is known folklore (Algorand), but the exact formalized package -- assignment census ch(n,s)*T^s*(M-T)^(n-s), total/mean/factorial-moment closed forms as cross-multiplied integer laws, empty/full attainability iffs, the at-least-one exhaustion identity, the 512-to-32 threshold-granularity iff (exact target needs >= 4 hash bits, T = 2^(n-4) forced), and the 512-validator 128-bit instantiation with variance exactly 30 and empty count (15*2^124)^512 -- is, to our knowledge, not in this track: collision sweep 2026-12-14 found zero sortition / lottery / leader-election / committee-selection hits among 660 upstream slugs and in all-time PR search. Nearest records are different objects: signer-set encoding frontier (open PR #1451) prices encoding an already-chosen committee, not the selection distribution; total grinding law (open PR #1139) is single-signer retry time, not committee census/moments; the author's pending commit-reveal bundle (PR #1457) prices reveal-order bias in beacons, not threshold selection of a signer committee. Distinct from the author's credited records (sparse-Merkle populated count, XMSS parity-bit storage, affine RMFE) and pending Merkle sum-tree bundle: no trees, chains, or encodings -- this prices hash-threshold committee selection for PQ signer sets.",
+  "prior_art": [
+    {
+      "reference": "Algorand cryptographic sortition (hash-threshold committee selection folklore)",
+      "relationship": "The qualitative scheme is standard and not claimed as new. The contribution is the exact formalized law: census, mean/factorial moments, extreme iffs, threshold-granularity iff, and the 512/32/128-bit instantiation."
+    },
+    {
+      "reference": "signer-set encoding frontier for hash-based signature committees (post-quantum-signatures, open PR #1451)",
+      "relationship": "Bitmap vs index vs complement encoding of a chosen signer set with 512-member thresholds. It assumes the committee exists; it does not model hash-threshold selection, its size distribution, or empty-committee risk."
+    },
+    {
+      "reference": "total grinding law: heterogeneous PMF, negative-binomial form (post-quantum-signatures, open PR #1139)",
+      "relationship": "Single-signer grinding/retry time distribution. Different object: time for one signer to hit a predicate versus the exact size census and moments of a threshold-selected committee."
+    },
+    {
+      "reference": "commit-reveal last-revealer bias frontier (post-quantum-signatures, open PR #1457, author's pending bundle)",
+      "relationship": "Reveal-order bias in commit-reveal beacons/votes. Sortition here has no reveal phase: selection is a hash threshold, and the law is census/moments/granularity, not rushing power."
+    }
+  ],
+  "research_direction": "Hash-threshold sortition for PQ signer committees: exact size census, moments, granularity",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Splitting assignments on the last validator gives a Pascal-type recursion whose census is choose(n,s)*a^s*b^(n-s); summing the recursion gives total (a+b)^n, and the first/factorial moment numerators obey one-step recurrences (a+b)*mean and (a+b)*fact + 2a*mean, closing to n*a*(a+b)^n and n*(n-1)*a^2*(a+b)^n. Empty/full counts are b^n/a^n, hence the attainability iffs. Granularity is the Diophantine condition 512*T = 32*2^n. Formalized from scratch in core Lean: Pascal choose, assignment census, sum machinery, moment recurrences and closed forms, extreme iffs, at-least-one identity, granularity iff, 512-validator instantiation. Collision sweep 2026-12-14: zero sortition/lottery/leader-election/committee-selection hits in 660 upstream slugs and all-time PR search; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-sortition-committee-size-law.json",
+    "reproduce": "pnp check research/submissions/hash-sortition-committee-size-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports [], 476 lines) in about 2.7 s, zero sorry/admit/native_decide/axiom declarations; #print axioms Sortition.result gives propext, Quot.sound. Supporting lemmas census, tot_eq, mean_eq, fact_eq, empty_pos_iff, full_pos_iff, at_least_one, granularity_512, instantiation are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: discovery of the sortition census/moment/granularity law, core-Lean formalization (Pascal census, moment recurrences, extreme iffs, granularity iff, 512-validator instantiation), and nearest-record collision check."
+  },
+  "limitations": "The model is combinatorial, not cryptographic: validator hashes are assumed uniform and independent over M = a + b values (random-oracle style), with no VRF unforgeability, seed-bias, or grinding-of-the-seed statement; selection is unweighted (one ticket per validator, no stake weighting or binomial-per-unit refinement), and results are exact assignment counts and cross-multiplied moment identities, not tail bounds (no Chernoff/concentration inequality is proved). The granularity iff is stated for the 512-to-32 target; other pool/target pairs follow the same Diophantine pattern but are not separately formalized. The formalization is self-contained core Lean, not an import of EthLib types; instantiation is by the stated definitions, with a+b = 2^128 arithmetic stated in the claim."
+}

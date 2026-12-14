@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Observable WOTS+ verifier work leaks iff n*(w-1) >= w: exact optimal-guessing law and zero-leakage frontier",
+  "claim": "For a uniform codeword x in a finite encoding set E, an observer who sees only the verifier hash count W(x) and guesses the codeword succeeds under an optimal strategy for exactly |(E.image W)| of the |E| codewords (cleared success probability |(E.image W)|/|E| against the no-observation baseline 1/|E|), and no strategy does better. For digit encodings verifier work is affine in the digit sum, so work is constant iff the encoding set lies in a single constant-sum layer. For the WOTS+ checksum encoding (radix w>=2, n message chains, l>=1 checksum chains, checksum C = sum (w-1-m_i), work = C + l*(w-1) - digitSum_w(C)), the distinct-work count D satisfies D <= n*(w-1)+1, D = 1 iff n*(w-1) < w, and D >= 2 iff w <= n*(w-1): zero leakage holds exactly in the degenerate single-digit-checksum regime. Corollary fips205_leaks: at FIPS 205 parameters w=16, n=64, l=3 the optimal guessing count from observable verifier work is between 2 and 961 out of 16^64 messages, versus baseline 1. Self-contained, dependencies [].",
+  "novelty": "PR #1050 (merged, 225 pts) gives the exact distribution, mean, second moment and support of WOTS+ verifier/signer work, but no posterior or guessing law and no leakage characterization. The new step is the security-observable reading of that work count: the exact optimal codeword-guessing law for any encoding set, the constant-sum-layer characterization of zero leakage, and the exact WOTS+ frontier n*(w-1) < w separating zero leakage from strict leakage at all parameters, including FIPS 205. Constant-sum WOTS+C guessing/collision laws (#1226, #1258, merged) concern pattern guessing inside a single layer, where this result shows work is constant and hence leaks nothing; the leakage here is precisely the checksum encoding's failure to be single-layer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1050",
+      "relationship": "Merged WOTS+ verifier/signer work law: exact distribution, mean, second moment, gapped support. Gives the work distribution only; no guessing/posterior law, no zero-leakage characterization, no frontier. This submission uses the work observable, not its distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1226",
+      "relationship": "Merged exact pattern-guessing (partial min-entropy) law of constant-sum WOTS+C layers. Different observable (partial digit pattern inside one layer) and different encoding (constant-sum); here work is constant on such layers, so the two results are complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1258",
+      "relationship": "Merged exact pattern-collision (Renyi-2) law of constant-sum WOTS+C layers. Collision counting inside a layer, not work-observable leakage of the checksum encoding."
+    },
+    {
+      "reference": "RFC 8391 section 3.1 (WOTS+) and FIPS 205 Algorithm 7 (SLH-DSA WOTS+ checksum)",
+      "relationship": "Defines the checksum encoding and chain walk counts formalized here. Classical scheme definition; provenance is formalization of its observable-work leakage frontier."
+    }
+  ],
+  "research_direction": "Side-channel observable of hash-chain verification: exact guessing law for verifier work and the WOTS+ zero-leakage frontier vs constant-sum WOTS+C encodings",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Section 3.1 defines WOTS+ checksum csum = sum (w-1-m_i) in base w; verifier walks each chain from its digit to w-1.",
+        "priority_evidence": "RFC 8391 published August 2018; scheme classical, no priority claimed over it, only the kernel-checked leakage frontier."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "WOTS+ parameters w=16, len1=64, len2=3 used in the fips205_leaks corollary.",
+        "priority_evidence": "FIPS 205 published August 2024; parameters standard."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1050",
+        "title": "WOTS+ verifier/signer work law: exact distribution, mean, second moment, gapped support",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Credited work-distribution law; this submission adds the guessing/posterior law and zero-leakage frontier it does not contain.",
+        "priority_evidence": "PR #1050 merged 2026-12-13; open-PR searches 2026-12-14 for verifier work leakage / observable work guessing / posterior guessing WOTS found no same-statement PR."
+      }
+    ],
+    "discovery_basis": "Track scan 2026-12-14 identified observable verifier-work leakage as an unclaimed adjacent face of the credited work law #1050, with zero open-PR competition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-verifier-work-leakage-iff.json",
+    "reproduce": "Lean 4.36.0, Mathlib pin fc4f59e5: prepend the artifact imports to the artifact source and compile; kernel check passes and #print axioms VerifierWorkLeakage.result gives [propext, Classical.choice, Quot.sound]. Locally: pnp format both JSON files, then pnp check research/submissions/pq-verifier-work-leakage-iff.json (static syntax-pass)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact optimal-guessing law for work observables, constant-sum-layer characterization, WOTS+ zero-leakage frontier with FIPS 205 corollary, and the full Lean formalization were produced for this submission; the WOTS+ checksum scheme itself is RFC 8391 / FIPS 205 prior art."
+  },
+  "limitations": "Counting model only: uniform message digits, observer sees the exact total verifier hash count and guesses the whole digit vector; no timing noise, no partial-chain observations, no hash-function or QROM reduction, no EVM gas model. The exact distinct-work count D is characterized by bounds and the D=1 / D>=2 frontier, not a closed form in (w,n,l). Work formula assumes the checksum digit sum over base-w digits (checksum chains walk l*(w-1) minus that digit sum, the standard padded encoding when C < w^l); byte-path equivalence is not reproved."
+}

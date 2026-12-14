@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Truncated auth-path verifier-work frontier: optimal work W - trailing, size floor 5057 bits at 2^64",
+  "claim": "Contribution.result proves the exact verifier-work frontier for Merkle authentication paths whose sibling at level i is stored truncated to b i of n bits. Completions are tuples tau with tau i = s i (mod 2^(b i)); write u i = n - b i, S = sum u i, pref i = sum_{j<=i} u j, W = sum_i 2^(pref i), and trailing = #{i : u j = 0 for all j > i}. (1) Counting: the memoized partial inputs (level-tagged restrictions of completions) number exactly W. (2) Verifier frontier: in the memoized chain-evaluation model (a verifier evaluates a predecessor-closed set Q of partial inputs and must evaluate the top input of every non-valid tuple), every such Q satisfies |Q| >= W - trailing, and the set of all partial inputs minus the valid tuple's trailing inputs is predecessor-closed, evaluates every non-valid top input, and has |Q| = W - trailing: optimal deterministic verifier work is exactly W - trailing, the trailing inputs of the valid tuple being exactly those a verifier may skip. (3) Joint floor: under per-level multi-target security constraints lambda + i + 1 <= b i (caps u i <= n - (lambda+i+1)), total truncation S is feasible at verifier-work budget kappa iff wk(S) <= kappa, where wk(S) = W(topfill S) - trailing(topfill S) for the top-filled exchange-optimal profile; wk is monotone in S, so the maximal feasible S gives the exact signature-size floor h*n - S, attained by a secure profile with total truncation S. (4) Concrete n=256, h=20, lambda=128: the security caps sum to 2350, and wk(63) <= 2^64 < wk(64), so at verifier budget 2^64 the maximal feasible total truncation is S=63 and the exact size floor is 5120 - 63 = 5057 bits: verifier budget caps truncation at 63 of the 2350 security-allowed bits.",
+  "novelty": "First exact verifier-work frontier for truncated authentication-path siblings and first joint security/verifier-work size floor for hash-based signatures. Credited truncation results price codec parsing fibers, WOTS checksum digit cuts, or Merkle cap-node storage; open PR #1595 prices only the multi-target forgery exponent of level-truncated XMSS paths, and open PR #1721 prices completion search over a single WOTS chain. Open PR #1894 is the nearest reconstruction-side neighbour: it treats uniform t-byte node truncation, exact H*t size, 256^(n-t) lift fibers and a birthday denominator, and its limitations state that the lift-tuple census does not claim a verifier must enumerate completions or that enumeration is cheapest; it also excludes non-uniform per-level profiles and multi-target effects. This submission instead prices non-uniform per-level bit truncation b i in the memoized verifier model and proves the exact W - trailing optimum plus the joint multi-target-cap/work-budget classification. None prices the memoized verifier search over auth-path completions, proves the W - trailing optimum (trailing classes of the valid tuple are exactly the inputs a verifier may skip), or classifies the joint floor where the verifier-work budget caps total truncation at 63 of 2350 security-allowed bits. The exchange/top-fill optimality (moving one truncation unit up never increases W - trailing) and the security-vs-verifier crossover are new structural content for this track's size-floor core.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1595",
+      "relationship": "Nearest security-side open PR: level-truncated XMSS authentication paths priced only by the multi-target forgery exponent b_i-(i+1), with the unique security profile b_i=lambda+i+1 and total h*lambda+h(h+1)/2 (62 bytes saved at h=32). It never prices verifier work: no completion search, no memoized class count W, no W - trailing optimum, no joint floor. This submission proves exactly that verifier-work frontier and shows the security profile needs about 2^2350 verifier work at n=256,h=20,lambda=128, so the binding constraint is verifier budget, not forgery exponent."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1721",
+      "relationship": "Truncated WOTS chain values: verifier completion search over a single hash chain with a balanced byte-allocation frontier (256^(n-t) fibers per chain value). Single-chain, full-endpoint checking; no authentication path, no cross-level memoized partial inputs, no trailing-class saving, no joint security/work floor. This submission prices the auth-path search where partial inputs are shared across completions (W = sum 2^(pref i)) and the optimum is W - trailing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/merkle-cap-truncation-frontier.json",
+      "relationship": "Credited Merkle cap-node truncation frontier: storing truncated cap nodes, with soundness/isolation and amortized break-even. Different object (cap nodes stored in the key, not per-signature auth-path siblings) and no verifier completion search or work budget. This submission truncates the siblings inside each signature's authentication path and prices the verifier's search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/hashsig-codec-truncation-exact.json",
+      "relationship": "Credited codec truncation: exact parsing fibers of truncateHash in the signature codec. A codec injectivity/fiber result; no auth-path search, no verifier work, no size floor under a work budget. This submission is about verifier search complexity over completions, not codec parsing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wots-checksum-truncation-forgery-law.json",
+      "relationship": "Credited WOTS checksum truncation forgery law: cutting checksum digits (FIPS 205 w=16 witness) and its forgery effect. Checksum-digit truncation inside WOTS, not sibling truncation in Merkle paths; no verifier-work accounting. This submission prices sibling truncation and the verifier's memoized search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1175",
+      "relationship": "Root fingerprints: truncating the compared root value only. No sibling truncation, no completion search, no work frontier. This submission truncates every auth-path sibling and prices the resulting search exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1431",
+      "relationship": "Subtree-root/public-key cuts: storing extra subtree roots to shorten paths. Stores additional roots rather than truncating siblings; no verifier search over completions. This submission keeps one root and truncates siblings, pricing the search the verifier must then perform."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1894",
+      "relationship": "Closest reconstruction-side open PR: uniform t-byte XMSS auth-path node truncation with exact H*t size, 256^(n-t) lift fibers, birthday denominator 2^(4t), and a reconstruction dichotomy. It is uniform across levels, does not model multi-target per-level caps, and explicitly does not claim that a verifier must enumerate lift tuples or that enumeration is the cheapest attack. This submission uses non-uniform per-level bit widths b i, counts memoized partial inputs W, proves optimal verifier work exactly W - trailing (lower bound plus attaining predecessor-closed set), and classifies joint feasibility under caps u i <= n-(lambda+i+1) and a work budget via the monotone top-fill work wk(S), giving the 5057-bit floor at n=256,h=20,lambda=128,kappa=2^64."
+    }
+  ],
+  "research_direction": "Exact size floors and budget frontiers for hash-based signatures (XMSS/SPHINCS-/FORS authentication paths) under verifier-work budgets at 128-bit security.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-662-53018-4_4",
+        "title": "XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions",
+        "authors": [
+          "Johannes Buchmann",
+          "Erik Dahmen",
+          "Andreas Huelsing"
+        ],
+        "relationship": "Defines XMSS Merkle authentication paths whose siblings this submission truncates. The verifier-work frontier W - trailing, the top-fill exchange optimality, and the joint security/work size floors are proved here, not taken from the source.",
+        "priority_evidence": "Published PQCrypto 2011 proceedings, DOI 10.1007/978-3-662-53018-4_4."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-15: swept all 718 submission paths (717 credited slugs) on the research branch at head 4c4799c7c4d2 and read every truncation-related card (hashsig-codec-truncation-exact, wots-checksum-truncation-forgery-law, merkle-cap-truncation-frontier, grinding-retry-truncation-exact, wotsc-truncated-sum-accumulator); queried the bricks index (651 entries; 'truncat' matched only checksum/codec cards, 'truncated node' matched none); searched open and merged PRs for truncated node/root/sibling, auth-path truncation and multi-target truncation, finding #1595 (forgery exponent only), #1721 (single WOTS chain), #1175 (root fingerprints) and #1431/#1432 (extra stored roots), none pricing verifier search over auth-path completions. Limits: search relied on slugs, titles, theorem names and claim texts of the closest cards, not full proof bodies of all 717 records."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/truncated-authpath-verifier-work-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/truncated-authpath-verifier-work-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the truncated-authpath verifier-work family after three-way prior-art checks against the credited ledger (718 submission paths), the bricks index, and open/merged PRs (distinguishing #1595 forgery-exponent pricing and #1721 single-chain WOTS search); derived the W - trailing optimum and top-fill exchange argument; computed the concrete floors (5057/5041/4033 bits) with exact integer arithmetic; wrote and kernel-verified the Lean proof (lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound only)."
+  },
+  "limitations": "Verifier model: memoized deterministic chain evaluation where evaluating a partial input requires its predecessor, the valid tuple is unique (injective chain abstraction), and work counts distinct evaluated partial inputs; randomized or non-memoized verifiers and hash-collision effects are outside the model. Security constraints are the per-level multi-target bounds lambda+i+1 <= b i; tighter multi-target analyses could shift caps by small constants. Sizes count bits of sibling storage; leaf/message hashing costs are not counted."
+}

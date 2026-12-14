@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact hash-tree parallel makespan frontier at every p: T(h,p)=max_{d<=h}(d+ceil((2^(h+1)-2^d)/p)) (formal)",
+  "claim": "HashTreePar.result proves, in core Lean 4.36.0 with imports [], the exact minimum number of synchronous rounds to evaluate a complete binary hash tree of height h (2^(h+1)-1 unit hash evaluations including leaves, children before parents) on p>=1 processors: T(h,p)=max_{d<=h}(d+ceil((2^(h+1)-2^d)/p)). (1) Attainment: an explicit highest-first (Hu-type) greedy schedule evaluates the tree in exactly T(h,p) rounds for every h and every p, not only powers of two. (2) Optimality: every p-processor schedule in the forest-expansion model (Sched, order-irrelevant, at most p nodes per round) needs at least T(h,p) rounds. (3) Critical-path dichotomy: T(h,p)=h+1 iff 2^h<=p. (4) Serialization dichotomy: for 1<=h, T(h,p)=2^(h+1)-1 iff p=1. (5) Brent bound max(h+1,ceil((2^(h+1)-1)/p))<=T(h,p), with an exact tightness criterion: Brent is tight iff every profile constraint 2^(h+1)-2^d<=p*(B-d) holds for all d<=h (B the Brent bound), and a strict-gap example T(2,3)=4 versus Brent bound 3. This closes the general-p gap left open by the internal-nodes-only keygen makespan result in open PR #1843, whose exactness holds only at p=2^a and whose layered schedule is suboptimal for general p (its own example: internal tree h=4,p=3 optimum 6 versus layered 7; the present formula shifted to internal nodes gives exactly 6).",
+  "novelty": "Exact parallel-evaluation frontier for a single hash tree at arbitrary processor count p, in a leaf-inclusive synchronous-rounds model: closed form T(h,p)=max_{d<=h}(d+ceil((2^(h+1)-2^d)/p)) with attainment by a highest-first greedy, optimality against all schedules, critical-path and serialization dichotomies, and an exact Brent-tightness criterion with strict-gap example (h=2,p=3: 4 vs 3). The credited register frontier explicitly disclaims parallel evaluation; this is the time/processor axis. Open PR #1843 (xmss-keygen-parallel-makespan-frontier, claimed 2026-12-14) proves the subtree lower-bound family and layered attainment for internal nodes only, with exactness only at p=2^a, and its limitations explicitly state layered is not optimal for general p; the present result is the exact general-p completion (different attainment schedule, leaf-inclusive model, dichotomies and Brent criterion not present there). Classical scheduling theory (Hu 1961, unit-time tree precedence) underlies the greedy optimality idea; the contribution here is the machine-checked exact frontier, dichotomies and Brent-tightness classification for the XMSS/FORS hash-tree model on this ledger, proved from scratch in core Lean with no imports.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1843, xmss-keygen-parallel-makespan-frontier (claimed 2026-12-14)",
+      "relationship": "Nearest neighbour: exact parallel makespan for building the perfect binary Merkle tree, internal nodes only (leaves assumed available), subtree lower bound 2^h-2^a<=p*(makespan-a), layered attainment sum_{i<h} ceil(2^i/p), exact pinch T*(h,2^a)=a+2^(h-a)-1 only at p=2^a. Its limitations explicitly state exactness is proved at p=2^a and layered is not optimal for general p (h=4,p=3 optimum 6 vs layered 7). The present result differs in model (leaf-inclusive, synchronous rounds, forest-expansion schedules), attainment (highest-first greedy, optimal at every p), and content (exact closed form for all p, both dichotomies, exact Brent-tightness criterion with gap example)."
+    },
+    {
+      "reference": "xmss-fors-hash-tree-register-frontier (credited)",
+      "relationship": "Serial register count (Strahler); limitations disclaim parallel evaluation. Ours is rounds/processors, a different resource axis."
+    },
+    {
+      "reference": "xmss-fors-pebbling-recomputation (credited)",
+      "relationship": "Peak registers under recomputation; no time/processor bound."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1190",
+      "relationship": "Inter-tree lane assignment makespan over k FORS trees; ours is intra-tree dependency scheduling with a different formula and gap structure."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #1602 and #1599",
+      "relationship": "Pinned-parameter results: leanXMSS serial tail (#1602) and leanSPHINCS dependency graph at two lanes with concrete tick counts (#1599); ours is the scheme-independent exact formula for all h,p."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #1077, #1328, #1025",
+      "relationship": "Different cost models: sibling-block change cost for parallel signers (#1077), hash-chain sequentiality across chains (#1328), fan-in aggregation capacity (#1025); none schedules intra-tree precedence."
+    },
+    {
+      "reference": "T. C. Hu, Parallel sequencing and assembly line problems, Operations Research 9(6), 1961",
+      "relationship": "Classical unit-time tree-precedence scheduling; the highest-first greedy optimality idea is classical. No machine-checked XMSS/FORS hash-tree frontier, dichotomies, or Brent-tightness criterion exists there; all lemmas here are proved in-source in core Lean."
+    }
+  ],
+  "research_direction": "Parallel evaluation frontiers for hash-based signature trees: exact time/processor tradeoffs beside credited space frontiers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision rescan 2026-12-15 (Asia/Shanghai): all 793 open PR titles on MuncleUscles/post-quantum-signatures scanned for parallel/makespan/schedule/pebble/brent/latency/processor; 718 research-branch submission slugs checked, suggested slug unoccupied; bodies/records of nearest neighbours read (#1843 keygen makespan claimed 2026-12-14, exact only at p=2^a with general-p layered suboptimality stated in its limitations; #1822 WOTS+C depth; #1777 prefix-scan depth; #1190/#1602/#1599/#1077/#1328/#1025 from prior scan). Credited register frontier limitations disclaim parallel evaluation. No prior exact general-p intra-tree makespan formula found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fors-hash-tree-parallel-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-fors-hash-tree-parallel-frontier.json --lean. Locally verified with Lean 4.36.0 lean --trust=0 on the exact artifact source (core Lean, imports []): clean compile, axioms exactly propext and Quot.sound. Greedy formula cross-checked against Hu deepest-first simulation for h<=7, p<40."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD6783d378d60228Bc3f7BcBAa0F52E1867754eC2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the leaf-inclusive forest-expansion scheduling model and exact frontier statement, proved the profile-potential lower bound and highest-first greedy attainment (potential drops by exactly one per round), derived the dichotomies and Brent-tightness criterion, and verified locally (compile, axiom audit, numeric simulation, collision rescan). AI-assisted formalization under the account holder's direction."
+  },
+  "limitations": "Unit-time hash evaluations, synchronous rounds, complete binary tree including leaf evaluations; no memory/register bound, no asynchronous or heterogeneous-processor claim, no communication cost, and no gas/timing claim for a specific scheme parameterization. The greedy optimality principle is classical (Hu 1961); novelty is the exact machine-checked frontier package for this model, not the scheduling idea itself."
+}

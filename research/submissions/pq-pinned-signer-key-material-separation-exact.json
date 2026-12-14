@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned signer key-material separation exact: SK.prf touches only the randomizer, PK.seed/SK.seed drive every tree",
+  "claim": "Proves pinned_signer_key_material_separation_exact over EthLib@7e6e4b91 (leanSPHINCS and leanXMSS as pinned in the EthLib LeanSphincs Permutations module), for every permutation pi into the identity monad, every expanded key and every replacement value x for its secretPrfKey field. (1) SK.prf independence: prf, otsSecrets, otsPublicLeaf, treeLevels, keygenInternal, forsSecret, forsTreeOpen, forsOpen and signLayer (every layer, tree, leaf, index, top cache and message) are exactly unchanged when secretPrfKey is replaced by x; so key generation's public key fields and top tree, every FORS tree and opening, and every layer signature factor through (secretSeed, publicSeed) alone. (2) Randomizer channel: signWithExpandedKey with the replaced key equals the original signing whenever prfMessage at x equals prfMessage at the original secretPrfKey (same publicSeed and message), and every returned signature's randomizer is exactly prfMessage pi secretPrfKey publicSeed message, i.e. opt_rand is PK.seed and SK.prf enters signing only through that one value. (3) Expansion exact: expandKey keeps secretSeed verbatim, secretPrfKey is the full hash of keyDerivationInput sk 1 and publicSeed is truncateHash of the hash of keyDerivationInput sk 0. (4) Input-level sharpness: the PRF_msg input LE32(a) ++ LE16(opt) ++ framedMessage msg determines a exactly, and the addressed PRF input addressedHashInput p addr (secret seed bytes) determines both p and the secret seed exactly. (5) leanXMSS split: a returned signWithSchemeSeed signature's authentication path is exactly treePath at the parameter, seed and leaf (independent of message, randomizer and chain values) and its leaf index is the requested leaf; signFields factors exactly through schemeSeedOf and publicParameterOf of that seed, and keygenFields' parameter and root are exactly publicParameterOf (schemeSeedOf sk) and the height-32 treeNode at that parameter and seed.",
+  "novelty": "Closest credited work is the leanSPHINCS hash-input framing record (framedMessage, keyDerivationInput and PRF_msg input layout and disjointness), the cached top-tree signer record (signing factors through keygen's cache), the canonical OTS signer and signing-retry records (least counter/trial), and the message-binding record (verifier reads the message through index and FORS key). None states which expanded-key field each signer phase depends on: that SK.prf is absent from key generation, every hypertree/FORS tree and every layer signature, that it enters signing only through the single prfMessage randomizer value with opt_rand = PK.seed, or the input-level injectivity of the PRF_msg and addressed-PRF inputs in SK.prf, PK.seed and SK.seed. That exact key-material separation law, with the leanXMSS seed/parameter split, is the new step; adjacency to the framing, cache, retry and binding records is disclosed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record sphincs-hash-input-framing",
+      "relationship": "Closest credited work: exact framedMessage/keyDerivationInput/PRF_msg input layout, lengths and pairwise disjointness. This result adds the dependence law over those inputs: SK.prf occurs in no keygen/tree/FORS/layer phase and only in the prfMessage randomizer, plus injectivity of the PRF_msg input in SK.prf and of the addressed PRF input in PK.seed and SK.seed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records sphincs-cached-top-signer, leansphincs-canonical-ots-signer, leanxmss-leansphincs-signing-retry, leansphincs-message-binding",
+      "relationship": "Credited signer factorization through keygen's top tree, least-counter canonical signing, retry lifecycle and verifier message binding. This result is the orthogonal field-dependence matrix for the expanded key and the leanXMSS seed/parameter split; no cache, counter, retry or binding law is reclaimed."
+    },
+    {
+      "reference": "Open PRs #1371 (signer seed expansion entropy ceiling), #1583 (digest-field independence dichotomy), #1573 (SLH-DSA context framing and opt_rand length law), #1535 (leanXMSS/leanSPHINCS hash-input cross-separation), #1429 (leanSPHINCS Rust key generation and signer)",
+      "relationship": "In-flight adjacent seed-expansion, independence, opt_rand framing, cross-separation and Rust-port work, disclosed. None states the expanded-key field dependence of the pinned signer phases or the randomizer-only channel for SK.prf proved here."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS/leanXMSS signer key-material dependence: exact field separation across keygen, trees, FORS, layers and randomizer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS/leanXMSS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1,399 paths, 697 submission records; no key-material dependence record, closest slugs sphincs-hash-input-framing, sphincs-cached-top-signer, leansphincs-canonical-ots-signer, leansphincs-message-binding) and PR searches on 2026-12-14: secretPrfKey 0 hits, prfMessage 0, optionalRandomness 0, ExpandedKey 1 (open #1429 Rust port), key-material 3 (open #1371 seed-expansion entropy adjacent), dependence 8 (none this law); open PR titles swept pages 1-2 with adjacent #1371/#1583/#1573/#1535 disclosed. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata and record claims only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-signer-key-material-separation-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-signer-key-material-separation-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: little-endian codec injectivity by bit extraction, SK.prf independence of prf/otsSecrets/otsPublicLeaf/treeLevels/keygenInternal/forsSecret/forsTreeOpen/forsOpen by definitional unfolding, otsSignFrom independence by induction on attempts, signLayer independence, signWithExpandedKey randomizer-channel factorization, returned-randomizer exactness by abstracting cache/digest/FORS values, expandKey component exactness, PRF_msg and addressed-PRF input injectivity, and the leanXMSS path/leaf, signFields factorization and keygenFields parameter/root exactness.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "This is an exact dependence/separation law for the pinned signer definitions in the identity monad over an arbitrary permutation function; the expanded key is arbitrary, not assumed to lie in the image of expandKey, which is exactly what makes the field-separation statement meaningful. Sharpness is at the hash-input level (injectivity of the PRF_msg and addressed-PRF inputs in the named fields); no claim is made that changing SK.prf changes any particular hash output for a fixed permutation, and no permutation count, byte volume, gas, correctness or security statement is claimed. Adjacency to the credited framing, cached-signer, retry, canonical-signer and message-binding records and to open PRs #1371/#1583/#1573/#1535 is disclosed in prior_art."
+}

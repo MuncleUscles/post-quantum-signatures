@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "ML-DSA CoeffFromThreeBytes/ExpandA exact frontier: fiber 2, census 16760834/16382, seed transpose (formal)",
+  "claim": "Exact frontier for ML-DSA matrix expansion sampling (FIPS 204 Algorithm 14 CoeffFromThreeBytes inside RejNTTPoly, and the Algorithm 32 ExpandA seed nonce order), with q = 8380417 = 2^23 - 2^13 + 1. coeff3 b0 b1 b2 clears the top bit of b2 and reads the bytes little-endian; acceptance is coeff3 < q. Jointly: (1) The largest accepted value q - 1 is attained at (0,224,127) and the smallest rejected value q at (1,224,127). (2) Top-bit aliasing is exact: coeff3 b0 b1 (b2 + 128) = coeff3 b0 b1 b2 for b2 < 128, and coeff3 is injective on masked triples (b0, b1 < 256, b2 < 128) and surjective onto [0, 2^23), so every value has exactly two byte-triple preimages, differing only in the cleared top bit. (3) The exact census over all 2^24 triples is therefore 2q = 16760834 accepted and 2(2^23 - q) = 16382 rejected: rejection discards exactly 8191 values, each twice. (4) The ExpandA seed encoding rho * 65536 + j * 256 + i (nonce bytes j then i, the transposed order) is injective in (rho, i, j) for byte indices i, j, and seed rho i j = seed rho j i holds iff i = j, so off-diagonal matrix entries never share a seed with their transpose.",
+  "novelty": "CoeffFromThreeBytes, RejNTTPoly and ExpandA are absent from this track: title sweep of 1000 research PRs on 14 Dec 2026 (latest #1434) plus body search for CoeffFromThreeBytes, RejNTTPoly and ExpandA returned 0 each. Nearest are the ML-DSA CoeffFromHalfByte frontier #1359 (the eta-bounded sampler for ExpandS, a different algorithm with rejection set {15} or 9..15), the ExpandMask coefficient frontier #1408 (mask chunks, no rejection), and SampleInBall norms #1385. None gives the fiber-2 aliasing of the cleared top bit, the exact accepted/rejected census 16760834/16382 over all byte triples, the boundary triples for q - 1 and q, or the ExpandA transposed-nonce seed injectivity with the transpose-collision iff i = j. That joint frontier, formalized in Lean, is the contribution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1359",
+      "relationship": "ML-DSA CoeffFromHalfByte exact frontier: eta=2 fiber 3 reject {15}, eta=4 fiber 1 reject 9..15. The bounded-secret sampler, not the three-byte matrix sampler; no fiber-2 top-bit aliasing or 2^24 census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1408",
+      "relationship": "Queued ML-DSA ExpandMask coefficient exact frontier: asymmetric range and unique chunk. Mask sampling without rejection; no ExpandA seed order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1385",
+      "relationship": "ML-DSA SampleInBall challenge norms. Challenge sampling, unrelated to matrix expansion rejection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1283",
+      "relationship": "Exact ML-DSA hint-recovery law for UseHint/MakeHint. Hint correctness, no coefficient sampling census."
+    }
+  ],
+  "research_direction": "ML-DSA ExpandA/RejNTTPoly sampling: exact rejection census, top-bit fiber, and transposed seed-nonce injectivity.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+        "title": "Module-Lattice-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "FIPS 204 Algorithms 14 (CoeffFromThreeBytes), 30 (RejNTTPoly) and 32 (ExpandA) define the sampler and seed nonce order formalized here.",
+        "priority_evidence": "FIPS 204, August 2024; ML-DSA sampling long predates this formalization."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-14 over post-quantum-signatures (1000 research PR titles swept, latest #1434; body search CoeffFromThreeBytes/RejNTTPoly/ExpandA returned 0 each). Nearest #1359 CoeffFromHalfByte, #1408 ExpandMask, #1385 SampleInBall. The exact joint frontier (fiber exactly 2 from the cleared top bit, census 16760834 accepted / 16382 rejected over 2^24 triples, boundary triples at q-1 and q, ExpandA seed injectivity with transpose collision iff i = j), formalized in Lean, is the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa-coefffromthreebytes-expanda-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/mldsa-coefffromthreebytes-expanda-exact-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact), sorry and native_decide count 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact CoeffFromThreeBytes/ExpandA frontier in Lean: range below 2^23 with boundary triples at q-1 and q, top-bit aliasing with injectivity on masked triples and surjectivity onto [0,2^23) giving fiber exactly 2 and census 16760834 accepted / 16382 rejected, and ExpandA transposed-nonce seed injectivity with transpose collision iff i = j. No credited dependency is reused. Prepared with AI assistance."
+  },
+  "limitations": "Per-triple frontier only: no claim about the SHAKE128 stream distribution, the number of triples RejNTTPoly consumes before filling 256 coefficients, or NTT-domain uniformity beyond the exact per-value fiber and census. The seed encoding is the integer form of rho concatenated with nonce bytes j then i."
+}

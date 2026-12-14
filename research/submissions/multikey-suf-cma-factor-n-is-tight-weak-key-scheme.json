@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The factor N of the multi-key SUF-CMA bound #532 cannot be removed: a weak-key scheme meets its hypotheses and N keys fall w.p. >= N / (N + 2^k) (formal)",
+  "claim": "Proves `Wk.result` (imports Statement.HashSignatures, Common.QueryCost, Mathlib.Tactic; dependency pr-532-d943fbe24b94-22d4e1c1d832) over the pinned leanVM b813e679.\n\n#532 proves that N keys lose at most a factor N against one key, for every scheme of leanVM's SUF-CMA game (random-permutation model), and lists as a limit: \"The loss is N\". This record proves that the factor is needed: every scheme's weak-key variant meets #532's hypotheses, and a no-query attack attains the term N slack / 2^bits of the bound up to a factor of 2.\n\nDefinitions. weak n S: key generation runs S's and draws one coin of the model; with probability 1/(n+1) the key is flagged weak; the flag is part of the public key, and verification under a weak key accepts everything. Seeds, secret keys, signing and the winning condition are S's. win S A: A's winning probability in leanVM's forgeryGame of S. hit n N = 1 - (n/(n+1))^N. multiScheme S N: #532's N-key scheme. Budget A q Qs: at most q permutation calls and Qs signing requests on every path.\n\nFor every scheme S, n >= 0 and N >= 1:\n(1) hit n 1 = 1/(n+1) and N/(N+n+1) <= hit n N.\n(2) One key: for every A, win (weak n S) A <= 1/(n+1) + win S A', where A' is A with the flag set to false.\n(3) If n+1 = 2^k, k <= bits and StronglyUnforgeable S ms slack bits, then StronglyUnforgeable (weak n S) ms (slack + 2^(bits-k)) bits.\n(4) Attack: if a forgery f meets S's winning condition on the empty log, the adversary that makes no query and names f on the first weak key wins the N-key game of weak n S with probability >= hit n N (the one-key game: >= 1/(n+1)).\n(5) If S's key generation and signing make at most K and T permutation calls, then weak n S's key generation makes at most K, and for every N-key adversary A of weak n S with Budget q, Qs there are N one-key adversaries B i of S with Budget q + N K + Qs T, Qs and win (multiScheme (weak n S) N) A <= hit n N + sum_i win S (B i). So (4) is exact up to S's terms.\n\nReading. Let S be StronglyUnforgeable S ms slack bits with costs K, T, and W = weak n S with n+1 = 2^k. By (3) and (5), and since W's signer is S's, W meets every hypothesis of #532, so #532 bounds its N-key adversaries with q calls by N (q + N K + ms T + slack + 2^(bits-k)) / 2^bits; at q = 0 this is N/2^k + N (N K + ms T + slack)/2^bits. By (4) and (1) an adversary with no call wins with probability >= N/(N+2^k) = (N/2^k)/(1 + N/2^k). So for N <= 2^k the bound of #532 is attained up to the factor 1 + N/2^k <= 2 and S's terms, while by (2) one key falls with probability at most 2^-k plus S's. Example, k = 64, N = 2^32: one key at most 2^-64 plus S's, one of N keys at least 2^-33. So a bound of #532's shape for all schemes cannot have a factor below N/(1 + N/2^k), up to S's terms.\n\nProof. (2): condition on the coin; with the flag false the game is S's. (4): the flags are independent and the adversary wins when one is set. (5): if no flag is set the game is S's N-key game; then MultiKey.result. (3) from (2). (1): induction on N.",
+  "novelty": "No record proves that the loss of a reduction in leanVM's SUF-CMA game is necessary. Searched on 2026-12-14 10:15 UTC the 683 merged records and the heads of all PRs to #1558 for weak key, tight, factor N, lower bound, necessary, cannot be removed and meta-reduction next to multi-key and multi-user. Dated, not exhaustive. Nearest:\n- #532 (the dependency, credited 1200): the upper bound with the factor N; its limits say \"The loss is N\". This record answers that limit.\n- #578, #962, #975, #1184 (credited): generic transforms with a guessing loss; each says its loss is \"not shown tight\" or that \"No matching attack is formalized\". Not addressed here.\n- #548 (credited 475): leanXMSS's message hash across N keys, exact with no loss in N (my open #1434 and #1444 likewise for its tree and verifier). Specific schemes, where structure avoids the loss; this record is about bounds for all schemes.\n- #520, #1210 (credited): matching attacks for other bounds (leanXMSS's one-key bound; a QROM hidden-seed bound).\n- Literature: the factor-N reduction goes back to Bellare, Boldyreva, Micali (EUROCRYPT 2000, for encryption); Bader, Jager, Li, Schäge (EUROCRYPT 2016) prove by meta-reductions that a loss in the number of users is unavoidable for certain signature schemes. The separation by weak keys is standard mathematics; no new idea is claimed.\n\nNew: (a) the necessity of #532's factor, machine-checked in leanVM's game with #532's own N-key scheme, hypotheses and bound: the weak-key scheme meets each hypothesis (StronglyUnforgeable with an explicit slack, the key-generation cost, the signer) and an attack with no query attains the bound up to 1 + N/2^k; (b) for every scheme S and every level 1/(n+1), not one toy scheme; (c) a matching upper bound, hit n N plus N one-key terms of S, so the weak scheme's N-key advantage is known up to S's terms; (d) the closed form N/(N+n+1) <= 1 - (n/(n+1))^N in ENNReal.\n\nNot claimed: #532's reduction, leanVM's game, the idea of the counterexample.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited (1200, 0x1C906659), imported as the dependency: the N-key scheme and game, and the bound with the factor N whose necessity this record proves. Its limits say: \"The loss is N\". Its selected theorem is applied in part 5 for the matching upper bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/578",
+      "relationship": "Credited (650, 0x1C906659): certificate chains lose log2 N + 1 bits, \"the generic guessing loss of #532 plus a union bound\"; it says \"No matching attack is formalized\". This record gives the matching attack for #532's own loss, not for the chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+      "relationship": "Credited (1200, 0x1C906659): online/offline signatures lose log2 Q + 1 bits, \"not shown tight\" (also #962 and #1184). A loss in the number of signatures, not of keys. Not addressed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/548",
+      "relationship": "Credited (475, 0x1C906659): leanXMSS's message hash across N keys, exact law with no loss in N and an attack attaining it. A specific scheme whose structure avoids the factor; this record shows that no statement for all schemes can."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited (1200, 0x1C906659): a machine-checked tightness attack on leanXMSS's one-key SUF-CMA bound. The same kind of result (a matching attack) for another bound; one key only."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "Upstream, imported unchanged through Statement.HashSignatures: Scheme, forgeryGame, StronglyUnforgeable and the cost functions. The weak-key scheme is a Scheme of this game and parts 2 to 5 are stated with these definitions."
+    },
+    {
+      "reference": "https://doi.org/10.1007/3-540-45539-6_18",
+      "relationship": "Bellare, Boldyreva, Micali, Public-key encryption in a multi-user setting: security proofs and improvements, EUROCRYPT 2000: the general reduction from one user to many, for encryption, and better bounds for specific schemes. Background for #532; no text or proof is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2015/374",
+      "relationship": "Bader, Jager, Li, Schäge, On the impossibility of tight cryptographic reductions, EUROCRYPT 2016: meta-reductions showing that the loss from one user to many cannot be avoided for certain schemes, signatures included. A different statement (reductions to an assumption, specific schemes); not formalized here."
+    }
+  ],
+  "research_direction": "Decide which losses of the generic reductions in leanVM's SUF-CMA game are necessary, by machine-checked matching attacks",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game: N keys lose at most a factor N in the random-permutation model, for every SufCma.Scheme (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #532"
+        ],
+        "relationship": "Extended and imported as a dependency. Its selected theorem MultiKey.result is applied in part 5; its definition multiScheme appears in the statement; its lemmas eager, game_eq, fix_genKeys, qca_bind, qca_map and qca_coins and its definitions genW, gen1, genKeys, fixedImpl, implW1, implWM and keyLog are used in the proofs.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-532-d943fbe24b94-22d4e1c1d832."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM's SUF-CMA game in the random-permutation model (Common.SufCma)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The game, the scheme interface and StronglyUnforgeable. Imported unchanged; no proof text is taken.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/374",
+        "title": "On the Impossibility of Tight Cryptographic Reductions",
+        "authors": [
+          "Christoph Bader",
+          "Tibor Jager",
+          "Yong Li",
+          "Sven Schäge"
+        ],
+        "relationship": "Background: the question whether the loss in the number of users can be avoided. Their results are meta-reductions for specific schemes; this record is a separation by a weak-key scheme and takes no text or proof.",
+        "priority_evidence": "Published at EUROCRYPT 2016; IACR ePrint 2015/374."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the limits of credited records of this track for gaps they name: #532 lists \"The loss is N\", and #578, whose loss is #532's plus a union bound, says that no matching attack is formalized. The standard separation, a scheme whose keys are weak with a small probability, fits leanVM's Scheme interface for every base scheme, and #532's own lemmas give the matching upper bound. A search of the merged records and of all PR heads found no necessity result for a reduction loss. The search is dated (2026-12-14 10:15 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multikey-suf-cma-factor-n-is-tight-weak-key-scheme.json",
+    "reproduce": "pnp check research/submissions/multikey-suf-cma-factor-n-is-tight-weak-key-scheme.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-532-d943fbe24b94-22d4e1c1d832. Selected theorem Wk.result; imports Statement.HashSignatures, Common.QueryCost and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 74e2d18f9cb198b73f27908de68208d839ab8fcb3c73882d01fab3892809f10f, 33101 bytes), with #532's accepted artifact passed as --dependencies, passed all six checkers in about 5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 20255 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "Its selected theorem MultiKey.result is applied to S, N and the costs K, T in part 5: its part 1 gives the N one-key adversaries of S for the N-key adversary obtained by fixing all flags to false. Its definition multiScheme is the N-key scheme of parts 4 and 5. Its lemma eager turns the lazily sampled permutation into the average over all permutations; game_eq and fix_genKeys unfold the N-key game against a fixed permutation.",
+      "importance": "The record is about this dependency: it proves that the factor N of its bound is needed. Without it there would be no N-key game and no bound to compare with, and the matching upper bound of part 5 would need its own hybrid argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The N-key reduction is #532's; the game and the pinned definitions are by leanEthereum contributors; the weak-key separation is standard."
+  },
+  "limitations": "The scheme weak n S is artificial: its weakness is a flag in the public key. Nothing is said against leanXMSS or leanSPHINCS. Their hash inputs carry the key's public parameter, and a proof that uses this structure (as #548 does for the message hash) may avoid the factor. What is excluded is a better factor in a statement for all schemes of the game from the one-key statement and the costs alone, as #532's is.\nThe match is up to the factor 1 + N/2^k (at most 2 for N <= 2^k) and up to the terms of S in #532's bound, N (N K + ms T + slack)/2^bits. That the additive terms N K + Qs T of #532's budget are needed is not shown. With S = leanXMSS and leanVM's cost bounds these terms are about N/2^47 (2^32 signatures at about 2^48 calls each), so #532's whole bound is matched only for k up to about 47; the gap between one key and N keys (parts 2 and 4) holds for every k.\nThe comparison with #532's bound is the composition of parts 1, 3, 4 and 5 with #532's selected theorem. It is written out in the source's header and in this record, not as one Lean clause. That weak n S's signer is S's holds by definition.\nPart 3 needs n + 1 = 2^k and k <= bits. Part 4 needs a forgery that meets S's winning condition on the empty log; it need not verify under S. For leanXMSS and leanSPHINCS every forgery meets it, by their definitions (read, not proved in this bundle). Part 5 takes the costs K and T as hypotheses, as #532 does.\nIn part 2 the adversary against S is A with the flag fixed to false. In part 5 the adversaries B i are #532's, for A with all flags fixed to false.\nleanVM's random-permutation model, classical adversaries, independent keys from fresh seeds (#532's multiScheme).\nThe mathematics is the standard weak-key separation. The contribution is the machine-checked statement in #532's terms, with the matching upper bound."
+}

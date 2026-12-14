@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "BIP39 checksum frontier for PQ signer seed backup: valid mnemonics exactly 2^e of 2^(e+c), last-word completions 2^(11-c), undetected typo 2^(11-c)-1 (formal)",
+  "claim": "Contribution.result proves the exact checksum frontier of BIP39 mnemonic backup of a post-quantum signer seed (for example a SPHINCS- or XMSS master seed), for every entropy length e, every checksum length c at most 11, and every checksum function H: the hash is arbitrary and the counts are structural, holding for the real SHA-256 checksum as a special case. Each entropy has exactly one valid checksum completion and decoding a valid mnemonic recovers its entropy, so the valid mnemonics are exactly the image of the 2^e entropies, listed without repetition: exactly 2^e valid word sequences out of 2^(e+c), that is, valid count times 2^c equals the total count. For a fixed prefix of the first words, the valid last words are exactly 2^(11-c) in number, again listed without repetition, so an undetected last-word substitution has exactly 2^(11-c) - 1 alternatives. Completions drop to at most 2^k if and only if c is at least 11 - k, so the checksum length needed for a target typo-escape budget is exact. The standard lengths are entropy 32m bits with checksum m bits in 3m words: 12 words (128 + 4) have 128 valid last-word completions and 127 undetected last-word typos, 15 words have 64 and 63, 18 words have 32 and 31, 21 words have 16 and 15, and 24 words (256 + 8) have 8 completions and only 7 undetected last-word typos. The theorem changes no signature size, verifier hash, or signing hash figure of any parameter set; it prices the seed-backup layer that every stateful or hypertree signer depends on for recovery.",
+  "novelty": "BIP39 states the entropy and checksum lengths and that the checksum detects transcription errors, but no credited record on this track formalizes the checksum structure itself. Searches over open, closed, and merged pull requests for BIP39, mnemonic, and seed phrase found nothing. The nearest neighbours are seed-custody laws of a different kind: Shamir threshold seed custody (PR #965, #1368) splits a seed among share holders, and the signer seed expansion entropy ceiling (PR #1371) bounds reachable outputs from a short seed. Here the object is the single-backup checksum: the exact valid-mnemonic count for an arbitrary checksum function, the exact last-word completion count given the prefix, the exact undetected-typo count, and the checksum-length threshold as an if and only if. The arbitrary-H statement shows the frontier is purely structural: no property of SHA-256 can improve or worsen these counts.",
+  "prior_art": [
+    {
+      "reference": "BIP39: Mnemonic code for generating deterministic keys (Trezor, bitcoin/bips), entropy 128 to 256 bits, checksum entropy/32 bits, 12 to 24 words of 11 bits",
+      "relationship": "Source of the encoding shape and the standard lengths. The proposal states the lengths; here the valid count, last-word completions, undetected-typo count, and checksum-length threshold are proved exactly for an arbitrary checksum function."
+    },
+    {
+      "reference": "post-quantum-signatures PR #965 (open): Shamir threshold seed custody is optimal, universal share-size lower bound, perfect secrecy, sharp MDS distance",
+      "relationship": "Threshold sharing of a signer seed among holders. Here there is one backup phrase and the frontier is its checksum: how many completions and undetected typos remain."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1368 (open): Shamir threshold seed sharing, exact reconstruction and perfect privacy counting",
+      "relationship": "Reconstruction and privacy counting for shared seeds. Here counting is over valid mnemonics and last-word completions of a single phrase."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1371 (open): signer seed expansion entropy ceiling, at most 2^s reachable outputs, sharp, with compression collisions",
+      "relationship": "Bounds what a short seed can reach under expansion. Here the seed is backed up at full entropy and the question is what the checksum leaves ambiguous."
+    }
+  ],
+  "research_direction": "Signer seed custody and recovery laws for hash-based signatures: checksum frontiers, threshold sharing, and entropy ceilings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki",
+        "title": "BIP39: Mnemonic code for generating deterministic keys",
+        "authors": [
+          "Marek Palatinus",
+          "Pavol Rusnak",
+          "Aaron Voisine",
+          "Sean Bowe"
+        ],
+        "relationship": "Source of the entropy lengths 128 to 256 bits, checksum length entropy/32, and 11-bit words giving 12 to 24 word phrases.",
+        "priority_evidence": "Proposal table read 2026-12-14: 128 bits entropy plus 4 checksum bits in 12 words up to 256 plus 8 in 24 words."
+      }
+    ],
+    "discovery_basis": "A mnemonic is entropy followed by checksum bits, split into 11-bit words. For a fixed entropy exactly one checksum residue is valid, so valid mnemonics are in bijection with entropies for any checksum function whatsoever; the same argument applied to the last word, whose high 11-c bits are entropy and low c bits are checksum, gives exactly 2^(11-c) valid completions of any prefix, and removing the original word leaves the undetected substitutions. The threshold is monotonicity of powers of two. Formalized in core Lean 4.36.0 with no imports, no sorry, no native_decide, and no credited dependencies; axioms propext, Classical.choice, and Quot.sound, checked locally with the pinned toolchain. Duplication was checked by repository search for BIP39, mnemonic, seed phrase, Shamir, and social recovery over submissions and pull requests immediately before writing; the nearest neighbours are listed in prior_art, none of which states this frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bip39-seed-checksum-frontier.json",
+    "reproduce": "pnp check research/submissions/bip39-seed-checksum-frontier.json --lean; locally compiled with Lean 4.36.0, core Lean only, no imports, theorem Contribution.result, no sorry or native_decide, axioms propext, Classical.choice, and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the checksum structure of the mnemonic encoding: word sequences are modeled as integers of e + c bits with an arbitrary checksum function, which is exactly the BIP39 shape with H the first c bits of SHA-256 of the entropy. The theorem does not formalize the wordlist, PBKDF2 seed derivation, or passphrase handling, and it counts last-word substitutions only: a substitution in an earlier word changes the entropy, so its detection depends on the actual hash and is not claimed. Typo counts are exact counts of alternatives, not probabilities under any error model."
+}

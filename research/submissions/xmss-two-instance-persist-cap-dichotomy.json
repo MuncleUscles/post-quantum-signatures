@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact two-instance leanXMSS sharding dichotomy: a persist cap at the boundary is necessary and sufficient",
+  "claim": "On the pinned EthLib leanXMSS signer model (XmssSigner with persist/sign/crash/restart steps, XmssSignerRun), two instances of one key shard the leaf space at any boundary B safely exactly under a persist cap. Sufficiency, with zero extra hypotheses: if the lower instance ends any run with persisted record at most B (equivalently its record stayed at most B throughout, by monotonicity) and the upper instance starts with record and memory counter both at or above B, then every leaf the lower instance releases is below B, every leaf the upper releases is at or above B, and the concatenated released lists are duplicate-free. Sharpness: relaxing the cap by one leaf admits a collision: whenever both instances start with record at most B and B is not the last leaf, each has an explicit run (persist to B, restart, persist to B+1, sign) releasing leaf B itself, so the two runs repeat a leaf. Hence merely separating the initial counters cannot shard two instances of one key (the main/standby or sharded-validator setting of EIP-8530, where a repeated leaf exposes that leaf's key); capping the persisted counter at the shard boundary is necessary, and the cap is exact. This is a signer-state theorem, not a parameter set: it has no sig_bytes/verifier_hashes/eip7623_total_gas/signing_hashes/q_s tuple and uses neither FORS predicate.",
+  "novelty": "Upstream EthLib proves single-instance facts only: one run never repeats a leaf (XmssSignerRun.nodup), two instances drawing first from one shared counter collide (not_nodup_of_shared_start), and ordered counter histories are disjoint (XmssLeafHistory.nodup_append_of_le). None of these answers the operational sharding question: does starting two instances at different counters keep them apart under arbitrary persist/crash/restart scheduling? The new step is the exact dichotomy on the pinned model: a floor invariant for the upper instance (neither counter ever drops below its starting floor, across crash and restart), a cap invariant for the lower instance (released leaves lie below the final record), and a matching one-leaf-relaxation collision schedule showing the persist cap cannot be weakened or replaced by initial-counter separation. The statement uses only upstream types and order relations, with zero self-defined wrappers.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b91 EthLib/Cryptography/Proofs/Xmss/Leaves.lean (XmssSignerRun.nodup, XmssSignerStep.not_nodup_of_shared_start, XmssLeafHistory.nodup_append_of_le)",
+      "relationship": "Upstream single-instance and shared-start results this builds on; they do not cover two instances with different starting counters under persist/crash/restart, nor any cap/floor sharding condition."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1488: leanXMSS behind EthLib's crash-safe leaf counter, SUF-CMA",
+      "relationship": "Security reduction for one signer behind the crash-safe counter; no two-instance leaf-space sharding condition or collision schedule."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1561: exact XMSS stateful index capacity 2^h",
+      "relationship": "Capacity census for a single stateful index; does not address partitioning leaves between two live instances."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1382: XMSS counter single-bit-flip frontier",
+      "relationship": "Fault model of one flipped counter bit in one signer; different mechanism from uncoordinated persist/restart scheduling of two instances."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1304: cloned XMSS signer desync frontier and block partition fix",
+      "relationship": "Abstract arithmetic model of clones restored from one snapshot signing consecutive leaves, fixed by equal block tiling; it has no persist/crash/restart steps, no differing initial records, and no necessity result for capping the persisted counter on the pinned EthLib model."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1477: EthLib leanXMSS signer run strict order, record monotonicity, sharp realizability",
+      "relationship": "Single-run order and monotonicity laws; no second instance, no disjointness dichotomy. This submission proves its own monotonicity step inline and does not depend on it."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1390: leanXMSS signer-run laws (composition, monotonicity, signability, capacity)",
+      "relationship": "Single-run interface laws; does not state or prove any two-instance sharding condition or sharp collision."
+    },
+    {
+      "reference": "EIP-8530 leaf-reuse risk for leanXMSS",
+      "relationship": "Motivating deployment constraint: a leaf signing twice exposes that leaf's key, which is why two instances of one key need an exact sharding condition."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer safety: exact leaf-space partitioning conditions for multiple instances of one leanXMSS key under crash/restart.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "title": "EthLib proofs: the leaves of an honest leanXMSS signer",
+        "relationship": "Pinned upstream model and single-instance lemmas (XmssSigner, XmssSignerStep, XmssSignerRun, nodup, sign_of_lt) that the statement is quantified over.",
+        "priority_evidence": "File defines XmssSignerRun and proves nodup and not_nodup_of_shared_start at the pinned commit; no two-instance cap/floor dichotomy appears there.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530 leanXMSS leaf reuse",
+        "relationship": "Deployment motivation: leaf reuse exposes the leaf key, so instance sharding must be exact.",
+        "priority_evidence": "EIP-8530 leaf-reuse section is cited by the pinned EthLib Leaves.lean header.",
+        "authors": [
+          "Ethereum EIP authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched all 526 open post-quantum-signatures PR titles on 2026-12-14 for leaf/counter/shard/persist/instance/dichotomy angles and read the closest candidates (#1488, #1561, #1382, #1304, #1477, #1390, #1316); none states a two-instance persist-cap dichotomy on the pinned XmssSignerRun model. The dichotomy, floor invariant and collision schedule were derived from the pinned EthLib source. Search limits: titles and PR bodies only, not the full text of every open bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-two-instance-persist-cap-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib@7e6e4b91 importing EthLib.Cryptography.Proofs.Xmss.Leaves (lake env lean), or run the trusted open-agent check research/submissions/xmss-two-instance-persist-cap-dichotomy.json --lean. Local compile is clean and #print axioms Contribution.result reports only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the cap/floor dichotomy from the pinned EthLib signer model, proved the record-monotonicity, released-below-final-record and floor invariants, constructed the sharp collision schedule, and verified the proof locally with Lean 4.36.0 including an axioms check. AI-assisted formalization; no credited dependencies are reused."
+  },
+  "limitations": "The theorem is about the pinned EthLib signer-state model only: it assumes each instance releases leaves exactly through XmssSignerStep (atomic steps, record never restored to an older backup, signatures released only below the persisted record). It does not model key generation, the signing algorithm, network coordination, or enforcement of the cap in a real client; it proves the cap condition is the exact boundary within the model. Sharpness is stated for boundaries B that are not the last 64-bit leaf (B.toNat + 1 < 2^64), since releasing the boundary leaf needs one covered leaf above it. No signature parameter tuple or FORS predicate applies."
+}

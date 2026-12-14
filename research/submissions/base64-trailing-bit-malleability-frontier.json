@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact base64 trailing-bit malleability frontier for PQ signature transport: 16/4 lax aliases by length mod 3, strict iff unused bits zero (formal)",
+  "claim": "Base64Malleability.result proves in core Lean 4.36.0 (imports []) the exact alias structure of RFC 4648 base64 final quanta, the transport encoding of PQ signatures and keys. A 1-byte final quantum (message length = 1 mod 3, two padding characters) has exactly 16 lax-decoder aliases, listed explicitly, duplicate-free and exhausting every pair of 6-bit values decoding to the byte; a 2-byte final quantum (length = 2 mod 3, one padding character) has exactly 4. A lax alias is the canonical encoding iff the unused trailing bits are zero (low 4 bits of the second value, resp. low 2 bits of the third), so the strict-decoder rule is sharp: enforcing it removes exactly the 15 resp. 3 non-canonical aliases and nothing else. Whole messages: encoded length is 4*(n/3) + (0 if n%3=0 else 4), padding count and alias factor are linked exactly (pad 0 -> factor 1, pad 2 -> factor 16, pad 1 -> factor 4). Deployed instances (FIPS 203/204/205 sizes): ML-DSA-87 signature 4627 bytes has alias factor 16 and encoded length 6172; ML-DSA-44 signature 2420, ML-KEM-768 ciphertext 1088, ML-KEM-768 encapsulation key 1184 and SLH-DSA-128s signature 7856 have factor 4; ML-DSA-65 signature 3309 has factor 1. Consumer decision: any registry, deduplication, allowlist/blocklist or replay cache keyed on the encoded string instead of the decoded bytes is bypassed by exactly this factor for the exposed parameter sets unless the decoder enforces zero unused bits (or the key is the decoded bytes).",
+  "novelty": "No base64/canonical-encoding record exists in post-quantum-signatures, pq-theory, pq-evm-blueprints or verified-ethereum (GitHub search 2026-12-14: 'base64' 0 hits in post-quantum-signatures, 'base64 canonical' 0 in pq-evm-blueprints and verified-ethereum). Nearest credited/open work is about other encodings: varint LEB128 wire lengths (#1064, prefix-free length encoding, no trailing-bit fiber), RLP canonical encoding in pq-evm-blueprints (byte-string prefix canonicality, different alias mechanism), BIP39 checksum frontier (#1490 open, mnemonic word checksum). The new step is the exact fiber census of the final base64 quantum (16 and 4, with explicit alias lists and exhaustion), the sharp strictness iff, and the length-mod-3 classification applied to deployed FIPS 203/204/205 object sizes, which decides which parameter sets are exposed to transport-layer malleability and by what factor.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc4648",
+      "relationship": "Specification source: base64 quantum structure, padding rules, and the requirement that pad bits be zero in canonical encoding (Section 3.5). This work proves the exact alias count when that requirement is not enforced."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1064",
+      "relationship": "Open: exact varint (LEB128) encoding frontier for PQ signature wire lengths. Length-prefix canonicality; no base64 quantum fiber or trailing-bit alias count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1490",
+      "relationship": "Open: BIP39 checksum frontier for PQ signer seed backup. Mnemonic checksum aliasing; different encoding and mechanism."
+    }
+  ],
+  "research_direction": "PQ signature/key transport canonicality: exact base64 trailing-bit alias fibers and the sharp strict-decoder rule for deployed FIPS 203/204/205 sizes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Computed alias fibers by enumeration of all 64x64 final pairs and 64^3 final triples in Python (fiber sizes exactly 16 and 4, canonical iff unused bits zero) and classified FIPS 203/204/205 object sizes by length mod 3 before formalization. Duplicate check 2026-12-14 via GitHub search in post-quantum-signatures, pq-theory, pq-evm-blueprints, verified-ethereum (base64 / base64 canonical: no same-topic record). Formalized from scratch in core Lean with explicit alias lists, nodup and exhaustion proofs."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/base64-trailing-bit-malleability-frontier.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/base64-trailing-bit-malleability-frontier.json; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with exit code 0, no sorry/native_decide/bv_decide, and #print axioms Base64Malleability.result reports exactly propext, Classical.choice, Quot.sound. The theorem is Base64Malleability.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "AI-assisted: enumeration of base64 final-quantum fibers, deployed-size classification, duplicate check, and core-Lean formalization (explicit alias lists, exhaustion, strictness iff, length/padding law).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a"
+  },
+  "limitations": "Values are 6-bit alphabet indices; glyph-level issues (standard vs URL-safe alphabets differing at indices 62/63, whitespace tolerance, missing padding) are additional lax-decoder aliases not counted here, so 16/4 is the exact factor from trailing bits alone and a lower bound for fully lax decoders. The result is about the encoded representation: all aliases decode to identical bytes, so signature verification on decoded bytes is unaffected; the exposure is exactly for systems keying on the encoded string. Deployed sizes are the FIPS 203/204/205 raw object sizes without ASN.1 or other wrapping."
+}

@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: open-issue sweep across seven repos, anti-duplication search across the pnp tracks, line-cited transcription of key_gen/new_top_tree/new_bottom_tree domains at the pinned head, exact iff mismatch law and height-2 shape arithmetic, Lean formalization and this record. Discovery priority for the panic itself belongs to upstream issue #62 (mmtobs); the formal law and isolation are the contribution.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "At leanEthereum/leanSig c08a3bae74b0 (main head), the public GeneralizedXMSSSignatureScheme::key_gen const block (src/signature/generalized_xmss.rs:708-727) declares LOG_LIFETIME even, at least 2 and at most 32, spelling out that 2 is the smallest valid even value giving L=4 epochs, a top tree of depth 1 and 2 bottom trees of depth 1. But key_gen unconditionally builds its left and right bottom trees through bottom_tree_from_prf_key into HashSubTree::new_bottom_tree(LOG_LIFETIME, ...) (generalized_xmss.rs:629-634, 790-805), whose assert (src/symmetric/tweak_hash_tree.rs:449-452) requires depth > 2 and even. Contribution.result proves the exact mismatch law for the transcribed domains: inside key_gen's declared domain the bottom-tree constructor rejects exactly LOG_LIFETIME=2 and nothing else; at 2 the top-tree constructor (even only) accepts, lifetime is 4, leaves per bottom tree 2, bottom trees 2, and the leaf-count assert is satisfied by construction, so the depth assert is the sole blocker; at the next valid height 4 both asserts accept. Hence the minimal valid input GeneralizedXMSSSignatureScheme<...,2>::key_gen(rng, 0, 4) panics with 'Hash-Tree new bottom tree: Depth must be even and more than 2' instead of returning a key pair, and no height-2 key can ever be generated, signed with, or advanced. Upstream issue leanEthereum/leanSig#62 (open, mmtobs) reports the panic with a reproduction; this track PR is the formal defect record and no track claim for it exists.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansig-log-lifetime-two-keygen-defect.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/leansig-log-lifetime-two-keygen-defect.json and hosted preflight (6-checker Lean 4.36.0); artifact self-contained over Mathlib.Tactic.NormNum, no sorry, no native_decide. Upstream witness: leanEthereum/leanSig@c08a3bae74, add the repro binary from issue #62 (GeneralizedXMSSSignatureScheme<ShakePRFtoF<8,7>, TargetSumEncoding<AbortingHypercubeMessageHash<5,7,8,46,8,8,127,2,9>,200>, PoseidonTweakHash<5,8,2,9,46>, 2>::key_gen(&mut StdRng::seed_from_u64(0x46564d53), 0, 4)) and cargo run --locked: panics 'Hash-Tree new bottom tree: Depth must be even and more than 2', exit 101."
+  },
+  "kind": "lemma",
+  "limitations": "The Lean theorem is about the transcribed assert domains and shape arithmetic, not a refinement proof over the Rust code; the link to upstream is by line-cited transcription plus the issue #62 reproduction. It does not claim height 2 must be supported: upstream may instead raise the key_gen minimum to 4, in which case the defect is the false declared domain and documentation. No deployed parameter set uses LOG_LIFETIME=2 (production is 32), so no live-network impact is claimed; the defect is that the smallest parameter value the public API declares valid can never generate a key.",
+  "novelty": "Search-first 2026-12-14: GitHub search org:MuncleUscles for new_bottom_tree returns total=1 (post-quantum-signatures PR #519, closed, whose hypotheses require 4 <= LOG_LIFETIME and therefore exclude height 2); PoseidonMessageHash and HASH_LEN_FE DIMENSION searches return 0; no open or credited track PR states the height-2 key_gen panic. Credited leanSig records cover different defects: SSZ limb aliasing (#543), missing co-path length check (#544), target-sum domain overlap (#505), overwrite-sponge equivalence (#509), parameter certificate (#282), retry caps (#373), top-bottom correctness for LOG_LIFETIME>=4 (#519). The new step is the exact iff mismatch law (rejected inside the declared domain iff LOG_LIFETIME=2), isolation of new_bottom_tree as the sole outlier assert against key_gen and new_top_tree, and the concrete height-2 shape arithmetic, at the public key_gen entry point on minimal valid input.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanSig@c08a3bae74b0d85379cab72dcbefa4091546ecbb src/signature/generalized_xmss.rs:654,708-727,790-805 (key_gen const asserts, LIFETIME, bottom-tree construction)",
+      "relationship": "Source of the declared domain: even, 2<=LOG_LIFETIME<=32, with 2 named smallest valid; key_gen then unconditionally calls bottom_tree_from_prf_key for left and right bottom trees."
+    },
+    {
+      "reference": "leanEthereum/leanSig@c08a3bae74 src/symmetric/tweak_hash_tree.rs:421-424,443-457 (new_top_tree, new_bottom_tree asserts)",
+      "relationship": "The outlier: new_top_tree requires even depth only, new_bottom_tree requires depth>2 and even plus leafs.len()=1<<(depth/2); the leaf count is met by construction at height 2, leaving the depth assert as sole blocker."
+    },
+    {
+      "reference": "leanEthereum/leanSig issue #62 (open, mmtobs, 2026-10-07) with comment by exocognosis 2026-11-05",
+      "relationship": "Upstream report and reproduction (key_gen at LOG_LIFETIME=2 panics, exit 101) and the observation that new_bottom_tree is the only assert requiring depth>2. This record formalizes the exact mismatch law; it does not claim discovery priority over the issue."
+    },
+    {
+      "reference": "post-quantum-signatures PR #519 (closed): leanSig top-bottom generalized XMSS correctness, hypotheses LOG_LIFETIME even and 4<=L<=32",
+      "relationship": "Closest formal record; its domain starts at 4 precisely where both asserts agree, so height 2 is outside its statement and the defect is not subsumed."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Open-issue sweep 2026-12-14 across leanVM, EthLib, leanSig, leanPCS, pq-evm-blueprints, post-quantum-signatures and keccak-proving, filtering for open upstream defect issues with no track claim PR: leanSig#62 survived (org:MuncleUscles new_bottom_tree total=1, PR #519 excluding height 2 by hypothesis). Source at main head c08a3bae74b0 read line by line: key_gen const asserts even/>=2/<=32 with height-2 shape spelled out, unconditional bottom_tree_from_prf_key calls, new_bottom_tree depth>2 assert, new_top_tree even-only assert, leaf-count assert met by construction. Exact mismatch law formalized in Lean.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "main head c08a3bae74b0d85379cab72dcbefa4091546ecbb read via GitHub API 2026-12-14; key_gen const block lines 708-727 and new_bottom_tree assert lines 449-452 transcribed verbatim.",
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs",
+        "relationship": "Pinned upstream source of the declared domain and the unconditional bottom-tree call.",
+        "title": "leanSig GeneralizedXMSS key_gen"
+      },
+      {
+        "authors": [
+          "mmtobs"
+        ],
+        "priority_evidence": "Issue #62 open since 2026-10-07 with cargo reproduction exiting 101; no track PR claim found by org search 2026-12-14.",
+        "reference": "https://github.com/leanEthereum/leanSig/issues/62",
+        "relationship": "Upstream defect report this record formalizes.",
+        "title": "GeneralizedXMSSSignatureScheme accepts LOG_LIFETIME=2 but key_gen panics in new_bottom_tree"
+      }
+    ]
+  },
+  "research_direction": "leanSig/leanXMSS conformance: declared parameter domain versus constructor asserts at the public key_gen entry point",
+  "schema_version": 3,
+  "title": "leanSig LOG_LIFETIME=2 defect: key_gen declares height 2 smallest valid but panics in new_bottom_tree on minimal valid input"
+}

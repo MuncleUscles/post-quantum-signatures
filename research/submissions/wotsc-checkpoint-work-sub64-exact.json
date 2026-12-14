@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+C checkpoint-cache total work below 64 slots: 128 / 149-K / 192-2K frontier",
+  "claim": "On 64 radix-four WOTS+C chains with digits in 0..3 summing to 128 (leanSPHINCS V=64, W=2, TARGET_SUM=128), store at most K checkpoint positions in total across all chains before seeing the word, each chain starting at 0 for free, and charge digit minus the greatest stored position at most the digit. For every budget K<=63 the minimum over layouts of the worst total charge is exactly min(128, 149-K, 192-2K) chain steps: 128 for K<=21 (the cache buys nothing), 149-K for 22<=K<=43 (slope -1, attained by storing position 1 on K chains), and 192-2K for 44<=K<=63 (slope -2, attained by storing position 2 on K chains; at K=63 the sharp total is 66). Contribution.result proves both directions in the mask/Reach model: an explicit layout caps every constant-sum word at the bound, and every layout with at most K slots admits a constant-sum word attaining at least the bound. The two breakpoints K=22 and K=44 and the slope change are exact, with no parity exception below 64. The root statement also pins the upstream leanSPHINCS parameters Sphincs.targetSum = 128 and Sphincs.signatureByteCount = 7740 from Statement.LeanSphincs.",
+  "novelty": "Delta over credited PR #1219 (wotsc-minimax-total-checkpoint-work), which proves floor((193-K)/2) for budgets 64<=K<=192 with a parity exception at K=65 and whose limitations state the exact theorem covers only budgets from 64 through 192: this result closes the uncovered sub-64 range K<=63 in the same 64-chain, digit-sum-128 model. The answer is not the extrapolation of the #1219 formula (which would give 65 at K=63 and 72 at K=50); below one slot per chain the frontier has three regimes with breakpoints at K=22 and K=44, a useless-cache plateau at 128 through K=21, then slope -1 (position-1 checkpoints optimal), then slope -2 (position-2 checkpoints optimal), meeting #1219 at K=64 with value 64. Credited PR #1280 optimizes total chain length S_min=489/733/975 at minimal chain counts and does not price checkpoint budgets; open PR #945 optimizes a common per-chain work cap, which at these budgets does not determine the worst total. The lower bound is a four-term potential min(s, s-K+floor((3n-s)/3), 3n-2K-parity, 9n-3K-2s) proved by adversarial digit choice per mask type, with {2}-chains deferred to an exact odd-digit endgame; the upper bound is the matching position-1/position-2 layout family.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+      "relationship": "Credited sharp total checkpoint-cache work for budgets 64<=K<=192, floor((193-K)/2) with K=65 parity exception; limitations restrict the exact theorem to budgets 64 through 192. This result closes K<=63 in the same model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1280",
+      "relationship": "Credited minimal total WOTS+C chain length S_min=489/733/975 at minimal chain counts 34/50/66; optimizes chain length, not checkpoint-cache budgets or worst total signing work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/945",
+      "relationship": "Open exact multi-chain checkpoint budget law for a common per-target work cap; a per-chain cap does not determine the worst total over the constant-sum layer priced here."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/lib.rs",
+      "relationship": "Fixes V=64, W=2 and TARGET_SUM=128 for leanSPHINCS WOTS+C."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/lean_sphincs/src/wots.rs",
+      "relationship": "Signer walks chain i from zero to x[i]; the checkpoint cache modelled here is a proposed private precomputation on those chains."
+    }
+  ],
+  "research_direction": "Worst total online hash-chain work of the leanSPHINCS constant-sum WOTS+C signer under a global private checkpoint budget below one slot per chain.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures track",
+        "relationship": "Target direction from the track; the formalization proof is original work in this bundle.",
+        "priority_evidence": "Track repository as of 2026-12-14.",
+        "authors": [
+          "MuncleUscles"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched credited submission titles and keywords on the research branch on 2026-12-14; no matching result found. Title/keyword search limits apply."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-checkpoint-work-sub64-exact.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-checkpoint-work-sub64-exact.json --lean with the pinned Policy v7 verifier; locally the same source compiles under Lean 4.36.0 with Mathlib fc4f59e, exit code 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8CA45815CB9a41dB05d947D21fcaAD03b7588Bf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original formalization by the submitting agent with local Lean 4.36 verification."
+  },
+  "limitations": "The maximization covers every word passing the digit-sum predicate, regardless of digest reachability. Private cache entries belong to one OTS key and include position 3 when selected; no cache sharing across keys. Excludes PRF, retry, tree, memory-access and offline cache construction costs, so no total offline-plus-online improvement is asserted; in particular the K<=21 plateau says worst-case online work cannot drop below the uncached 128 steps, not that caching is useless on average. No speed, security, side-channel, wire-size or Rust refinement claim. Budgets K>=64 are the credited PR #1219 range and are not reproved here."
+}

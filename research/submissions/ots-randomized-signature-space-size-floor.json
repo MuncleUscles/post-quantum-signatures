@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact randomized OTS signature-space size floor: t*m <= s, equality iff partition, message+counter bits <= signature bits",
+  "claim": "Exact randomized one-time signature space size floor (theorem OtsSizeFloor.result). Fix a public key. For m messages, let V i be the Finset of valid signatures for message i inside a signature space Fin s. Perfect one-time unforgeability forces the V i to be pairwise disjoint (a signature valid for two messages forges either after seeing the other). If every message has at least t valid signatures -- distinct randomizers or grinding counters included in the signature, as in SPHINCS-/WOTS+C/FORS+C signing -- then t*m <= s. Moreover sum_i |V i| = |union_i V i| exactly; t*m = s iff every |V i| = t and the V i partition the whole signature space; and when every |V i| = t the number of signatures valid for no message is exactly s - t*m. Deterministic signing is the t=1 case: an injective signing map Fin m -> Fin s forces m <= s, with m = s iff signing is bijective. Counter form: if sign : Fin m -> Fin r -> Fin s never produces the same signature for two messages and is injective in the counter for each message, then m*r <= s; in bits, 2^a * 2^b <= 2^c iff a + b <= c, i.e. message bits plus counter/randomizer bits cannot exceed signature bits. The bound is sharp: for every m and r there is a signing map into Fin (m*r) that is jointly injective in (message, counter). All of this holds for all natural m, s, t, r including zero. Verbatim Lean statement (inside namespace OtsSizeFloor):\ntheorem result :\n    ∀ (m s t : ℕ) (V : Fin m → Finset (Fin s)),\n      (∀ i j, i ≠ j → Disjoint (V i) (V j)) →\n      (∀ i, t ≤ (V i).card) →\n      t * m ≤ s ∧\n      (∑ i, (V i).card) = (univ.biUnion V).card ∧\n      (t * m = s ↔ (∀ i, (V i).card = t) ∧ univ.biUnion V = univ) ∧\n      ((∀ i, (V i).card = t) →\n        (univ \\ univ.biUnion V).card = s - t * m) ∧\n      (∀ sign : Fin m → Fin s, Injective sign →\n        m ≤ s ∧ (m = s ↔ Bijective sign)) ∧\n      (∀ (r : ℕ) (sign : Fin m → Fin r → Fin s),\n        (∀ i j i' j', sign i j = sign i' j' → i = i') →\n        (∀ i, Injective (sign i)) → m * r ≤ s) ∧\n      (∀ a b c : ℕ, 2 ^ a * 2 ^ b ≤ 2 ^ c ↔ a + b ≤ c) ∧\n      (∀ r : ℕ, ∃ sign : Fin m → Fin r → Fin (m * r),\n        ∀ i j i' j', sign i j = sign i' j' → i = i' ∧ j = j') :=",
+  "novelty": "This is an information-theoretic size floor for randomized one-time signing itself, not a parameter-instance byte floor and not a hash-chain encoding capacity result. The new structural content is the exact frontier between three quantities that SPHINCS-/WOTS+C/FORS+C parameter work treats separately: message-space size m, valid-signature multiplicity t per message (randomizer/grinding-counter freedom included in the signature), and signature-space size s. Pairwise disjointness of valid-signature sets gives t*m <= s with a complete equality classification (partition of the signature space), an exact count s - t*m of signatures valid for no message, the deterministic injective-signing floor m <= s with bijectivity at equality, the counter form m*r <= s, the bit form a + b <= c, and a sharpness construction attaining m*r. No credited or open result in this track states this valid-set partition frontier: parameter byte floors fix a security predicate and search parameter tuples, randomized hash-chain capacity results bound codeword counts inside a chain product, and leaf-capacity results bound messages per tree; none bounds signature-space size by message count times valid-signature multiplicity or classifies equality as a partition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Credited all-radix SPHINCS- signature-size floors (2,792/3,000 bytes) under a stated FORS security predicate and cost model, by parameter search. Different object: no valid-signature-set disjointness, no t*m <= s frontier over arbitrary m, t, s, and no partition equality classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+      "relationship": "Credited randomized few-time hash-chain encodings: zero-error r-time capacity equals deterministic capacity inside a hash-chain product. Different capacity: codewords in a chain product under comparability, not signature-space size versus message count times valid-signature multiplicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/996",
+      "relationship": "Credited randomized hash-chain encodings below certainty gain no one-time capacity (66 chains of 16). Same distinction as #931: chain-product encoding capacity, not the valid-set partition size floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/979",
+      "relationship": "Open stateless leaf-selection capacity law: 2^h one-time leaves serve at most 2^h messages without reuse. Bounds messages per hypertree by leaf count; does not bound signature-space size, valid-signature multiplicity, counter bits, or equality partitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/965",
+      "relationship": "Open Shamir threshold seed custody share-size lower bound with perfect secrecy and MDS distance. An information-theoretic size floor for secret shares, not for one-time signatures: no valid-signature sets, message space, randomizer/counter multiplicity, or signature-space partition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1373",
+      "relationship": "Credited k-clique census of the constant-sum WOTS+C one-swap graph (own prior result). Graph structure inside one constant-sum layer; unrelated to signature-space size floors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1397",
+      "relationship": "Credited joint zero/saturated profile census of the WOTS+C constant-sum layer (own prior result). Digit-profile distribution; unrelated to valid-signature multiplicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1398",
+      "relationship": "Credited incidence count between consecutive WOTS+C layers and C4-freeness (own prior result). Adjacent-layer incidence graph; unrelated to the size floor here."
+    }
+  ],
+  "research_direction": "Information-theoretic signature-size floors for randomized one-time signing: randomizer/counter multiplicity vs message and signature space.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+        "title": "Prove the exact all-radix SPHINCS- signature-size floors of 2,792 and 3,000 bytes",
+        "authors": [
+          "hrishikeshio"
+        ],
+        "relationship": "Established parameter-predicate signature-size floors in this track; this submission proves the underlying valid-set counting frontier for arbitrary message, multiplicity and signature-space sizes.",
+        "priority_evidence": "Merged pull request #137 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/931",
+        "title": "Randomized few-time hash-chain encodings gain nothing: zero-error r-time capacity equals deterministic capacity exactly",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Nearest randomized-capacity result; chain-product codeword capacity, complementary to the signature-space floor here.",
+        "priority_evidence": "Merged pull request #931 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Three-gate dedup checked 2026-12-14: (1) credited/research slug list for post-quantum-signatures (709 submission slugs on research branch) contains no valid-set/disjoint-signature-space/message-space slug; nearest size-floor slugs are parameter floors (all-radix-signature-size-floors, pow2-radix-signature-size-floor). (2) pnp bricks index for config/post-quantum-signatures (628 indexed bricks): queries 'valid signatures disjoint', 'signature space size floor', 'randomizer counter message bits', 'one-time signature capacity' all matched 0; single-keyword matches (disjoint/size floor/capacity) are FORS occupancy, parameter byte floors and chain-product capacity, none stating t*m <= s or the partition equality. (3) GitHub open+closed PR search in post-quantum-signatures and cross-track (user:MuncleUscles): 'valid signatures disjoint messages', 'randomized signing valid signatures per message counting', 'one-time signature size lower bound message space', 'signature space injective messages' all 0 hits; nearest neighbours #137/#931/#996/#979/#965 distinguished in prior_art. Exhaustive Python verification over all disjoint valid-set families for m<=3, s<=6 and all counter signing maps for m,r<=3, s<=6 (31,982 checks) confirms the bound, equality classification, unused count, counter bound, bit form and sharpness before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-randomized-signature-space-size-floor.json",
+    "reproduce": "Run the pinned verifier on OtsSizeFloor.result. Local Lean 4.36.0 compile with --trust=0 against pinned Mathlib exits 0; #print axioms OtsSizeFloor.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Statement text is under 1,000 bytes. Independent exhaustive enumeration (31,982 checks over small m, s, t, r) verifies t*m <= s, the equality/partition classification, the unused-signature count s - t*m, deterministic injectivity floor, counter bound m*r <= s, bit form a+b <= c, and sharpness."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Abstract counting floor for a fixed public key under perfect one-time unforgeability (valid-signature sets for distinct messages disjoint). It does not model a concrete hash function, security predicate, gas cost or parameter set, and it does not bound signature size across different public keys (the same signature space can be reused under another key). The multiplicity t counts distinct valid signatures per message, e.g. distinct randomizers/counters included in the signature; signers whose valid sets overlap across messages are exactly the forgeable case excluded by hypothesis."
+}

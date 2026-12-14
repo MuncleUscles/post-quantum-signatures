@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 204 HintBitUnpack: dropping its order and zero-padding checks gives exactly prod|S_i|! * 256^(omega-W) encodings per ML-DSA hint",
+  "claim": "FIPS 204 Alg. 21 (HintBitUnpack) rejects a hint byte string unless the indices in each of the k blocks are strictly increasing and the omega - W unused index bytes are zero (W = total hint weight <= omega). MlDsaHintUnpack.result proves, in an abstract model where an encoding of hint h = (S_0..S_{k-1}) (S_i subset of [0,256)) is a listing of each S_i (an injective map Fin |S_i| -> S_i) plus omega - W padding bytes: (1) a lax decoder without those two checks maps every such encoding back to h; (2) exactly (prod_i |S_i|!) * 256^(omega-W) byte strings decode to h; (3) exactly one of them passes the FIPS 204 checks (strictly increasing blocks, zero padding), so the strict encoding is canonical; (4) with only the order check the fiber is 256^(omega-W), with only the padding check it is prod_i |S_i|!, so both checks are needed; (5) every hint with W < omega has at least 256 lax encodings, and a zero-weight hint has 256^omega = 2^640, 2^440, 2^600 encodings for ML-DSA-44/65/87 (omega = 80, 55, 75). Since (c~, z) are unchanged, a verifier using the lax decoder accepts all of them, so one honest signature yields fiber - 1 distinct accepted signatures on the same message: byte-level SUF-CMA, which FIPS 204 claims, fails whenever the fiber exceeds 1.",
+  "novelty": "Credited and open ML-DSA work covers sizes (#1099), Decompose/Power2Round (#1250, #1353, #1381), MakeHint/UseHint recovery (#1283), SampleInBall (#1343, #1385), ExpandMask (#1408), CoeffFromHalfByte (#1359) and rejection sampling (#1270, #1369). Encoding malleability is studied for leanSig SSZ limbs (#543) and SLH-DSA wire layout (#927). None treats FIPS 204 HintBitUnpack's well-formedness checks: we give the exact fiber prod|S_i|! * 256^(omega-W) of the unchecked decoder, uniqueness of the strict encoding, the necessity of each check separately, and the ML-DSA numbers.",
+  "research_direction": "Encoding-level soundness and strong unforgeability of FIPS 204 ML-DSA signature parsing for EVM and zkVM verifiers.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/204/final",
+      "relationship": "FIPS 204 Algorithms 20-21 (HintBitPack/HintBitUnpack) and sigDecode define the hint encoding and the order and padding checks modelled here; Table 1 gives omega = 80, 55, 75."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/543",
+      "relationship": "leanSig SSZ limb aliasing breaks byte-level SUF-CMA through non-canonical encodings. Same failure mode for a different scheme and field; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1283",
+      "relationship": "Proves MakeHint/UseHint recovery, the semantics of the hint vector; we study only its byte encoding; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1099",
+      "relationship": "ML-DSA size law, including the omega + k hint bytes whose parsing we analyse; no proof imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/927",
+      "relationship": "FIPS 205 signature wire layout injectivity; the analogous canonicality question for FIPS 204 hints; no proof imported."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/204/final",
+        "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies HintBitUnpack and its well-formedness checks.",
+        "priority_evidence": "Published NIST standard (August 2024), available before this submission."
+      }
+    ],
+    "discovery_basis": "Searched merged research titles and open and closed PR titles on this track (through #1425, 14 Dec 2026) for hint, HintBitPack, malleability, ML-DSA, FIPS 204, Dilithium, sigDecode, unpack, canonical encoding and strong unforgeability; found the ML-DSA arithmetic records and encoding malleability for leanSig (#543), but no HintBitUnpack canonicality law. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips204-hintbitunpack-canonicality-malleability.json",
+    "reproduce": "Run pnp check with --lean. MlDsaHintUnpack.result bundles laxDecode_eq, lax_card, strict_exists, strict_unique, padding_only_card, lax_ge and fips204_numbers; axioms are propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: identified the role of the FIPS 204 HintBitUnpack checks, stated the exact fiber and canonicality laws and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Abstract model of the hint block: the cumulative-count bytes are taken as given (the y[omega+i] range check is not modelled), duplicate indices inside a block are excluded (allowing them only enlarges the lax fiber), and bytes are modelled as Fin 256 with positions in [0,256). The SUF-CMA consequence is the direct reading of the fiber count, not a game-based proof. Covers no specific deployed implementation."
+}

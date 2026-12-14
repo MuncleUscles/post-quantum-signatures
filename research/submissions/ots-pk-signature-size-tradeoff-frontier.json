@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact OTS public-key/signature size tradeoff frontier: P*t <= u*S, equality iff regular incidence, pk+counter bits <= sig bits + log2 u",
+  "claim": "Exact public-key / signature size tradeoff frontier for randomized one-time signing (theorem PkSigFrontier.result). Fix a message space Fin M (M > 0), a public-key space Fin P and a signature space Fin S. For each public key p and message m let V p m be the Finset of signatures valid for m under p. Randomized signing -- randomizer or grinding counter included in the signature, as in SPHINCS-/WOTS+C/FORS+C -- gives every key at least t valid signatures per message. Key binding bounds the overlap across keys: for a fixed message, each signature is valid under at most u public keys (u = 1 is perfect key binding, the BUFF S-CEO extreme; large u is the Lamport extreme, where a signature matches the revealed halves under very many huge public keys). Then P * t <= u * S: public-key space times valid-signature multiplicity cannot exceed signature space times key-transfer multiplicity. The key/signature incidence identity sum_p |V p m| = sum_s #{p : s in V p m} holds for every message. Equality P * t = u * S holds iff the incidence is regular: every key has exactly t valid signatures for every message and every signature is valid under exactly u keys for every message. In particular perfect key binding forces P * t <= S. In bits, 2^a * 2^b <= 2^c * 2^d iff a + b <= c + d, i.e. public-key bits plus counter/randomizer bits cannot exceed signature bits plus log2 of the key-transfer multiplicity. Both endpoints are sharp for all parameters: the key-binding endpoint u = 1 with S = P * t (disjoint blocks of t signatures per key), and the full-overlap endpoint t = S with u = P (every signature valid under every key). This is the exact frontier behind the Lamport (huge public key, short signature, huge u) versus XMSS/SPHINCS- (short public key, long signature, u = 1) design tradeoff. Verbatim Lean statement (inside namespace PkSigFrontier):\ntheorem result :\n    ∀ (P M S t u : ℕ) (V : Fin P → Fin M → Finset (Fin S)),\n      0 < M →\n      (∀ p m, t ≤ (V p m).card) →\n      (∀ m s, (univ.filter (fun p => s ∈ V p m)).card ≤ u) →\n      P * t ≤ u * S ∧\n      (P * t = u * S ↔ (∀ p m, (V p m).card = t) ∧\n        ∀ m s, (univ.filter (fun p => s ∈ V p m)).card = u) ∧\n      (∀ m, (∑ p, (V p m).card) =\n        ∑ s, (univ.filter (fun p => s ∈ V p m)).card) ∧\n      (u = 1 → P * t ≤ S) ∧\n      (∀ a b c d : ℕ, 2 ^ a * 2 ^ b ≤ 2 ^ c * 2 ^ d ↔ a + b ≤ c + d) ∧\n      (∀ P' t' : ℕ, ∃ W : Fin P' → Fin 1 → Finset (Fin (P' * t')),\n        (∀ p m, (W p m).card = t') ∧\n        ∀ m s, (univ.filter (fun p => s ∈ W p m)).card = 1) ∧\n      (∀ P' S' : ℕ, ∃ W : Fin P' → Fin 1 → Finset (Fin S'),\n        (∀ p m, (W p m).card = S') ∧\n        ∀ m s, (univ.filter (fun p => s ∈ W p m)).card = P') :=",
+  "novelty": "This is an information-theoretic size frontier on the public-key axis of one-time signing, orthogonal to the message axis. The new structural content is the exact tradeoff between four quantities that hash-based signature design treats separately: public-key space size P, valid-signature multiplicity t per key and message (randomizer/grinding-counter freedom included in the signature), signature-space size S, and key-transfer multiplicity u (how many public keys a fixed signature can verify under for a fixed message, the quantitative form of key binding / BUFF S-CEO). Double counting the key/signature incidence gives P * t <= u * S with a complete equality classification (regular incidence: exactly t valid signatures per key and message, exactly u accepting keys per signature and message), the incidence identity itself, the perfect-binding corollary P * t <= S, the bit form a + b <= c + d, and sharpness constructions at both endpoints (u = 1 blocks and t = S, u = P full overlap). No credited or open result in this track states this frontier: scheme-specific key-binding results characterize accepting keys or RP-model substitution costs for leanXMSS/leanSPHINCS- or a BUFF transform, parameter byte floors fix a security predicate and search parameter tuples, and message-axis size floors partition the signature space across messages for a fixed key; none bounds public-key space times multiplicity by signature space times key-transfer multiplicity or classifies equality as regular incidence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+      "relationship": "Credited leanXMSS key substitution: exact accepting keys for the pinned scheme and a 2^17.09-hash substitution attaining an RP-game bound. Scheme-specific accepting-key characterization; no abstract P * t <= u * S size frontier over arbitrary P, t, S, u and no regular-incidence equality classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/685",
+      "relationship": "Credited leanSPHINCS- key binding: a fresh key accepting a given signature costs 21(N+q)^2 2^-128 in the random-permutation model. A computational RP-model cost bound for one scheme; not an information-theoretic public-key/signature size tradeoff or equality frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+      "relationship": "Credited BUFF transform over Keccak-256: one signature binds key and message up to 2T^2 2^-256 in the RP game, SUF-CMA kept. A transform with a computational binding bound; it does not state the exact counting frontier that perfect binding (u = 1) forces P * t <= S, nor the general-u tradeoff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1702",
+      "relationship": "Open own randomized OTS signature-space size floor: for a fixed public key, pairwise-disjoint valid-signature sets across messages give t * m <= s with partition equality. Different axis: that partitions signature space across messages for one key; here incidence is counted across public keys for a fixed message, public-key space and key-transfer multiplicity enter, and equality is regular incidence, not a partition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1373",
+      "relationship": "Credited k-clique census of the constant-sum WOTS+C one-swap graph (own prior result). Graph structure inside one constant-sum layer; unrelated to public-key/signature size tradeoffs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1397",
+      "relationship": "Credited joint zero/saturated profile census of the WOTS+C constant-sum layer (own prior result). Digit-profile distribution; unrelated to key/signature incidence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1398",
+      "relationship": "Credited incidence count between consecutive WOTS+C layers and C4-freeness (own prior result). Adjacent-layer digit incidence graph; not key/signature incidence and no size frontier."
+    }
+  ],
+  "research_direction": "Information-theoretic public-key vs signature size tradeoffs for randomized one-time signing: key binding multiplicity vs randomizer multiplicity.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/558",
+        "title": "leanXMSS signatures do not bind the public key: exact accepting keys, and a 2^17.09-hash key substitution attaining the RP-game bound (formal)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Established exact accepting-key / key-substitution analysis for leanXMSS in this track; this submission proves the underlying abstract counting frontier for arbitrary public-key, multiplicity, signature-space and key-transfer sizes.",
+        "priority_evidence": "Merged pull request #558 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/685",
+        "title": "leanSPHINCS signatures bind the public key: a fresh key accepting a given signature costs 21(N+q)^2 2^-128 in the RP model (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Nearest key-binding result; a scheme-specific RP-model cost bound, complementary to the exact size frontier here.",
+        "priority_evidence": "Merged pull request #685 in MuncleUscles/post-quantum-signatures (checked 2026-12-14)."
+      }
+    ],
+    "discovery_basis": "Three-gate dedup checked 2026-12-14: (1) credited/research slug list for post-quantum-signatures (711 submission slugs on research branch) contains no public-key/signature tradeoff or key-transfer-multiplicity slug; nearest are leanxmss-key-substitution-exact, buff-transform-keccak256-binding-suf-cma and leansphincs-key-binding-random-permutation, all scheme-specific. (2) pnp bricks index for config/post-quantum-signatures (628 indexed bricks): queries 'public key signature space size floor key substitution', 'overlap multiplicity' and 'public key size' matched 0; 'substitution'/'accepting keys' match only #558, 'key binding' matches scheme-specific binding results (#558/#685 and forgery-extraction bricks), 'BUFF' matches #569; none states P * t <= u * S or regular-incidence equality. (3) GitHub open+closed PR search in post-quantum-signatures and cross-track (user:MuncleUscles): '\"public key\" \"signature size\" tradeoff', '\"key substitution\" multiplicity counting', 'BUFF \"size floor\"', '\"public-key signature\" incidence frontier', 'PkSigFrontier' and '\"accepting keys\" counting' all 0 hits; nearest neighbours #558/#685/#569/#1702 distinguished in prior_art. Exhaustive Python verification over all valid-set families for small P, M, S (81,734 checks) confirms the bound, equality classification, incidence identity, bit form and both sharpness endpoints before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-pk-signature-size-tradeoff-frontier.json",
+    "reproduce": "Run the pinned verifier on PkSigFrontier.result. Local Lean 4.36.0 compile with --trust=0 against pinned Mathlib exits 0; #print axioms PkSigFrontier.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Statement text is under 1,000 bytes. Independent exhaustive enumeration (81,734 checks over small P, M, S, t, u) verifies P * t <= u * S, the regular-incidence equality classification, the incidence identity, the bit form, and both sharpness endpoints."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Abstract counting frontier for a fixed message space with M > 0 under two hypotheses: at least t valid signatures per key and message, and each signature valid under at most u public keys per message. It does not model a concrete hash function, security predicate, gas cost or parameter set, and u is a worst-case multiplicity over the whole public-key space, not an average or a computational substitution cost. Schemes whose signatures verify under unboundedly many keys (large u, e.g. Lamport-style revealed halves) are exactly the regime where a large public key is not ruled out."
+}

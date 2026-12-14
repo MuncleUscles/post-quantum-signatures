@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact parallel grinding race law for WOTS+C counter search: winner law, synchronization loss (formal)",
+  "claim": "Exact parallel grinding race law for WOTS+C signer counter search (core Lean 4.36, imports [], theorem PGR.result). Model: W workers grind disjoint counter streams in round-robin order; each trial digest is uniform over B = 4^v digit words and accepted iff it lies in the constant-sum layer (A accepted words, R = B - A rejected). For every A + R = B and every W the bundle proves: (1) A * gs R B W + R^W = B^W, where gs R B W = sum_{w<W} R^w B^(W-1-w); (2) the winner numerators sum exactly, sum_{w<W} A R^w B^(W-1-w) = B^W - R^W, so worker w is the first to succeed with probability A R^w B^(W-1-w)/(B^W - R^W), and the joint numerator for (winner w, one specific accepted word) is R^w B^(W-1-w), independent of the word: the race outcome leaks nothing about the accepted digit vector beyond acceptance itself; (3) consecutive winner numerators have exact ratio R/B, so earlier workers in the round-robin order are strictly advantaged; (4) for W >= 1 the expected number of rounds B^W/(B^W - R^W) lies between B/(A W) and B/(A W) + 1: parallel grinding loses strictly less than one round to synchronization, for all parameters. Deployed layers, with kernel-checked layer totals M 64 128 = 23195210617839120199658819909693679 (leanSPHINCS) and M 58 106 = 323504418562481994618807509487594 (leanXMSS): at W = 64 the expected rounds lie in [229.71, 229.72] for leanSPHINCS and [4.52, 4.53] for leanXMSS; the leanXMSS W = 64 total-hash work inflation versus a single worker (all workers hashing every round) lies in [1.12, 1.13]; the median number of rounds is exactly 159 for median number of rounds is exactly 159 for leanSPHINCS at W = 64; and the leanXMSS W = 64 last-to-first worker win probability ratio (R/B)^63 lies in [0.78, 0.79]. All deployed brackets are exact integer inequalities checked by kernel decide.",
+  "novelty": "First exact parallel grinding race law on this track: winner distribution, winner/word independence, exact winner ratio, and the sub-one-round synchronization-loss bound for expected rounds, with exact deployed brackets. Prior-art search 2026-12-14 paged all 928 ledger records (680 credited, 245 rejected, 3 expired) and swept 484 open PR titles: single-worker geometric counter laws are credited (pr-1169 counter encoding lengths, pr-1196 capped retry work, pr-252 deadline budgets, pr-373 attempt-cap thresholds) and open PRs cover single-stream retry tails (#1040, #1294) and shared-vs-independent hypertree counters (#895), but no record states the W-worker race law: no hits for parallel grinding, speedup, round-robin, synchronization, expected rounds, or winner in ledger or open titles. This is not a pattern/fiber functional of the accepted digest: it is the operational signer-work law for parallelizing the counter search, quantifying exactly how much total hash work parallel grinding wastes (12-13% at leanXMSS W = 64) and how unequal the workers' win probabilities are.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited pr-1169, WOTS+C grinding counter encoding lengths (geometric counter, expected LEB128/gamma/Rice lengths)",
+      "relationship": "Closest single-worker counter law: fixes P(C >= t) = q^t and expected counter encoding lengths for one grinding stream. It does not consider W parallel workers, winner distribution, word independence of the race outcome, or expected rounds."
+    },
+    {
+      "reference": "post-quantum-signatures credited pr-1196, capped retry-signer mean work law",
+      "relationship": "Exact capped mean work for one retry signer. No parallel race, no winner law, no synchronization-loss bound."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #895, shared-vs-independent counter crossover for hypertree layers",
+      "relationship": "Compares one shared counter against independent counters across two layers. Different question from W workers racing on one layer; no winner distribution or expected-rounds law."
+    },
+    {
+      "reference": "post-quantum-signatures credited pr-252 and pr-373, grinding deadline budgets and attempt-cap thresholds",
+      "relationship": "Single-stream deadline/threshold probabilities for hardware-wallet profiles and a lifetime model. This bundle instead gives the general W-worker race identities and deployed leanSPHINCS/leanXMSS round brackets."
+    }
+  ],
+  "research_direction": "Signer retry/grinding laws for 144-bit WOTS+C: exact parallel counter-search race law (winner distribution, synchronization loss, work inflation)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-14: paged all 928 ledger records via pnp list (680 credited, 245 rejected, 3 expired) and swept 484 open PR titles against research for grinding, retry, geometric, counter, parallel, speedup, round-robin, synchronization, expected rounds and winner (nearest: credited pr-1169/pr-1196/pr-252/pr-373, open #895/#1040/#1294). Deployed brackets were computed independently in Python from the exact layer totals and then proved in core Lean; the general identities are proved by induction in the artifact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-parallel-grinding-race-law.json",
+    "reproduce": "Run pnp check research/submissions/wotsc-parallel-grinding-race-law.json --lean under Policy v7, or hosted pnp preflight on the PR. Locally: lean -DwarningAsError=true on the artifact source under Lean 4.36.0 (core only, ~25 seconds)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the parallel grinding race gap in the ledger, formulated the exact winner/synchronization law and deployed brackets, wrote the core-Lean proof (geometric-sum identity, winner-numerator sum via shifted summation, winner ratio, synchronization bounds via geometric-sum estimates, sliding-window row DP with checkpoint rows for the deployed layer totals, kernel-decided exact brackets), and prepared this PR. No dependencies; all definitions are self-contained in the artifact source."
+  },
+  "limitations": "Uniform trial-digest model only: each grinding trial is modeled as uniform over all 4^v digit words with acceptance exactly the constant-sum layer, workers draw in fixed round-robin order on disjoint counter streams, and rounds are counted until the round containing the first success. This is a signer-work/operational law, not an unforgeability, ROM/QROM, gas, or byte-floor result, and it does not change any deployed parameter set. The general theorems are the four race identities/bounds; exact numeric brackets are given at the deployed leanSPHINCS (64,128) and leanXMSS (58,106) layers for the stated worker counts. Real implementations with batched or asynchronous counter assignment will see constants between the round-robin law and the ideal B/(A W) limit, which the synchronization bound brackets."
+}

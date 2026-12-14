@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+ single-comparison glitch law: skipping one chain check is forgeable iff that chain's digit is nonzero",
+  "claim": "Glitch.result proves, in core Lean 4.36.0 with imports [], the exact single-comparison glitch (instruction-skip fault) law for WOTS+ one-time keys inside XMSS and FIPS 205 SLH-DSA. The scheme data is in the statement: radix w>=2, l1 message chains with digit vector d (each digit below w), checksum C=sum_i (w-1-d_i) computed by csum, and l2 checksum chains carrying the base-w digits of C, under l1*(w-1)<w^l2. The attacker has seen one honest signature, so on every checked message chain they can present a position at or above the revealed digit d_j, and on every checked checksum chain a position at or above digit_k(C); a forgery is a digit vector e different from d meeting those lower bounds on all checked chains. A glitch skips exactly one chain-endpoint comparison in the verifier. The theorem proves both directions for both chain types: skipping message chain i admits a forgery if and only if d_i>0, and skipping checksum chain k admits a forgery if and only if digit_k(C)>0. Sufficiency is explicit: for a message chain with d_i>0, transfer one unit from chain i to any chain with headroom (checksum unchanged), or decrement d_i when every other chain is saturated (checksum rises by one with no carry); for a checksum chain with digit_k(C)>0, raise the message digit sum by exactly w^k distributed over the headroom, so the checksum falls by w^k, digit k drops by one and every other checksum digit is unchanged. Necessity is digit dominance: a forgery against a zero-digit skipped chain would force componentwise digit dominance of the checksum together with the wrong checksum inequality, hence e=d. Unified reading: the glitch-vulnerable chains of a WOTS+ signature are exactly its nonzero-digit chains among all l1+l2 message and checksum chains; skipping the comparison of a zero-digit chain is provably harmless in this model, and skipping any nonzero-digit chain is always exploitable from one honest signature. Instances w=16, l2=3: l1=32/48/64 (SLH-DSA n=16/24/32, XMSS n=32) have 35/51/67 chains and Cmax=480/720/960<4096, so at most 35/51/67 single-comparison glitches can matter, exactly those on nonzero digits.",
+  "novelty": "Checked 2026-12-15 against all 1880 post-quantum-signatures PR titles and the 1437-path research-branch tree: zero hits for glitch, instruction skip, comparison skip, unchecked chain, or skipped chain (the only skip-chain title is open #1257, a skipped XMSS index increment causing leaf reuse). Across the other four tracks (1316 pq-theory, 1507 keccak-proving, 2444 verified-ethereum, 2636 pq-evm-blueprints PR titles; 5357 tree paths in total) the same searches give zero hits apart from author names containing 'glitch'. Fault titles in this track are sparse and different in object: closed #1174 is signer chain-position faults and their cancellation, open #1639 is safe-error digit extraction by repeated fault trials, open #1626 is fault-substituted signing requests, and closed #992 tolerates FORS root mismatches. Omission titles differ too: closed #1396 omits the checksum chains from the signature, open #1473 erases signature elements, open #1395 omits a mass-carrying WOTS+C chain, and closed #1140 omits the signer's checksum left shift. None states the verifier-side single-comparison-skip criterion, the message/checksum symmetry, or the zero-digit harmlessness direction proved here: one iff covering every chain, with explicit forgery constructions (unit transfer, saturated decrement, digit-sum raise by w^k) and a digit-dominance impossibility proof for zero digits.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures closed PR #1174: Exact WOTS+ chain-fault cancellation law: a faulted signature verifies iff the signed fault weights sum to zero, so any single chain fault is detected",
+      "relationship": "Signer-side chain position faults. Here the signer is honest and the fault is a skipped verifier comparison; the criterion is the skipped chain's digit being nonzero, for message and checksum chains alike."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1639: Exact safe-error fault digit-extraction frontier for Winternitz chains: w-1 trials per digit, adaptivity buys nothing (formal)",
+      "relationship": "Repeated safe-error fault trials extracting secret digits. Here a single comparison skip is analyzed as a forgery enabler from one honest signature, with an exact nonzero-digit iff and no extraction oracle."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1396: WOTS+ checksum-omission forgeable frontier: prod (w-d_i) upper vectors, equal checksum collapses to one (formal)",
+      "relationship": "Checksum chains omitted from the signature entirely. Here exactly one comparison (message or checksum) is skipped by a glitch while all other checks run, and zero-digit skips are proved unexploitable."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1473: Partial WOTS+ signature erasure frontier: forgeable count 0 or 1, intact checksum chains kill every forgery (formal)",
+      "relationship": "Erased signature elements with intact checksum. Here the signature is complete and one verifier check is skipped; forgery existence is characterized per chain by digit nonzeroness."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1140: Omitting the FIPS 205 WOTS+ checksum left shift is a forgery iff csum mod 16 != 0 (formal)",
+      "relationship": "A signer checksum-encoding omission at w=16. Here the fault is verifier-side, general radix, and covers every message and checksum chain with a unified nonzero-digit criterion."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #992: Fault-tolerant FORS verification collapse: each tolerated root mismatch deletes one tree from the forgery exponent",
+      "relationship": "Tolerated FORS root mismatches in verification. Here no mismatch is tolerated; one WOTS+ chain comparison is skipped, and the exact exploitable set is the nonzero-digit chains."
+    }
+  ],
+  "research_direction": "Exact WOTS+ verifier-glitch law: a skipped chain comparison is exploitable iff the chain digit is nonzero",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python over all digit vectors for (w,l1,l2) in {(2,1,1),(2,3,2),(2,4,3),(3,3,2),(3,4,3),(4,3,2),(4,4,2),(5,3,2),(8,3,2),(16,3,2)}: for every vector and every message/checksum chain, exhaustive search over all forgery digit vectors confirmed forgeable iff the skipped chain digit is nonzero (26379 chain cases). The constructions (unit transfer, saturated decrement, digit-sum raise by w^k) and the digit-dominance necessity argument were then formalized in core Lean via chain-sum bookkeeping, a headroom-distribution lemma, and a base-w digit dominance/subtraction lemma.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA with WOTS+ one-time keys (w=16, len1/len2 checksum digits) instantiated in the claim at n=16/24/32.",
+        "priority_evidence": "FIPS 205 specifies WOTS+ signing/verification and checksum digits but no verifier fault/glitch analysis or single-comparison-skip criterion."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS over WOTS+ one-time keys, the n=32, w=16, l1=64, l2=3 instance in the claim.",
+        "priority_evidence": "RFC 8391 specifies WOTS+ chain signing and checksum digits but no instruction-skip fault analysis of the verifier."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-single-comparison-glitch-law.json",
+    "reproduce": "pnp check research/submissions/wots-plus-single-comparison-glitch-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true taskset -c 0 in about 6s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force over all digit vectors at ten (w,l1,l2) parameter sets (26379 chain cases) confirms the nonzero-digit iff for both message and checksum chain skips."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x537Fe69eE121Aa928365199c3fB083D780659C9E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact WOTS+ single-comparison glitch law, Python brute-force discovery, core-Lean formalization, and duplicate check against all five track PR lists and research trees."
+  },
+  "limitations": "Position-derivability model: from one honest signature the attacker can present any position at or above the revealed digit on a checked chain (hash forward), and positions below the revealed digit are unavailable; hash collisions, chain cycles/repeats, and tweak/address faults are out of scope. Exactly one comparison is skipped and every other message/checksum check, the L-tree, and the authentication path run correctly; multi-glitch and combined signer+verifier faults are not covered. The forgery is a digit vector e different from d, i.e. a digest-level forgery; turning it into a message forgery still needs a message hashing to e. The attacker is assumed to know the honest digit vector, as from a public message digest. No parameter set, byte count, or gas figure is changed by this result."
+}

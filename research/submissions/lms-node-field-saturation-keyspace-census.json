@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "LMS/HSS (RFC 8554) node-field saturation threshold h <= 31 iff, truncated-code collision at h = 32, and full-keyspace node census",
+  "claim": "Formal theorem over self-contained definitions of the RFC 8554 LMS/HSS node census: keyspaceNodes hs counts every tree node in a full HSS keyspace with level heights hs (top tree 2^(h+1)-1 nodes, each of its 2^h leaves issuing a whole lower keyspace), and truncCode r d = (r % 2^32) * 65536 + d is the truncated u32str(r)||u16str(d) serialization. Proved: (1) exact census recursion keyspaceNodes (h::t) + 1 = 2^h * (keyspaceNodes t + 1) + 2^h, two-sided bounds 2^(hs.sum+1)-1 <= keyspaceNodes hs < hs.length * 2^(hs.sum+1) for nonempty hs (layering costs strictly more nodes than the equal-capacity single tree, fewer than hs.length times as many), and equality with the single-tree count 2^(h+1)-1 iff there is one level; (2) exact saturation threshold of the 32-bit node field: every leaf node number 2^h + q (q < 2^h) fits in u32 at every level iff every level height h <= 31; (3) truncCode is injective inside the field ranges r < 2^32, d < 65536, and at height 32 the first overflow collides: truncCode (2^32 + 1) d = truncCode 1 d for every d (leaf q = 1 of a height-32 tree truncates to the root code); (4) RFC 8554 height cap 25 gives keyspaceNodes [25] = 67108863 with exactly a 64x field margin (2^32 = 64 * 2^26), and heights 26..31 still fit the field.",
+  "novelty": "Crowding check 2026-12-14: of 635 merged submissions in this track exactly one is LMS/HSS (credited #1223 lms-hss-node-numbering-exact-law: single-tree leaf node numbers 2^h+q, in-range code injectivity, height-25 counts); it never counts the full multi-level keyspace, never quantifies the u32 field range as a height threshold, and states no truncation/overflow collision. Open LMS/HSS PRs occupy capacity/counter/state (#1332 multi-level HSS capacity, counter decomposition, minimum state, work conservation, RFC 8554 signature-length census; #1357 two-level equal-capacity comparison; #1071 fixed-capacity height frontier) - none states the keyspace node census recursion/bounds, the h <= 31 saturation iff, or the h = 32 truncated-code collision; open searches for 'u32 node', 'truncated code collision', 'keyspace nodes', '67108863' return no competing statement. Credited #493 counts internal nodes along one hypertree path, not all trees in the keyspace. The new content is the census + exact field-saturation threshold + collision witness bundle.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1223",
+      "relationship": "Credited merged LMS/HSS node-numbering law: leaf q of a height-h tree has node number 2^h+q, code r*65536+d injective in field range, height 25 has 33554432 leaves and 67108863 nodes. This submission extends it from one tree and in-range codes to the full keyspace census over all levels, the exact h<=31 u32 saturation iff, and the h=32 truncation collision, none of which #1223 states. Not a formal dependency: the needed arithmetic is reproved self-contained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1332",
+      "relationship": "Open. Multi-level HSS capacity 2^(total height), counter decomposition, minimum signer state, work conservation, RFC 8554 signature-length census. Nearest open neighbour; it does not state the full-keyspace node census, node-field saturation threshold, or truncated-code collision proved here. Capacity/counter statements are deliberately not repeated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/493",
+      "relationship": "Credited merged hypertree internal-node count along one path (sum over levels). Different quantity: this submission counts every node of every tree in the full keyspace, including the 2^prefix lower trees issued by each leaf."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+      "relationship": "RFC 8554 LMS/HSS specification: node numbering, u32str(r)||u16str(d) serialization, height parameter cap 25. Definitions formalised here follow it directly."
+    }
+  ],
+  "research_direction": "hash-based signatures: LMS/HSS node numbering, keyspace census and serialization field limits",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+        "relationship": "Defines LMS/HSS trees, node numbers (leaf q at 2^h+q), the u32str(r)||u16str(d) node serialization and the height cap 25 whose census and field saturation are proved here.",
+        "priority_evidence": "Credited #1223 in this track formalises the same RFC 8554 node-numbering law; this bundle extends that line.",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-14 against the merged research branch (635 submissions) and open PR titles: WOTS/XMSS/FORS/SPHINCS parameter combinatorics are saturated (100+ merged each family) while LMS/HSS has exactly one merged record (#1223) and open work concentrates on capacity/counters (#1332, #1357, #1071). The node census over the full keyspace and the exact u32 saturation threshold with its overflow collision witness were derived as the orthogonal, unstated complement and formalised self-contained (core arithmetic, induction on the height list)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lms-node-field-saturation-keyspace-census.json",
+    "reproduce": "Hosted Lean verification on the PR after the signed claim is submitted (6 checkers, pinned Policy v7 library), plus Open-Mathematics-Check static preflight. Locally compile-checked as a standalone file with Lean 4.36.0 (core tactics only: omega, induction, Nat pow/mod lemmas): exit 0, no sorry/native_decide/bv_decide, axioms exactly propext and Quot.sound. Definitions are self-contained in the artifact source; imports Mathlib.Tactic only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof of the LMS/HSS full-keyspace node census (exact recursion, two-sided bounds against the equal-capacity single tree, single-level equality condition), the exact u32 node-field saturation threshold h <= 31 iff, in-range injectivity of the truncated serialization with the explicit h = 32 collision witness, and the RFC 8554 height-25 64x field margin. Crowding checked 2026-12-14 against 635 merged records and open PRs (#1223 credited nearest, #1332 open nearest, both distinguished in prior_art). Compile-checked locally with Lean 4.36.0 exit 0, axioms propext/Quot.sound only."
+  },
+  "limitations": "Counts tree nodes and serialization field fit only; it does not prove LMS/HSS signature correctness, LM-OTS chain security, or anything about a concrete implementation's truncation behaviour - truncCode models the u32 field width arithmetically. keyspaceNodes assumes every leaf issues a full lower keyspace (the RFC 8554 HSS structure); partially used keyspaces are not counted. No formal dependencies: credited #1223 is cited as prior art, not imported."
+}

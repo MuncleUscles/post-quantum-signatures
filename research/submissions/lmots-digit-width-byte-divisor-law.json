@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "LM-OTS digit width exact law: single-byte coef extraction has no straddling digit iff w divides 8, forcing widths 1/2/4/8",
+  "claim": "LmotsDigitWidth.result, core-only. LM-OTS (RFC 8554) reads the digest and shifted checksum as a stream of w-bit digits, and its coef extraction reads each digit from a single byte by masking and shifting inside that byte. Digit i occupies bit positions [i*w, (i+1)*w). Proved: for w >= 1, every digit interval lies inside a single byte [8*b, 8*(b+1)) if and only if w divides 8, i.e. w is one of 1, 2, 4, 8 -- exactly the RFC 8554 digit widths. Every other width has an explicit straddling digit whose bits no single-byte extraction can recover: w = 3 at digit 2 (bits 6-9), w = 5, 6, 7 at digit 1, and w = 9 already at digit 0. The same bound is exact for the one-byte chain-step field: the largest chain step 2^w - 2 is at most 254, separated from the 0xff seed-derivation marker, iff w <= 8, with 2^8 - 2 = 254 so the gap is one exactly at w = 8. At n = 32 the four widths give exact message-digit counts u = 256/128/64/32 with u*w = 256, and checksum alignment ls + v*w = 16 for (ls, v) = (7, 9), (6, 5), (4, 3), (0, 2); the width characterization itself is independent of n.",
+  "novelty": "Existing LM-OTS records treat checksum encoding minimality, signer/verifier work, hash-input classification, wire lengths and the typecode registry; none states the digit-within-byte condition or characterizes the admissible digit-width set. A full-corpus search for straddling digits, single-byte extraction and divisor-of-8 conditions returns no record. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1326",
+      "relationship": "Credited LM-OTS hash-input classification, including the one-byte step field and 0xff seed marker. This work is the distinct digit-width admissibility condition for single-byte coef extraction. No theorem of #1326 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1352",
+      "relationship": "Credited LM-OTS signer/verifier work law at the four RFC widths. This work characterizes why those four widths are the only admissible ones. No theorem of #1352 is used."
+    }
+  ],
+  "research_direction": "Hash-based one-time signature encoding parameters: exact admissibility condition for the LM-OTS digit width under single-byte digit extraction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1326",
+        "title": "Exact LM-OTS hash-input classification law",
+        "authors": [
+          "Credited contributors"
+        ],
+        "relationship": "Nearest credited LM-OTS encoding precedent; this formalization is independent.",
+        "priority_evidence": "Credited contribution precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited submission slugs, open PR titles and the full corpus text for this mechanism; nearest records do not state it. Construction parameters are standard (RFC 8554 / RFC 9858); the exact formalization is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lmots-digit-width-byte-divisor-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit the main theorem named in the claim (LmotsDigitWidth.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "The theorem is about the digit-extraction encoding layer: it characterizes which digit widths admit single-byte coef extraction and the step-field separation bound. It does not formalize the hash function, chain iteration, checksum antichain property, LMS tree, or any unforgeability reduction; a hypothetical multi-byte digit extraction could use other widths, but it would not be the RFC coef extraction."
+}

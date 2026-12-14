@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS oblivious signer access: exact N-reads-per-signature frontier, randomization buys nothing, equality iff every access list permutes all cells",
+  "claim": "For stateful hash-based signing (XMSS/LMS style) with leaf secrets in cells 0..N-1, Contribution.result proves in core Lean (imports []) for every N, M and i<N: if A i r is the list of state cells read when signing leaf i with public randomness r<M, signing leaf k always reads cell k, and access is marginally oblivious (for every cell j<N and leaf k<N, the number of randomness values for which signing i reads j equals that for signing k, so per-cell access frequencies leak nothing about i), then total cell reads over all M randomness values is at least N*M: an average of exactly N reads per signature is forced and randomization buys nothing. Equality holds iff for every r<M the access list A i r is a permutation of 0..N-1 (duplicate-free, all cells <N, every cell read). The bound is sharp: reading all cells in order, A i r = List.range N, is correct, marginally oblivious, and attains N*M. The 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is unchanged by this result: it prices signer-side state access under access-pattern hiding, not signature size or verification, and uses no FORS predicate.",
+  "novelty": "Credited signer-side results price static leaf partitions, leases, failover, traversal space/time and key/coin leakage in bits. None prices hiding which leaf is being signed from a state-access observer. This bundle gives the exact frontier for marginal access-pattern obliviousness: the forced average is the full state size N per signature (not a logarithmic or square-root ORAM-style tradeoff, because the secret cell itself must be read and every cell must be read equally often), with the iff classification of minimizers (every access list permutes all cells) and a sharp construction, in one self-contained core-Lean theorem for all N, M.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1588 optimal log-space log-time Merkle tree traversal (exact 3h-2 space)",
+      "relationship": "Traversal space/time tradeoff for authentication-path maintenance; the access pattern there reveals the leaf index by design. This result instead imposes marginal obliviousness of the read pattern and prices the forced read count, with minimizer classification."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited coin-leakage-suf-cma / continual-adaptive-leakage-suf-cma / key-leakage-suf-cma (bricks pr-1324)",
+      "relationship": "Leakage measured in bits of key/coin material and its SUF-CMA cost. Here leakage is the identity of the leaf being signed through per-cell access frequencies, and the currency is exact cell reads per signature, not security bits."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited wots-plus-verification-timing-leakage-law and open #1563 observable WOTS+ verifier work",
+      "relationship": "Verifier-side timing/work leakage about message digits. This result is signer-side state access: hiding the leaf index forces reading every state cell on average, a different observer and a different exact frontier."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited pr-1031 xmss-parallel-signers-auth-path-cost and pr-1313 xmss-hot-standby-failover-lag-frontier",
+      "relationship": "Parallel-signer partitioning and failover lag for stateful signers. No obliviousness constraint and no access-pattern read lower bound is claimed there; this result adds the access-hiding dimension with exact equality classification."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer state access under side-channel constraints: exact read frontiers when the leaf index must be hidden.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-14: research branch tree (1427 paths; oblivious/oram/access-pattern/side-channel/access slug hits 0, leakage slugs are key/coin/timing leakage), bricks index (628 indexed; oblivious/access pattern/ORAM matched 0, leakage matched key/coin leakage only), and GitHub PR search in MuncleUscles/post-quantum-signatures (oblivious 1 hit = open #1588 Merkle traversal, access pattern 0, ORAM 0, side channel 3 unrelated, state access 2 unrelated). The marginal-obliviousness counting identity is elementary double counting; the contribution is its exact frontier form, minimizer classification, and formalization for the signer-state model."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-oblivious-access-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-oblivious-access-frontier.json --lean. Locally: Lean 4.36.0 core, imports [], lean --trust=0 exits 0, axioms exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2D6BDce3D4d0Dd07e9A4680180B24F7eD887116a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact marginal-obliviousness read frontier and equality classification, constructed the sharp read-all-cells strategy, and formalized the complete proof in core Lean 4.36.0 with imports []."
+  },
+  "limitations": "Abstract access model only: cells are indices 0..N-1, A i r is the list of cells read (writes, cache state, timing and power channels are not modeled), obliviousness is marginal per-cell frequency equality over uniform public randomness r<M (not full joint-distribution equality, which is stronger and therefore also covered by the lower bound), and correctness only requires reading the signing leaf's own cell. It does not model encrypted/reshuffled state representations (ORAM with data movement), where the cell contents themselves change; it prices read-pattern hiding for a fixed cell layout. Signature size and verification are unchanged."
+}

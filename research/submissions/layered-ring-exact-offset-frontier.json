@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Layered-ring exact offset frontier: route collisions are code collisions, D layers injective iff 2^D<=m, neighbour never recurs",
+  "claim": "The layered-ring few-time signature (Cohen, 2026-12-06) replaces the FORS forest at the bottom of a SPHINCS-style stateless signature by a stack of identical rings of m hash nodes: every node hashes the node beneath it and the one at a fixed offset X_i=2^(-i) mod m, the offset halving each layer, and a signature follows one route down the stack revealing one sibling per layer on a short chain. The paper measures the offset schedule only at two widths and states that subset sums stay distinct for about log2 m layers. We prove the exact frontier for every odd width m>1 and every depth: (1) the halving offsets are units (2^i*X_i=1 mod m, never 0), so every node has two distinct children and two distinct parents; (2) a route displacement scaled by the appropriate power of two is exactly the binary code of its branch bits, codes are exactly the values below 2^D, and a code determines all bits; (3) two routes from a common start collide modulo m if and only if their binary codes collide modulo m, with no hypothesis on the sequences; (4) D transitions are injective on branch bits if and only if 2^D<=m -- the paper's L measure in closed form, sharp on both sides; (5) hence 9 but not 10 transitions at m=1019 and 10 but not 11 at m=2029, the two widths the paper tabulated; (6) away from the genuine exception m=3, the next offset is congruent to none of 0, the current offset or twice it, which is exactly why a neighbouring signature can never be a neighbour again at the next layer under halving, unlike doubling. Core Lean 4.36.0, no imports.",
+  "novelty": "The layered ring, BGS-CC and halving offsets are absent from the credited ledger, the bricks index and open/merged PRs. It is not a tree scheme at all: no Merkle trees inside the few-time key, no per-leaf guards, no frontier shape, no subset choice, every node has two parents and two children and one chain feeds both parents. The new content is the two-sided classification the paper only sampled: route collisions are exactly binary-code collisions modulo m, injectivity of D layers holds iff 2^D<=m with both tabulated widths as corollaries, and the neighbour non-recurrence that distinguishes halving from doubling is proved for every odd width except the genuine exception m=3.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1804",
+      "relationship": "Exact CUTS frontier/encoding law for a single chained Merkle tree: non-root nodes carry chains, a whole frontier is revealed under a uniform sum. The ring has no tree, no frontier and no guards; layers are identical rings with halving offsets, a signature is one route, and the frontier proved here is route-collision classification and the 2^D<=m injectivity threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1828",
+      "relationship": "SHRINCS/FXMSS exact size floor for the draft whose stateless path still uses FORS. The ring is a proposed replacement few-time key under the same hypertree; this record proves its offset/route arithmetic, not a hypertree size floor or any byte count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1783",
+      "relationship": "Golomb offset-unique OTS: a revealed set whose pairwise offsets are unique, k(k-1)<=2v. Ring offsets are a fixed halving schedule across layers, not a Golomb ruler; uniqueness here is of subset sums of the schedule and the threshold is exactly 2^D<=m."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1733",
+      "relationship": "Branching-coordinate OTS: each coordinate reveals a node at arbitrary depth in a b-ary tree under a fixed total depth. A ring route moves on a cycle by halving offsets with one bit per layer and no total-depth constraint on the route; collisions are code collisions modulo m, not antichain rigidity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/345",
+      "relationship": "FORS+C last-tree omission over plain k-tree FORS, the few-time key the ring replaces. FORS trees are independent and leaves never share parents; in the ring every node has two parents, which is precisely what makes route collisions and neighbour recurrence the governing questions."
+    }
+  ],
+  "research_direction": "Hash-based few-time signatures: layered-ring halving offsets, route collisions and injectivity frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/bramcohen/layered-ring-hash-signatures",
+        "title": "A Layered-Ring Few-Time Signature for Stateless Hash-Based Signatures (Bram Cohen, 2026-12-06)",
+        "authors": [
+          "Bram Cohen"
+        ],
+        "relationship": "Defines the ring construction, halving offsets X_i=2^(-i) mod m, the route, and the L/J offset measures tabulated at m=1019 and m=2029 that this record proves in closed form.",
+        "priority_evidence": "Paper source read 2026-12-15: construction, offset schedule section with L=9 at 1019 and L=10 at 2029, and the statement that the count is approximate and not a proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures track, Policy v7",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Defines the in-scope hash-based one-time and few-time signature territory this layered-ring frontier belongs to.",
+        "priority_evidence": "Credited research tree, bricks index and open/closed PRs rechecked 2026-12-15 for layered-ring, BGS-CC, halving offset, slug and theorem name before submission."
+      }
+    ],
+    "discovery_basis": "Collision checks refreshed 2026-12-15 (open 773, closed 1097, merged 796, research tree e6f64573 with 715 slugs, bricks 651) found layered-ring, BGS-CC, the slug and the theorem name absent everywhere; the only offset hits were Golomb OTS and XMSS failover. The paper samples its offset schedule at two widths; scaling a route by a power of two turns it into its binary code, which classifies collisions and the injectivity threshold exactly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/layered-ring-exact-offset-frontier.json",
+    "reproduce": "Lean 4.36.0 core only, imports []; lean --threads=1 --trust=0 on the bundle source exits 0 locally; #print axioms Ring.exact_offset_frontier gives propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6041FE09842361cA35dA0031820BD257DFBDe7C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof prepared by a Muse agent for sritybissas903-art: selected the unoccupied layered-ring family after credited/bricks/open/closed collision checks and proved the unit offsets, route-equals-code scaling, exact collision classification, the 2^D<=m injectivity threshold with both tabulated widths, and neighbour non-recurrence in core Lean."
+  },
+  "limitations": "Offset and route arithmetic only. No coverage probability, no ROM/QROM security, no hash-function or chain-depth encoding correctness, no byte count or parameter set, and no claim about depths beyond the injectivity threshold where the paper's own count is approximate. Width is any odd m>1 rather than the paper's prime with 2 of full multiplicative order, since primality is not needed for these results; the top Merkle tree over layer 0 and the hypertree are outside the statement."
+}

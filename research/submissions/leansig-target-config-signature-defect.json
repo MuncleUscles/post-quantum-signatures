@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: entry-point audit of leanSpec XMSS constants/containers/types/merkle/interface, duplication search across the three pnp tracks and evidence ledgers, executed minimal-valid-input witness on the pinned code in both environments, exact iff acceptance law and concrete length/size/limit arithmetic, Lean formalization and this record. No upstream issue filed.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "At leanEthereum/leanSpec 657c740f, GeneralizedXmssScheme is bound to one XmssConfig and both PROD_SIGNATURE_SCHEME (LOG_LIFETIME=32, DIMENSION=46) and TEST_SIGNATURE_SCHEME (8, 4) are exported, but the Signature container validator, Signature.fixed_size, HashDigestList limit and HashTreeLayers limit are pinned to the import-time TARGET_CONFIG (PROD unless LEAN_ENV=test), not to the scheme instance. Contribution.result proves the exact acceptance law for the transcribed length model: the validator accepts a scheme's signature lengths iff scheme and target agree in both LOG_LIFETIME and DIMENSION; hence in the default environment the test scheme's (8 siblings, 4 hashes) is rejected against the demanded (32, 46), and in the test environment the prod scheme's (32, 46) is rejected against (8, 4), with SSZ sizes 424 vs 2536 bytes, the test-target HashDigestList limit 32 below the prod 46 chain hashes, and the test-target layer limit 9 below the prod 17-layer subtrees. Executed witness on the pinned code in the default environment: TEST_SIGNATURE_SCHEME.key_gen(Slot(0), Uint64(32)) succeeds and sign(secret_key, Slot(0), Bytes32(0x42*32)), a minimal valid input inside the activation and prepared windows, raises ContainerInvariantError: Signature.path.siblings requires exactly 32 siblings, got 8, instead of returning a signature. No upstream report is filed; this track PR is the defect record.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansig-target-config-signature-defect.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check research/submissions/leansig-target-config-signature-defect.json and hosted preflight (6-checker Lean 4.36.0, Policy v7); artifact is self-contained over Mathlib.Tactic.NormNum, no sorry, no native_decide. Upstream witness: clone leanEthereum/leanSpec at 657c740f, install pydantic/eth-ssz-specs/numpy/numba, stub lean_multisig_py (unavailable on PyPI; only setup_prover is touched at import), PYTHONPATH=stub:src, default LEAN_ENV: TEST_SIGNATURE_SCHEME.key_gen(Slot(0), Uint64(32)) succeeds, sign(sk, Slot(0), Bytes32(0x42*32)) raises ContainerInvariantError: Signature.path.siblings requires exactly 32 siblings, got 8."
+  },
+  "kind": "lemma",
+  "limitations": "The Lean theorem is about the transcribed length model (LOG_LIFETIME, DIMENSION, digest/rho sizes shared by both presets), not a refinement proof over the Python code; the link to upstream is by line-cited transcription plus the executed witness. It does not claim the TARGET scheme itself is broken: signing and verifying with the scheme matching LEAN_ENV works, and no forgery, soundness or deployed-network impact is claimed. The defect is that the exported non-target scheme instance, and any custom GeneralizedXmssScheme whose LOG_LIFETIME/DIMENSION differ from TARGET_CONFIG, cannot produce or parse signatures in that process, so test vectors and prod signatures cannot coexist in one process. Fix direction (bind validator/limits to the scheme config, or assert config == TARGET_CONFIG at scheme construction) is upstream's decision and is not proved here.",
+  "novelty": "Search-first 2026-12-14: GitHub search for TARGET_CONFIG, TEST_SIGNATURE_SCHEME and fixed_size returns total=0 in MuncleUscles/post-quantum-signatures, verified-ethereum and pq-evm-blueprints, and the evidence ledgers contain no TARGET_CONFIG/fixed_size/TEST_CONFIG entry. Credited leanSig records cover different defects: SSZ limb aliasing (post-quantum-signatures PR #543, 650 pts), missing co-path length check (#544, 325), target-sum domain overlap (#505, 225), overwrite-sponge equivalence (#509, 225), parameter certificate (#282, 300) and retry caps (#373, 150). None states that the container/validator limits are bound to TARGET_CONFIG while the scheme is parameterised, or that the exported non-target scheme cannot sign. The new step is the exact iff acceptance law plus both concrete directions, byte sizes and the two auxiliary limits, with an executed minimal-valid-input witness at the public sign entry point.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanSpec@657c740fab597b313130ac0f16cde3ff288e50b2 src/lean_spec/spec/crypto/xmss/constants.py (PROD_CONFIG, TEST_CONFIG, TARGET_CONFIG, SIGNATURE_LENGTH_BYTES)",
+      "relationship": "Source of the transcribed constants: prod (32, 46), test (8, 4), TARGET_CONFIG selected by LEAN_ENV at import time, signature sizes 2536 and 424 bytes."
+    },
+    {
+      "reference": "leanEthereum/leanSpec@657c740f src/lean_spec/spec/crypto/xmss/containers.py Signature._check_list_lengths and fixed_size; types.py NODE_LIST_LIMIT; merkle.py HashTreeLayers.LIMIT",
+      "relationship": "The TARGET-pinned checks: exactly TARGET_CONFIG.LOG_LIFETIME siblings and TARGET_CONFIG.DIMENSION hashes, fixed_size from TARGET_CONFIG, HashDigestList cap 2*LEAVES_PER_BOTTOM_TREE and layer cap LOG_LIFETIME+1, all read from TARGET_CONFIG rather than the scheme instance."
+    },
+    {
+      "reference": "leanEthereum/leanSpec@657c740f src/lean_spec/spec/crypto/xmss/interface.py GeneralizedXmssScheme.sign/verify, PROD_SIGNATURE_SCHEME, TEST_SIGNATURE_SCHEME",
+      "relationship": "The supported entry points: sign builds a Signature with LOG_LIFETIME siblings and DIMENSION hashes from its own config; both scheme instances are exported. The executed witness calls TEST_SIGNATURE_SCHEME.sign in the default environment and raises ContainerInvariantError (32 demanded, 8 produced)."
+    },
+    {
+      "reference": "post-quantum-signatures PR #543 (credited 650): leanSig Devnet 4 SSZ limb aliasing",
+      "relationship": "Closest credited leanSig defect, on SSZ limb encoding malleability of accepted signatures. Different mechanism and statement: it assumes signatures are accepted; this record shows the non-target scheme's signatures are rejected at construction."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Entry-point audit of leanEthereum/leanSpec XMSS (constants, containers, types, merkle, interface) on 2026-12-14, comparing the scheme-bound config against every TARGET_CONFIG-pinned container limit, then executing the minimal valid witness: TEST_SIGNATURE_SCHEME.key_gen(Slot(0), Uint64(32)) then sign at Slot(0) in the default environment raised ContainerInvariantError (32 siblings demanded, 8 produced); converse prod-shaped signature assembly under LEAN_ENV=test raised on the HashDigestList limit 32 < 46. Duplication searches for TARGET_CONFIG / TEST_SIGNATURE_SCHEME / fixed_size returned total=0 in post-quantum-signatures, verified-ethereum and pq-evm-blueprints; evidence ledgers checked for the same terms with no hits. No upstream report filed, per the 2026-12-13 defect-credit rule.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "HEAD 657c740fab597b313130ac0f16cde3ff288e50b2 cloned and executed 2026-12-14; default environment TARGET=(32,46), TEST key_gen(0,32) ok, sign slot 0 raised ContainerInvariantError requiring 32 siblings, got 8.",
+        "reference": "https://github.com/leanEthereum/leanSpec/blob/657c740fab597b313130ac0f16cde3ff288e50b2/src/lean_spec/spec/crypto/xmss/containers.py",
+        "relationship": "Pinned upstream source of the validator and the executed witness.",
+        "title": "leanSpec XMSS containers (TARGET-pinned Signature validator)"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Same pin; PROD_SIGNATURE_SCHEME and TEST_SIGNATURE_SCHEME both exported from interface.py.",
+        "reference": "https://github.com/leanEthereum/leanSpec/blob/657c740fab597b313130ac0f16cde3ff288e50b2/src/lean_spec/spec/crypto/xmss/interface.py",
+        "relationship": "Supported sign/verify entry points whose produced lengths the theorem models.",
+        "title": "leanSpec XMSS interface (GeneralizedXmssScheme)"
+      }
+    ]
+  },
+  "research_direction": "leanSig/leanXMSS spec conformance: scheme-config versus container-validator binding at the public sign/verify entry points",
+  "schema_version": 3,
+  "title": "leanSig TARGET_CONFIG defect: exported TEST scheme sign raises on valid input, validator pinned to import-time target not scheme"
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting FIPS 205 setTreeAddress collapses the hypertree to d*2^(h/d) WOTS+ keys: 176 keys at 128f, layer-0 keys sign 2^63 FORS keys (formal)",
+  "claim": "Contribution.result proves the exact frontier for omitting setTreeAddress in the FIPS 205 hypertree calls (ht_sign, xmss_sign, wots_sign), with signer, verifier, and key generation consistent so signatures still verify, while FORS addresses keep their own idx_tree. Write hp = h/d for the XMSS tree height per layer; slot (j, t, l) is leaf l of tree t in layer j, with 2^((d-1-j)*hp) trees in layer j. In the ideal model hash outputs for distinct inputs are distinct, a layer-0 slot signs the FORS public key of instance (t, l), and a layer-j slot with j >= 1 signs the root of a layer-(j-1) tree. (1) Collapse: with the tree word stuck at 0, secret derivation and chain hashing see only (layer, leaf position), so the whole hypertree has exactly d*2^hp distinct WOTS+ keys, against 2^(d*hp) bottom slots alone; the slipped key set is exactly the pairs (j, l) with j < d and l < 2^hp, each layer-0 key is shared by all 2^((d-1)*hp) bottom trees and 2^hp * 2^((d-1)*hp) = 2^(d*hp). Every tree in a layer then has the same WOTS+ public keys per leaf position and the same XMSS root. (2) Dichotomy: two slots sharing a slipped key sign the same message if and only if they are above layer 0 or in the same tree. So every layer-0 key is a multi-time key signing 2^((d-1)*hp) distinct FORS public keys, one per tree, while every upper key signs the single shared root of the layer below. (3) Forgery: universal forgery of digit vectors under a layer-0 key, in the forward-hashing model, holds if and only if the zero digits revealed at that leaf position cover all len chains, with different chains allowed to be covered by signatures from different trees, since a zero digit reveals the shared chain secret itself. A two-tree, two-chain witness shows this cross-tree covering strictly exceeds what any one tree signature gives. (4) Six FIPS 205 sets: (d, hp) is (7,9), (22,3), (7,9), (22,3), (8,8), (17,4) for 128s, 128f, 192s, 192f, 256s, 256f, so the hypertree has only 3584, 176, 3584, 176, 2048, 272 distinct WOTS+ keys in total, each layer-0 key signs 2^54, 2^63, 2^54, 2^63, 2^56, 2^64 distinct FORS keys, len = 2n+3 is 35, 35, 51, 51, 67, 67, and sig_bytes = n*(1 + k*(a+1) + d*(len+hp)) is unchanged at 7856, 17088, 16224, 35664, 29792, 49856. The slip changes no signature shape: verifier_hashes, eip7623_total_gas, and signing_hashes are unchanged, the plain k-tree FORS predicate of FIPS 205 is untouched, and the per-key law is the same at q_s = 2^16 and q_s = 2^20, with more signatures only adding zero-digit covering chances at each of the 2^hp leaf positions.",
+  "novelty": "Address-omission frontiers are credited on this track for other ADRS fields: the layer address (fips205-hypertree-layer-address-omission, upper keys become two-time), the WOTS+ PRF chain and key pair addresses (PR #1341), the checksum shift and hypertree index mask (PR #1140, #1284). The nearest open neighbour, PR #1567, proves generic ADRS field aliasing: omitting a field aliases addresses exactly when the other fields agree. It does not state the hypertree consequence of the tree word specifically: the exact d*2^hp total key count, the layer-0 multi-time versus upper one-message dichotomy as an if and only if, or the cross-tree zero-digit covering criterion for universal forgery. PR #1513 drops the FORS tree index inside FORS derivation and node hashing, a different field in a different algorithm. No credited or open record states this tree-address frontier or the six-set key counts, including 176 distinct WOTS+ keys for the whole 128f hypertree. Duplication was checked by searching open pull requests, the research/submissions index, and credited bricks for tree address omission, setTreeAddress, and hypertree collapse immediately before writing.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Sections 5 to 9: ADRS layer, tree, and key pair words, wots_sign Algorithm 7, xmss_sign Algorithm 11, ht_sign Algorithm 13, parameter sets Table 2",
+      "relationship": "Source of the address shape and the six (n, h, d, k, a) parameter sets. The standard binds the tree word into derivation and chain hashing; here the exact consequence of omitting that binding in the hypertree calls is proved."
+    },
+    {
+      "reference": "post-quantum-signatures fips205-hypertree-layer-address-omission (credited): omitting setLayerAddress makes every upper-layer WOTS+ key two-time, 2^(h-hp) such keys",
+      "relationship": "Drops the layer word, so upper keys collide with layer-0 keys. Here the tree word is dropped instead: keys collide across trees within each layer, the total key count collapses to d*2^hp, and layer-0 keys sign a different FORS key in every tree."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1341 (merged): FIPS 205 WOTS+ secrets without chain address, one zero digit forges any message; without key pair address, zero digits expose chains tree-wide",
+      "relationship": "Drops fields inside WOTS_PRF derivation for one tree. Here derivation keeps chain and key pair binding, but the tree word is gone, so zero digits at one leaf position in different trees combine into one covering set for the shared key."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1567 (open): exact SLH-DSA ADRS full-field omission dichotomy, omitted field aliases iff others agree, fibers are full word spaces",
+      "relationship": "Generic address aliasing for all six fields. Here the tree field is followed into the hypertree: exact distinct key count, message dichotomy by layer, and the universal forgery covering criterion, none of which the aliasing statement gives."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1513 (open): FORS tree-index omission, both address slips forge exactly |R|^k recombined tuples, either binding alone forces the honest tuple",
+      "relationship": "Drops the tree index inside FORS secret derivation and node hashing. Here FORS addressing is intact and the dropped word is the hypertree tree address in WOTS+ and XMSS hashing."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA address-binding frontiers: which ADRS fields are single points of failure in hypertree, WOTS+ and FORS derivation",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the ADRS tree word set by ht_sign and xmss_sign and preserved into wots_sign secret derivation and chain hashing, FORS addresses with their own tree address idx_tree, and the six parameter sets with (h, d) = (63,7), (66,22), (63,7), (66,22), (64,8), (68,17).",
+        "priority_evidence": "FIPS 205 Sections 5 to 9 algorithms and Table 2 parameter sets; hypertree slot counts 2^((d-1-j)*hp) trees in layer j checked against the credited layer-address omission record on 2026-12-15."
+      }
+    ],
+    "discovery_basis": "The ADRS tree word is the only thing separating WOTS+ keys at the same leaf position in different trees of a layer. Dropping it makes derivation, chains, public keys, and tree roots identical across those trees, so the distinct key count is d times the leaf positions per tree. FORS public keys still differ per tree because FORS derivation binds idx_tree, which makes layer-0 keys multi-time, while upper keys sign one shared root. A zero digit reveals a chain secret, and secrets are shared across trees, so covering can be assembled cross-tree. Formalized in core Lean 4.36.0 with no imports, no sorry, no native_decide, and no credited dependencies; axioms propext and Quot.sound, checked locally with the pinned toolchain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-hypertree-tree-address-omission.json",
+    "reproduce": "pnp check research/submissions/fips205-hypertree-tree-address-omission.json --lean; locally compiled with Lean 4.36.0, core Lean only, no imports, theorem Contribution.result, no sorry or native_decide, axioms propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the addressing slip in an otherwise FIPS 205 shaped implementation: key generation, signing, and verification must all omit the tree word for signatures to verify against the resulting PK.root, and FORS addresses keep idx_tree; omitting the FORS tree address as well is a different slip. The model is ideal: FORS public keys are distinct per instance, tree roots under the slip depend only on the layer by construction, and chain values are derivable exactly by forward hashing from revealed depths, so no preimage or PRF advantage is claimed or needed. The formal forgery statement is universal digit-vector forgery under a layer-0 key; assembling a full message forgery additionally transplants an authentication path and upper-layer signatures, which the identical roots permit in the model but which is not formalized as a verifier predicate here. The probability that q_s signatures cover all chains at a leaf position is not formalized; counts are exact key and message counts, not probabilities."
+}

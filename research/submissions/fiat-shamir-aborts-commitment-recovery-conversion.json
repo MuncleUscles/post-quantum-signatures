@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fiat-Shamir with aborts, compact (c, z) signatures as in FIPS 204: commitment-recovery ROM reduction to VCVio's EUF-CMA-to-NMA theorem at budget qH+qS (formal)",
+  "claim": "Proves `Fcr.result` (no dependency) against the pinned VCVio de1c84d6, importing FiatShamir/WithAbort/Security.lean unchanged. It is a classical random-oracle unforgeability reduction with query bounds for a signature transform, generic in the identification scheme.\n\nSchemes. VCVio's FiatShamirWithAbort (inROM, runtime = lazy random oracle) signs with the commitment-carrying signature (w, z). CR ids hr M maxAttempts rec is the compact scheme: same keys; signing runs the same signer and outputs (H(msg, w), z); verification of (c, z) recovers w' = rec pk c z, queries c' = H(msg, w') and accepts iff c' = c and ids.verify pk w' c z.\n\nReductions. toCarrying A runs a compact forger A; each compact signing query is answered by one carrying signing query and one hash query (handler implA); a forgery (c, z) is output as (rec pk c z, z). toCompact B outputs a carrying no-message forgery (w, z) as (H(msg, w), z).\n\nStatement (31,768 bytes), for every identification scheme with aborts, every rec, every compact forger A with at most qS signing and qH hash queries:\n(1) Adv^EUF-CMA_CR(A) <= Adv^EUF-CMA_FSwA(toCarrying A), with no hypothesis on rec;\n(2) under the hypotheses of VCVio's euf_cma_to_eufNma (HVZK simulator with zeta_zk, good-key event with delta, commitment guessing eps, abort probability p < 1): Adv^EUF-CMA_CR(A) <= Adv^EUF-NMA_FSwA(B) + cmaToNmaLoss qS (qH + qS) eps p zeta_zk delta, with B = simulatedEufNmaAdv sim (toCarrying A);\n(3) if ids.CommitmentRecoverable rec, the same bound with the compact scheme's own Adv^EUF-NMA_CR(toCompact B).\nAlso proved: toCarrying A makes at most qS signing and qH + qS hash queries (carry_bound), and toCompact B at most qH + qS + 1 hash queries (result_queries).\n\nProof. (1) The carrying game run on simulateQ implA A and the compact game run on A give the same output and the same list of signed messages (run_eq, by induction on A), so freshness is kept; both experiments are images of one joint computation, and a verifying compact forgery maps to a verifying carrying forgery. Budget: implA turns a signing query into a signing and a hash query (sim_bound). (2) Part (1) followed by euf_cma_to_eufNma at hash budget qH + qS. (3) In the lazy oracle a repeated query returns the cached answer (twice); when ids.verify pk w c z holds, recoverability gives rec pk c z = w, so the compact verifier's re-hash returns c; otherwise the carrying side loses (mono, zero).",
+  "novelty": "The pinned upstream names the gap. LatticeCrypto/MLDSA/Security.lean: the generic first step is euf_cma_to_eufNma for the commitment-carrying signature at budget qH, and Theorem 4 for ML-DSA, \"which also needs the commitment-recovery conversion and the composition of both steps, is open in this library\"; its stated loss is cmaToNmaLoss at budget qH + qS. This record proves that conversion for every identification scheme with aborts (VCVio's IdenSchemeWithAbort and its CommitmentRecoverable), and its composition with Theorem 3: compact EUF-CMA <= carrying EUF-NMA of VCVio's simulated forger + cmaToNmaLoss at qH + qS, the NMA term the library's ML-DSA NMA reduction consumes; plus the bound for the compact scheme's own EUF-NMA game.\n\nScope: territory (3) of the objective, a classical ROM unforgeability reduction with query bounds for a signature scheme, stated on VCVio's pinned games (unforgeableAdvantage, eufNmaAdvantage, the lazy ROM runtime). Rejected ML-DSA records on this track (#1283 hint recovery, #1270 rejection sampling, #1250 Power2Round) were lattice algebra with no security game; this record is a game reduction and uses no lattice fact.\n\nSearched 2026-12-14 21:22 UTC: the 737 merged records and the record files of the PR heads #900 to #1970 for FiatShamirWithAbort, IdenSchemeWithAbort, CommitmentRecoverable, commitment recovery, euf_cma_to_eufNma and Fiat-Shamir with aborts: no record proves this conversion. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort/Security.lean",
+      "relationship": "Upstream, imported unchanged: euf_cma_to_eufNma (Theorem 3 for the commitment-carrying signature), simulatedEufNmaAdv, cmaToNmaLoss, simulatedNmaAdv_nmaHashQueryBound."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort.lean",
+      "relationship": "Upstream: the FiatShamirWithAbort scheme, inROM and the ROM runtime the compact scheme is built on."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/IdenSchemeWithAbort.lean",
+      "relationship": "Upstream: IdenSchemeWithAbort and CommitmentRecoverable, the hypothesis of part (3)."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/MLDSA/Security.lean",
+      "relationship": "Upstream: names the commitment-recovery conversion and its composition as open, and the qH + qS budget; proves ML-DSA's recoverability in LatticeCrypto (not importable)."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/246",
+      "relationship": "Barbosa et al.: Theorems 3 and 4 and the FIPS 204 format; mechanized in EasyCrypt. No proof text is taken."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1283",
+      "relationship": "Rejected for scope: ML-DSA hint-recovery algebra, no security game. Different object."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1270",
+      "relationship": "Rejected for scope: ML-DSA rejection-sampling counts, no security game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1198",
+      "relationship": "Rejected: finite forking-lemma counting for Fiat-Shamir rewinding; not this reduction."
+    }
+  ],
+  "research_direction": "ROM unforgeability reductions for Fiat-Shamir-with-aborts signatures in VCVio (compact FIPS 204 signature format)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort/Security.lean",
+        "title": "VCVio's EUF-CMA security of Fiat-Shamir with aborts (FiatShamir/WithAbort/Security.lean)",
+        "authors": [
+          "Quang Dao",
+          "Oleksandr Vovkotrub"
+        ],
+        "relationship": "Imported unchanged. Extended: the compact signature format and its composition with euf_cma_to_eufNma.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/MLDSA/Security.lean",
+        "title": "ML-DSA security notes (LatticeCrypto/MLDSA/Security.lean)",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Names the commitment-recovery conversion and its composition as open; the gap closed here.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2023/246",
+        "title": "Fixing and Mechanizing the Security Proof of Fiat-Shamir with Aborts and Dilithium",
+        "authors": [
+          "Manuel Barbosa",
+          "Gilles Barthe",
+          "Christian Doczkal",
+          "Jelle Don",
+          "Serge Fehr",
+          "Benjamin Grégoire",
+          "Yu-Hsuan Huang",
+          "Andreas Hülsing"
+        ],
+        "relationship": "Theorems 3 and 4 (ten authors; Yi Lee and Xiaodi Wu are the other two); the conversion is their idea, formalized here in Lean.",
+        "priority_evidence": "IACR ePrint 2023/246, CRYPTO 2023."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the track's pinned upstreams for gaps they name: the module notes of LatticeCrypto/MLDSA/Security.lean. A search of the merged records and of the PR heads found no record about it. The search is dated (2026-12-14 21:22 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fiat-shamir-aborts-commitment-recovery-conversion.json",
+    "reproduce": "pnp check research/submissions/fiat-shamir-aborts-commitment-recovery-conversion.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Fcr.result; imports VCVio.CryptoFoundations.FiatShamir.WithAbort.Security and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp 89ed6956) on the exact artifact bytes (sha256 0182f4a318752df316c84fb9c6739f1a46eff9c563077f351504802b387a8e03, 35393 bytes) passed all six checkers in about 6 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 31768 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The games and Theorem 3 are VCVio's; the gap is named by VCVio's documentation; the conversion is from Barbosa et al."
+  },
+  "limitations": "Classical random-oracle model only (VCVio's lazy ROM runtime); no QROM. Generic in the identification scheme: ML-DSA's own scheme and its recovery map live in LatticeCrypto, which a bundle of this track cannot import, so the instance for ML-DSA and Lemma 7 (EUF-NMA to MLWE and SelfTargetMSIS) are not here. Part (2) carries VCVio's Theorem 3 hypotheses unchanged (hGuess is stated on ids.commit, the same event), and the loss is VCVio's cmaToNmaLoss, whose zeta_zk term has the 1/(1-p) factor of a per-attempt simulator. No tightness claim for the qS extra hash queries. The paper (ePrint 2023/246) mechanizes its proof in EasyCrypt; this is the Lean version against VCVio's games, with no EasyCrypt text used."
+}

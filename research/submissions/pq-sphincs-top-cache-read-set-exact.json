@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS top-tree cache read set exact: signing reads 11 of 2047 cached digests, ignores the cache below the top layer, zero-fills a malformed cache",
+  "claim": "Proves sphincs_top_cache_read_set_exact over EthLib@7e6e4b91 (leanSPHINCS as pinned in the EthLib LeanSphincs Permutations module), for every permutation pi into the identity monad, every expanded key, 26-bit index and message. (1) Below the top layer the cache argument of signLayer is ignored entirely: for layer != topLayer and any two caches top, top', signLayer pi key top index layer message = signLayer pi key top' index layer message, because those layers rebuild their tree levels from the key. (2) Top-layer equation: if the one-time signing otsSign at K_2(index) returns none, signLayer at the top layer is none for every cache; if it returns some (counter, values), signLayer is exactly some (layer signature with that counter and those chain values and authentication path z |-> levelNode top z (((leafOfIndex topLayer index).val >>> z) ^^^ 1), root levelNode top (layerHeight topLayer) 0). So the counter and chain values are cache-independent, and the signature component depends on the cache only through the ten sibling entries. (3) Exact read set: two caches agreeing on those ten sibling entries and on the root entry give identical top-layer signing results, and agreement on the ten sibling entries alone gives identical signature components; the root entry can affect only the returned root component, which the deployed signWithExpandedKey caller discards. (4) Sharpness: conditional on the one-time signing succeeding, every one of the eleven entries is individually sharp - for each path level z and any distinct digests a, b there are caches agreeing at every other read position (and at the root) whose z-th sibling entries are a and b and whose signing results differ, and likewise for the root entry with all ten sibling entries agreeing. (5) Malformed-cache zero-fill: levelNode top l j = 0 whenever top.length <= l or the level list is too short, and signing with the empty cache returns, on one-time success, exactly the counter and chain values with the all-zero authentication path and zero root; the pinned signer never validates the cache shape. (6) Coordinates: layerHeight topLayer = 10, the top tree is tree 0, the top leaf is index.val / 65536 (the index's top ten bits), and the sibling position at level z is below 2^(10-z), has the same parent (division by 2) as the leaf ancestor, and opposite parity. Against the credited exact shape of the keygen top tree (levels of 1024, 512, ..., 1 digests, 2047 cached digests in total), top-layer signing therefore reads exactly 11 of the 2047 cached digests and the deployed signature depends on exactly 10 of them.",
+  "novelty": "Closest credited work is the cached top-tree signer record (signing factors through key generation's cache and a cached signer saves exactly 271,359 permutations), the signer Merkle-levels exact-shape record (level lengths, padding, buildTree identity and the verifier fold bridge for merkleLevels/levelNode), and the canonical OTS signer / signing-retry records (least counter). None states the cache read set: that the two lower signLayer calls ignore the cache argument entirely, that top-layer signing reads exactly the ten sibling entries plus the root entry out of the 2047 cached digests with each entry individually sharp, that the signature component is already fixed by the ten sibling entries, or that a truncated or empty cache is silently zero-filled instead of rejected. That exact read-set, sharpness and zero-fill law for the pinned signLayer is the new step; adjacency to the cached-signer, levels-shape and retry records is disclosed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record sphincs-cached-top-signer",
+      "relationship": "Closest credited work: signWithExpandedKey factors through keygenInternal's public key and top tree, a cached signer is identical and costs exactly 271,359 fewer Keccak-f permutations. This result adds the exact read set of that cache inside the pinned signLayer: ignored below the top layer, exactly ten sibling entries plus the root entry at the top layer, each sharp, signature component fixed by the ten sibling entries alone."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-merkle-levels-exact-shape",
+      "relationship": "Credited exact shape of merkleLevels/levelNode: level l has leaves.length / 2^l nodes, h+1 levels, padding and buildTree identity, so the keygen top tree cache holds 1024+512+...+1 = 2047 digests. This result does not reprove the shape; it proves which of those entries signing reads (11, of which 10 reach the signature), their sharpness, and the zero-fill behaviour on malformed caches."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-canonical-ots-signer, leanxmss-leansphincs-signing-retry, sphincs-cache-cut-frontier, leansphincs-streaming-compression",
+      "relationship": "Credited least-counter signing, retry lifecycle, cache-cut and streaming-compression work. No counter, retry, cut or streaming law is reclaimed; sharpness here is conditional on the one-time signing succeeding, exactly the counter those records characterize."
+    },
+    {
+      "reference": "Open PRs #1145 (leanXMSS Rust key generation, Merkle tree and cache), #1219 (closed, WOTS+C checkpoint caches), #626 (closed, message binding through index and FORS key)",
+      "relationship": "In-flight or closed adjacent cache and binding work, disclosed. None states the pinned leanSPHINCS signLayer cache read set, its sharpness, or malformed-cache zero-fill proved here."
+    }
+  ],
+  "research_direction": "Pinned leanSPHINCS signer top-tree cache: exact read set, sharpness and malformed-cache zero-fill.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanSPHINCS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1,405 paths, 700 submission records; no cache read-set record, closest slugs sphincs-cached-top-signer, leansphincs-merkle-levels-exact-shape, sphincs-cache-cut-frontier) and PR searches on 2026-12-14: levelNode 0 hits, signLayer 1 (closed #626 message binding), treeLevels 1 (closed #511 stateless signer), 2047 cache 0, read-set cache 0, signLayer top cache 0, hashDomainFields 1 (closed #711 cross-separation). Screened out as already credited or in flight: domain-address collision classification (address isolation / ADRS spec records), signer/verifier chain-step split (open #1380/#1578), codeword counting, digest partition (open #1231), hypertree geometry (layer-coordinate windows). Proof written independently against the pinned EthLib checkout; competitor code not read, metadata and record claims only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-sphincs-top-cache-read-set-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-sphincs-top-cache-read-set-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: signLayer top-layer none/some equations by unfolding and abstracting the one-time signing result, below-top cache irrelevance, agreement on the ten sibling entries plus root (and on the sibling entries alone for the signature component), counter/chain-value cache independence, individual sharpness of every path entry and the root entry via an explicit cacheOf construction with exact levelNode evaluation, malformed-cache zero-fill from levelNode default lemmas, and the top-layer coordinates (tree 0, leaf = index / 65536, sibling width, parent and parity).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "This is an exact read-set/sharpness law for the pinned signLayer definition in the identity monad over an arbitrary permutation function, with an arbitrary cache argument, not assumed to be key generation's top tree - which is exactly what makes the read set and the malformed-cache zero-fill meaningful. Sharpness is conditional on the one-time signing at the top layer succeeding (some counter and chain values), since on failure every cache gives none; no claim is made about which counters succeed. The 2047-digest cache size is the credited merkle-levels exact shape, cited for the 11-of-2047 comparison and not reproved. The root entry affects only signLayer's returned root component; that the deployed signWithExpandedKey discards that component is read from its definition, so the deployed signature depends on the ten sibling entries. No permutation count, byte volume, gas, correctness or security statement is claimed. Adjacency to the cached-signer, levels-shape, canonical-signer and cache-cut records and to open PR #1145 is disclosed in prior_art."
+}

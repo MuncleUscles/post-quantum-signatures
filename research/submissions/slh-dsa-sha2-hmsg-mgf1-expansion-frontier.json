@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SLH-DSA-SHA2 H_msg MGF1 frontier exact: only 128f needs two blocks, two compressions per block, stuck counter collapses (formal)",
+  "claim": "SLH-DSA-SHA2 H_msg MGF1 expansion frontier exact for all six FIPS 205 SHA2 parameter sets. For n = 16, H_msg is MGF1-SHA-256(R || PK.seed || SHA-256(R || PK || M), m); for n >= 24 the same shape with SHA-512. The MGF1 seed is 2n + hLen bytes, each block hashes seed plus a four-byte big-endian counter from zero, output the first m bytes. Exactly one set needs a second MGF1 block: 128f, m = 34 > 32 = hLen, keeping only two bytes of it and wasting 30; the other five are one truncated block wasting 2, 25, 22, 17, 15 bytes. Every MGF1 block input needs exactly two compressions: the seed alone is one full SHA block at 128 (64 bytes) and 256 (128 bytes) before the counter, and at 192 the 116-byte input exceeds the 111-byte single-compression SHA-512 padding limit by five. Fixed MGF1 compressions excluding the inner digest are twice the block count: 2, 4, 2, 2, 2, 2, 128f alone at four. Seed and counter encodings are injective at fixed lengths, and a stuck-at-zero counter collapses 128f: bytes 32, 33 repeat bytes 0, 1 and at most 256^32 outputs remain attainable.",
+  "novelty": "Absent from this track: title sweep of all 1976 post-quantum-signatures PR titles to #1977 on 15 Dec 2026 and body search MGF1 zero. Nearest #1524 SHA-2 compression cost of SLH-DSA-SHA2 verification counts F/H calls, ADRSc and gas, not the H_msg MGF1 expansion; #1651 SLH-DSA-SHAKE-128s verifier census is the SHAKE instantiation, which has no MGF1; #1668 leanSPHINCS H_msg inputs is a different scheme's 84-byte input; #1044 H_msg digest-field allocation splits the m output bytes into FORS, tree and leaf fields without pricing how MGF1 produces them; #1054 context domain separation is the message framing before H_msg. The joint block, waste, seed, compression and stuck-counter frontier is the contribution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+      "relationship": "Exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification: one block per F/H call, ADRSc frontier, six-set totals and SHA-256-precompile gas; F/H verification cost, not H_msg MGF1 expansion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1651",
+      "relationship": "Exact SLH-DSA-SHAKE-128s verifier census: hash calls and Keccak permutations; SHAKE instantiation with no MGF1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1668",
+      "relationship": "leanSPHINCS H_msg inputs exact: 84-byte R||PK.seed||PK.root||M||BE32(i) injective; different scheme and input shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1044",
+      "relationship": "Exact byte-aligned H_msg digest-field allocation for FORS/tree/leaf widths; output split, not MGF1 production cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1054",
+      "relationship": "SLH-DSA context domain separation exact: pure and pre-hash encodings jointly injective, 255 context cap sharp; framing before H_msg, not its expansion."
+    }
+  ],
+  "research_direction": "SLH-DSA byte and hash floors: exact H_msg cost for the SHA2 family, MGF1 block and compression accounting, all six sets.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/csrc/media/Events/2024/fifth-pqc-standardization-conference/documents/papers/accelerating-slh-dsa.pdf",
+        "title": "Accelerating SLH-DSA by Two Orders of Magnitude with a Single Hash Unit",
+        "authors": [
+          "Saarinen"
+        ],
+        "relationship": "FIPS 205 hash-function instantiations: H_msg as MGF1-SHA-256 for n = 16 and MGF1-SHA-512 for n >= 24 over R || PK.seed || Hash(R || PK || M), the expansion formalized here.",
+        "priority_evidence": "SHA2 verification compression cost #1524 and SHAKE census #1651 predate this formalization and leave the MGF1 expansion frontier open."
+      },
+      {
+        "reference": "https://www.certik.com/post-quantum/parameters/slh-dsa",
+        "title": "SLH-DSA Parameters",
+        "authors": [
+          "CertiK"
+        ],
+        "relationship": "FIPS 205 parameter table: n and m for the six SHA2 sets (16/30, 16/34, 24/39, 24/42, 32/47, 32/49) used in the census.",
+        "priority_evidence": "Body search MGF1 zero in this track on 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Prior-art refresh on 2026-12-15 over post-quantum-signatures (all 1976 PR titles to #1977; body search MGF1 zero)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-sha2-hmsg-mgf1-expansion-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slh-dsa-sha2-hmsg-mgf1-expansion-frontier.json --lean. The source also compiles standalone with Lean 4.36 and Mathlib (imports listed in the artifact) in about 5 seconds, sorry and native_decide count 0, axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7C9B4d03Dc58E671E00C0A0ed448b6148078f6A8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved in Lean: general MGF1 block specification (block count, last-block range, waste below hLen), six-set census of blocks, waste, seed length and fixed compressions, seed-block boundary and SHA padding thresholds, fixed-length seed and counter injectivity, truncation fiber size 256^w, and stuck-at-zero counter collapse for 128f with at most 256^32 attainable outputs. No credited dependency reused. AI-assisted."
+  },
+  "limitations": "Compression counts are for the fixed MGF1 expansion only; the inner digest Hash(R || PK || M) depends on message length and is excluded, as are PRF_msg and the F/H/T_l calls priced elsewhere. SHA padding is the standard Merkle-Damgard length padding (9 bytes overhead for SHA-256, 17 for SHA-512). The stuck-counter collapse models the counter as stuck at zero for both blocks; other counter faults, and the security effect beyond the attainable-output count, are not modelled."
+}

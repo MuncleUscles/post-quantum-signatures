@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned Keccak padBlock exact law: 136-byte block, 0x01 marker, merged 0x81 at 135 bytes, collapse at 136+ mutates byte 135 only",
+  "claim": "KeccakPadBlockExact.result over the pinned LeanVM.Protocol.KeccakHash.padBlock used by the leanXMSS/leanSPHINCS hash inputs. For every byte list b, (padBlock b).length = max 136 b.length. At most 135 bytes the block is exactly 136 bytes, begins with b itself, carries the 0x01 marker immediately after b (merged into a single 0x81 byte when exactly 135 bytes remain), zeros between marker and end, and 0x80 in the last byte, with every one of the 136 positions pinned. At 136 bytes or more the padding collapses: no marker byte is inserted, the block keeps the input length, and the only change is 0x80 XORed into byte 135, every other byte (including any past the rate) unchanged. The 135/136 boundary is sharp: a full rate block fed to padBlock is not padded, it is mutated in place. Empty input, 135-zero and 136-zero instances are pinned explicitly.",
+  "novelty": "Existing pinned-Keccak records treat the sponge birthday law, length extension and signer non-totality; none states the exact all-length law of padBlock itself, the merged 0x81 marker at 135 bytes, or the collapse at 136+ bytes where no marker is inserted and byte 135 alone is mutated. The statement is over the pinned upstream padBlock definition with no custom definitions in the root statement. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1648",
+      "relationship": "Nearest sponge record; it counts digest collisions of the full sponge, not the padBlock padding law at each input length. No theorem of #1648 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1552",
+      "relationship": "Signer non-totality record whose groundwork mentions padBlock; it does not state the exact padding law or the 135/136 boundary. No theorem of #1552 is used."
+    }
+  ],
+  "research_direction": "Pinned hash-based signature hashing: exact padding law of the Keccak-256 sponge block constructor at every input length.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1648",
+        "title": "Exact birthday law for the pinned Keccak-256 signature sponge",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Nearest sponge record; it counts digest collisions of the full sponge, not the padBlock padding law at each input length. No theorem of #1648 is used.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1552",
+        "title": "Pinned leanXMSS signing is not total",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Signer non-totality record whose groundwork mentions padBlock; it does not state the exact padding law or the 135/136 boundary. No theorem of #1552 is used.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Searched credited and open records for padBlock, padFirst, Keccak padding and the 0x81 marker; nearest records treat sponge collisions and signer non-totality, none states the padBlock all-length law. The definition is the pinned upstream LeanVM.Protocol.KeccakHash.padBlock; the exact formalization is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-padblock-exact-law.json",
+    "reproduce": "Compile the artifact with Lean 4.36.0 against the pinned EthLib/Statement stack (imports EthLib.Cryptography.Proofs.HashSignatures, Statement.Keccak) and audit KeccakPadBlockExact.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt over the pinned upstream definitions; no theorem of another record is used."
+  },
+  "limitations": "The result is about padBlock alone, not the full sponge permutation, absorption schedule, or digest values; inputs of 136+ bytes are outside the sponge's own call pattern and are pinned to show the collapse, not claimed reachable in honest hashing."
+}

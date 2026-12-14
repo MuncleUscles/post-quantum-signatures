@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "ML-DSA SampleInBall rejection census: step i accepts exactly i+1 of 256 bytes, threshold forced, 741/1176/1770 rejected slots",
+  "claim": "MldsaSampleInBall.result, core-only. ML-DSA (FIPS 204) SampleInBall builds the challenge polynomial with exactly tau coefficients in {-1,+1} by a partial Fisher-Yates shuffle: for i = 256-tau, ..., 255 it draws a byte j, rejecting while j > i, swaps c[i] and c[j], and sets c[i] from a sign bit taken from the first 8 XOF bytes. The theorem proves the exact rejection census: at step i < 256 exactly i+1 of the 256 byte values are accepted (accept_count), and a threshold t < 256 accepts exactly i+1 byte values if and only if t = i (threshold_forced), so a smaller threshold also rejects the self-swap j = i and a larger one admits out-of-range swaps j > i. The rejected-byte slots over all tau steps total tau*(tau-1)/2, certified by 2*tri n + n = n*n, namely 741 at tau = 39 (ML-DSA-44), 1176 at tau = 49 (ML-DSA-65) and 1770 at tau = 60 (ML-DSA-87); first-step acceptance counts are 218/208/197 and the last step i = 255 accepts all 256 bytes. The tau sign bits fit in the 8 sign bytes if and only if tau <= 64, leaving 25/15/4 unused sign bits, and tau = 65 would already overflow.",
+  "novelty": "Existing ML-DSA records treat the challenge-ball census C(256,tau)*2^tau, SampleInBall norms, ExpandMask ranges and mask reuse; no record proves the SampleInBall shuffle rejection census, the forced-threshold iff, or the sign-bit byte budget. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1343",
+      "relationship": "ML-DSA challenge ball census record; it counts challenge polynomials, not the SampleInBall shuffle rejection mechanics. No theorem of #1343 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1385",
+      "relationship": "ML-DSA SampleInBall challenge norms record; it bounds norms of the output, not byte rejection counts or sign-bit budget. No theorem of #1385 is used."
+    }
+  ],
+  "research_direction": "Lattice signature challenge sampling: exact rejection census of the ML-DSA SampleInBall partial Fisher-Yates shuffle.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1343",
+        "title": "ML-DSA challenge ball exact frontier",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Nearest challenge-sampling record; this formalization is independent and addresses shuffle rejection, not ball census.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited credited and open records for SampleInBall, shuffle, rejection census and sign-bit budget; nearest records do not state this mechanism. Parameters are standard (FIPS 204); the exact formalization is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mldsa-sampleinball-rejection-census-law.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, no imports) and audit the main theorem named in the claim (MldsaSampleInBall.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt (core only, no imports); no theorem of another record is used."
+  },
+  "limitations": "The model is the byte-acceptance counting of the SampleInBall shuffle steps and the sign-bit budget; the XOF byte distribution, the swap permutation itself and the resulting challenge distribution are stated as the model, not formalized. Rejected-byte slots count rejected byte values per step, not expected redraws under a uniform byte source."
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS leaf histories and signer runs release at most the counter advance many leaves",
+  "claim": "Proves xmss_leaf_and_signer_capacity over EthLib@7e6e4b91: (1) every XmssLeafHistory from counter to last drawing leaves satisfies leaves.length + counter.nextLeafIndex.toNat <= last.nextLeafIndex.toNat, hence also < 2^64, so a history can never draw more leaves than the counter advanced and can never exhaust the 64-bit leaf space; (2) every XmssSignerRun (persist/sign/crash/restart steps) releasing leaves satisfies released.length <= last.record.nextLeafIndex.toNat with every released leaf strictly below the final persisted record. Together these give the exact lifetime capacity accounting for stateful leanXMSS signing: signatures released are bounded by persisted counter advance, across crashes and restarts.",
+  "novelty": "EthLib proves leaf histories are increasing and nodup and signer runs never repeat a leaf, but states no cardinality/capacity bound relating the number of leaves drawn or released to counter values. Credited signer-state PRs cover watermark recovery, parallel leases and persist-before-sign ordering; searches for XmssLeafHistory and XmssSignerRun returned no credited or in-flight duplicate of this capacity bound (2026-12-14).",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.Leaves (EthLib@7e6e4b91)",
+      "relationship": "Library defines XmssLeafHistory and XmssSignerRun and proves bounds, increasing, nodup and signs_ne; it does not bound leaves.length or released.length by counter advance or the persisted record."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PRs #413, #840, #939 (screened 2026-12-14)",
+      "relationship": "Credited stateful-signer results on watermark rollback recovery, parallel lease volume caps and persist-before-sign ordering; none states the EthLib history/run length capacity proved here."
+    }
+  ],
+  "research_direction": "Stateful leanXMSS leaf management: exact capacity accounting for leaf counters and persisted signer records across crashes and restarts.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib XMSS leaf counter, history and signer definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+        "title": "EIP-8530 leanXMSS keys and signatures",
+        "authors": [
+          "Ethereum EIP editors"
+        ],
+        "relationship": "Application context: leaf reuse risk and signer counter persistence for leanXMSS.",
+        "priority_evidence": "Referenced from EthLib Xmss.Leaves proof module documentation."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures open/closed PRs for XmssLeafHistory, XmssSignerRun and getNextXmssLeafIndex before proving; closest credited work is watermark/lease/ordering results, no capacity duplicate found. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-xmss-leaf-capacity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-xmss-leaf-capacity.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: induction on leaf histories for the counter-advance bound, and a nodup counting argument over released leaves below the persisted record for signer runs."
+  },
+  "limitations": "Capacity accounting for EthLib's abstract counter/history/signer models only: it does not prove a concrete signer implementation persists atomically, nor bound leaves burned by crashes beyond the record bound, nor address rollback to a stale record, which credited watermark work handles separately."
+}

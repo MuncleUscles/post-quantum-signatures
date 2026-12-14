@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Transitive hash-based signatures: path tokens compose for free, escapes extract collision or forgery (formal)",
+  "claim": "Proves TransSig.result in core Lean 4.36.0 (no imports, no dependencies). Concrete construction: transitive signatures (Micali-Rivest) instantiated over a hash-based scheme (WOTS+/XMSS/SLH-DSA, 16-byte SLH-DSA-128 roots, FIPS 205, or 32-byte Keccak-256 XMSS roots). A directed edge a -> b is certified by one ordinary hash-based signature on the explicit edge digest H a b, verified under the identity root rho a; a token from a to c is the explicit list fold of edge certificates, the empty token certifying only a = c. The edge-digest hash H is injective jointly in (source, target). Eight clauses. (i) Transitivity by composition: tokens a -> b and b -> c concatenate to a token a -> c with no signer cooperation and no new signature. (ii) Tokens split at every cut and a cycle prefix can be dropped, so detours never add authority. (iii) Endpoints are deterministic, the empty token certifies a -> c iff a = c, every token with a != c begins with a genuine edge signature under rho a on H a b for its first hop, and every edge in a token is a genuine edge signature under its predecessor root: composition manufactures no first edge and no intermediate edge. (iv) Edge transplant extraction: one signature verifying for both a -> b and a' -> b' either has (a, b) = (a', b') or verifies on two distinct edge digests, a multi-digest forgery; reuse for the reverse edge b -> a with a != b is such a forgery, so direction is bound. (v) One token certifying both a -> c and a' -> c either has a = a' or its first edge signature verifies on two distinct edge digests. (vi) Committing the target is necessary: a target-free digest lets one edge signature certify every target at once. (vii) Committing the source is necessary exactly when roots are shared: with a source-free digest and two identities sharing one root, an edge certificate transplants verbatim between identities. (viii) Byte accounting at SLH-DSA-128s (7,856 B signatures, 16-byte roots): a 512-node spanning tree needs 2*511 = 1,022 directed edge signatures (8,028,832 B) to certify all 512*511 = 261,632 ordered pairs by path composition, exactly 256 certified pairs per issued edge signature, against 2,055,380,992 B for signing every ordered pair directly. Significance: transitive closure of a hash-based signer graph (delegation, routing, committee reachability) certified from a spanning tree of edge signatures, where every escape from the committed edge set extracts an H collision or a forgery under a pinned root.",
+  "novelty": "First transitive-signature construction on this track: search over open, closed and merged PRs for transitive signature, graph signature, path composition, reachability signature, spanning tree, edge signature, Micali Rivest, closure signature and composition signature returns no transitive-signature result (reachability hits are WOTS digit-cube censuses, a different object). Nearest neighbours read at statement level: sequential countersignatures (order/history binding of a signer chain, each step a new signature by the next signer, no third-party path composition and no transitive closure), WOTS+C adaptor pre-signatures (witness completion on a chain, no graph edges), blind one-time signing (unlinkability fibers and session capacity, no edge certificates), Merkle leaf binding (two signatures at one leaf give a node collision, no path tokens). The new content is the explicit edge-digest construction H a b with the token list fold, composition/split/cycle-drop laws, first-edge and every-edge authority extraction, transplant and reverse-edge forgery extraction, target- and shared-root source-omission countermodels, and SLH-DSA-128s spanning-tree byte accounting.",
+  "prior_art": [
+    {
+      "reference": "Transitive signatures (Micali and Rivest, CT-RSA 2002)",
+      "relationship": "Classical transitive signatures: edge signatures compose along paths to certify transitive closure, originally from RSA/factoring-type assumptions. This bundle gives the hash-based instantiation with explicit edge digest, token fold and collision-or-forgery extraction; no theorem of theirs is used."
+    },
+    {
+      "reference": "Sequential countersignatures and WOTS+C adaptor pre-signatures (track work)",
+      "relationship": "Countersignatures bind signer order/history with each step immediately binding; adaptor pre-signatures complete a witness on a WOTS+C chain. Neither certifies graph reachability by third-party composition of edge certificates. No theorem of either is used."
+    },
+    {
+      "reference": "FIPS 205, SLH-DSA parameter sets",
+      "relationship": "Defines SLH-DSA-128s (n = 16 root, 7,856 B signature), the instantiation used for the spanning-tree and ordered-pair byte accounting."
+    }
+  ],
+  "research_direction": "Transitive hash-based signatures: edge-digest path tokens with collision-or-forgery extraction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA-128s parameters (16-byte root, 7,856 B signature) used as the pinned hash-based instantiation and byte accounting.",
+        "priority_evidence": "FIPS 205 was published before this formalization; the Lean construction, statement and proofs here are original."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hulsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS hash-based roots and verification, the alternative pinned instantiation named in the construction.",
+        "priority_evidence": "RFC 8391 was published before this formalization; the Lean construction, statement and proofs here are original."
+      }
+    ],
+    "discovery_basis": "Collision search on 2026-12-14 over open/closed/merged PRs (full-text queries: transitive signature, graph signature, path composition, reachability signature, spanning tree, edge signature, Micali Rivest, closure signature, composition signature, blind signature, aggregate signature, forward-secure, ring signature, proxy signature, designated verifier, sanitizable, threshold signature, multisignature, undeniable, identity-based signature, timed release, batch verification, homomorphic signature, deniable, confirmer, message recovery): no transitive-signature construction exists on the track; nearest neighbours are the sequential countersignature, adaptor pre-signature, blind one-time signing and Merkle leaf binding papers, read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/transitive-hash-based-signatures-path-tokens.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/transitive-hash-based-signatures-path-tokens.json --lean (no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The concrete transitive edge-digest path-token construction for hash-based signatures, extraction frontier, omission countermodels and byte accounting are new here. No third-party code was copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Deterministic model of the concrete construction: verification V, edge-digest hash H and identity-to-root map rho are functions, with H assumed injective jointly in (source, target) -- the collision-resistance idealization under which every escape is stated as an H collision or a multi-digest forgery under a pinned root. No computational EUF-CMA/QROM probability bound for a specific SLH-DSA implementation, no anonymity claim for token paths (intermediate identities are explicit in the token), and no gas floor is claimed. Token verification cost grows linearly in path length (one hash-based verification per edge); the byte figures are package accounting at the FIPS 205 signature size."
+}

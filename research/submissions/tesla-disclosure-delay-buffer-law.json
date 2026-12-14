@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "TESLA disclosure-delay law: delay iff s<d, buffer iff d<=B, disclosed key forges exactly the i+1 past intervals, recompute cost N(N+1)/2",
+  "claim": "Tesla.result proves, in core Lean 4.36.0 with imports [], the exact disclosure-delay frontier for TESLA-style hash-chain broadcast authentication, the one-way-chain authentication primitive adjacent to hash-based one-time signatures: chain keys key i with F(key(i+1)) = key i, key 0 the published commitment, interval i packets MACed under key i, key i disclosed at time i+d, it F k x = F^k x, f a n counts i<n with a<=i, sm g n sums g 0..g(n-1). For every F and key satisfying the chain law, with distinct chain keys: (1) Derivation: it F k (key(i+k)) = key i for all i,k; from disclosed key i every past key j<=i is derivable as it F (i-j) (key i) = key j, and disclosure authenticates against the commitment, it F i (key i) = key 0. (2) No future iterate: for k<=i and m>=1, it F k (key i) is never the future key (i+m) -- iterates of a disclosed key hit exactly past keys, so future-interval security rests exactly on preimage resistance, nothing else. (3) Buffer census: unverified intervals at time t (i<=t, t<i+d) number exactly f(t+1-d)(t+1) = min d (t+1); hence B packet slots suffice for all t iff d<=B -- buffer price is exactly the delay, no more, no less. (4) Delay frontier: every interval-i packet arriving by i+s (skew/network bound s) arrives before disclosure iff s<d; d=0 never works and d=s+1 is the exact minimum delay. (5) Forgery window: after disclosure of key i exactly i+1 past intervals (j<=i) have derivable MAC keys, so the arrival check a<j+d is the sole separator between those i+1 forgeable intervals and acceptance. (6) Signer cost: deriving key i from chain end key N costs N-i hashes, total over intervals 0..N-1 exactly N(N+1)/2 (2*sm(fun i=>N-i) N = N(N+1)), versus N-1 hashes once plus storing all N keys. Instantiation (lemma in source): N=2^20 intervals, d=2, s=1: buffer 2 slots necessary and sufficient, delay 1 fails at skew 1, recomputation 2^20(2^20+1)/2 hashes versus 2^20 stored keys = 33554432 bytes at 32 bytes per key.",
+  "novelty": "TESLA delayed disclosure is known folklore (Perrig et al.), but the exact formalized frontier package -- past-key derivation and commitment authentication from the chain law alone, no-future-iterate under distinct keys, unverified-interval census min d (t+1) with buffer iff d<=B, delay iff s<d with exact minimum d=s+1, forgeable-past count exactly i+1, signer recomputation total N(N+1)/2 versus N-key storage, and the 2^20-interval d=2 instantiation -- is, to our knowledge, not in this track: collision sweep 2026-12-14 found zero TESLA / broadcast-authentication / delayed-disclosure / disclosure-delay hits among 661 upstream slugs and in the 400 most recent PR titles. Nearest records are different objects: OptimalOTS DAG disclosure laws price revealing evaluated-set nodes in one-time-signature DAGs, not timed key disclosure; hash-chain checkpoint frontier prices WOTS+/XMSS signer-state recomputation, not broadcast buffer/delay; forward-secure signer state law prices dyadic future cover for stateful signing, not MAC-key disclosure timing. Distinct from the author's credited records (sparse-Merkle populated count, XMSS parity-bit storage, affine RMFE) and pending Merkle sum-tree, commit-reveal and sortition bundles: no trees, committees or reveal-order bias -- this prices timed disclosure of a one-way hash chain.",
+  "prior_art": [
+    {
+      "reference": "TESLA broadcast authentication (Perrig, Canetti, Song, Tygar): one-way key chain, delayed key disclosure, loose time synchronization",
+      "relationship": "The qualitative scheme is standard and not claimed as new. The contribution is the exact formalized frontier: derivation/no-future-iterate, buffer census and iff, delay iff with minimum d=s+1, forgeable-past count i+1, recomputation total, instantiation."
+    },
+    {
+      "reference": "Exact DAG disclosure cost law for OptimalOTS evaluated sets (post-quantum-signatures, merged PR #1207)",
+      "relationship": "Prices disclosing nodes of an OptimalOTS evaluation DAG. Different object: static set disclosure in a one-time signature, not timed disclosure of MAC keys with arrival deadlines and receiver buffering."
+    },
+    {
+      "reference": "Hash-chain checkpoint memory-recomputation exact frontier for WOTS+/XMSS signer state (post-quantum-signatures, open PR #1378)",
+      "relationship": "Checkpoint storage versus recomputation inside a stateful hash-based signer. Here recomputation is the TESLA signer's chain-end derivation total N(N+1)/2, coupled to the delay/buffer/forgery-window frontier it trades against."
+    },
+    {
+      "reference": "Exact forward-secure hash-based signer state law: dyadic future cover (post-quantum-signatures, merged PR #950)",
+      "relationship": "Forward-secure signing state as dyadic seed cover. TESLA here is receiver-side broadcast authentication: the exact quantities are disclosure delay, unverified-packet buffer, and past-interval forgery window."
+    }
+  ],
+  "research_direction": "Hash-chain broadcast authentication: exact disclosure delay, buffer, forgery window, signer cost",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Iterating the chain law F(key(i+1))=key i gives it F k (key(i+k))=key i, hence past derivation, commitment authentication, and (with distinct keys) no future iterate. Unverified intervals at time t are t+1-d<=i<t+1, counted by f(t+1-d)(t+1)=(t+1)-(t+1-d)=min d (t+1), giving buffer iff d<=B by evaluating at t=d. Delay iff is the arithmetic frontier a<=i+s implies a<i+d iff s<d. Forgeable past intervals are j<=i, count i+1. Recomputation sum sm(fun i=>N-i) N obeys a one-step recurrence adding N+1, closing to N(N+1)/2. Formalized from scratch in core Lean: chain iteration, interval counting, buffer/delay iffs, forgery count, cost recurrence, 2^20 instantiation. Collision sweep 2026-12-14: zero TESLA/broadcast/delayed-disclosure hits in 661 upstream slugs and 400 recent PR titles; nearest records in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tesla-disclosure-delay-buffer-law.json",
+    "reproduce": "pnp check research/submissions/tesla-disclosure-delay-buffer-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports [], 200 lines) in about 1.0 s, zero sorry/admit/native_decide/axiom declarations; #print axioms Tesla.result gives propext, Quot.sound. Supporting lemmas it_key, past_derivable, disclosure_authenticates, no_future_iterate, unverified_count, buffer_iff, delay_iff, forgeable_past_count, recompute_cost, instantiation are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: discovery of the TESLA disclosure-delay/buffer/forgery-window frontier package, core-Lean formalization (chain iteration, interval census, buffer and delay iffs, recomputation cost, instantiation), and nearest-record collision check."
+  },
+  "limitations": "The model is combinatorial/timing, not cryptographic: F is an arbitrary function satisfying the chain law, MAC unforgeability and preimage resistance of F are assumed, not proved; no-future-iterate covers iterates within the chain (k<=i) under distinct chain keys and does not rule out non-iterate preimage attacks. Time is discrete intervals with a hard arrival bound i+s; clock drift within an interval, packet loss, multiple senders, and key-chain renewal/commitment redistribution are not modeled. Buffer counts interval slots, not bytes per packet. The formalization is self-contained core Lean, not an import of EthLib types; instantiation is by the stated definitions."
+}

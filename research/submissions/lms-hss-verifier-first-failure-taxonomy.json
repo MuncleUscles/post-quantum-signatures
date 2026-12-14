@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "LMS/HSS verifier first-failure precedence taxonomy (RFC 8554)",
+  "claim": "Exact staged rejection taxonomy for the RFC 8554 LMS verifier (Algorithm 6a) over all byte strings and all parameter sets: stage 1 length<8; stage 2 embedded LM-OTS typecode mismatch; stage 3 length below 8+otsLen; stage 4 embedded LMS typecode mismatch at offset 4+otsLen; stage 5 leaf index q>=2^h or inexact total length 8+otsLen+32h; stage 6 candidate-root mismatch; stage 0 accept. Each stage is an iff with the exact precedence guards, every stage 0-6 is sharp (witnessed), the stage depends only on length and the u32 fields at offsets 0, 4, 4+otsLen plus expected typecodes and root outcome (locality census), valid typecode tables are exact (LM-OTS 1-4 with lengths 8516/4292/2180/1124, LMS 5-9 with heights 5/10/15/20/25), total signature length for valid parameters lies in [1292, 9324], the 56-byte public-key parse taxonomy is exact, and the HSS level-count gate (Nspk+1=L checked before any level) with earliest-nonzero-level precedence is exact. Zero hypotheses; core Lean only, no imports.",
+  "novelty": "First-failure precedence taxonomies exist on this track for the SPHINCS- and leanXMSS verifiers, but not for LMS/HSS: the open LMS/HSS work covers valid-wire length fibers, node saturation, Pareto frontiers and LM-OTS checksum bounds, none of which classifies rejection order over arbitrary byte strings. This is the complete Algorithm 6a stage decomposition for all 20 LM-OTS/LMS parameter combinations at once, including the combined stage-5 guard (q range or exact length, in RFC order), sharpness witnesses for every stage, a locality census showing exactly which bytes can influence the stage, the public-key parse stages, and the HSS Nspk gate precedence.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1452 (LMS/HSS valid-wire length fibers)",
+      "relationship": "Nearest LMS/HSS neighbour: it censuses lengths of valid configurations. This result is different: rejection precedence over all byte strings, including invalid typecodes, truncated and overlong inputs, with iff stage guards and sharpness witnesses."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1509 (SPHINCS- verifier first-failure)",
+      "relationship": "Same first-failure family, different verifier and scheme (SPHINCS-). No LMS/HSS stage structure, typecode tables, or HSS gate is shared; the model here is built directly from RFC 8554 Algorithms 6a and 6b."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1515 (leanXMSS verifier first-failure)",
+      "relationship": "Same first-failure family, different verifier (leanXMSS). LMS differs structurally: embedded OTS and LMS typecodes are checked at two separate stages with a length floor between them, and HSS adds the Nspk level-count gate proved here."
+    },
+    {
+      "reference": "RFC 8554, Leighton-Micali Hash-Based Signatures (McGrew, Curcio, Fluhrer)",
+      "relationship": "Source specification: parameter tables (Sections 4-5), LMS signature and public-key formats, Algorithm 6a verification order and Algorithm 6b HSS verification. The contribution is the exact formal taxonomy of that order, not the algorithm itself."
+    }
+  ],
+  "research_direction": "Hash-based signature verifier frontiers: exact acceptance/rejection boundaries",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554.txt",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ],
+        "relationship": "Defines the LM-OTS/LMS typecodes, signature lengths, heights, wire formats and the Algorithm 6a/6b verification order formalized here; constants were transcribed from its tables and checked against the text.",
+        "priority_evidence": "RFC 8554 is the IETF standards-track specification of LMS/HSS (2019); the stage order in the theorem follows Algorithm 6a step by step, including the combined q-range/exact-length step."
+      }
+    ],
+    "discovery_basis": "Open-PR scan of the post-quantum-signatures track on 2026-12-14 (497 open PRs): LMS/HSS had 5 open PRs, none a first-failure or parse taxonomy; first-failure work existed only for SPHINCS- (#1509) and leanXMSS (#1515). Slug uniqueness and collision re-checked immediately before opening the PR."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lms-hss-verifier-first-failure-taxonomy.json",
+    "reproduce": "Run pnp check research/submissions/lms-hss-verifier-first-failure-taxonomy.json; the bundle is core Lean 4.36 with no imports and compiles standalone with lean; #print axioms shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc3F50ebb7d390F07eDC3C07F78d64D85295624de",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the byte-list model and stage function from RFC 8554, wrote the complete Lean proof (taxonomy iffs, locality, sharpness witnesses, typecode tables, length bounds, public-key parse, HSS gate), and verified compilation and axioms locally."
+  },
+  "limitations": "The candidate-root comparison (stage 6) is abstracted as a Bool outcome: the LM-OTS candidate-key computation and Merkle path hashing are not modeled, so this classifies rejection precedence, not cryptographic correctness. Invalid public-key typecodes use a total extension (otsLen/lmsH = 0) where RFC behaviour is undefined; the exact typecode tables delimit where the model is the RFC verifier. Byte strings are modeled as List Nat, quantifying over all entries, a fortiori over bytes. The HSS clause is over per-level stage outcomes, not the signed-public-key byte slicing."
+}

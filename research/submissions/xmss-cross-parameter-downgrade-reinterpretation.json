@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS cross-parameter downgrade reinterpretation exact: same bytes accepted under (n',l',h') iff length and l+h equations hold (formal)",
+  "claim": "For the RFC 8391 XMSS wire layout (4-byte leaf index, then 1+l+h hash words of n bytes: randomizer, l WOTS chain values, h authentication-path nodes), XmssCrossParam.result proves in core Lean 4.36.0, imports [], for every node hash H, leaf value, word string and index-bit strings: (1) cross-parameter acceptance exists iff both equations hold: the identical bytes, words and leaf are accepted under different parameters (n',l',h') for some root iff sigBytes n l h = sigBytes n' l' h' and l+h = l'+h' -- signature bytes do not self-bind their parameter set; (2) at equal hash length n=n', wire-length equality is exactly the chain/height tradeoff l+h = l'+h', so a taller tree is exactly compensated by fewer WOTS chains; (3) length-first failure: any other byte length is rejected under (n',l',h') regardless of words, bits and root; (4) extraction shift: when l'<=l the downgraded verifier reads its auth path starting l-l' words early, exactly the first h' words of the WOTS tail followed by the genuine auth words; (5) when additionally h'<=l-l' the entire reinterpreted auth path consists of WOTS chain words and no genuine auth word is read; (6) boundary rigidity: equal n, equal length and equal auth offset force identical layouts, so length equality alone is the exact gap; (7) exact census: the positive same-n downgrade partners (l',h') with l'+h'=l+h are exactly the enumerated partners list, l+h-1 of them; (8) sharp concrete witness: n=16 with WOTS w=16 (l=35) at height 20 and w=256 (l=18) at height 37 both give the identical 900-byte wire length with different layouts; (9) no self-binding concretely: one word string is accepted under both (16,35,20) and (16,18,37) with the same leaf for suitable roots. This is a layout/acceptance law over all parameters, not a parameter-set proposal, so no FORS predicate or 5-tuple applies; the concrete instance has sig_bytes=900.",
+  "novelty": "Sweep on 2026-12-14 of 610 open PR titles, 1087 closed PR titles, 710 credited slugs and 628 bricks in this track found zero hits for downgrade, cross-parameter, reinterpretation or parameter confusion. Nearest neighbours, each distinguished: credited xmss-auth-path-index-aliasing-law (verifier fold ignores index bits at or above H within one fixed layout; it never varies (n,l,h) or reinterprets field boundaries), credited xmss-auth-path-position-binding-law (flipping one in-range index bit inside one layout), credited wotsc-parameter-migration-forgery-frontier (changing the WOTS+C target sum for the same chain secrets; no wire-length equation, no auth-path extraction shift, no partner census), credited fips205-hypertree-index-mask-omission and open #1567 ADRS field omission (omitting a check inside one parameter set), and open #1193 ring XMSS omitted index bits (trial coset inside one layout). None states the iff for acceptance of identical bytes under a different (n,l,h), the exact WOTS-region extraction identity, or the l+h-1 partner census proved here.",
+  "prior_art": [
+    {
+      "reference": "XMSS wire format and parameter sets, classical (RFC 8391); SLH-DSA hypertree layouts (FIPS 205)",
+      "relationship": "Classical setting; contribution is the exact cross-parameter acceptance iff, extraction-shift identity and partner census formalised in core Lean."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-auth-path-index-aliasing-law",
+      "relationship": "Index high-bit aliasing inside one fixed layout; does not vary parameters or field boundaries. No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited wotsc-parameter-migration-forgery-frontier",
+      "relationship": "Target-sum migration for fixed chain secrets; no wire-length/acceptance iff across (n,l,h). No theorem of it is used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1193, ring XMSS omitted index bits",
+      "relationship": "Omitted index bits and trial work inside one layout; different axis from parameter-set reinterpretation. No theorem of #1193 is used."
+    }
+  ],
+  "research_direction": "XMSS/SPHINCS- wire-format acceptance boundaries and parameter-set binding",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS wire layout: 4-byte index, randomizer, WOTS signature, authentication path.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 610 open PR titles, 1087 closed PR titles, 710 credited research/submissions slugs and the bricks index (628 post-quantum-signatures bricks) on 2026-12-14; nearest-neighbour claims checked individually. Title/slug/statement sweep, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-cross-parameter-downgrade-reinterpretation.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source and run lean --trust=0 on it; #print axioms XmssCrossParam.result gives [propext, Classical.choice, Quot.sound]. Then hosted Open-Mathematics-Check preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6368D5d9bA0c4a525149351Ba16686a3Eeeba947",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored the model definitions and all proofs in core Lean; ran the novelty sweep and nearest-neighbour checks; compiled locally with --trust=0 and checked axioms."
+  },
+  "limitations": "Abstract word-level layout model: words are hash outputs abstracted as naturals, the 4-byte index enters only through its bit length, and H is an arbitrary node hash. The theorem classifies when identical bytes can be accepted under different parameters for some root; it does not claim any deployed verifier accepts a downgrade against a fixed public key, and the fix it isolates is binding (n,l,h) in the public key / algorithm identifier, which is outside the model."
+}

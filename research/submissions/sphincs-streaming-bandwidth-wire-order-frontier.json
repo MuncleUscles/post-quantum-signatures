@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact streaming SPHINCS- verifier bandwidth and wire-order frontier: depth-bound iff 7 lanes and 55 B/time at C13, descending order attains the bound",
+  "claim": "In the streaming SPHINCS- verifier counting model (B signature bytes arriving at bandwidth W bytes per hash-time, H verifier hashes on p lanes, critical depth D; compressed (k-1)-tree FORS+C predicate, C13 5-tuple 3704 bytes / 450 hashes / 182773 gas / 3940352 signing hashes at q_s=2^16 and 2^20): every feasible makespan M satisfies ceil(B/W)<=M and ceil(H/p)<=M, and M>D strictly whenever W*D<B or p*D<H, so the depth bound is attainable in the counting model exactly in the regime W*D>=B and p*D>=H; at C13 shape with model depth D=68 this is p>=7 lanes and W>=55 bytes per hash-time. For a two-group WOTS+C chain profile (a chains of verifier length x, b of length y<=x, one element arriving every t time units on a single hash lane), descending wire order has exact makespan max(t+a*x+b*y, (a+b)*t+y), attaining the universal lower bound, while ascending order in the middle regime y<=t<=x costs exactly min(b*(t-y), a*(x-t)+(t-y)) more; at the C13 layer profile a=21,x=4,b=22,y=3 this is 175 vs 176 at t=4, with equal makespans 151 in the work regime t=1 and gap x-y=1 in the arrival regime t=16. Descending order is a deterministic function of the digit vector, so signature bytes and verifier hashes are unchanged.",
+  "novelty": "First exact bandwidth/wire-order frontier for hash-based signature verification (bandwidth/wire-order/throughput: 0 credited slugs, 0 of 822 open + 0 merged titles): byte floors assume instantaneous signature arrival; this gives the three-resource makespan floor, the exact depth-bound thresholds at C13, and a zero-byte wire-order optimization with exact regime gap classification.",
+  "prior_art": [
+    {
+      "reference": "credited `leansphincs-streaming-compression` / `leanxmss-whole-verifier-streaming-compression` / `leansphincs-fors-streaming-tree`",
+      "relationship": "流式 verifier 的状态/carry/stack 内存界（128-byte carry、live stack）。本结果不证状态界，证 bandwidth/lanes/depth 三资源 makespan 界与 wire-order 精确 gap，资源轴不同（时间/带宽 vs 内存）。"
+    },
+    {
+      "reference": "open #1728 one-pass streaming verifier state frontier",
+      "relationship": "one-node 最小状态、sub-node 不可能。本结果是 bandwidth 受限到达 + element 顺序的 makespan 前沿，不涉及状态下界。"
+    },
+    {
+      "reference": "open #1901 / #1843 hash-tree parallel makespan（key generation，p lanes 树构建 T(h,p)）",
+      "relationship": "signer/keygen 侧树构建并行 makespan，无 bandwidth、无 wire order、无 verifier 三资源分类。本结果是 verifier 侧 bytes×bandwidth×hashes×depth 与 chain element 顺序。"
+    },
+    {
+      "reference": "open #1190 parallel FORS verifier latency floor（work average + tree-height critical path）",
+      "relationship": "FORS 部分并行 latency 下界。本结果含 bandwidth 轴与 depth-bound 阈值分类（7 lanes / 55 B/time at C13）及 wire-order gap，#1190 无到达模型与顺序轴。"
+    },
+    {
+      "reference": "credited `wotsc-lockstep-latency-law`",
+      "relationship": "batched WOTS+C lockstep 验证 latency 与 tail counts。本结果单签名流式到达、单 lane 顺序 makespan 与三资源界，非 batch lockstep。"
+    },
+    {
+      "reference": "open lane 家族（#1599 bounded-lane asynchronous scheduling、#1788 lane-balanced floor、#1880 lane-partition capacity）",
+      "relationship": "lane 分配/容量/调度模型，均无 bandwidth 到达轴与 wire-order。本结果 lanes 只作三资源之一，核心新轴是 bandwidth 与 element 顺序。"
+    },
+    {
+      "reference": "credited `forsc-optimal-parallel-grinding` / `xmss-parallel-signers-auth-path-cost`",
+      "relationship": "signer 侧并行 grinding/多 signer 成本。本结果 verifier 侧流式 makespan。"
+    },
+    {
+      "reference": "credited `all-radix-signature-size-floors`（2,792/3,000 B 地板）",
+      "relationship": "字节地板本身。本结果不改地板，给地板/C13 参数在带宽受限 verifier 上的 makespan 地板与零字节 wire-order 优化，是地板的资源模型边界而非地板内参数变体。"
+    }
+  ],
+  "research_direction": "SPHINCS- streaming verifier bandwidth, lane and wire-order makespan floors",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Self-contained Nat resource counting model for streaming SPHINCS- verification (bytes arriving at finite bandwidth, hash lanes, critical depth, two-group WOTS+C wire order) under the compressed (k-1)-tree FORS+C predicate at the C13 shape, screened 2026-12-15 against credited slugs, bricks index and open+merged PR titles, with bandwidth/wire-order/throughput terms returning no occupant; closest credited and open work distinguished in prior_art. Title/slug-level search cannot rule out overlapping bodies.",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "The SPHINCS+ Signature Framework",
+        "relationship": "Introduces SPHINCS+/FORS/WOTS+ whose verifier resource model this result analyzes; finite-bandwidth streaming arrival and wire order are model axes outside the signature scheme there.",
+        "priority_evidence": "Track objective is SPHINCS- exact size and verifier-work floors; credited streaming-compression and open latency work screened 2026-12-15 is distinguished in prior_art, and bandwidth/wire-order terms had no occupant.",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Hülsing",
+          "Stefan Kölbl",
+          "Ruben Niederhagen",
+          "Joost Rijneveld",
+          "Peter Schwabe"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-streaming-bandwidth-wire-order-frontier.json",
+    "reproduce": "Local: lean 4.36.0 --trust=0 check of proofs/sphincs-streaming-bandwidth-wire-order-frontier.lean exits 0, #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only, imports []. Hosted: pnp check research/submissions/sphincs-streaming-bandwidth-wire-order-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the streaming verifier bandwidth and wire-order frontier, wrote the self-contained core-Lean proof, verified it locally with Lean 4.36.0 --trust=0 and axiom audit, ran the three-way novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Nat counting model: bandwidth/lane/depth feasibility is necessary-condition counting, schedule attainability is proved only for the two-group chain profile descending/ascending orders on a single lane, not arbitrary task-graph scheduling. Depth D=68 is a stated model depth (H_msg + FORS path + two hypertree layers), not a pinned-verifier measurement. Two-group profile is the exact extremal form for the stated formulas; general digit profiles follow by the same suffix-max argument, not formalized as a list induction. Not a security reduction; predicate and 5-tuple stated in the record."
+}

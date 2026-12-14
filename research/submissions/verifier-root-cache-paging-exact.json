@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Verifier root-cache paging exact frontier: LRU stack-distance hit iff, cyclic C+1 roots miss every time, any-policy block floor (formal)",
+  "claim": "Batch verification of hash-based signatures caches up to C subtree/hypertree top-tree roots; each signature requests one root id, a hit avoids recomputing that root path and a miss recomputes it. Core Lean (imports [], 0 hypotheses) proves the exact paging frontier for this verifier root cache: (1) LRU invariant and stack-distance characterization: the LRU cache stays duplicate-free with length at most C, and from cache take C prev (previous requests, most recent first) a request r hits iff r occurs in prev at stack position pos r prev < C; (2) LRU worst case exact: on every C-fresh request sequence (each request absent from the previous C requests) LRU misses every request, with exact final cache take C (reverse requests ++ prev); a steady-state cycle through C+1 distinct roots is C-fresh, so cyclic batch verification over C+1 top trees defeats an LRU root cache completely; (3) any-policy floor: every cache policy keeping at most C duplicate-free roots, leaving the cache unchanged on a hit and inserting the requested root on a miss, misses at least once in every block of C+1 pairwise distinct requests, hence at least t times over t such blocks (policy invariant preservation assumed exactly as stated). Concrete instance: C=32 cached roots, batch cycling through 33 hypertree top trees for q=3300 signatures (100 cycles) in steady state: LRU misses 3300/3300, while any policy misses at least 100 times; at h=16 root-path hashes per miss that is 52800 LRU root-path hashes versus a 1600-hash any-policy floor, an exact worst-case factor 33 = C+1. Model 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (1188, 84, 71439, about 1750, 3300) for a height-16 XMSS-shaped signature (4-byte index + 58*16 chain bytes + 16*16 auth-path bytes) with verifier hashes 68 chain steps + 16 root-path hashes on an LRU miss, gas max(16B+round(36117.58+194.204H),40B), signing hashes unchanged by verifier caching, and q_s the batch request count; no FORS predicate is used. Design consequence: verifier root caches for PQ signature batches must not use plain LRU under cyclic multi-tree load; capacity C only helps against stack distance < C, and one extra rotating tree collapses the hit rate to exactly zero.",
+  "novelty": "Four-table sweep on 2026-12-14 (710 credited research slugs, 1103 evidence entries, 620 open and 711 merged PR titles, plus newest-200 open titles and pnp bricks over 628 indexed bricks) found zero paging/LRU/Belady/stack-distance/root-cache results; occupied cache work is signer-side (checkpoint caches, signer key cache, top-tree cache read sets, reuse distance for signer bottom-tree rebuilds). The new step is the verifier-side paging frontier: exact LRU stack-distance hit characterization, exact all-miss cyclic worst case with final-cache formula, and the matching any-policy block floor, quantified at C=32/33 rotating top trees.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/334",
+      "relationship": "Credited exact reuse distance and bottom-tree rebuild counts for the leanXMSS signer cache. That is signer-side rebuild work; this result is verifier root-cache paging: LRU hit iff stack position < C, cyclic C+1 roots miss every time, and an any-policy block floor, none of which signer rebuild counts contain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1325",
+      "relationship": "Credited attainable signing costs for periodic WOTS+C checkpoint caches. Checkpoint storage/work for the signer, not verifier cache replacement policy; no LRU stack-distance or cyclic-request worst case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1637",
+      "relationship": "Open pinned leanSPHINCS top-tree cache read-set law (signing reads 11 of 2047 cached digests). Read-set of a signer cache at fixed parameters; this result is a policy frontier over arbitrary capacity C and request sequences for batch verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1416",
+      "relationship": "Open dynamic root-cache and framed relay budgets for leanSPHINCS WOTS+C public components. Relay byte budgets with a root cache assumed; this result proves when such a cache hits or misses under LRU versus any policy, which budget accounting does not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1115",
+      "relationship": "Credited spot-check frontier for hash-based signature batches (one invalid signature detection). Probabilistic batch checking, not root-cache paging; no stack-distance, cyclic worst case, or policy floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/610",
+      "relationship": "Credited answer-cache capacity for designated permutation calls in leanSPHINCS verification. Capacity of a permutation-answer cache; this result is replacement-policy behaviour (LRU versus any policy) for root requests across a signature batch."
+    }
+  ],
+  "research_direction": "Proof-friendly batch verification of hash-based signatures: exact verifier work floors under bounded root caching",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept on 2026-12-14: research slug table (710 submissions), evidence index (1103 entries), open PR titles (620 base research, plus newest 200 rechecked before submission), merged PR titles (711), and pnp bricks (628 indexed; paging/lru/belady queries 0 matches, cache query 14 signer-side matches). Keyword checks for paging, LRU, Belady, stack distance, cache replacement, root cache, verifier cache and eviction returned 0 in all tables; nearest neighbours #334, #1325, #1637, #1416, #1115 and #610 delimit signer-cache versus verifier-paging scope. Search was title/slug/evidence/bricks level, not full-text of every artifact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-root-cache-paging-exact.json",
+    "reproduce": "Run pnp check research/submissions/verifier-root-cache-paging-exact.json for static diagnostics; the Lean source compiles standalone under Lean 4.36.0 with imports [] via lean --trust=0 (exit 0) and #print axioms VerifierRootCachePaging.result shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the verifier root-cache request model, proved LRU invariant and stack-distance hit characterization, exact all-miss behaviour on C-fresh and cyclic C+1-root sequences with final-cache formula, and the any-policy distinct-block miss floor in core Lean 4.36.0; quantified the C=32/33-tree batch instance and swept credited/open/merged/evidence/bricks tables for prior art."
+  },
+  "limitations": "Abstract root-id request model: cache contents are root identifiers, hit cost is zero root-path hashes and miss cost is the full root path; no pinned EthLib/leanXMSS verifier definition, no measured implementation, and no Belady/optimal-policy attainment proof (only the any-policy block floor and LRU exact worst case). The any-policy statement assumes hit leaves cache unchanged and miss inserts the requested root while preserving capacity/duplicate-freedom exactly as stated. The 5-tuple is an explicit model composition, not a SPHINCS- parameter set or security reduction."
+}

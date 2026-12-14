@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Linear comparison certificates for lane-capped FORS+C first-accept grinding schedules",
+  "claim": "Certify a FORS+C synchronous first-accept batch DP row with S candidate comparisons instead of scanning every feasible last batch. In the forced-z-zero model with cap N, scale probabilities by 2^(zN). Survival through i failures has weight Q(i)=(2^z-1)^i 2^(z(N-i)) for i<=N. A(i) is the certified cost of covering i trials in the previous number of rounds. Launching trials i through j-1 costs (j-i+H)Q(i), including nonnegative overhead H. Thus C(i,j)=A(i)+(j-i+H)Q(i). Try only L<=i<=U with 1<=j-i<=W. Over consecutive total quotas B..E, supply one feasible nondecreasing predecessor w(j) per quota. At j compare the claimed winner only with feasible i between w(j-1) and w(j+1) inclusive, using L and U for missing neighbors. Lean proves this test equivalent to full row optimality. Before lane clipping S=E-B+1+U-L+w(E)-w(B), hence at most E-B+1+2(U-L). Least optimal predecessors are monotone even with ties. The theorem works for any nonincreasing natural survival weights and arbitrary previous-row costs.",
+  "novelty": "PR #912 supplies the optimal batch recurrence and preservation of the serial counter. Here an independent verifier checks a supplied whole table with O(RN) comparisons for R exact-round rows, without trusting the optimizer or replaying all allowed widths. Start with A(0)=0 and only predecessor zero. At each row also recompute the winning costs to feed the next row, and minimize over allowed final rows for an at-most deadline. For an omitted left rival i, transport the previous column inequality forward: the previous winner is still feasible and its incremental cost is no larger than Q(i). Transport right rivals backwards symmetrically. The local window includes the neighboring witness needed at each step. This handles the moving feasibility band without assuming a full rectangular matrix. Classical Monge monotonicity is background; the claim concerns a checkable local certificate and exact comparison accounting.",
+  "research_direction": "Work-optimal synchronous first-accept FORS+C nonce grinding under finite quota, lane and deadline constraints.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/912",
+      "relationship": "Prior recurrence and study parameters. Here the verifier receives winners, checks a linear-size neighborhood and reconstructs the optimal costs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "Supplies the signature-specific acceptance event for the ideal survival model."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCS-/blob/041097ee0e1bbd1c264dbf8a2e3908b883e51d15/legacy/legacy/script/signer.py#L397-L406",
+      "relationship": "Reference ordered nonce loop. Batches preserve first-accept order when the smallest passing counter is retained."
+    },
+    {
+      "reference": "https://doi.org/10.1007/BF01840359",
+      "relationship": "Classical monotone matrix search concerns finding extrema. We certify supplied predecessors in a lane-banded recurrence and count the inclusive windows."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/912",
+        "title": "Exact work minimization for first-accept FORS+C grinding",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prior recurrence and study parameters. Here the verifier receives winners, checks a linear-size neighborhood and reconstructs the optimal costs.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+        "title": "FORS+C forced-zero predicate",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Supplies the signature-specific acceptance event for the ideal survival model.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://github.com/nconsigny/SPHINCS-/blob/041097ee0e1bbd1c264dbf8a2e3908b883e51d15/legacy/legacy/script/signer.py#L397-L406",
+        "title": "SPHINCS- signer",
+        "authors": [
+          "nconsigny and contributors"
+        ],
+        "relationship": "Reference ordered nonce loop. Batches preserve first-accept order when the smallest passing counter is retained.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      },
+      {
+        "reference": "https://doi.org/10.1007/BF01840359",
+        "title": "Geometric applications of a matrix-searching algorithm",
+        "authors": [
+          "Aggarwal et al."
+        ],
+        "relationship": "Classical monotone matrix search concerns finding extrema. We certify supplied predecessors in a lane-banded recurrence and count the inclusive windows.",
+        "priority_evidence": "Public pinned source, credited research record, or numbered PR predating this submission."
+      }
+    ],
+    "discovery_basis": "Checked credited and open records for parallel grinding, batch sizing, Monge search and speculative work. Compared directly with the credited #912 example. No claim of first general monotone search algorithm."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forsc-linear-batch-optimality-certificate.json",
+    "reproduce": "Run pnp check with --lean on the submission. Inspect GrindCert.result. Lean 4.36.0 with Init passed locally. Python checks 1,944 small rows against exhaustive search. For the #912 study (z=10, N=4714, W=1024, H=0, five exact rounds) the schedule is 679,963,1024,1024,1024. Across the five rows the certificate inspects 30,844 feasible entries versus 10,398,019 full-band entries, counting winners on both sides. The comparison excludes certificate generation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex designed the two-sided verification test, proved its equivalence and window count, and independently reproduced the FORS+C schedule with exact integer costs."
+  },
+  "limitations": "Lean proves the row equivalence, exact window sum, bound and adjacent least-minimizer ordering. The mapping from ideal survival probabilities, chaining of rows and numerical benchmark are explained separately. The scaled Q can be extended by zero after N. Counts are candidate checks, not bit complexity, wall time or speedup of the hash function. No security, parameter change, deployed implementation, asynchronous scheduling or arbitrary adaptive survival claim."
+}

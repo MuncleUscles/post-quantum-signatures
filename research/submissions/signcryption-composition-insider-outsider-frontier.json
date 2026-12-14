@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Signcryption composition frontier: unbound StE/EtS forward to exactly n-1 recipients, binding makes transplants extractable (formal)",
+  "claim": "Proves Signcryption.result in Lean 4.36.0, core only (imports []): the exact Sign-then-Encrypt (StE) vs Encrypt-then-Sign (EtS), insider vs outsider frontier for Zheng signcryption. Ten counting/extraction conjuncts: (1) StE with the signature over the message only: the recipient forwards the identical signature to exactly n-1 distinct other recipients from any duplicate-free recipient list of length n (erase count and duplicate-freeness proved, probability one); (2) StE bound to (sender, recipient, context, message): a transplant changing any one of the four fields, when every signing query had the original value of that field, is a signature on a tuple absent from the signing-query list, and adjoining it grows the duplicate-free query list by exactly one -- the fresh-tuple extraction an insider-unforgeability reduction consumes; (3) EtS outsider anonymity collapse: a publicly verifiable signature on the ciphertext whose verification determines the signer leaves exactly one consistent signer in any duplicate-free identity list (the other n-1 excluded by count), and stripping/re-signing keeps the identical ciphertext and decryption; (4) EtS recipient-unbound surreptitious forwarding: the (ciphertext, signature) evidence is constant over all n recipients (evidence list length exactly n, all equal) and forwards to exactly n-1 others; (5) insider-unforgeability reduction accounting: q signcryption queries simulate to exactly q signing queries (membership characterisation, duplicate-free preserved), u unsigncryption queries add exactly 0 signing queries, total exactly q+u; (6) confidentiality oracle accounting: excluding the challenge ciphertext from a duplicate-free unsigncryption list of length u, adjoining it gives exactly u+1 duplicate-free entries, and every answering ciphertext is either already queried, a fresh non-challenge extraction, or the challenge itself; (7) necessity per omitted binding field: omitting recipient, sender, context or message makes the signed value constant across exactly n transplants of that field (witness list length exactly n, all entries equal), one clause per field; (8) bound tuple-space counting: recipient x context pairs from lists of lengths a and b number exactly a*b with exact membership characterisation; (9) batch form: injective signcryption at fixed sender maps a duplicate-free tuple list to a duplicate-free ciphertext list of the same length, and a repeated output extracts a repeated input tuple; (10) PQ byte accounting: SLH-DSA-128 signature 7856 B + ML-KEM-768 ciphertext 1088 B + AEAD tag 16 B + nonce 12 B = 8972 B, encryption alone 1116 B, overhead over encryption exactly 7856 B and over signing exactly 1116 B, binding adds 0 B when identities/context are directory-known and exactly 32 B if a binding hash is transmitted, n recipients exactly n*8972 B. Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "No signcryption result exists on this track: live GitHub search on 2026-12-14 over post-quantum-signatures for signcryption returned zero PRs in any state. Nearest neighbours differ in kind: #1260 (open, verifiably encrypted signatures) treats fair-exchange opacity of one signature, not composition order or recipient binding; #1107 (open, designated-verifier) and #1279 (open, undeniable) treat who can verify, not forwarding of signcryptexts between recipients; #1221 (closed, sanitizable) and #1225 (open, blind) treat mutability and unlinkability of signatures alone. None states the StE/EtS x insider/outsider frontier, the exact n-1 forwarding counts, the per-field fresh-tuple extraction against a signing-query list, or the exact q-to-q / u-to-0 reduction query accounting. This is the composition layer a PQ signcryption built from ML-KEM + AEAD + a hash-based signature must get right: it identifies exactly which binding fields are necessary and sufficient to stop surreptitious forwarding and anonymity collapse, with the extraction form a reduction to SUF-CMA of the signature component consumes.",
+  "prior_art": [
+    {
+      "reference": "Y. Zheng, Digital signcryption or how to achieve cost(signature & encryption) << cost(signature) + cost(encryption), CRYPTO 1997, LNCS 1294",
+      "relationship": "Introduces signcryption and the signature-followed-by-encryption baseline whose composition order is analysed here."
+    },
+    {
+      "reference": "J. Baek, R. Steinfeld, Y. Zheng, Formal proofs for the security of signcryption, PKC 2002 / J. Cryptology 2007",
+      "relationship": "Insider/outsider security models and bind-info necessity; conjuncts (2), (5), (6) formalise the query-list extraction and accounting those models require."
+    },
+    {
+      "reference": "D. Yan, Efficient lattice-based signcryption in standard model, Mathematical Problems in Engineering 2013, doi:10.1155/2013/702539",
+      "relationship": "Post-quantum (lattice) signcryption with inner IND-CCA2 / SUF-CMA goals; the PQ instantiation context for the byte accounting."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1260 (open, verifiably encrypted), #1107 (open, designated-verifier), #1279 (open, undeniable), #1221 (closed, sanitizable), #1225 (open, blind)",
+      "relationship": "Nearest variant-signature results on this track; none treats signcryption composition order, recipient forwarding counts, or reduction query accounting."
+    }
+  ],
+  "research_direction": "Post-quantum signcryption composition: binding fields, insider security and exact reduction accounting for ML-KEM + AEAD + hash-based signatures",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-14, gh as think0988): search/issues over MuncleUscles/post-quantum-signatures for signcryption = 0 hits in any state; nearest neighbours checked the same run: verifiably encrypted = 1 (#1260 open), designated verifier = 3 (#1107 open, #1279 open, #610 closed), sanitizable = 2 (#1221 closed, #1354 open), blind = 9 (#1225 open nearest), undeniable = 3 (#1279 open, raced), homomorphic = 1 (#1279). Signcryption was the unclaimed composition transformation; the bundle was built around exact forwarding counts (n-1), per-field fresh-tuple extraction against the signing-query list, and exact reduction query accounting rather than an abstract dichotomy alone.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/BFb0052234",
+        "title": "Digital signcryption or how to achieve cost(signature & encryption) << cost(signature) + cost(encryption)",
+        "authors": [
+          "Yuliang Zheng"
+        ],
+        "relationship": "Original signcryption primitive and signature-followed-by-encryption baseline.",
+        "priority_evidence": "CRYPTO 1997, LNCS vol. 1294, Springer."
+      },
+      {
+        "reference": "https://doi.org/10.1155/2013/702539",
+        "title": "Efficient lattice-based signcryption in standard model",
+        "authors": [
+          "Deyu Yan"
+        ],
+        "relationship": "Post-quantum lattice signcryption; inner IND-CCA2 and SUF-CMA security goals.",
+        "priority_evidence": "Mathematical Problems in Engineering, 2013."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/203/final",
+        "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "ML-KEM-768 ciphertext size 1088 B used in the byte accounting.",
+        "priority_evidence": "Published by NIST as FIPS 203, final, August 2024."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA-128 signature size 7856 B used in the byte accounting.",
+        "priority_evidence": "Published by NIST as FIPS 205, final, August 2024."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/signcryption-composition-insider-outsider-frontier.json",
+    "reproduce": "pnp check research/submissions/signcryption-composition-insider-outsider-frontier.json for format; then pnp preflight PR --wait (core Lean, imports [], theorem Signcryption.result, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the signcryption composition frontier in core Lean: exact n-1 forwarding counts for unbound Sign-then-Encrypt and recipient-unbound Encrypt-then-Sign, per-field fresh-tuple extraction for bound (sender, recipient, context, message) signing against the signing-query list, EtS anonymity collapse to one consistent signer with strip/re-sign invariance, exact insider-reduction query accounting (q signcryption to q signing, u unsigncryption to 0 extra), challenge-exclusion oracle counting, necessity per omitted binding field, recipient x context tuple-space product count, duplicate-free batch form, and SLH-DSA-128 + ML-KEM-768 + AEAD byte accounting. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Abstract verification predicates and oracle lists: no concrete signcryption scheme, KEM, AEAD or signature is instantiated, and no probabilistic IND-CCA2 / SUF-CMA advantage bound is proved; conjuncts (2), (5) and (6) are the exact extraction and query-accounting forms such reductions consume, stated without probability. Anonymity collapse assumes verification determines the signer, stated as a hypothesis. Encoding injectivity for the bound tuple is represented by tuple equality in the query list, not by a concrete byte encoding. Classical adversaries only. Byte accounting uses SLH-DSA-128 (7856 B), ML-KEM-768 (1088 B), a 16 B AEAD tag and 12 B nonce as constants."
+}

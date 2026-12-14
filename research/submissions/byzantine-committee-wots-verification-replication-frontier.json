@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Byzantine committee verification of hash-based signature chains needs replication exactly 2f+1 per chain (formal)",
+  "claim": "A committee of v validators verifies a hash-based signature with l independently checkable chains (WOTS+/WOTS+C chain endpoints, FORS trees, or hypertree layers): assign j is the list of validators who check chain j, each assigned validator reports pass or fail, and a chain is accepted iff at least t assigned validators report pass. Chain validity is deterministic and objective: honest assigned validators report pass exactly on valid chains, while up to f Byzantine validators report arbitrarily. Completeness is the worst case that Byzantine assigned validators refuse a valid chain (passes = assigned honest count); soundness is the worst case that they pass a bad chain (passes = assigned Byzantine count). Contribution.main proves the exact frontier for every l, v, f with no extra hypotheses. (1) Lower bound: every complete and sound assignment has at least 2f+1 validators on every chain, threshold t > f (when l > 0), and total chain-checks at least l*(2f+1); the proof takes the Byzantine set to be f of the validators assigned to one chain, so completeness forces t <= count - f while soundness forces f < t, and a chain assigned to at most f validators is passed by exactly its Byzantine assignees. (2) Sharpness iff: an optimal complete and sound assignment with total exactly l*(2f+1) exists if and only if l = 0 or 2f+1 <= v, attained by assigning the same 2f+1 validators to every chain with t = f+1. (3) Equality classification: when l > 0, total l*(2f+1) forces t = f+1 and exactly 2f+1 validators on every chain, so no chain can be under-replicated and compensated elsewhere. In particular deterministic signature verification needs only an honest majority of the assigned validators per chain, not the 3f+1 roster of Byzantine consensus: a 512-validator committee tolerates f = 255 Byzantine validators for verification, and at f = 170 the optimal total is 341*l chain-checks against 512*l for full replication. The signature itself is unchanged (sig_bytes, signing_hashes and q_s unchanged, no FORS predicate involved); only total verifier work is priced, at (2f+1)*l chain-checks, each at most w-1 chain hashes for radix-w WOTS chains.",
+  "novelty": "Swept all 760 open and 1012 closed post-quantum-signatures PR titles (base research) and all 714 research slugs on 2026-12-15: 'distributed verification', 'committee verification', 'chain verification', 'replication frontier' and '2f+1' have zero hits, and the only 'byzantine' title is #844 on quarantine replay Keccak budgets. Committee work in this track prices signing (threshold/accountable committee signing, quorum leaf budgets, signer-set encoding), not verification: nobody prices how much chain-checking a Byzantine committee must replicate to accept a hash-based signature. New here is the exact replication frontier for deterministic chain verification: per-chain 2f+1 lower bound against arbitrary assignments and thresholds, the iff existence condition 2f+1 <= v, and the equality classification t = f+1 with every chain exactly 2f+1, separating verification (honest majority of assignees) from Byzantine consensus rosters. Formalized core-only with no imports, all l, v, f including l = 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1834",
+      "relationship": "Open PR: split-verification communication frontier for WOTS+C layers (live partial sums plus dead message). It prices communication when one verification is split; it has no Byzantine validators, no replication assignment, and no 2f+1 frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1115",
+      "relationship": "Merged PR: spot-check frontier for signature batches, where one invalid signature makes the saving fraction equal the false-acceptance rate. Randomized spot-checking trades soundness probability for work; here verification is deterministic and exact despite f Byzantine reporters, with no false-acceptance probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1644",
+      "relationship": "Open PR: accountable-threshold frontier for hash-based committee signing (identifiable abort, liveness). That is committee signing by threshold shares; here the committee only verifies an existing signature's chains and the priced resource is replicated chain-checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/836",
+      "relationship": "Open PR: k-of-n threshold quorum intersection and honest-signer guarantee. Quorum intersection for signers; here the quorum is per chain over verifier reports, with completeness and soundness both worst-case over the same Byzantine set, giving the exact 2f+1 replication and equality classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1734",
+      "relationship": "Open PR: threshold WOTS+ by replication, secure iff at most two collusion boxes. Replication there is of signing key material across collusion boxes; here replication is of verification work across Byzantine validators, a different resource with a 2f+1-per-chain frontier for arbitrary f."
+    }
+  ],
+  "research_direction": "Exact replication frontier for Byzantine committee verification of hash-based signature chains: 2f+1 assigned validators per chain are necessary and sufficient.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1834",
+        "title": "Exact split-verification communication frontier for WOTS+C layers: live partial sums plus dead message (formal)",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Establishes split verification of WOTS+C layers as a priced resource; extended here from communication splitting to Byzantine replication of whole-chain checks.",
+        "priority_evidence": "Open PR on post-quantum-signatures predating this submission, swept 2026-12-15."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1115",
+        "title": "Exact spot-check frontier for hash-based signature batches: one invalid signature makes the saving fraction equal the false-acceptance rate (formal)",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Prices randomized verification work against false-acceptance; the present result is the deterministic Byzantine counterpart with exact soundness.",
+        "priority_evidence": "Merged PR on post-quantum-signatures predating this submission, swept 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Swept 760 open and 1012 closed post-quantum-signatures PR titles and 714 research slugs on 2026-12-15 for byzantine, distributed verification, committee verification, chain verification, replication frontier and 2f+1. Only byzantine hit is #844 quarantine replay budgets; nearest verification-work results are split-verification communication (#1834) and randomized spot-checking (#1115), neither pricing Byzantine replication. The per-chain counting argument (Byzantine set = f assignees of one chain) gives the 2f+1 frontier directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byzantine-committee-wots-verification-replication-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 (core only, imports []) and audit Contribution.main; axioms are propext, Classical.choice, Quot.sound. No sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf5F4DbcaE8e8d95730D2e87df789DA8eb61018da",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact Byzantine committee verification replication frontier for hash-based signature chains: every complete and sound per-chain threshold assignment replicates each chain at least 2f+1 times with total at least l*(2f+1), optimal assignments exist iff l = 0 or 2f+1 <= v, and equality forces t = f+1 with exactly 2f+1 validators per chain, in self-contained core Lean with no imports."
+  },
+  "limitations": "The protocol class is deterministic whole-chain checks with a per-chain report threshold and attributable reports from a fixed roster of v validators; randomized spot-checking, segment or split verification with intermediate values, and coded verification are not priced and could trade soundness probability or communication for work. Load balancing across validators is not claimed: the attaining construction concentrates work on the same 2f+1 validators for every chain, and the theorem prices total chain-checks, not maximum per-validator load or report communication. Chain validity is assumed deterministic and objective, so honest validators never disagree on a chain; faults in honest chain evaluation itself are outside the model."
+}

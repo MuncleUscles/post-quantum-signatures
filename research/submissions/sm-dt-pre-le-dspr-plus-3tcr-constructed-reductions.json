@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SM-DT-PRE <= (DSPR - SPprob) + 3 TCR for VCVio's adaptive preimage game, with both reductions constructed (formal)",
+  "claim": "Proves `Pe.result` (no dependency) against the pinned VCVio de1c84d6, importing its final-validity PRE, TCR and DSPR games unchanged.\n\nStatement (28,375 bytes). For finite M and M', SampleableType M', decidable equality on Tweak, M, M' and Y, every problem prob : SM_DT_PRE_SourceFinalValidity.Problem (any tweakable hash, sampled subspace emb : M' -> M, collection, target cap) with emb surjective, and every adversary adv:\nadvantage adv <= SM_DT_DSPR_SourceFinalValidity.advantage (toDSPR adv) + 3 * SM_DT_TCR_SourceFinalValidity.advantage (toTCR adv).\nThe DSPR advantage is upstream's truncated difference DSPR success - SPprob. The adversary is adaptive: it asks for targets one tweak at a time, sees each image, and queries the collection in between.\n\nThe reductions are defined here (VCVio has none for this game). Both run adv's first phase through one simulator: randomness and collection queries are forwarded; a challenge t is answered by drawing x itself, asking the assumption's challenge oracle for (t, emb x), and keeping x. toTCR forges emb m for adv's answer (j, m); toDSPR predicts a second preimage exactly when m differs from the kept x_j.\n\nProof. (1) Under the TCR or DSPR oracles the reductions' first phase is the PRE first phase with each recorded x replaced by emb x (VCVio's state-projection theorem on the flattened nested state), so the four games are one run and four tests. (2) With W the PRE win, T the TCR win, A the win with the target's own input when it has a second preimage and W1 the same when it has none: W <= W1 + A + T, DSPR success = C + W1, SPprob = C + A, so W <= DSPR + 2A + T. (3) A <= T, by induction on the adaptive first phase up to the k-th challenge: after it the law of validity and output does not depend on recorded inputs (state projection again), so with G(x, w) the chance of naming k with output w, A sums [SP x] G(x, x) while T >= sum over x != w in one fibre of G(w, w); surjectivity gives each second preimage a partner.\n\nAlso proved: one_le_bound (1 <= DSPR + 3 TCR of the reductions whenever advantage adv = 1), result_id (the shape emb := id, no hypothesis), standalone, and reusable lemmas (flat: the reductions' run as a map of the PRE run; postV_eq: validity and output ignore recorded inputs).",
+  "novelty": "The pinned upstream names the gap. HashSig/SLHDSA/Security/Composition.lean carries the WOTS+ preimage summand wotsFPre as this game's advantage at an arbitrary adversary, notes that the game is winnable outright (an invFun adversary has advantage one for every hash), and lists among what is not established that \"no reduction adversary is constructed\". VCVio reduces only OpenPRE (the FORS side) to DSPR and TCR. Here both reductions for the preimage game are constructed and the bound is proved for every adversary, so wotsFPre is bounded by DSPR and TCR advantages of functions of adv; one_le_bound covers the invFun adversary.\n\nNot a second installment of #1876 (OpenPRE, same wallet, open): a different game (targets requested adaptively and sampled inside the first phase, no opening oracle), new reductions (#1876 used upstream's), and a different coupling (state projection and induction over the adaptive run, not list resampling with identical-until-bad).\n\nSearched 2026-12-14 17:39 UTC: the 719 merged records and the record files of all PR heads #900 to #1906 (943 records, whole text) for SM-DT-PRE, DSPR, decisional second preimage, 2019/492 and wotsFPre. Only this wallet's #1739, #1830 and #1876 match. Dated, not exhaustive.\n\nKnown mathematics: PRE <= DSPR + 3 SPR is Bernstein and Huelsing's (ePrint 2019/492), used in the tight SPHINCS+ proofs (2022/346, 2024/910). No new idea is claimed; new is the first Lean proof for VCVio's adaptive game, with the reductions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTPREFinalValidity.lean",
+      "relationship": "Upstream, imported unchanged: the adaptive final-validity preimage game whose advantage is bounded here. It defines no reduction."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+      "relationship": "Upstream, pinned, NOT imported (HashSig is outside the checked build). Its SLH-DSA bound carries wotsFPre, the advantage in this game, notes that the game is winnable outright, and constructs no reduction adversary."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/OpenPREFromTCRDSPR.lean",
+      "relationship": "Upstream: reductions to DSPR and TCR for the OpenPRE game only (FORS side). Not used; this record builds reductions for the preimage game."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/SimSemantics/StateT/StateProjection.lean",
+      "relationship": "Upstream, imported: map_run_simulateQ_eq_of_query_map_eq, used twice (the reductions' run; the run with inputs erased)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1876",
+      "relationship": "Open, same wallet: OpenPRE <= DSPR + 3 TCR for upstream's reductions. A different game, reductions and coupling; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1739",
+      "relationship": "Open, same wallet: the leanXMSS chain layer reduced to this preimage game and the UD game. Composes with this record; not imported."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/492",
+      "relationship": "Bernstein, Huelsing, Decisional second-preimage resistance: when does SPR imply PRE? (ASIACRYPT 2019): PRE <= DSPR + 3 SPR. The source of the inequality; no text is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Huelsing, Kudinov, Recovering the tight security proof of SPHINCS+: the tweakable multi-target games (Def. 3, Def. 7) the upstream game cites."
+    }
+  ],
+  "research_direction": "Standard-model security of hash-based signatures: the reductions that VCVio's SLH-DSA bound assumes (here PRE from DSPR and TCR)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTPREFinalValidity.lean",
+        "title": "VCVio's source-final-validity SM-DT-PRE game (SMDTPREFinalValidity.lean)",
+        "authors": [
+          "Nicolas Consigny",
+          "Matthias Meijers",
+          "Quang Dao"
+        ],
+        "relationship": "Imported unchanged. Extended: its advantage is bounded by DSPR and TCR advantages of reductions constructed here.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+        "title": "VCVio's SLH-DSA composition bound (HashSig/SLHDSA/Security/Composition.lean)",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Names the gap: the wotsFPre summand is this game's advantage and no reduction adversary is constructed. Not imported.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/492",
+        "title": "Decisional second-preimage resistance: When does SPR imply PRE?",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Huelsing"
+        ],
+        "relationship": "The inequality PRE <= DSPR + 3 SPR. This record proves the adaptive, tweakable, multi-target game form in Lean; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2019/492, ASIACRYPT 2019."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/910",
+        "title": "A tight security proof for SPHINCS+, formally verified",
+        "authors": [
+          "Manuel Barbosa",
+          "Francois Dupressoir",
+          "Andreas Huelsing",
+          "Matthias Meijers",
+          "Pierre-Yves Strub"
+        ],
+        "relationship": "The EasyCrypt SPHINCS+ proof whose games (Fig. 7, 10, 11) the upstream game follows; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2024/910."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the track's pinned upstreams for gaps they name: Composition.lean's list of what is not established, and the absence of any reduction for the preimage game in VCVio. A search of the merged records and of the PR heads found no other record about it. The search is dated (2026-12-14 17:39 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sm-dt-pre-le-dspr-plus-3tcr-constructed-reductions.json",
+    "reproduce": "pnp check research/submissions/sm-dt-pre-le-dspr-plus-3tcr-constructed-reductions.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Pe.result; imports VCVio's SMDTPREFinalValidity, SMDTTCRFinalValidity, SMDTDSPRFinalValidity, SimSemantics.StateT.StateProjection, EvalDist.Sum and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 fda376d22a2cbc70657b18910ec6b7326fdc5f672caf7b56ba2bd3f04a5b0460, 47,215 bytes) passed all six checkers in about 2.5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 28375 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the reductions, the proofs, the prior-art search and the local six-checker run. The games are VCVio's; the gap is named by VCVio's documentation; the inequality is Bernstein and Huelsing's."
+  },
+  "limitations": "Surjective emb is a hypothesis, and these reductions need it: if every input's second preimages lay outside the sampled subspace, an inverting adversary would win with probability one while both reduction terms vanish. VCVio's WOTS+ preimage problem has emb := id (result_id).\nFinite message types; the bound's constant 3 is the literature's, no tighter constant is claimed.\nAdvantages are abstract: the DSPR advantage is a truncated difference and no number follows. For a hash far from regular SPprob is large and the bound is weak, as in the literature.\nNot linked to SLH-DSA: HashSig (Composition.lean, wotsFPreCProblem) is outside the track's checked build, so the statement is about the generic game; no field of upstream's Certificate is discharged by a checked term.\nClassical adversaries (ProbComp); no quantum statement. The running time of the reductions is not addressed: they add one uniform draw per challenge and a list of inputs.\nThe mathematics is known (Bernstein and Huelsing); the contribution is the machine-checked proof and the reductions for the pinned game."
+}

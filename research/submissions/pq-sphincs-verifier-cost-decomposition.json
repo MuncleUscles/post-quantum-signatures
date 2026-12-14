@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS verifier Keccak-f cost decomposes exactly: 2 + 268 + layer walk {1,82,163,245} = 515",
+  "claim": "Proves sphincs_verifier_permutation_cost_decomposition_exact over EthLib@7e6e4b91 for every unit-cost counted permutation pi: (1) component census of the pinned leanSPHINCS verifier: messageDigest costs exactly 2 Keccak-f[1600] permutations, forsRecover exactly 268 = 24*11 + 4 (each FORS tree recovery 11, the roots hash 4), encode exactly 1, leafHash exactly 8, treeFold exactly its level count, and recoverChain exactly 3 - digit steps; (2) otsLeaf dichotomy: it costs exactly 1 and returns none iff the WOTS+C encoding counter does not decode, and exactly 73 with a returned leaf and a decoded encoding of digit sum 128 otherwise; (3) the three-layer hypertree walk costs exactly one of 1, 82, 163, 245, and 245 iff it returns a root, the layer costs being 81, 81, 83 bottom to top; (4) verifyFields decomposes exactly as 270 + walk cost on every input, so its total is exactly one of 271, 352, 433, 515, with 515 iff the walk returns a root. The only early exit in the verifier is a non-decoding layer counter, and it is priced exactly at each layer.",
+  "novelty": "Closest credited work is PR #692 (hashsig-verify-work-spectrum), which gives the total verifier work spectrum {271,352,433,515} for leanSPHINCS and the max-work iff, and EthLib's Permutations module, which proves the 515 upper bound, the accepting value, and several component counts as separate lemmas but no otsLeaf cost dichotomy (only at most 73, and 73 on success), no exact layer-walk spectrum, and no exact 270 + walk decomposition of verifyFields on rejecting inputs. Screened 2026-12-14: PR searches for count_forsRecover, count_otsLeaf and verifyPermutations returned no duplicate beyond #692, and the research tree (1325 paths) has no verifier component-cost record. The new step is the exact component decomposition with the priced early exit: every component count, the 1-vs-73 otsLeaf dichotomy tied to counter decoding, the walk spectrum {1,82,163,245} with its root iff, and the exact total decomposition on every input.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #692 (hashsig-verify-work-spectrum, merged 2026-12-12)",
+      "relationship": "Closest credited exact law: total leanSPHINCS verifier work in {271,352,433,515}, 515 iff every layer encoding decodes. It does not decompose the total into message-digest, FORS, per-layer and early-exit components, nor price the otsLeaf dichotomy or the walk spectrum separately; this result is that exact decomposition."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.LeanSphincs.Permutations (EthLib@7e6e4b91)",
+      "relationship": "Library proves verifyPermutations at most 515 and exactly 515 on acceptance, with component count lemmas for messageDigest, forsRecover, encode, leafHash, treeFold and recoverChain, and an otsLeaf bound of at most 73 with equality on success. It states no failure value for otsLeaf, no walk spectrum, and no exact decomposition on rejecting inputs."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297 (xmss-leaf-counter-exact, merged 2026-12-14)",
+      "relationship": "Credited exact-law profile on the pinned EthLib hash-signature systems (900 pts): exact counter characterization. Different scheme and quantity: signer leaf capacity for leanXMSS, not leanSPHINCS verifier permutation cost."
+    }
+  ],
+  "research_direction": "leanSPHINCS verifier cost: exact Keccak-f component decomposition and priced counter early exit.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against the pinned EthLib leanSPHINCS permutation-counting module and its counted-permutation monad.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM leanSPHINCS statement",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The verifier whose components are priced is leanVM's leanSPHINCS verification as exposed through EthLib's HashSignatures module.",
+        "priority_evidence": "Statement package pinned through EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for verifyPermutations, count_forsRecover and count_otsLeaf (only #692 total spectrum, 2026-12-14) and the research tree for verifier component-cost records (none); read EthLib Permutations count lemmas to confirm the otsLeaf failure value, walk spectrum and rejecting-input decomposition are unproved gaps. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-sphincs-verifier-cost-decomposition.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-sphincs-verifier-cost-decomposition.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: otsLeaf 1-vs-73 dichotomy from counter decoding, induction over the three hypertree layers giving the exact walk spectrum {1,82,163,245} and root iff, exact 270 + walk decomposition of verifyFields, and assembly of the component census from the pinned counting lemmas."
+  },
+  "limitations": "Permutation counts for the pinned leanSPHINCS verifier over an abstract unit-cost counted permutation only: no claim about gas, wall-clock time, or the signer's cost, and no claim that a rejecting input's layer counter is the unique cause of rejection beyond the priced early exit characterized here; acceptance additionally requires the recovered root to match the public key."
+}

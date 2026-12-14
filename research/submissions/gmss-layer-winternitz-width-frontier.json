@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "GMSS per-layer Winternitz width frontier at pinned HashSig.digestBits: adjacent-swap optimal iff widths nonincreasing top-to-bottom at fixed signature size",
+  "claim": "GMSS (the generalisation of CMSS) allows a different Winternitz parameter per layer: layer heights h_i>=1 and digit widths b_i in [1,8] (w_i=2^b_i). The statement is anchored at the pinned leanXMSS/leanSPHINCS digest size HashSig.digestBits=128 (LeanVM@b813e679, Statement/HashSignatures.lean, imported via Statement.LeanXmss; HashSig.winternitzBits=2, HashSig.chainLength=4): the WOTS+C chain count at digest size d and width b is chains(d,b)=ceil(d/b), so at d=HashSig.digestBits the counts for b=1..8 are 128,64,43,32,26,22,19,16 (at b=HashSig.winternitzBits, chains=64=LeanXmss.chainCount), and per-leaf key-generation work is lwork(d,b)=chains(d,b)*(2^b-1)=128,192,301,480,806,1386,2413,4080 hash steps. Layer i has 2^(h_1+...+h_i) leaves over the lifetime, so lifetime leaf-generation work is life(d)[(h_1,b_1),...]=2^h_1*(lwork(d,b_1)+life(d)(rest)), while one signature carries sig(d)=sum(chains(d,b_i)+h_i) chain values plus authentication nodes. Contribution.gmss_width_frontier proves, for every layer list with h_i>=1 and 1<=b_i<=8, at d=HashSig.digestBits: (1) swapping the widths of any two adjacent layers (at any prefix) leaves sig unchanged and satisfies the exact gap identity W + K*lwork(d,b_1) = W' + K*lwork(d,b_2) with K=2^(prefix height)*2^h_1*(2^h_2-1); (2) any adjacent inversion b_1<b_2 (wider digits on the more frequently regenerated lower layer) is therefore strictly improved at identical signature size by swapping the widths; (3) an allocation is optimal under every adjacent width swap iff its widths are nonincreasing from top to bottom, i.e. the rarest layers carry the widest digits. Instance: two height-10 layers (capacity 2^20), widths (1,8) and (8,1) both give 164 signature elements, but lifetime work drops from 1024*(128+1024*4080) to 1024*(4080+1024*128), about 31x. This is an assignment frontier at fixed heights and fixed width multiset, not a parameter-set byte/gas floor, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) tuple is claimed and no FORS predicate is used.",
+  "novelty": "Three-gate search on 2026-12-14: no CMSS or GMSS-width slug among the 567 research submissions; bricks (628 indexed) matched 0 for CMSS, per-layer width, frequency weighted, water filling and layer width allocation; GitHub PR titles matched 0 for CMSS and frequency-weighted, with the only Winternitz-width title being the single-tree LMS frontier PR #1172 and the only water-filling titles being PR #856 (XMSS leaf collisions) and PR #1612 (digit-sum cost inside one WOTS+C layer). The closest credited results are the mixed-layer FORS byte/gas floors, which already allow a per-layer radix inside a FORS+C security predicate but optimise bytes/gas under a signing cap and never state a frequency-weighted lifetime-work assignment law; here there is no FORS, heights and the width multiset are fixed, signature size is proved assignment-invariant, and the geometric regeneration frequencies 2^(prefix height) force the exact adjacent-swap gap and the nonincreasing-width classification. That classification is not a water-filling level condition: no digit sum is minimised and no marginal-cost level exists; optimality is a pure ordering property of the width sequence. The root statement is anchored at the pinned upstream parameter HashSig.digestBits (import Statement.LeanXmss), with chains(d,b)=ceil(d/b) calibrated so chains(HashSig.digestBits, HashSig.winternitzBits)=LeanXmss.chainCount; the width varies per layer around the pinned winternitzBits=2 point.",
+  "prior_art": [
+    {
+      "reference": "Buchmann, Dahmen, Klintsevich, Okeya, Vuillaume, Merkle Signatures with Virtually Unlimited Signature Capacity (GMSS), ACNS 2007",
+      "relationship": "GMSS is specified by layer heights (h_1..h_T) and Winternitz parameters (w_1..w_T), with different layers explicitly allowed different Winternitz parameters; CMSS is the two-layer equal-parameter special case. The paper gives parameter examples but no exact theorem on how widths should be assigned to layers at fixed signature size. This artifact proves that assignment frontier. Not imported."
+    },
+    {
+      "reference": "https://datatracker.ietf.org/doc/html/rfc8391",
+      "relationship": "RFC 8391 defines XMSS^MT multi-tree layering with a single Winternitz parameter for all layers. This artifact formalises the per-layer-width generalisation and its frequency-weighted lifetime-work optimum, which the RFC does not consider. Not imported."
+    },
+    {
+      "reference": "LeanVM@b813e679 formal/Statement/HashSignatures.lean (HashSig.digestBits, HashSig.winternitzBits, HashSig.chainLength) and formal/Statement/LeanXmss.lean (LeanXmss.chainCount), imported via Statement.LeanXmss",
+      "relationship": "Pinned upstream parameter declarations anchoring the root statement: the frontier is stated at d=HashSig.digestBits=128, chains(d,b)=ceil(d/b) gives chains(HashSig.digestBits, HashSig.winternitzBits)=64=LeanXmss.chainCount and 2^HashSig.winternitzBits=HashSig.chainLength. The upstream schemes fix one width for all layers; this artifact varies the width per GMSS layer and classifies the assignment optimum. Imported."
+    },
+    {
+      "reference": "post-quantum-signatures credited submissions plain-mixed-layer-byte-floor, plain-mixed-layer-gas-floor, mixed-layer-fors-gas-floor-q20, sphincs144-mixed-layer-gas-floor-q16",
+      "relationship": "Those credited floors let each hypertree layer choose its own height, WOTS+C radix, chain count and target sum inside a FORS+C security predicate, and bound signature bytes or gas under verifier/signing caps. They do not fix heights and a width multiset, do not define frequency-weighted lifetime leaf-generation work, and do not classify width assignments by adjacent-swap optimality. Not imported."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1612: Exact water-filling minimum of separable strictly-convex digit cost under heterogeneous WOTS+C chain caps",
+      "relationship": "That open PR minimises a separable convex cost over digit vectors of a single WOTS+C layer at fixed digit sum, characterised by a water level. Here the variables are digit widths assigned to GMSS layers, the cost weights are the geometric regeneration frequencies 2^(prefix height), signature size is invariant under the swaps considered, and optimality is exactly the nonincreasing ordering of widths, with an exact swap-gap identity. Not imported."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1172: Exact LMS Winternitz-width frontier (RFC 8554, n=32)",
+      "relationship": "That open PR prices the four LMS widths for a single tree (bytes versus verifier hashes, independent of tree height). This artifact allocates widths across layers of a multi-tree signer, where layer regeneration frequency, not verifier hashes, drives the optimum. Not imported."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1692: GMSS/XMSS^MT regeneration-spike frontier",
+      "relationship": "That PR allocates layer heights at fixed total height and prices the worst-case regeneration spike, finding a top-heavy height minimum. This artifact fixes the heights and allocates Winternitz widths, pricing total frequency-weighted lifetime leaf-generation work; the two functionals and their extremal classifications are different. Not imported."
+    }
+  ],
+  "research_direction": "Exact per-layer Winternitz width assignment frontier for GMSS multi-tree signers under frequency-weighted lifetime leaf-generation work",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Johannes Buchmann",
+          "Erik Dahmen",
+          "Elena Klintsevich",
+          "Katsuyuki Okeya",
+          "Camille Vuillaume"
+        ],
+        "priority_evidence": "GMSS (ACNS 2007) specifies per-layer heights and Winternitz parameters long predating this submission.",
+        "reference": "https://doi.org/10.1007/978-3-540-72738-5_3",
+        "relationship": "Source specification for the GMSS per-layer height/Winternitz-parameter structure formalised here.",
+        "title": "Merkle Signatures with Virtually Unlimited Signature Capacity"
+      },
+      {
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Alperen Mohamad"
+        ],
+        "priority_evidence": "RFC 8391 (2018) standardises XMSS^MT multi-tree layering long predating this submission.",
+        "reference": "https://datatracker.ietf.org/doc/html/rfc8391",
+        "relationship": "Source specification for multi-tree layering and WOTS chain counts.",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme"
+      }
+    ],
+    "discovery_basis": "Self-contained formalization chosen after three-gate duplicate search (submission slugs, bricks index, GitHub PR titles) found no CMSS/GMSS width-allocation result. The key observation is that lifetime leaf counts per layer are geometric in the prefix height, so swapping adjacent widths changes lifetime work by an exact gap proportional to 2^(prefix height)*2^h_1*(2^h_2-1), forcing nonincreasing widths at any adjacent-swap optimum. Proof written from scratch; the root statement is anchored at the pinned upstream HashSig.digestBits via import Statement.LeanXmss (LeanVM@b813e679), and verified locally with lean --trust=0 on Lean 4.36.0 against a pinned transcription of HashSig.digestBits/winternitzBits/chainLength and LeanXmss.chainCount (hosted verifier compiles the real import)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gmss-layer-winternitz-width-frontier.json",
+    "reproduce": "Extract the artifact source (imports: Statement.LeanXmss) and compile with the pinned Lean 4.36.0 Policy v7 environment: lean --trust=0 exits 0; #print axioms Contribution.gmss_width_frontier reports exactly propext, Classical.choice, Quot.sound. Locally (no upstream build) the same source was verified against a pinned transcription of HashSig.digestBits=128, HashSig.winternitzBits=2, HashSig.chainLength=2^winternitzBits and LeanXmss.chainCount=64 (LeanVM@b813e679). Then run pnp check research/submissions/gmss-layer-winternitz-width-frontier.json for the static bundle check."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b46395482D22F5CDAF0E033D561BD9883F7eeef",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement selection, proof and local verification by the contributor's agent (Muse Spark, Meta AI) on Lean 4.36.0, anchored at pinned HashSig.digestBits via Statement.LeanXmss."
+  },
+  "limitations": "Leaf-generation accounting only: life counts WOTS chain hash steps to generate every leaf key over the lifetime at the exact WOTS+C chain counts ceil(HashSig.digestBits/b) for digit widths 1..8. It does not model internal-node hashing, BDS/treehash traversal scheduling, signing-time chain walking from stored checkpoints, hash-function specifics, or byte-level signature encoding; optimality is classified under adjacent width swaps at fixed heights and fixed width multiset, which is the exact local frontier, not a search over heights or parameter sets."
+}

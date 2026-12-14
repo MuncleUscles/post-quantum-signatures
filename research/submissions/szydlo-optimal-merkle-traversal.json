@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal log-space log-time Merkle tree traversal: exact 3h-2 space, h+1 atomic hash steps/sig, end-to-end auth-path soundness, and matching offline floor h",
+  "claim": "In core Lean 4.36.0 (imports [], dependencies [], 0 self-defs in theorem signature), SzydloTraversal.szydlo_optimal_merkle_traversal constructs for every tree height h >= 2 an explicit data-independent (oblivious) atomic-pebble schedule starting from the h initial authentication siblings and proves for every node type alpha, arbitrary hash H : alpha -> alpha -> alpha, and arbitrary leaf oracle leaf : Nat -> alpha: (1) every transition i -> i+1 (0 <= i < 2^h - 1) executes at most h + 1 atomic hash operations (1 leaf or internal H call per instruction), cutting Szydlo's classical 2h worst-case bound nearly in half; (2) total atomic operations across all 2^h - 1 transitions equal exact (h - 2)*2^h + h + 2 (zero wasted hashes); (3) at every single atomic instruction mid-round and end-of-round, all memory indices stay in bounds and stored pool size never exceeds 3*h - 2 (sharp, attained at h = 2, 4, 5); (4) at every leaf 0 <= i < 2^h, the first h memory slots equal the exact sibling nodes treeNode j ((i / 2^j) ^^^ 1) and checkPath i (leaf i) (pool.take h) = treeNode h 0 (exact Merkle root); (5) matching universal offline lower bounds: the first 2^(h-1) transitions require at least (h - 1)*2^(h-1) + 1 total atomic hash operations, so every valid schedule has some transition costing >= h atomic operations (placing h + 1 within +1 of the absolute offline floor), full-lifetime mandatory ops equal (h - 2)*2^h + h + 2, and keep storage <= h / 2 is tight for every h >= 2; (6) exact deployed parameter census for RFC 8554 LMS (h = 5, 10, 15, 20, 25), RFC 8391 XMSS (h = 10, 16, 20), and leanXMSS (h = 32: space <= 94, ops/sig <= 33, offline floor 32, lifetime 128,849,018,914 ops).",
+  "novelty": "First complete, executable, end-to-end kernel-checked formalization of Szydlo's log-space log-time Merkle tree traversal algorithm in an explicit uncheatable pebble/oracle-DAG model over arbitrary (alpha, H, leaf) and arbitrary height h >= 2. Improves on Szydlo (EUROCRYPT 2004)'s classical 2h per-round worst-case hash bound to h + 1 (within +1 of the proven universal offline lower bound h) while retaining the strict < 3h space bound (exact <= 3*h - 2) via three new proof mechanisms: (i) combine-first lowest-tail-height-first shared-stack scheduling guaranteeing a strict monotone global stack of size <= h - 1 across all h - 1 TreeHash instances; (ii) a 3-way disjointness injection F U P U (K + 1) <= Fin h proving |auth| + |keep| + |fin| + |stack| <= 3*h - 2 at every atomic instruction; and (iii) a Single-Preemptor Lemma and explicit monotone potential preemptPot yielding a non-inductive telescoping proof that every TreeHash deadline is met under budget B = h atomic TreeHash ops/round. Distinct from credited PR #564 (single TreeHash stack state), credited PR #588 (dynamic cache-size frontier for leanXMSS), and open PRs #1441/#1485/#1536 (abstract BDS top-K caching, leaf-build parity schedule, Gray-code auth-path invalidation census), none of which formalize an executable oblivious pebble traversal proving end-to-end Merkle path reconstruction with simultaneous <= 3h - 2 space and <= h + 1 atomic ops/round.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1007/978-3-540-24676-3_32",
+      "relationship": "Szydlo (EUROCRYPT 2004) introduced < 3h space and 2h hash-step/round Merkle tree traversal. This work gives the first complete machine-checked pebble-model formalization and tightens the worst-case per-round atomic hash bound from 2h to h + 1 (within +1 of the proven universal offline lower bound h)."
+    },
+    {
+      "reference": "https://datatracker.ietf.org/doc/html/rfc8391",
+      "relationship": "RFC 8391 (XMSS, BDS traversal) and RFC 8554 (LMS) deploy stateful Merkle tree heights h in {5, 10, 15, 16, 20, 25} (and leanXMSS uses h = 32), all instantiated in the verified parameter census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+      "relationship": "Credited single-instance TreeHash stack law; does not coordinate h - 1 TreeHash instances, keep nodes, or prove end-to-end authentication path reconstruction. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/588",
+      "relationship": "Credited dynamic cache-size frontier for leanXMSS; different model and objective from universal oblivious log-space log-time Szydlo pebble traversal. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1485",
+      "relationship": "Open PR formalizing an abstract leaf-build parity schedule for right siblings (and open PR #1441 on BDS top-K caching, #1536 on Gray-code invalidation census); none construct an executable hash-pebble traversal or prove end-to-end Merkle root verification and <= 3h - 2 node storage."
+    }
+  ],
+  "research_direction": "Formal verification and sharp space-time optimality of stateful Merkle tree traversal algorithms for hash-based signatures (XMSS, LMS, leanXMSS).",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-540-24676-3_32",
+        "title": "Merkle Tree Traversal in Log Space and Time (EUROCRYPT 2004, LNCS 3027, pp. 541-554)",
+        "authors": [
+          "Michael Szydlo"
+        ],
+        "relationship": "Classical half-window log-space (< 3h) log-time (2h hash steps/round) Merkle tree traversal algorithm. We formalize the full executable oblivious pebble traversal in core Lean 4.36.0 and tighten the worst-case per-round atomic hash budget from 2h down to h + 1 via combine-first scheduling and our Single-Preemptor potential proof, while proving exact <= 3h - 2 space and matching universal offline lower bound h.",
+        "priority_evidence": "Published at EUROCRYPT 2004; unformalized on MuncleUscles/post-quantum-signatures (0 bricks, 0 open PRs checked 2026-12-14)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/564",
+        "title": "Exact XMSS treehash signer state law: retained stack is the bit positions of the leaf count, at most h nodes, h*2^(h-1)+1 cumulative state",
+        "authors": [
+          "post-quantum-signatures contributor"
+        ],
+        "relationship": "Closest credited TreeHash state result on the track; analyzes a single TreeHash instance's retained stack rather than multi-level coordinated log-space traversal emitting full Merkle authentication paths.",
+        "priority_evidence": "Credited formal record on MuncleUscles/post-quantum-signatures (PR #564)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/588",
+        "title": "Exact dynamic Merkle-traversal space-time frontier for leanXMSS with byte-for-byte signer refinement",
+        "authors": [
+          "post-quantum-signatures contributor"
+        ],
+        "relationship": "Closest credited traversal frontier on the track; characterizes dynamic cache-size tradeoffs for leanXMSS rather than constructing and verifying a universal oblivious < 3h-space, (h+1)-time Szydlo pebble traversal for arbitrary (alpha, H, leaf, h >= 2).",
+        "priority_evidence": "Credited formal record on MuncleUscles/post-quantum-signatures (PR #588)."
+      }
+    ],
+    "discovery_basis": "Deduped against all 585 indexed bricks in bricks.json and open PRs on MuncleUscles/post-quantum-signatures on 2026-12-14 (searching Szydlo, BDS, TreeHash, traversal, fractal, RFC 8391). Zero bricks and zero open PRs cover Szydlo traversal or an executable oblivious pebble traversal proving end-to-end Merkle path verification with simultaneous <= 3h - 2 space and <= h + 1 atomic hash steps/round."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/szydlo-optimal-merkle-traversal.json",
+    "reproduce": "Run open-agent check research/submissions/szydlo-optimal-merkle-traversal.json --lean (or compile research/artifacts/szydlo-optimal-merkle-traversal.json source with Lean 4.36.0 lean --trust=0 -DmaxHeartbeats=2000000 -DwarningAsError=true; compiles in ~6.6s with zero imports and axioms [propext, Classical.choice, Quot.sound])."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the combine-first atomic-step half-window Szydlo scheduler, proved the Single-Preemptor potential bound, disjointness space bound (<= 3h - 2), telescoping deadline and exact lifetime-work theorems, oblivious pebble-machine simulation, matching offline lower bound, and Lean 4.36.0 formalization."
+  },
+  "limitations": "Per-round worst-case atomic hash count is h + 1, which is +1 above the proven universal offline lower bound h (achieved by full-window scheduling at higher ~3.5h space; closing the 1-op gap simultaneously with <= 3h - 2 space via a universal proof remains open, although empirical simulation indicates B = h - 1 succeeds through h = 16). Sharpness of the 3h - 2 space bound is proved explicitly for h = 2, 4, 5 rather than universally for all h >= 4. Initial authentication path setup (keygen) is taken as given as the h initial right siblings."
+}

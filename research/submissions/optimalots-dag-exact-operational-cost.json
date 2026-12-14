@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact operational cost of the pinned OptimalOTS DAG contract: CostAtMost of keygen, sign, reconstruct and verify equals the declared costs (formal)",
+  "research_direction": "Tie the declarative OptimalOTS DAG budgets to the Model's pathwise oracle-cost semantics, exactly and on every input.",
+  "claim": "Selected theorem DagCost.result (Lean 4.36.0, imports OptimalOTS.Dag at ots.golf-dev@8b140a99, no dependencies, no custom definitions in the statement). For every pinned OptimalOTS.Dag.Scheme S, with CostAtMost the Model's pathwise bound (every execution path, every oracle answer), the theorem proves for every budget B: (1) Verification: CostAtMost (S.verify pk m sigma) B holds iff idxCost <= B and S.verifyCost j <= B for every index j whose disclosure length revealBits (S.sets j) equals the payload length. So the worst-case verification cost is exactly the largest declared verifyCost among the length-compatible cuts (idxCost alone if none), and it depends only on the payload length, never on pk, m, the nonce or the payload values. (2) Reconstruction: CostAtMost (S.graph.reconstruct A given) B iff reconstructCost A <= B, for every node set A, legal or not, and every given assignment. (3) Key generation: CostAtMost S.keygen B iff keygenCost <= B. In particular CostAtMost S.keygen keygenBudget is equivalent to the scheme field keygen_le. (4) Signing: CostAtMost (S.sign x m) B iff trials <= B, for every secret assignment and message: some path makes all trials index queries and fails. (5) idxCost = 1 and trials = signBudget = 2^20. Each lower bound is attained on an explicit oracle path: an index answer equal to j selects cut j, the answer numCuts rejects a trial, and a reconstruction or evaluation fold pays every hash node it visits whatever the answers are.",
+  "novelty": "Dag.lean declares keygenCost, reconstructCost, verifyCost and trials as separate arithmetic, and its comments assert that verification cost 'depends on the disclosure set, not on the supplied values or the final verdict'. No credited record or open PR proves that these numbers are the exact pathwise costs of the pinned programs. Credited #428 needs and proves only internal upper bounds (reconstruct within reconstructCost, keygen within keygenBudget, index within 1), outside its statement. Open #1576 restates verifyCost = 1 + reconstructCost as arithmetic over WholeWords graphs. This record proves the matching lower bounds on every graph. They come from a fold-exactness lemma (a step is either free or one query, so the bound is tight on every path), a path-extraction lemma for the free sampling prefix of key generation, and explicit index answers that select a given cut or reject a signing trial. Verification cost is a function of the payload length alone. Lower-bound work can therefore use verifyCost and CostAtMost interchangeably, and Scheme.keygen_le is exactly the Model's keygen budget condition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Dag.lean",
+      "relationship": "Defines the Scheme, keygen, signLoop, reconstruct, verify and the declarative costs whose exact operational meaning this record proves; Model.lean defines CostAtMost and queryCost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/428",
+      "relationship": "Credited 91 lower bound; its bundle proves internal upper-bound cost lemmas (cRecon, cKeygen, cIdx). The upper-bound helpers cPure, cBind and cUnif here follow its CC0 code. The exact iff and the lower bounds are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1207",
+      "relationship": "Credited disclosure cost law over the declarative reconstructCost and revealBits; it does not relate them to the CostAtMost semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1576",
+      "relationship": "Open whole-word budget law stating verifyCost i = 1 + reconstructCost as declarative arithmetic, not as the operational cost of verify."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Comparing Dag.lean's cost definitions with Model.CostAtMost showed only upper bounds in the ledger. A fold induction (each step pure or a single query) gives exactness for reconstruct and evaluate, and the index query's answer space contains every cut index and a rejecting value."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-dag-exact-operational-cost.json",
+    "reproduce": "scripts/verify_full_lean.py at protocol 05a99f55 with the track policy (sha256 1a1c83a6...), the Policy v7 image ba418ed1 and an empty dependency manifest; theorem DagCost.result, imports [OptimalOTS.Dag]. Or pnp check research/submissions/optimalots-dag-exact-operational-cost.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It wrote the fold-exactness, path-extraction, index-selection and signing-loop lemmas, the statement, its proof and this record. The upper-bound helpers cPure, cBind and cUnif follow credited #428 (CC0)."
+  },
+  "limitations": "Worst-case pathwise query cost only. No expected cost, no probability that signing needs many trials, and no security claim. The verify lower bound uses oracle answers that select a given cut. Those answers exist in the CostAtMost quantifier but are not claimed to be likely. The theorem concerns the pinned Dag contract only (not OracleAlgorithm, Riscv or WholeWords-specific budgets), and changes no live OptimalOTS record. No parameter set is involved, so the 5-tuple does not apply."
+}

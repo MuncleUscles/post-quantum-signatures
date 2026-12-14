@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hellman time-memory WOTS+ chain inversion: exact coverage, multi-target hit count, and storage/online frontier",
+  "claim": "Contribution.result (core Lean 4.36, imports [], dependencies []) prices offline Hellman time-memory precomputation against WOTS+ hash-chain endpoints. Model, with definitions in the artifact: F : Nat -> Nat is one abstract chain step (F = H^c for a c-hash chain segment; c = 15 for a full w=16 WOTS+ chain), S i is the start of precomputed chain i, and the attacker stores m pairs (S i, iter F t (S i)) for i < m, where iter is t-fold iteration of F. The covered points are pt F S t p = iter F (p % t + 1) (S (p / t)) for p < m * t, i.e. p = i * t + j covers iter F (j + 1) (S i) for j < t: exactly the endpoints y whose F-predecessor iter F j (S i) the table reconstructs (for F = H^15 and y a public WOTS+ chain end, that predecessor is the chain secret). covCnt F S m t M counts covered values in a universe of size M, and the theorem binds C = covCnt F S m t M by an explicit equality hypothesis. The theorem proves, for all F, S, m, t, M, v, c, C with every covered point below M: (1) coverage is at most m * t; (2) coverage equals m * t exactly when the m * t covered points are pairwise distinct, so merges are the only coverage loss and the bound is sharp; (3) with C = coverage, the exact multi-target count hit C M v satisfies hit C M v + (M - C) ^ v = M ^ v, i.e. (M - C) ^ v of the M ^ v ordered v-tuples of chain endpoints avoid the table and hit C M v have at least one covered endpoint; (4) hit C M (u + 1) <= (u + 1) * C * M ^ u for every u, the union price over u + 1 targets; (5) online work is exact: a covered endpoint y = pt F S t p with 0 < t satisfies iter F (t - 1 - p % t) y = iter F t (S (p / t)), so t - 1 - p % t chain steps reach the stored endpoint, reconstruction of the predecessor costs p % t further steps, and at c hashes per chain step the total is (t - 1 - p % t) * c + (p % t) * c = (t - 1) * c hash evaluations regardless of where in its chain y sits; (6) WOTS+ instantiation M = 2^256, v = 67 chains, c = 15: if at least half of all 67-tuples of chain endpoints are hit, (2^256)^67 <= 2 * hit C (2^256) 67, then either storage 64 * m bytes (32-byte start plus 32-byte endpoint per stored pair) exceeds 2^130 bytes, or online work 15 * (t - 1) hash evaluations is at least 15 * 2^124. Equivalently m * t > 2^248 is necessary, so precomputation storage and online chain length cannot both stay at or below 2^124. The Hellman trade-off itself is classical and conceded; the proved increment is the exact sharp coverage, exact multi-target tuple count, exact online hash count, and the priced 67-chain frontier in one statement.",
+  "novelty": "Hellman time-memory trade-off is classical and conceded, as are multi-target preimage bounds in general. The claimed increment is the offline-storage/online-work frontier for WOTS+ chain-endpoint inversion with exact sharp coverage, exact 67-tuple hit/miss counts, and exact online hash pricing. Title search on 2026-12-14 over 673 credited submissions and 300 open PR titles: 'hellman' 0 credited / 0 open, 'time-memory' 0/0, 'meet-in-the-middle' 0/0, 'rainbow table' 0/0, 'distinguished point' 0/0, 'tmto' 0/0, 'stored pairs' 0/0, 'coverage bound' 0/0. Closest credited work differs in the resource priced: leanxmss-chain-inversion-exact-optimum prices online ROM queries q for one-step inversion over all chains of a key, with no offline table or storage term; qrom-multitarget-onewayness prices online quantum queries (2q+1)^2, again with no precomputation storage; wots-chain-checkpoint-storage-work-tradeoff prices honest-signer checkpoint storage inside one chain, not an attacker's multi-chain inversion table; balanced-multitarget-query-allocation spreads online forgery queries over reused leaves; wotsc-chain-preimage-ball prices a B-step preimage ball and grinding, not stored-pair coverage. None states the m * t coverage bound with its distinctness sharpness, the exact hit + miss = M^v tuple identity, or the storage-bytes versus online-hashes dichotomy at 67 chains.",
+  "prior_art": [
+    {
+      "reference": "leanXMSS one-step chain inversion in the ROM, over all chains of a key: exact optimum 1-(1-(q+1)/N)(1-1/N)^(q+1), N = 2^128, attained by an attack (formal) (credited)",
+      "relationship": "Closest credited chain-inversion result. It prices online ROM queries only; this submission prices offline stored pairs against online chain steps, with exact coverage sharpness and tuple counts."
+    },
+    {
+      "reference": "QROM multi-target one-wayness of address-separated hashes: (2q+1)^2 (1/|Y| + 1/|M|) for any number of hidden targets (FORS leaves, WOTS chains) (credited)",
+      "relationship": "Online quantum-query multi-target bound. No precomputation table, storage bytes, or classical coverage count."
+    },
+    {
+      "reference": "Exact Winternitz hash-chain checkpoint tradeoff: k stored values give optimal worst-case ceil((L+1)/(k+1))-1 steps, with dual threshold (credited)",
+      "relationship": "Honest-signer checkpoint storage within a single chain. This submission is the attacker-side analogue across all 67 chain endpoints, with a different exact frontier."
+    },
+    {
+      "reference": "Exact balanced query allocation across identical reused WOTS+C leaves: spreading forgery queries is optimal (credited)",
+      "relationship": "Online query allocation over reused leaves. No offline coverage or storage term."
+    },
+    {
+      "reference": "Sharp WOTS+C B-step chain-preimage forgery ball and grinding bound (credited)",
+      "relationship": "Preimage-ball/grinding pricing for WOTS+C. No Hellman table coverage, sharpness condition, or storage/online dichotomy."
+    }
+  ],
+  "research_direction": "WOTS+ chain-endpoint inversion under offline Hellman time-memory precomputation: exact coverage, multi-target hit counts, storage/online hash frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1180",
+        "title": "Own credited attempt 2: strided parallel leanXMSS signers",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Own credited predecessor on leaf assignment; different direction, no chain-inversion pricing.",
+        "priority_evidence": "Credited 650 points before this attempt."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1492",
+        "title": "Own attempt 4: cross-layer WOTS+C key reuse forgery work (queued)",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Own active claim in a different direction. This attempt 5 record is built ready-to-submit and is not submitted while attempt 4 is active.",
+        "priority_evidence": "PR 1492 queued-for-worker at build time, 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Searched 673 credited submissions and 300 open PR titles on 2026-12-14: hellman 0/0, time-memory 0/0, meet-in-the-middle 0/0, rainbow table 0/0, distinguished point 0/0, tmto 0/0, stored pairs 0/0, coverage bound 0/0. Read closest credited chain-inversion, QROM multi-target, checkpoint-tradeoff and query-allocation titles to delimit the increment. Hellman trade-off core is classical and conceded; formalization mode reflects known mathematics newly packaged as exact WOTS+ multi-target storage/online pricing with sharp coverage and exact tuple counts. No global literature novelty claim beyond this ledger search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-wots-hellman-tmto-chain-inversion-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-wots-hellman-tmto-chain-inversion-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent scouted novelty over credited submissions and open PR titles, designed the Hellman coverage model (abstract chain step F, stored starts S, covered points pt, coverage covCnt, multi-target hit count), wrote the complete core-Lean proof (double counting, sharpness under distinctness, exact hit/miss identity, union price, exact online endpoint/hash count, 67-chain storage/online dichotomy), and wrote this record. Imports and dependencies empty. Human direction: Newton approved building attempt 5 ready-to-submit on 2026-12-14, explicitly not submitting while attempt 4 PR 1492 is the active claim."
+  },
+  "limitations": "Model scope: F is an abstract chain-step function on Nat; no hash function, random-oracle distribution, ADRS/tweak separation, or pinned signer/verifier code is modelled. The hit/miss identity counts ordered endpoint tuples exactly; reading it as a success probability assumes uniform independent chain endpoints, which is stated, not proved. Coverage sharpness needs pairwise-distinct covered points; real Hellman tables suffer merges and false alarms, and distinguished-point or rainbow refinements, table indexing overhead beyond 64 bytes per stored pair, and precomputation hash cost m * t * c are accounted in the claim text, not formalized as separate conjuncts. Recovering one chain secret from a covered public endpoint uses F = H^15 for a full w=16 WOTS+ chain; the checksum step from one inverted chain to a full forgery is the standard WOTS+ argument and is not formalized. The 2^130-byte / 15 * 2^124-hash dichotomy is a necessary condition for hitting at least half of endpoint 67-tuples, not a claim that either side is attainable at that size."
+}

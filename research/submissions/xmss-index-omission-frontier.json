@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS index-omission frontier: each omitted index bit doubles trial folds, gas threshold c*h=40 (formal)",
+  "claim": "For XMSS of height h with n-byte nodes and l WOTS chains, omit s of the h leaf-index bits (0<=s<=h) from the signature and let the verifier trial-fold the 2^s candidate auth paths. Transmitted bits (h-s)+8n(l+h) strictly decrease in s while worst-case verifier hashes V0+2^s*h (V0 = chain plus L-tree work, independent of s) strictly increase, so every s is Pareto-optimal; the marginal hash cost of the (s+1)-th omitted bit is exactly 2^s*h, doubling per bit. With byte-aligned index field, signature bytes are ceil((h-s)/8)+n(l+h); at calldata floor price 40 gas/byte and hash price c, if c*h>=40 then s=0 minimises 40*bytes+c*hashes over all s, and this threshold is sharp: if c*h<40 and h%8=1, omitting one bit strictly lowers the cost. Concrete h=20,n=16,l=50: omitting all 20 index bits saves exactly 3 bytes (1123 to 1120) and costs exactly 20971500 extra trial-fold hashes. 5-tuple at s=0: sig_bytes=1123, verifier_hashes=V0+20, gas floor component 40*1123=44920 plus c*(V0+20), signing hashes unchanged by omission, q_s=capacity 2^20. No FORS predicate is used; this is stateful XMSS.",
+  "novelty": "Index-bit omission appears on this ledger only inside ring-XMSS anonymity (trial coset and linkability) and as address-field omission breaks in SLH-DSA. The exact size-versus-verifier-work frontier for plain XMSS index omission, with marginal doubling law and the sharp gas-price threshold c*h=40 separating 'never omit' from 'omit one bit', is new: it proves index compression cannot pay under EIP-7623 calldata pricing whenever one auth fold costs at least one calldata byte.",
+  "prior_art": [
+    {
+      "reference": "PR #1193: Ring XMSS omitted index bits, 2^s trial coset and work, exact linkability law",
+      "relationship": "Same trial mechanism but for signer anonymity/linkability; this result is the plain-XMSS byte/gas frontier with Pareto classification and sharp price threshold, no anonymity claim."
+    },
+    {
+      "reference": "PR #1214: exact calldata zero-byte token law for leanSPHINCS-144 signatures",
+      "relationship": "Prices signature bytes under EIP-7623 tokens; here byte savings from index omission are traded against exact trial-fold hash growth."
+    },
+    {
+      "reference": "PR #1432: exact XMSS public-key cut frontier, saving s auth nodes costs 2^s pk nodes",
+      "relationship": "Trades signature nodes against public-key size; this trades index bits against verifier hashes, a different resource pair with a price threshold."
+    }
+  ],
+  "research_direction": "Exact XMSS signature-size versus verifier-work frontiers under EIP-7623 pricing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched before choosing: pnp list (973 credited), pnp bricks (index omission: 0 matches), GitHub open (606) and closed (1005) PR titles on base research, and 710 research-branch slugs (no index-omission/index-free slug). Closest items cited in prior_art. Title/slug/index-level search; an untitled duplicate inside a bundle cannot be excluded."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-index-omission-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-index-omission-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Author derived the marginal doubling law and sharp c*h=40 threshold and formalised the frontier in core Lean 4.36 (imports []) with an AI coding assistant; verified locally with lean --trust=0, axioms propext/Quot.sound only."
+  },
+  "limitations": "Worst-case trial count 2^s is modelled; average-case trials, early-exit timing leakage of the true index, and implementation details of candidate ordering are not formalised. Hash price c is a parameter, not a measured EVM KECCAK256 schedule; V0 (chain and L-tree hashes) is carried symbolically. Security of trial verification (accepting any candidate that folds to the root) is assumed, not proved."
+}

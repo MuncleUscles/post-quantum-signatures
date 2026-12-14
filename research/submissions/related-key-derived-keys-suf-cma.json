@@ -1,0 +1,61 @@
+{
+  "attribution": {
+    "contributions": "Defined the related-key (derived-key) game and per-derived-key schemes in the pinned SUF-CMA model, the target-index selection and pointwise verdict equality, the guessing reduction over derived keys, the r=1 exactness clause and the degenerate-derivation sure-forgery witness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves RelatedKey.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. One master signer A serves r derived (related) public keys, modelled by a derived verifier family v : Fin r -> Pk -> (Req x Resp) -> OracleComp RPO Bool, where v i pk f is verification under the i-th key derived from master pk (HD-wallet child keys, session keys). derivedScheme A v is the related-key game as a Scheme in the pinned model: master key generation and signing oracle, forgery (i, f) naming a derived key and a pair, verification v i pk f, winning is A's winning condition on f against the master transcript. derivedOne A v i is the per-derived-key scheme (same keygen/sign/winning, verification fixed to derived key i). (1) If every derivedOne A v i is StronglyUnforgeable up to Qs master signings at bits security bits, every adversary with q own permutation calls and Qs master signing queries wins the related-key game with probability at most r*(q+slack)*2^-bits: serving r derived keys from one master costs exactly factor r (log2 r bits), the price of guessing the target derived key chosen after the transcript; proof averages over fixed permutations and union-bounds over the target index (pr-532 eager/union/fixedImpl), reduction costs via pr-532 qca_map. (2) At r=1 the factor is exactly 1: derivation itself is free, only choice among derived keys is priced. (3) Degenerate derivation collapses: if some derived verifier accepts a known pair f0 surely and f0 is fresh against every transcript, the constant forgery (i, f0) verdict is pure true for every key and transcript, a probability-1 forgery with zero queries. (4) Pointwise exactness: the related-key verdict equals the named target's per-derived-key verdict for every prelude outcome, so factor r is exactly the target-guessing price with no hidden slack.",
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "importance": "Provides the averaging and union-bound machinery the target-guessing reduction reduces through",
+      "use": "MultiKey.eager (fixed-permutation averaging), union (index union bound), fixedImpl and qca_map (reduction query costs), referenced directly in the main proof"
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/artifacts/related-key-derived-keys-suf-cma.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/related-key-derived-keys-suf-cma.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The adversary queries the master signing oracle only; signing oracles under the derived keys themselves, corruption of a derived secret key, and adaptive choice of the derivation family are outside this game. The per-derived-key StronglyUnforgeable hypothesis is exactly the security a derivation mechanism must supply for each derived key against master-oracle queries; this result does not prove that hypothesis for a concrete derivation (such as hash-based child-key derivation), it prices the any-of-r-targets choice on top of it. Freshness is the master scheme's winning condition, so a pair the master signer returned is never a related-key forgery under any derived key. The factor r is exact for this reduction shape (pointwise verdict equality, clause 4); no black-box lower bound against all reductions is proved. Classical adversaries only, as in the pinned model; no QROM statement.",
+  "novelty": "First related-key / derived-key SUF-CMA game in the track: one master signer, r derived verifiers from one master key and transcript, forgery target chosen after seeing master signatures, priced at exactly factor r with r=1 factor 1 and degenerate-derivation probability-1 collapse in the same statement. It closes the correlated-keys gap named in credited multikey pr-532 limitations (independent keys only; correlated keys derived from one seed not covered) for the derived-key shape. Collision searches 2026-12-14 over open+closed+merged PRs (operation names and title concepts): related-key, related keys, key relations, tweakable, derived keys, child keys, session keys, ephemeral keys, subkeys, master key, puncturable, fuzzy, concurrent signing, incremental, revocable, key-privacy return no related-key game (only #497 QROM secret-seed derivation slice bound, read at statement level: a QROM search-bound switch, not an SUF-CMA related-key game). Stronger-merged-neighbour check: multikey pr-532 (N independent keys, per-key oracles/logs, factor N) does not imply this (one master oracle/transcript, derived verifiers); pruned-shared-seed-guarded-suf (guarded pruned key-tape layout, address penalty) does not imply a generic derived-verifier bound. Nearest open neighbours distinguished: transitive path tokens, undeniable confirmation, fail-stop disavowal, homomorphic span, threshold corruption, attribute policies, ring anonymity -- different mechanisms. No auxiliary keypair is revealed and there is no second signature, distinct from sanitizable/designated-confirmer/certificateless product schemes, blind one-more counting, bounded leakage, policy-restricted oracles and key-seed entropy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "Fixed-permutation averaging (eager), union bound over an index (union), fixedImpl and query-cost map lemma (qca_map), referenced directly in the main proof; its limitations name the correlated-keys gap this closes for derived keys."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged; the related-key game is a Scheme in the same model."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: GraphQL search over open+closed+merged PRs for related-key, related keys, key relations, tweakable signatures, derived keys, child keys, session keys, ephemeral keys, subkeys, master key, puncturable, fuzzy/biometric, concurrent signing, incremental, revocable, expiring, key-privacy/invisible, deniable, hierarchical identity-based notions, plus stronger-merged-neighbour statement reads (multikey pr-532, #497 QROM seed derivation, pruned-shared-seed-guarded) and rejection-lessons check for prior merit rejections. The construction encodes derived keys as a verifier family over one master key inside the pinned Scheme, so target guessing, r=1 exactness and degenerate collapse are stated in the same game. Limits: search covers this track's PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "relationship": "Snapped dependency: MultiKey.eager, union, fixedImpl and qca_map, referenced directly in the main proof.",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "title": "leanVM formal statements (b813e679)"
+      }
+    ]
+  },
+  "research_direction": "Related-key and derived-key signatures in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Related-key signatures: r derived keys cost factor r, r=1 costs factor 1, degenerate derivation forges with prob 1 (formal)"
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact RFC 6962 Merkle audit-path and consistency-proof length law: sharp depth log2(n-1)+1, depth census, SUBPROOF bound, leaf/node prefix binding (formal)",
+  "claim": "CtMerkle.result proves in core Lean 4.36.0 (imports []) the exact proof-length law of the RFC 6962 Certificate Transparency Merkle tree, the append-only hash accumulator for PQ key transparency / epoch roots, splitting n>1 leaves at k=2^log2(n-1), the largest power of two below n. Audit path: pathLen n i recurses exactly as pathLen k i +1 (i<k) or pathLen (n-k) (i-k) +1; every leaf has pathLen <= log2(n-1)+1 and leaf 0 attains log2(n-1)+1, so the maximum audit-path length is exactly log2(n-1)+1 hashes. Depth census cntDepth n d (leaves with path length d) and total sumDepth n obey cntDepth n d = cntDepth k (d-1) + cntDepth (n-k) (d-1) and sumDepth n = sumDepth k + sumDepth (n-k) + n; cntDepth n d = 0 above the maximum and at least one leaf attains it. Power-of-two closed forms: cntDepth (2^h) d is 2^h if d=h else 0, sumDepth (2^h) = h*2^h. Consistency proof (SUBPROOF): consSize m n b recurses exactly (left: consSize m k b +1; right: consSize (m-k) (n-k) false +1), consSize n n true = 0, consSize n n false = 1, and 0<m<n implies consSize m n b <= log2(n-1)+2. Domain separation: leafEnc d = 0::d never equals nodeEnc l r = 1::(l++r), nodeEnc is injective at fixed left-hash length, and without the prefix a leaf with data l++r is an exact alias of the node preimage. Instances: n=5 depths are 3,3,3,3,1 (cntDepth 5 3=4, cntDepth 5 1=1, sumDepth 5=13), consSize 3 5 true=4; n=1025 has 1024 leaves at depth 11 and one at depth 1, sumDepth 1025=11265, so one appended leaf past a power of two raises every old audit path by one hash while the new leaf needs one.",
+  "novelty": "The RFC 6962 split-at-largest-power-of-two tree is a different accumulator from the credited dyadic/MMR epoch-root laws: its audit paths are unbalanced (depths 3,3,3,3,1 at n=5; 1024 leaves at depth 11 plus one at depth 1 at n=1025), and the exact per-depth census/total recursions, sharp maximum log2(n-1)+1 attained at leaf 0, the spec SUBPROOF recursion size with bound log2(n-1)+2, and the 0x00/0x01 leaf/node prefix binding with the unprefixed alias counterexample are the new steps. Credited #1000 (dyadic accumulator popcount frontier) and open #1063 (MMR inclusion proofs) are peaks-based, with different proof lengths. Open #1372 proves the minimum dyadic node set pc(m)+f(m,n) for consistency proofs in a midpoint-recursion model; it does not give the RFC 6962 SUBPROOF algorithm's exact recursion, any audit-path census, or prefix binding. Open #1450 gives the optimal total path length F(N) over all tree shapes (F(5)=12); the RFC 6962 tree is not that optimum (sumDepth 5=13), and its exact per-depth census and overhead are what is proved here. Open #1439 gives path-union extremes in perfect trees, not arbitrary-n RFC 6962 depths. Credited XMSS/LMS auth-path laws (#1039, #1223) are fixed-height balanced trees. Duplicate check 2026-12-14: searches for 'RFC 6962', '6962', 'transparency log', 'consistency proof', 'audit path', 'Merkle' in post-quantum-signatures; nearest open PRs #1372/#1450/#1439 distinguished above, no RFC 6962 audit-path census found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1000",
+      "relationship": "Credited: dyadic accumulator frontier for PQ epoch roots (popcount floor). Different structure (MMR peaks); no RFC 6962 split, audit-path census, or SUBPROOF size law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1063",
+      "relationship": "Open: MMR inclusion-proof law for PQ epoch roots. Peaks-based proofs; RFC 6962 unbalanced audit paths and consistency proofs are different objects with different lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1039",
+      "relationship": "Credited: XMSS auth-path index aliasing in a fixed-height balanced tree. Here n is arbitrary, depths vary by leaf, and the alias is leaf/node prefix omission, not index truncation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1223",
+      "relationship": "Credited: LMS/HSS node-numbering law for balanced trees. No arbitrary-n audit-path census or consistency-proof size."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc6962",
+      "relationship": "Specification source: MTH split at largest power of two below n, audit path (section 2.1.1), consistency proof SUBPROOF (section 2.1.2), leaf/node hash prefixes 0x00/0x01 (section 2.1)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1372",
+      "relationship": "Open: minimum dyadic node set pc(m)+f(m,n) for consistency proofs in a midpoint-recursion model. No RFC 6962 SUBPROOF recursion size, audit-path census, or leaf/node prefix binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1450",
+      "relationship": "Open: optimal total authentication-path length F(N) over all binary tree shapes, attained by balanced split. RFC 6962 split is unbalanced and strictly above that floor (13 vs 12 at n=5); exact census/overhead here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1439",
+      "relationship": "Open: authentication-path-union extremes for leaf subsets of perfect trees. Here arbitrary n, RFC 6962 split, per-depth census of all leaves."
+    }
+  ],
+  "research_direction": "Hash-based signature accumulators: exact RFC 6962 transparency-tree proof lengths and domain-separation binding for PQ epoch roots",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Computed RFC 6962 audit-path depths by brute force for n<=64 (max depth log2(n-1)+1 attained at leaf 0, census/total recursions, SUBPROOF sizes <= log2(n-1)+2) before formalization. Duplicate check 2026-12-14 via GitHub search terms RFC 6962 / 6962 / transparency log / consistency proof in post-quantum-signatures (no same-topic record) plus open-title scan; nearest records #1000 (dyadic accumulator), #1063 (MMR inclusion proof), #1039/#1223 (balanced-tree auth paths). Formalized from scratch in core Lean: log2 characterization, fuel-recursion path/consistency definitions with fuel-irrelevance, strong induction for sharp bounds, range split/count algebra for census and total."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/rfc6962-merkle-proof-length-law.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/rfc6962-merkle-proof-length-law.json under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with exit code 0 in about 6 seconds, no sorry/native_decide/bv_decide, and #print axioms CtMerkle.result reports exactly propext, Classical.choice, Quot.sound. The theorem is CtMerkle.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "AI-assisted: numerical discovery and brute-force verification of the RFC 6962 proof-length formulas, duplicate check against open/credited post-quantum-signatures records, and core-Lean formalization (log2 split characterization, fuel-recursion definitions, depth census/total recursions, SUBPROOF bound, prefix binding).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a"
+  },
+  "limitations": "Proof lengths count sibling hashes in the RFC 6962 audit path / SUBPROOF consistency proof; this does not by itself prove collision resistance of the tree hash, soundness of a deployed CT log, or gas/bandwidth costs in a specific verifier. The prefix-binding part is at the preimage-encoding level (leaf 0::d vs node 1::(l++r), node injectivity at fixed left length); turning an encoding alias into a root forgery additionally needs the hash function to identify the aliased preimages, which is exactly what the prefix prevents at encoding level. Counts are exact for every n; no asymptotic approximation is used."
+}

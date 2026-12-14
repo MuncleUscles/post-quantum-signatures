@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact ML-DSA sigEncode/sigDecode taxonomy: joint three-field codec, first-failure classes, sharp omega bound",
+  "claim": "For FIPS 204 ML-DSA sigEncode/sigDecode the Lean theorem proves, uniformly for every parameter tuple (c,l,k,omega,gamma,b) with b>=1, gamma=2^(b-1), omega<255, k>=1 (hence all three parameter sets, whose validity is also proved), with enc/dec built explicitly as ct||z-field||hint-field (LSB-first b-bit packing of gamma-z_i; HintBitPack indices, zero padding to omega, k cumulative offsets): (1) exact total lengths tt=c+32*b*l+(omega+k) equal 2420, 3309, 4627 for ML-DSA-44/65/87 respectively, pairwise distinct, so total length determines the parameter set with zero cross-set aliasing; (2) valid signatures satisfy cls(enc)=0 and dec(enc)=s (hence enc is injective on valid signatures); accept iff the byte string is in the image of enc, i.e. exact total length, z coefficients in [-gamma+1,gamma], hint indices strictly increasing per polynomial with cumulative count <=omega, and padding all zero; (3) the z-field is a bijection onto all z-field byte strings, so the z-range first-failure class is empty (cls != 2 always); cls classes 0 accept, 1 length, 3 hint disorder, 4 over omega, 5 nonzero padding are characterized by exact iffs in that priority order; (4) sharp at omega: weight exactly omega is attained by a valid signature, and an explicit cls=4 witness shows the over-omega class is nonempty.",
+  "novelty": "Track ML-DSA encoding results are single-field: HintBitUnpack lax fiber (open #1427), BitPack frontier (open #1443); transport-layer base64 (open #1541) is a different object. No sigEncode/HintBitPack whole-signature result exists in open, merged or closed PRs (search 2026-12-14, re-scanned before submission: sigEncode 0, HintBitPack 0, recent 100 open PRs no whole-signature codec). This submission is the joint three-field codec law across all three parameter sets at once: exact pairwise-distinct lengths, image/accept iff, first-failure precedence with the z class proved empty (rejection lives only in length and hint fields), and sharp omega witnesses. It does not re-claim the hint lax fiber formula of #1427 or single-field BitPack bounds of #1443; the z packing and hint packing are constructed explicitly and their joint interaction with the fixed field boundaries is the content.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1427 (open): HintBitUnpack lax fiber classification",
+      "relationship": "Single hint-field unpacking fiber law. Here the hint field is one component of the whole signature: joint accept iff and first-failure precedence against length/z/padding classes are claimed; the lax fiber formula itself is not re-claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1443 (open): BitPack frontier",
+      "relationship": "Single-field coefficient packing bounds. Here the z packing is constructed explicitly (base-2gamma digits) and proved bijective onto all zb-byte strings inside the three-field signature codec, making the z first-failure class empty; no single-field frontier bound is re-claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1541 (open): base64 transport encoding",
+      "relationship": "Transport-layer text encoding of arbitrary bytes. This submission is the FIPS 204 binary signature format itself (field layout, hint offsets, padding), not a transport encoding."
+    }
+  ],
+  "research_direction": "ML-DSA signature wire format: exact joint codec taxonomy, canonical-encoding aliasing surface across parameter sets",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.204",
+        "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+        "relationship": "Algorithms sigEncode/sigDecode, BitPack and HintBitPack/HintBitUnpack, and Table 2 parameter sets (c-tilde, l, k, omega, gamma1) transcribed in the bundle; lengths 2420/3309/4627.",
+        "priority_evidence": "FIPS 204 defines the encoding algorithms and parameters but states no image/accept iff, first-failure taxonomy, length distinctness or first-failure taxonomy; none is stated in credited track records either.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Scanned the 300 most recent open post-quantum-signatures PRs (#1572-#1179, 2026-12-14): ML-DSA 16 hits all single-component (BitPack/Hint/ExpandMask/ExpandA/Decompose/Power2Round/rejection/challenge), whole-signature codec zero hits. GitHub search across open, merged and closed PRs: sigEncode 0, HintBitPack 0, ML-DSA signature encoding 3 (single-field), ML-DSA hint encoding omega 1. Nearest open PRs #1427 HintBitUnpack, #1443 BitPack, #1541 base64 are disclosed in prior_art. Slug absent from research submissions/artifacts (404). Parameter arithmetic re-verified: zb=32*b*l, totals 2420/3309/4627. Re-scanned 2026-12-14 before submission: sigEncode 0, HintBitPack 0 across all states, recent 100 open PRs (#1695-#1594) no whole-signature codec, slug absent from research (404)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ml-dsa-sig-encode-taxonomy.json",
+    "reproduce": "pnp check research/submissions/ml-dsa-sig-encode-taxonomy.json; source also compiles standalone with Lean 4.36.0 (imports []), #print axioms SigEnc.result = [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x19Cba26820787c43b72f78dC67318864c1a448d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the joint three-field codec statement and first-failure taxonomy, constructed the explicit z/hint packings in core Lean (imports []), proved dec(enc)=id, image iff, empty z class and sharp omega witnesses, and performed the prior-art collision scan."
+  },
+  "limitations": "Encoding/parsing law only: no security, SUF-CMA, rejection-sampling or norm claim, and no new parameter set, so the signature 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) does not apply as an optimization claim; sig_bytes instances are 2420 (ML-DSA-44), 3309 (ML-DSA-65), 4627 (ML-DSA-87). Plain/compressed FORS predicates do not apply (ML-DSA, not FORS). The z coefficient list is flattened across the l polynomials and hint indices are modeled per polynomial as in FIPS 204; challenge c-tilde is an opaque byte field."
+}

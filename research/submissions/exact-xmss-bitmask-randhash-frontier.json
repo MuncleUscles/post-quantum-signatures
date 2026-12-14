@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS bitmask/RandHash frontier: call, mask and PRF counts 2^h*len*w, mask-difference collision iff",
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [], the exact bitmask frontier of RFC 8391 XMSS (height h, len WOTS+ chains, Winternitz parameter w), where every hash call is keyed and XOR-masked by PRF(SEED, ADRS) at its own address: chain steps F(KEY, x xor BM) and tree nodes H(KEY, (L xor BM0) || (R xor BM1)). (1) Masked hash calls in the whole tree (WOTS+ chain steps, L-tree nodes, internal nodes) satisfy totalCalls+1 = 2^h*(len*w); bitmask slots satisfy totalMasks+2 = 2^h*(len*(w+1)); PRF outputs key generation derives (one key per call plus every mask) satisfy prfOutputs+3 = 2^h*(len*(2*w+1)). (2) Doubling height: totalCalls(h+1)=2*totalCalls(h)+1 and totalMasks(h+1)=2*totalMasks(h)+2. (3) Worst-case verification touches len*w+h-1 masked calls and len*(w+1)+2*h-2 mask slots. (4) Masked inputs at two positions collide iff the input xor difference equals the mask xor difference; masked equality is equivalent to input equality for all inputs iff the masks are equal, and distinct masks admit distinct inputs colliding at exactly the mask-difference offset. (5) At RFC 8391 len=67, w=16: h=10 needs 1097727 calls, 1166334 masks, 2264061 PRF outputs; h=16 needs 70254591 calls and 144900093 PRF outputs; h=20 needs 1124073471 calls and 2318401533 PRF outputs; worst-case verification at h=10 touches 1081 calls and 1157 masks.",
+  "novelty": "Checked 2026-12-13 against all 4056 open and merged PR titles to research across the six ethpq tracks, fetched fresh via gh (post-quantum-signatures 846, verified-ethereum 853, keccak-proving 569, pq-theory 390, pq-ratchets 451, pq-evm-blueprints 947): bitmask has zero hits in post-quantum-signatures (only pq-evm-blueprints #896, an EVM common-bitmask reduction), and randhash, masked hash and mask reuse have zero hits in every track. Nearest in-track work: #508/#1185 (ADRS injectivity), #1022/#1011 (serialized address isolation/separation), #601 (tweak-alias multi-target law), and #566 (L-tree compression law); none counts the key/mask PRF outputs of the whole XMSS tree or states the mask-difference collision iff. Distinct from the author's seed-expansion record (derivation counters for secret elements, not per-call keys/masks) and from dyadic/erasure/fingerprint records. XOR algebra is classical and disclosed in provenance.",
+  "prior_art": [
+    {
+      "reference": "RFC 8391 XMSS: WOTS+ chaining function, RAND_HASH, L-tree and address scheme (key and bitmask per hash call from PRF(SEED, ADRS))",
+      "relationship": "The masked/keyed hash-call structure is RFC 8391's. This record formalizes its exact accounting in core Lean: totalCalls+1=2^h*len*w, totalMasks+2=2^h*len*(w+1), prfOutputs+3=2^h*len*(2w+1), height doubling, verifier counts, and the mask-difference collision iff with RFC parameter instances."
+    },
+    {
+      "reference": "post-quantum-signatures #508 ADRS injectivity, #601 tweak-alias law, #566 L-tree compression law",
+      "relationship": "Adjacent address/tweak/L-tree results. None counts whole-tree key and bitmask PRF outputs or characterizes when masked inputs at two positions collide."
+    }
+  ],
+  "research_direction": "Exact XMSS bitmask/RandHash key, mask and PRF-output accounting frontier",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "RFC 8391 XMSS masking and XOR algebra are classical. The extension is the exact frontier package: per-leaf calls len*(w-1)+(len-1) and masks len*(w-1)+2*(len-1) compose over 2^h leaves and 2^h-1 internal nodes into totalCalls+1=2^h*len*w, totalMasks+2=2^h*len*(w+1) and prfOutputs+3=2^h*len*(2w+1), with height doubling and worst-case verifier counts; masked-input collision is exactly input difference equals mask difference, so mask reuse is the unique equality-preserving case. Instances at len=67, w=16, h=10/16/20. Prior-art search 2026-12-13: all 4056 open/merged PR titles on all six tracks via gh; bitmask/randhash zero hits in post-quantum-signatures.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-xmss-bitmask-randhash-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-xmss-bitmask-randhash-frontier.json under Policy v7, then hosted preflight; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) via lean --trust=0 -DwarningAsError=true with zero sorry/admit/native_decide and #print axioms Contribution.result gives propext and Quot.sound (a subset of the usual three; no Classical.choice is needed)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: XMSS bitmask/RandHash call, mask and PRF-output accounting, mask-difference collision iff, core-Lean formalization, and duplicate check against all open and merged track PR titles."
+  },
+  "limitations": "Counts are for the RFC 8391 structure as modelled: every WOTS+ chain step, L-tree node and internal tree node charged once at key generation, with no caching, treehash traversal reuse, or incremental signing state, and worst-case verification charges every chain step (digit-dependent verifier work is lower on average). The xor statements are about masked hash inputs as integers; they do not by themselves give a security reduction, PRF/address conformance of a pinned implementation, or a claim that distinct masks are independent in a concrete instantiation."
+}

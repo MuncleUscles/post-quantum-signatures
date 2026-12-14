@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS claim-set aggregate proofs have exact 1620-byte entries and a sharp distinct-claim byte floor",
+  "claim": "Proves xmss_claimset_proof_byte_floor_exact over EthLib@7e6e4b91: (1) decodeClaimEntries bytes succeeds iff 1620 divides bytes.length; (2) any successful decode reconstructs the bytes exactly as the flatMap of encodeClaimEntry over the entries, with length exactly 1620 times the entry count, and encoding any entry list decodes back to it at that exact length; (3) every proof accepted by XMSSChecks.claimSet has size exactly 1620 times its entry count, at least 1620 bytes per distinct claim of the statements, and at most 647 entries when it fits in 1048576 bytes; (4) the floor is sharp: any entry list covering the claims with verifying signatures is accepted at exactly 1620 bytes per entry; (5) 1620*n <= 1048576 iff n <= 647, with 1620*647 = 1048140 and 1620*648 = 1049760. So the pinned claim-set aggregate format has an exact byte accounting: no accepted proof is shorter than 1620 bytes per distinct signed claim, and 648 claims provably exceed a 1 MiB proof budget.",
+  "novelty": "EthLib's ClaimSet module proves merge soundness and prove completeness for the claim-set model and notes in prose that each entry takes 1620 bytes so more than 647 signatures exceed the beacon limit, but it states no decode characterization, no reconstruction or length law, and no accepted-proof size floor; its encoding lemmas are private one-direction facts. Credited exact-law work on this track includes the XMSS leaf-counter census #1297 (900 pts profile: exact counter law on the pinned system) and verifier permutation spectra #692; neither touches claim-set proof bytes. Screened 2026-12-14: PR searches for claimSet and decodeClaimEntries returned no credited or in-flight duplicate. The new step is the exact iff decode criterion plus the sharp 1620-per-distinct-claim floor and the 647-entry 1 MiB capacity for accepted aggregate proofs.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.ClaimSet (EthLib@7e6e4b91)",
+      "relationship": "Library defines encodeClaimEntry/decodeClaimEntries and the claim-set checks, proves merge soundness and completeness, and remarks each entry is 1620 bytes; it does not characterize when decoding succeeds, reconstruct decoded bytes, or bound accepted proof size by distinct claims."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297 (xmss-leaf-counter-exact, merged 2026-12-14)",
+      "relationship": "Closest credited exact law on the pinned EthLib XMSS system: leaf counter draw succeeds iff below the top leaf, k draws iff start+k < 2^64. It concerns signer leaf capacity, not aggregate proof encoding or byte floors; this result is the analogous exact law for claim-set proof bytes."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #692 (hashsig-verify-work-spectrum, merged 2026-12-12)",
+      "relationship": "Exact Keccak-f work spectra {1,100} and {271,352,433,515} for leanXMSS/leanSPHINCS verifiers; verification cost, not proof size or claim-set encoding."
+    }
+  ],
+  "research_direction": "leanXMSS aggregate proof byte floors: exact claim-entry encoding laws and sharp distinct-claim size capacity.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against pinned EthLib XMSS claim-set encoding and checks definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8530",
+        "title": "EIP-8530 leanXMSS keys and signatures",
+        "authors": [
+          "Ethereum EIP editors"
+        ],
+        "relationship": "Application context: leanXMSS signature size 1556 bytes fixes the 1620-byte claim entry (32-byte key + 32-byte message + signature).",
+        "priority_evidence": "Referenced from EthLib Xmss.Types module documentation."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for claimSet/decodeClaimEntries (0 hits, 2026-12-14) and read credited exact-law PRs #1297 and #692 to confirm the claim-set byte floor is a distinct gap; EthLib ClaimSet prose states the 1620/647 figures without a theorem. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-xmss-claimset-byte-floor.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-xmss-claimset-byte-floor.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: segment reconstruction of a 1620-byte entry, strong-induction decode characterization and reconstruction, distinct-claim counting for accepted proofs, sharpness by encoding covering entries, and the 647-entry capacity arithmetic."
+  },
+  "limitations": "Byte accounting for EthLib's abstract claim-set proof model only: the 1048576-byte budget is the 1 MiB figure behind the library's 647-signature remark, not a consensus limit proved here; duplicate entries for one claim remain accepted and cost 1620 bytes each, so the floor is per distinct claim, not an exact size for arbitrary accepted proofs; nothing is claimed about the real leanVM STARK proof size."
+}

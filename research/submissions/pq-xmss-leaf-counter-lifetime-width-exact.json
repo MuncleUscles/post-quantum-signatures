@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanXMSS leaf counter width defect exact: 64-bit counter releases leaves beyond the 2^32 lifetime, aliasing in the 4-byte signature field",
+  "claim": "Proves xmss_leaf_counter_lifetime_width_exact over EthLib@7e6e4b91 for EthLib's leanXMSS leaf counter (XMSSLeafCounter, getNextXmssLeafIndex, XmssLeafHistory, XmssSignerRun) against the pinned leanXMSS scheme (lifetime 2^32, logLifetime 32, LeafIndex = Fin (2^32)). A UInt64 leaf is a scheme leaf iff it is below 2^32. Draw trichotomy for every counter: a draw succeeds releasing a valid leaf iff the counter is below 2^32; succeeds releasing an invalid leaf (at or beyond the lifetime) iff 2^32 <= counter and counter + 1 < 2^64; and fails iff the counter is exactly the top leaf 2^64 - 1. So exhausting the 2^32 valid leaves does not stop the counter: at counter 2^32 it keeps releasing leaves with no corresponding LeafIndex. Exact census: 2^32 valid UInt64 leaves, 2^64 - 1 releasable leaves (all but the top), and 2^64 - 1 - 2^32 invalid-but-releasable leaves. The 4-byte signature leaf field (encLeaf v = BitVec.ofNat 32 v.toNat, the value SignatureFields.toBytes writes first) identifies two UInt64 leaves iff they agree mod 2^32, and every fiber has exactly 2^32 UInt64 leaves. The alias pair [0, 2^32] is realizable both as one XmssLeafHistory and as one persist/sign/crash/restart XmssSignerRun: two distinct released leaves, nodup as UInt64, with the same encoded leaf field, the second invalid. Conversely a history ending at a counter at most 2^32, and a run ending at a persisted record at most 2^32, release only valid leaves. For every signature fields, toBytes.take 4 is exactly the little-endian bytes of encLeaf of its leaf index, and leafIndex + 2^32 encodes to the same field value.",
+  "novelty": "Closest credited work is PR #1297 xmss-leaf-counter-exact (900 pts), which characterizes the same counter's 64-bit frontier (draw succeeds iff below the top leaf, k draws iff start + k < 2^64, top leaf unreachable), PR #413 on rollback/watermark uniqueness within the 2^32 lifetime, the queued leaf-capacity and signer-run-order records (released count bounded by counter advance; released lists exactly the strictly increasing sub-top lists), open PR #1488 putting leanXMSS behind this crash-safe counter, and xmss-state-index-byte-wrap-reuse-law (an RFC 8391 h=10 signer persisting its index in one byte). None contrasts the counter's 64-bit width with the pinned scheme's 2^32 lifetime. The exact new step is that width frontier: the valid/invalid/failure trichotomy at counter 2^32 (success continues past the lifetime, failure only at 2^64 - 1), the exact census 2^32 valid vs 2^64 - 1 releasable vs 2^64 - 1 - 2^32 invalid-but-releasable leaves, the mod-2^32 encoding fibers of size exactly 2^32 for the signature's 4-byte leaf field, realizability of the alias pair [0, 2^32] in one history and one signer run, and the matching guard (final counter/record at most 2^32 implies only valid leaves). Adjacency to the counter, capacity, run-order, and rollback families is disclosed; no draw-success, capacity, order, or uniqueness law is reclaimed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297 (merged, xmss-leaf-counter-exact, 900 pts) and PR #413 (stateful leanXMSS signer rollback/watermark)",
+      "relationship": "Closest credited work on the same EthLib counter: #1297 gives the 64-bit draw frontier and k-draw census, #413 leaf uniqueness under rollback within the lifetime. Neither states the lifetime-width trichotomy, the invalid-but-releasable census, or the 4-byte encoding fibers proved here; the 64-bit success law is used only as a library step."
+    },
+    {
+      "reference": "Queued records pq-xmss-leaf-capacity and pq-xmss-signer-run-order-exact; open PR #1488 (leanXMSS behind EthLib's crash-safe leaf counter)",
+      "relationship": "Closest in-flight work from the same programme and track: capacity/order characterizations of histories and runs, and a counter-backed SUF-CMA statement. This result is the distinct width defect: released leaves beyond the 2^32 lifetime and their aliasing in the signature leaf field, with the alias pair realized in a history and a run; capacity and order laws are not reclaimed."
+    },
+    {
+      "reference": "xmss-state-index-byte-wrap-reuse-law record (RFC 8391 XMSS h=10, index persisted in one byte)",
+      "relationship": "Closest credited wrap/reuse law, but for a generic RFC 8391 parameter set and a too-narrow persistent index. Here the mismatch is the opposite direction in the pinned EthLib model: a 64-bit counter and prover leaf domain against a 32-bit scheme lifetime and signature field, with exact fibers and realizability."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.Leaves and EthLib.Cryptography.Proofs.HashSignatures at EthLib@7e6e4b91 (counter, history, signer run; pinned LeanXmss lifetime, LeafIndex, SignatureFields.toBytes)",
+      "relationship": "Library prior art, disclosed: getNextXmssLeafIndex_ok_iff, history bounds, and run nodup/below lemmas. The library states no comparison of the counter width with the scheme lifetime, no invalid-leaf census, and no encoding-fiber or alias-realizability law; those are proved here."
+    }
+  ],
+  "research_direction": "Pinned leanXMSS leaf counter: exact 64-bit vs 2^32 lifetime width frontier, invalid-leaf census, and signature-field aliasing.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib Xmss Leaves module (leaf counter, history, signer run) and HashSignatures module exposing the pinned leanXMSS lifetime, leaf index type, and signature serialization.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures on 2026-12-15: research tree 1,435 paths / 715 submission records, no leaf-counter lifetime-width, invalid-leaf census, or signature-field fiber record (counter records are xmss-leaf-counter-exact, rollback/watermark, capacity, and the RFC 8391 byte-wrap law); PR searches XMSSLeafCounter lifetime 1 (#840), getNextXmssLeafIndex 3 (#1488 open, #413, #840), leaf counter 4294967296 2 (#1732 open fibbinary counter, #1180), counter UInt64 leaf index width 0, XmssSignerRun lifetime 1 (#1488), leaf counter lifetime 5. Screened out as credited, queued or in flight: counts/volume/depth/truncation/zero-byte/input-length/FORS-bijection/constructor-aliasing/key-material/cache-read-set/ots-read-set/checks-frontier/signer-failure/opening-recovery/transcript/query-log/lazy-step/game-semantics/lazy-multiquery families, digest partition, hypertree geometry, domain separation, codec and wire-format laws. Proof written independently against the pinned EthLib checkout; competitor code not read, metadata and titles only."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-xmss-leaf-counter-lifetime-width-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-xmss-leaf-counter-lifetime-width-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: LeafIndex existence iff below the lifetime, the draw valid/invalid/failure trichotomy from the library draw characterization, mod-2^32 encoding-fiber characterization and exact fiber card via an explicit equiv with Fin (2^32), valid/releasable/invalid-releasable censuses via equivs with Fin types, explicit alias-pair constructions in XmssLeafHistory (draw, skip, draw) and XmssSignerRun (sign, crash, restart, persist, sign), the final-counter/record guard from history bounds and run below lemmas, and the signature toBytes 4-byte prefix identification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "Interface/model defect only: no claim that a deployed signer casts a UInt64 counter leaf into the 4-byte signature field, restores a record beyond the lifetime, or reaches invalid leaves in practice (that needs 2^32 signatures or an out-of-range restored record). The fiber law is for the 4-byte leaf field value, not equality of whole signatures, and no unforgeability or leaf-reuse exposure bound beyond alias-pair realizability is claimed. Adjacency to credited #1297/#413, queued capacity/run-order records, and open #1488 is disclosed in the novelty statement."
+}

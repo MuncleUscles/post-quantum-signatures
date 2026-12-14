@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS Rust key generation and signer (key_gen, sign, wots_sign, fors_open, to_bytes) are the pinned Lean ones on bytes, for every permutation (formal)",
+  "claim": "One Lean theorem, `Spx.result`, for leanVM at b813e679 (the commit this track pins), `Statement.LeanSphincs` imported unchanged, no dependency. It compares the Rust leanSPHINCS key generation and signer (crates/lean_sphincs), transcribed by hand function by function, with the pinned specification, for every function pi on the Keccak state (Id monad), the Rust hash read as the pinned keccakHash over pi. The model is written over an arbitrary hash and calls no pinned key-generation or signing definition, only the pinned types and byte codecs.\n\nRust transcribed: hash.rs Adrs (L37-73), th, th_digests, prf (L86-98), framed, prf_msg (L108-125), h_msg (L131-139); wots.rs OtsKey::of_index, adrs (L26-44), wots_secrets, chain (L48-61), encoder, encode, codeword (L69-89), wots_sign (L95-102), wots_public_leaf (L123-127); fors.rs fors_adrs to fors_key (L29-59), fors_open (L64-87); scheme.rs both to_bytes (L21-26, L105-124), ExpandedKey::new (L45-58), path_range, digest_fields, message_digest (L163-175), merkle_levels, node, tree_levels (L180-212), key_gen, keygen (L216-230), sign (L242-273).\n\n(1) One-time signer. wots_sign, as the 1028 bytes to_bytes writes for it (the counter big-endian, then 64 chain values), is `otsSign pi` for every expanded key, layer, tree, leaf and message: the find_map over the counters 0..2^32 is the pinned recursion otsSignFrom, None on the same inputs, and the chains are opened at the codeword of the counter found.\n(2) Key generation. key_gen followed by to_bytes is the 32 bytes of the pinned `keygen pi sk` for every 32-byte secret key: ExpandedKey::new with its tag and domain bytes, the 1024 one-time public leaves of the top tree, merkle_levels.\n(3) Signer. sign followed by to_bytes is the 7740 bytes of the pinned `sign pi sk m` for every secret key and message, and the model is none, where the Rust panics, exactly when the pinned sign is none. This goes through prf_msg with its framing, h_msg and digest_fields, fors_open (24 trees of 1024 secrets, each built level by level), the three layers with their trees and paths, and the layout of to_bytes.\n\nSo the bytes the Rust key_gen and sign produce are the bytes of the pinned keygen and sign, and the credited results on the pinned signer (correctness #435, the least counter #511 and #1189, the level shapes #963) hold for the Rust source as transcribed, within the limits below.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New on this track: no record equates the Rust leanSPHINCS key_gen or sign with the pinned Lean. Nearest: #1116 and #1235 (credited, this wallet, same method, the other scheme leanXMSS); this wallet's record leansphincs-rust-verifier-on-bytes-is-pinned (the Rust leanSPHINCS verifier, filed separately); #435 (the pinned sign then verify accepts), #511 and #1189 (the pinned one-time signer takes the least counter; when it fails), #963 (shapes of the pinned merkleLevels), open #1321 (the pinned signer factors through keygen's top tree): all on the pinned definitions, none on the Rust. Rejected #1145 (another wallet, leanXMSS) defined its Rust model by the specification's own functions; here every function is written as the Rust computes it, on bytes.\nUpstream: formal/lean_sphincs/Sphincs/CrateSim.lean describes the pinned KeyGenerationAndSigning as the crate's key_gen and sign transcribed function for function in typed Lean, and equates the proof library's typed copy with it (Lean to Lean). The link from the Rust itself is by known-answer tests (formal/AGENTS.md: the Rust is test evidence, not proof).\n\nNew facts: the byte-built addresses of the WOTS secret, public-key and encoding types, the tree type and the three FORS types are the pinned HashDomain bytes; find_map over 0..2^32 with the chains opened at the found codeword is otsSign; the pushing loop of merkle_levels over as_chunks pairs is merkleLevels; tree_levels and fors_open are treeLevels and forsOpen; the layer loop with its mutable `signed` is the pinned chain of signLayer; to_bytes is SignatureFields.toBytes; so sign to its 7740 bytes is the pinned sign.\n\nNot new, and not claimed: the pinned definitions and the Rust code (leanEthereum); the pinned-side results above; the Keccak implementation.\n\nSearch, 2026-12-14 00:10 UTC: the 622 records on research at 3dd2ad8, heads of PRs #1150 to #1346, the evidence index (909 entries), upstream formal/ at b813e679. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Credited (325, this wallet): the leanXMSS Rust verifier and one-time signer are the pinned ones. Same method and conventions. This record is the other scheme and crate: addresses as byte arrays, FORS, the three-layer hypertree, PRF_msg with its framing, to_bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+      "relationship": "Credited (award 150, this wallet): the leanXMSS Rust tree, key generation and whole signer against #503's pruned key. Same method on leanXMSS. This record is leanSPHINCS, against the pinned keygen and sign themselves, down to the wire bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited milestone (using-system): if the pinned sign returns a signature, the pinned verify accepts it under the pinned keygen's key. Lean side only. With items (2) and (3) its hypothesis and its key are about the bytes the Rust sign and key_gen return."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "Credited (0x9f18ef7f): the pinned otsSignFrom returns the least valid trial and fails exactly when none exists (also #511, 0x1C906659: one least counter per one-time key). Pinned side. Item (1) proves that the Rust find_map search is that pinned search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/963",
+      "relationship": "Credited (0x9f18ef7f): exact shape of the pinned merkleLevels and levelNode. Pinned side. This record proves that the Rust merkle_levels loop is merkleLevels; it does not use #963."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1321",
+      "relationship": "Open (0x7DEDE1, not this wallet): the pinned signer factors through keygen's top tree, with permutation counts. Pinned side. The Rust sign reuses keygen's top tree in the same way; this record equates the Rust with the pinned sign and counts nothing."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The pinned specification, imported unchanged: expandKey, prfMessage, otsSign, merkleLevels, treeLevels, forsOpen, keygenInternal, keygen, signLayer, signWithExpandedKey, sign, SignatureFields.toBytes. Upstream's formal/lean_sphincs/Sphincs/CrateSim.lean equates its proof library's typed key generation and signer with it (Lean to Lean)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs",
+      "relationship": "The Rust source transcribed, with hash.rs, wots.rs, fors.rs and lib.rs of the same crate at the cited lines. Its tests compare it with known answers (tests/lean_sphincs/known_answer.hex)."
+    }
+  ],
+  "research_direction": "Rust-to-pinned-Lean conformance of the leanSPHINCS implementation: key generation and the signer, from the secret key to the wire bytes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_sphincs/src/scheme.rs",
+        "title": "leanVM crates/lean_sphincs (scheme.rs, hash.rs, wots.rs, fors.rs, lib.rs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed and compared with the pinned Lean specification. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+        "title": "leanXMSS Rust verifier and one-time signer are the pinned Lean ones, for every permutation",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended: the same method and conventions, carried to the leanSPHINCS key generation and signer and to the bytes of to_bytes.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1116-a1ce41f60398-ce6984d6dc09 on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+        "title": "leanXMSS in Rust on every key range: tree, key generation and whole signer",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended: the same question (is the Rust key generation and signer the specification's) for the other scheme of the crate family, against the pinned definitions and on bytes.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1235-2431337b311a-70079833a8d3 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-13 by reading crates/lean_sphincs side by side with Statement/LeanSphincs.lean, after #1116 and #1235 (leanXMSS) and while preparing the record on the Rust leanSPHINCS verifier, whose limits list key_gen and sign as not covered. Upstream's formal/AGENTS.md says the Rust is test evidence, not proof. A search of the merged records, the evidence index and the open PR heads found no record that equates the Rust key_gen or sign of this crate with the pinned definitions. The search is dated (2026-12-14 00:10 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-rust-keygen-and-signer-on-bytes-are-pinned.json",
+    "reproduce": "pnp check research/submissions/leansphincs-rust-keygen-and-signer-on-bytes-are-pinned.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Spx.result; imports Statement.LeanSphincs, Common.SphincsCost (it holds the pinned equation lemmas of otsSignFrom and merkleLevelsFrom) and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 a55d066e7181fa63bbdd8e2877ebc4503ee787d2808d5035f151e9bda6f9aafa, 84318 bytes) passed all six checkers in 65 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 30861 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code and the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines, and the whole model is in the artifact. A 16-byte array is read as its little-endian number and a hash output as a 256-bit number, as the pinned keccakHash reads them. Integers are natural numbers; the `as u32` and u64 writes into the address go through BitVec.ofNat.\nThe Rust hash is taken to be the pinned keccakHash: the keccak256 crate is not verified. Hasher is read as hashing the concatenation of its updates, truncate as the first 16 bytes.\nClosed forms, read off the code and not proved about the Rust: wots_sign's find_map followed by the chain openings is one search whose value at a counter holds that counter's openings; the loop of sign with its mutable `signed` and `top` is written per pass (pass 0 signs the FORS key, pass l the root of the tree of pass l - 1); the paths, which the Rust stores at path_range(layer) and to_bytes reads back, are written where to_bytes puts them; to_bytes is the concatenation of its put calls. Indexing (levels[level - 1], the pairs of as_chunks, levels[z][(leaf >> z) ^ 1], secrets[s]) takes a default where the Rust would panic out of range; in the Rust these indexes are in range, which is not proved here (#963 has the level shapes on the pinned side).\nThe Rust sign panics when a layer has no counter below 2^32; the model returns none there.\nItem (1) compares the 1028 bytes; the pair of counter and values is used inside the proof.\nNot covered: verify and from_bytes (the separate record leansphincs-rust-verifier-on-bytes-is-pinned; the two statements do not fit in one, 31,395 and 30,861 rendered bytes of the 32,768 allowed), the std feature gate, allocation, timing and side channels, the running time of the counter search, the Rust compiler.\nEquality is in the Id monad for a pure function pi; at Keccak-f[1600] this is the deployed hash. No probabilistic or security statement is made. The statement carries 33 model definitions."
+}

@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the batch (list) signing oracle in the pinned SUF-CMA model, the two transcript disciplines (log every pair vs log only the first pair of each batch), the exact simulation by a filtered adversary forwarding each batch request by request, the exact k-per-batch signing-budget cost transport, and the one-batch sure-forgery collapse under correctness and freshness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves BatchSigning.bound, BatchSigning.collapse and BatchSigning.result in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A batch adversary queries lists of requests and receives the lists of individual signatures (bulk-signing API); key generation, verification and the winning condition are exactly pinned. (1) Logging every pair: if A is strongly unforgeable up to Qs signings at bits security bits, every batch adversary with q permutation calls and total batch length at most Qs wins with probability at most (q+slack)*2^-bits, by an exact simulation equality with the pinned game of the filtered adversary forwarding each batch request by request. A batch of k burns exactly k signing budget (no batch discount, no surcharge) and costs 0 security bits at every batch size; a 127-bit credit with 2^10 signings is unchanged. (2) Logging only the first pair of each batch (batch recorded as one audit entry): one batch [req0, req1] and the forgery (req1, resp1) win surely (win probability exactly 1, 1 batch query, 0 permutation calls) under correctness and freshness alone, at any security level. Audit granularity, not batch size, is the exact security boundary: a bulk-signing endpoint must log every pair it signs.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/batch-signing-api-log-dichotomy.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/batch-signing-api-log-dichotomy.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Batches are signed request by request with the pinned signer; partial-failure and atomicity semantics of a bulk endpoint are not modelled, and Merkle batch authentication (one signature over many messages) is a different object not claimed here. The collapse assumes scheme correctness (keygen+sign+verify surely accepts) and a freshness winning condition (forgery absent from the transcript wins). Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized. The 0-bit price is exact for this simulation; no black-box lower bound against all reductions is proved.",
+  "novelty": "First batch signing API (list-signing oracle) result in the track: batch queries priced exactly by audit granularity, 0 bits at exactly k signing budget per batch of k when every pair is logged versus a probability-1 one-batch forgery when only the first pair is logged. Collision searches 2026-12-15 over open+closed+merged PRs: batch signing, bulk signing, multi-message, signing log, transcript, aggregate. Nearest neighbours read at claim level: merged #567 Merkle batch signing and merged #620 indexed Merkle batch signing (one tree signature per 2^h messages at one bit of loss -- a different object, neither implies a list-signing API bound or transcript dichotomy), aggregate verification #985/#1645/#1417 (verifier side). No prior merit rejection of this family found. Distinct from related-key (derived verifiers), validity-oracle (verification answers), fault-substituted signing (different request signed) and rollback signing (snapshot/restore): single signer, requested requests signed individually, only list-shaped queries and audit granularity vary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679, imported as Statement.HashSignatures) that the batch signing games extend with list queries; key generation, verification and winning condition unchanged. Merged #567/#620 Merkle batch signing are the nearest batch neighbours and do not imply this API-level dichotomy."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-15: gh search over open+closed+merged PRs for batch signing, bulk signing, multi-message, signing log, transcript, aggregate, plus selective-failure/preprocessing alternatives considered at gate; nearest neighbours read at claim level (merged #567/#620 Merkle batch signing, aggregate verification records). No list-signing API result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the batch signing oracle; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Batch signing API and audit granularity in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Batch signing API: logging every pair costs 0 bits, logging only the first forges in 1 batch (formal)"
+}

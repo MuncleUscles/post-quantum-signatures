@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the fault-substituted signing oracle in the pinned SUF-CMA model, the two transcript disciplines (logging the actually-signed vs the requested request), the exact simulation by a filtered adversary forwarding f(req), the query-cost transport, and the one-query sure-forgery collapse under correctness and freshness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves FaultSigning.bound (general form), FaultSigning.result (signing-only exact-price form) and FaultSigning.collapse in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A fault-substituted signing oracle answers a request req by signing f(req) for an arbitrary fault transformation f : Req -> Req (message-buffer/DMA glitch, faulty HSM path) and returning the response; key generation, verification and the winning condition are exactly pinned. The transcript discipline is the exact dividing line. (1) Logging the actually-signed request: if the scheme is strongly unforgeable up to Qs signings at bits security bits, every fault adversary with q permutation calls and Qs signing requests wins with probability at most (q+slack)*2^-bits, for every f with no hypothesis on f (not injectivity, not a fixed point): fault substitution costs exactly 0 security bits and 0 extra signing budget, by an exact simulation equality with the pinned game of the filtered adversary that forwards f(req) to the pinned signing oracle. At the leanXMSS scale a 127-bit credit with 2^10 signing requests is unchanged behind a fault oracle of arbitrary shape. (2) Logging the requested request: if f(req0) != req0 for a single request req0, the one-query adversary that requests req0 once and outputs (f(req0), resp) wins surely (requested-game win probability exactly 1, 1 signing query, 0 permutation calls) under correctness and freshness alone, at any security level. A signing service whose audit transcript records the submitted request while the signed bytes are assembled downstream where a fault can substitute them is one glitched query from a sure forgery; logging at the point of signing restores the pinned bound at zero cost. Transcript discipline, not fault prevention, is the security boundary.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/fault-substituted-signing-logging-dichotomy.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/fault-substituted-signing-logging-dichotomy.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The fault transformation f is fixed before the oracle phase and applied to every signing request; transcript-adaptive faults that choose the substitution from what was already signed, faults corrupting the response or the secret key, and refusal/timing side channels are not modelled. The collapse clause assumes scheme correctness (keygen+sign+verify surely accepts) and a freshness winning condition (a forgery whose request is absent from the transcript log wins), stated as explicit hypotheses. Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized, the dichotomy holds for every scheme in the pinned model.",
+  "novelty": "First fault-substituted signing oracle result in the track: arbitrary message-substitution fault priced exactly by transcript discipline, 0 bits when the actually-signed request is logged versus a probability-1 one-query forgery when the requested request is logged. Collision searches 2026-12-14 over open+closed+merged PRs: fault oracle, message substitution, faulty signing, fault injection, glitch, message fault, substituted message, wrong message, DMA and buffer fault all zero hits. Merged fault neighbours price faults inside the computation or verifier tolerance (WOTS+ chain-fault cancellation #1174, fault-tolerant FORS verifier collapse #992, fault-tolerant WOTS+C compromise cliff #1098) and do not model a signing-oracle substitution or imply the logging dichotomy; open FIPS 205 domain separation (#1150) binds contexts at a collision term, a different mechanism. Different family from blind one-more, related-key, validity-oracle, policy-oracle, key-seed, leakage and product schemes: single signer, single genuine signature, no auxiliary keypair, no refusal, no leakage, no guessing loss.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679) that the fault-substituted signing games extend with a substituted signing oracle; key generation, verification and winning condition unchanged."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: gh search over open+closed+merged PRs for fault oracle, message substitution, faulty signing, fault injection, glitch, message fault, substituted message, wrong message, DMA, buffer fault, plus identity-based/extraction/preprocessing/selective-failure alternatives considered and killed at gate; nearest neighbours read at statement level (merged chain-fault #1174, fault-tolerant verifier #992/#1098, open domain separation #1150, open adaptive-corruption multi-key #1203). No fault-substituted signing result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the fault-substituted signing oracle; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Fault-substituted signing oracle and transcript discipline in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Fault-substituted signing: logging the signed request costs 0 bits, logging the requested one forges in 1 query (formal)"
+}

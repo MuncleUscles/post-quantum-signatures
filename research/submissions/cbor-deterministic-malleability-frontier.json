@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact deterministic-CBOR malleability frontier for COSE PQ signatures: head aliases 5/4/3/2/1, 2^(L-1) indefinite chunkings, empty-chunk unbounded (formal)",
+  "claim": "CborDeterministic.result proves in core Lean 4.36.0 (imports []) the exact lax-decoder alias structure of CBOR heads and indefinite-length byte strings, the encoding of COSE_Sign1 post-quantum signatures. A definite argument (byte-string length, array count, text length) has exactly 5, 4, 3, 2, 1 or 0 valid argument widths (inline, 1, 2, 4, 8 bytes) according as it lies below 24, 256, 65536, 2^32, 2^64 or at/above 2^64, characterized exactly by the RFC 8949 validity condition (inline iff argument < 24, width w > 0 iff argument < 256^w); distinct widths give distinct total head lengths 1, 2, 3, 5, 9, hence distinct head byte strings, and the deterministic shortest width is valid and the minimum valid width, so shortest-form enforcement selects exactly one encoding. An indefinite-length byte string of payload length L >= 1 with positive shortest-head chunks has exactly 2^(L-1) chunkings, listed duplicate-free and exhaustively as the compositions of L; if empty chunks are accepted there is no finite alias bound, since k empty chunks give a distinct chunking for every k. Deployed: the signature byte-string head in COSE_Sign1 has exactly 3 lax definite aliases for ML-DSA-44/65/87 (2420/3309/4627 bytes) and SLH-DSA-128s/256f (7856/49856 bytes), with 2^2419, 2^3308 and 2^4626 positive indefinite chunkings for ML-DSA-44/65/87 before counting chunk-head aliases; the COSE_Sign1 array head (4 elements) and Sig_structure text head \"Signature1\" (10 bytes) each have exactly 5. Registries, deduplication, blocklists or transcripts keying on the encoded COSE object are bypassed by these factors unless deterministic encoding is enforced, and a lax Sig_structure encoding is rejected by a deterministic verifier reconstructing it.",
+  "novelty": "No CBOR or COSE record exists in post-quantum-signatures (GitHub search 2026-12-14: 'CBOR' 0 hits, 'COSE' 0 same-topic hits; scan of 580 open PR titles: no CBOR/COSE/deterministic-encoding title). Nearest work is about other encodings and other alias mechanisms: base64 trailing-bit aliases (#1541 open, final-quantum unused bits, factor 16/4), varint LEB128 wire lengths (#1064 open, length-prefix canonicality), Falcon public-key packing aliases (#1528 open, non-canonical 14-bit codewords for q=12289), ML-DSA HintBitUnpack check-dropping (#1427 open, hint encodings). The new step is the CBOR-specific frontier: the exact 5/4/3/2/1/0 definite head-width alias law over the full argument range with the deterministic width as unique minimum, the exact 2^(L-1) indefinite-chunking count with exhaustive duplicate-free composition listing, the empty-chunk unboundedness dichotomy, and the deployed COSE ML-DSA/SLH-DSA numbers (3 head aliases, 2^2419..2^4626 chunkings).",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8949",
+      "relationship": "Specification source: CBOR head structure, additional information 0..23 inline, 24..27 argument widths 1/2/4/8 bytes, 31 indefinite length, and deterministic encoding requirements (shortest argument, no indefinite lengths) in Section 4.2. This work proves the exact alias counts when those requirements are not enforced."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9052",
+      "relationship": "Specification source: COSE_Sign1 structure and Sig_structure [\"Signature1\", body_protected, external_aad, payload] encoded with deterministic CBOR for signing. This work instantiates the alias frontier at the COSE array/text/signature heads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1541",
+      "relationship": "Open: exact base64 trailing-bit malleability frontier for PQ signature transport (16/4 aliases by length mod 3). Different encoding and mechanism (unused bits in final quantum); no CBOR head widths or indefinite chunkings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1064",
+      "relationship": "Open: exact varint (LEB128) encoding frontier for PQ signature wire lengths. Length-prefix canonicality for a different encoding; no CBOR argument-width or chunking law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1528",
+      "relationship": "Open: Falcon public-key packing alias census q=12289 (4095 non-canonical 14-bit codewords). Scheme-internal packing aliases; no transport-encoding head/chunking frontier."
+    }
+  ],
+  "research_direction": "PQ signature transport canonicality: exact deterministic-CBOR alias frontier for COSE_Sign1 ML-DSA/SLH-DSA objects",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Computed valid argument widths for boundary and deployed arguments and enumerated compositions for payload lengths up to 10 in Python (counts exactly 2^(L-1), duplicate-free, summing to L) before formalization. Duplicate check 2026-12-14: GitHub search in post-quantum-signatures for CBOR and COSE (0 same-topic hits) and scan of 580 open PR titles. Formalized from scratch in core Lean: width-list characterization by argument range, compositions by the first-part dichotomy with nodup and exhaustiveness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cbor-deterministic-malleability-frontier.json",
+    "reproduce": "pnp check research/submissions/cbor-deterministic-malleability-frontier.json; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with exit code 0 in about 2 seconds, no sorry/native_decide/bv_decide, and #print axioms CborDeterministic.result reports exactly propext, Classical.choice, Quot.sound. The theorem is CborDeterministic.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: enumeration of CBOR head-width and indefinite-chunking alias counts, deployed COSE ML-DSA/SLH-DSA instantiation, duplicate check against open post-quantum-signatures records, and core-Lean formalization (width characterization, composition listing with nodup/exhaustiveness, empty-chunk unboundedness)."
+  },
+  "limitations": "Widths and chunk lengths are modelled, not full byte strings: distinct widths are shown distinct via total head lengths 1/2/3/5/9, and chunkings via chunk-length compositions with shortest chunk heads, so chunk-head width aliases multiply the 2^(L-1) count further and are not included in it. Map key ordering, duplicate map keys, floating-point widths and reserved additional information 28..30 are additional deterministic-encoding rules not counted here. The result is about the encoded representation: all aliases decode to the same signature bytes, so verification on decoded bytes is unaffected; the exposure is for systems keying on the encoded COSE object and for Sig_structure reconstruction. Deployed sizes are FIPS 204/205 raw signature sizes without COSE protected-header or payload overhead."
+}

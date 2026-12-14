@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact mempool-admission frontier for hash-based signatures: unbound tickets amplify unpaid verifier work without bound, bound tickets cap it iff 2^g >= H",
+  "claim": "For a hash-based signature (SPHINCS-/XMSS family) whose full verification costs H hash evaluations and whose signature is B bytes, consider mempool admission of syntactically valid but invalid signatures, which cost the submitting attacker no signing work and the verifying node H unpaid hashes each. An admission ticket of g proof-of-work bits costs an expected 2^g attacker hashes and t transmitted bytes. We prove the exact admission frontier: (1) if one ticket can be reused across submissions (unbound ticket), amplification is unbounded: for every m and every multiplier K there is a submission count m' >= m with K*2^g < m'*H, and no bound m*H <= 2^g holds for all m; (2) if each submission needs a fresh ticket bound to that submission, per-submission amplification is at most 1 for every submission count m (m*H <= m*2^g) if and only if H <= 2^g; (3) the ticket size is sharp: when 2^g < 2*H <= 2^(g+1) in the sense 2^g < 2*H and H <= 2^g, no smaller exponent g' < g satisfies H <= 2^g'; (4) the EIP-7623 calldata floor decomposes exactly over signature plus ticket: with z zero bytes in the signature and zt zero bytes in the ticket, floor gas is (40*B - 30*z) + (40*t - 30*zt), so the ticket byte price is exactly 40*t - 30*zt gas in the floor branch; (5) instantiation at credited SPHINCS- tuples: (sig_bytes, verifier_hashes) = (3204, 316) with eip7623_total_gas 148750, signing_hashes 6.17M, q_s = 2^16 under the compressed (k-1)-tree FORS+C predicate, and (3272, 385), (3704, 450), each has minimal ticket size exactly g = 9 bits since 2^8 < H <= 2^9, while the boundary is sharp: H = 512 still needs only g = 9 and H = 513 already forces g = 10.",
+  "novelty": "Mempool admission pricing for hash-based signatures is unclaimed on this track: body-level search found mempool, admission, hashcash, unpaid and spam at essentially zero hits (mempool 1 irrelevant hit, the rest 0), the credited research ledger has no such slug among 711 submissions, and the bricks index (628 indexed) matches none of mempool/admission/hashcash. The new step is the exact two-factor dichotomy itself: binding of the ticket to the submission and the bit threshold H <= 2^g are jointly necessary and sufficient to cap unpaid verifier-work amplification at 1, with unbounded amplification when either factor fails, sharp minimality of g, the exact EIP-7623 byte price of the ticket, and the sharp g = 9 to g = 10 boundary between H = 512 and H = 513 instantiated at credited SPHINCS- byte/hash tuples. This is not signer-side WOTS+C/FORS+C grinding, signer throttling, batch-verification pooling, or included-transaction gas accounting, each distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1719, ERC-4337 bundle x EIP-7623 floor exact crossover",
+      "relationship": "Prices batching of already-admitted, paid verifications under the EIP-7623 floor. No unpaid mempool verification work, no admission ticket, no amplification dichotomy; this submission prices admission before inclusion."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1214, exact calldata zero-byte token law",
+      "relationship": "Proves the EIP-7623 token accounting 40*B - 30*z for a signature. The present result reuses that accounting only to price the ticket bytes exactly as 40*t - 30*zt; the admission frontier, binding dichotomy and sharp g threshold are new."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1519, XMSS token-bucket throttle frontier",
+      "relationship": "Throttles an honest stateful signer's leaf release rate. Admission here throttles an attacker's invalid submissions against verifier work; no signer trace, leaf counter or refill law is claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1400, random subset-pool batch verification frontier",
+      "relationship": "Detects invalid signatures inside a batch by pooled parity tests with escape rate 2^-t. This submission does not pool or detect; it bounds the unpaid work an attacker can force per unit of attacker work at admission."
+    },
+    {
+      "reference": "Credited slug grinding-counter-prefix-encoding-law and wotsc-counter-rice144, WOTS+C grinding counter encodings",
+      "relationship": "Signer-side grinding to hit a constant-sum WOTS+C layer and compact counter encoding. That grinding is copyable across invalid signature bodies and gives no admission protection; the ticket here must be bound to the submission, which is exactly the dichotomy proved."
+    },
+    {
+      "reference": "Credited slug spot-check-batch-frontier, spot-check batch verification",
+      "relationship": "Partial verification by checking a subset of components. This submission assumes full verification cost H and prices admission tickets; it makes no spot-check detection or false-admit claim."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1292, XMSS verifier anti-replay window law",
+      "relationship": "Leaf-index replay filtering for valid signatures. Ticket binding here prevents reuse of admission work across distinct invalid submissions, not replay of a valid signature under a leaf index."
+    }
+  ],
+  "research_direction": "Proof-friendly verification scheduling and admission pricing for SPHINCS-/XMSS signature byte/hash floors under EIP-7623.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "post-quantum-signatures track brief and AGENTS.md (SPHINCS- byte/hash/gas tuples)",
+        "relationship": "Track territory (signature byte/hash floors, proof-friendly verification schedules, EIP-7623 gas) and the credited SPHINCS- tuples (3204 B / 316 hashes / 148750 gas at q_s = 2^16 compressed predicate; 3272 B / 385 hashes; 3704 B / 450 hashes) instantiated in the claim.",
+        "priority_evidence": "Track AGENTS.md read locally at the pinned config checkout; tuple figures quoted from its flagship SPHINCS- floor section.",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ]
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS- efficient stateless post-quantum signature verification on the EVM (ethresear.ch)",
+        "relationship": "Upstream SPHINCS- study behind the track's byte/hash/gas floors; the verifier-hash counts H instantiated here come from that parameter family via the track brief.",
+        "priority_evidence": "Cited as the flagship study in the track AGENTS.md read locally.",
+        "authors": [
+          "ethresear.ch SPHINCS- study authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate search on 2026-12-14: (1) credited ledger: research branch tree at head d5f7353c listed 711 submission slugs, none containing mempool/admission/hashcash/ticket/unpaid/spam; Studio ResearchV6 milestone config via pnp inspect lists only the enrolled OptimalOTS/leanXMSS/leanSPHINCS milestones, none admission-related (direct get_config claimed_by/retired read was not available through the pnp CLI, so slug ledger plus milestone list plus bricks are the substitute evidence). (2) Bricks index via pnp bricks --track post-quantum-signatures: 628 indexed bricks, matchedCount 0 for mempool, admission and hashcash; ticket matched only PR #607 WOTS+C sampling-deletion. (3) GitHub PR body search (open+merged) for mempool (1 irrelevant), admission fee (0), hashcash (0), denial of service (0), spam (0), unpaid (0), amplification (7, none admission), ticket (4, none admission), plus reading nearest PRs #1719, #1214, #1519, #1400. Limits: search indexes PR text on this track, not external literature; hashcash-style expected-work tickets are standard, the claimed novelty is the exact frontier and dichotomy for hash-based signature admission on this track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-based-mempool-admission-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hash-based-mempool-admission-frontier.json --lean; locally the same source compiles under Lean 4.36.0 with no imports and axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the mempool-admission frontier and binding dichotomy, searched prior art at body level across the credited ledger, bricks index and open/merged PRs, wrote and locally verified the Lean proof, and assembled the submission with AI agent assistance."
+  },
+  "limitations": "The ticket is modeled by expected proof-of-work cost 2^g hashes; no concrete hashcash construction, node mempool implementation, or ticket-binding cryptography is proved, and variance of grinding time is not bounded. H is the full-verification hash count: an early-abort verifier that rejects invalid signatures after fewer hashes lowers the effective H and hence the minimal g by the same frontier. Gas accounting covers only the EIP-7623 calldata floor branch, not execution gas, blob pricing, or fee-market dynamics, and no claim is made that any deployed mempool currently requires such a ticket."
+}

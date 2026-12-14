@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact post-compromise healing entropy frontier for PQ signer state: full healing iff N<=M^k (lam<=e*k in bits), deterministic evolution never heals (formal)",
+  "claim": "PostCompromiseHealing.result proves, in core Lean 4.36.0 with imports [], the exact post-compromise healing entropy frontier for a post-quantum signer. The statement is parametrized by state-space size N (2^lam for a lam-bit state) and fresh-entropy alphabet size M per epoch (2^e for e fresh bits): a compromise reveals the epoch state s exactly, each later epoch update U x r is a deterministic function of the current state x and fresh entropy r ranging over [0,M) unknown to the attacker, and R U s M k is the exact duplicate-free candidate list of states after k epochs consistent with everything the attacker knows; E is the exposed-epoch census (epochs whose candidate list is a singleton, i.e. the attacker knows the state exactly). The theorem proves the conjunction: (1) entropy cap: every update has at most M^k candidates after k epochs, and in-space updates also at most N; (2) sharpness: the base-M encoding update x*M+r attains exactly M^k candidates; (3) no-healing dichotomy: M=1 (e=0) makes the candidate list a singleton at every epoch for every update, and the exposed census equals H out of H epochs; (4) full-healing iff: some in-space update makes every one of the N states a candidate after k epochs iff N<=M^k -- in bits, iff lam<=e*k -- with the modular encoding update (x*M+r) mod N attaining coverage; (5) guessing frontier: a guess list covering all candidates is at least as long as the candidate list, any shorter list misses a candidate, and after full healing guessing needs at least N guesses; (6) with 1<N<=M (e>=lam>=1 in bits) the modular update exposes exactly 1 epoch (the compromise epoch) out of any H+1 epochs. Instances at N=2^128: M=2^32 fresh entropy per epoch cannot heal in 3 epochs (96<128 bits) but can in 4, and M=2^128 heals in 1 epoch, while M=1 never heals at any horizon. Cumulative fresh entropy is therefore exactly the resource that buys back signer-state secrecy after compromise, with no slack in either direction.",
+  "novelty": "Checked 2026-12-14 against all 575 open and 786 merged post-quantum-signatures PR titles: zero title hits for post-compromise, healing, key evolution, fresh entropy, or deterministic update. Body search on the track returns 0 for healing, key evolution, fresh entropy, and compromise recovery, and 1 incidental post-compromise mention in #1274 (mixed-radix WOTS+C compromise number, a bin-packing count). Neighbours are distinct boundaries: #1141 forward-secure signatures protects past periods after break-in, not future healing; #1266 proactive threshold signing refreshes shares against a mobile adversary below threshold, with no entropy accounting; #1240 hedged randomizer derivation binds seed, opt_rand and message against RNG-failure reuse, not state compromise; #1474 bounded leakage prices leaked bits, not recovery. None states a candidate-set entropy cap M^k, the M=1 (e=0) never-heals dichotomy with exposed-epoch census, or the full-healing iff N<=M^k (lam<=e*k in bits) with sharp modular construction.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1141: Forward-secure signatures: break-in compromise of every future key leaves past periods SUF-CMA, loss exactly the past count (formal)",
+      "relationship": "Protects past periods after break-in. Here the direction is reversed: how much fresh entropy future epochs need to heal after the current state is compromised, with an exact iff."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1266: Proactive threshold signing exact frontier: mobile adversary below threshold every period learns nothing, sharp dichotomy (formal)",
+      "relationship": "Share refresh against a mobile adversary below threshold. Here a single signer state is fully compromised and recovery is priced exactly in cumulative fresh entropy bits."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1240: Hedged randomizer derivation: RNG failure cannot force reuse iff seed, opt_rand and message are all bound (formal)",
+      "relationship": "Randomizer binding against RNG-failure reuse. Here entropy is the recovery resource after state compromise; e=0 provably never heals regardless of derivation."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1474: Bounded leakage costs exactly lambda security bits: SUF-CMA frontier, decodable leakage collapses the key (formal)",
+      "relationship": "Prices information leaking out. Here the question is information flowing back in: exactly lam cumulative fresh bits are necessary and sufficient for full candidate coverage."
+    }
+  ],
+  "research_direction": "Exact post-compromise healing entropy frontier for PQ signer state: full healing iff N<=M^k (lam<=e*k in bits), deterministic evolution never heals",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Title sweep 2026-12-14 of 575 open + 786 merged track PRs (zero post-compromise/healing/key-evolution/fresh-entropy title hits) plus body search (healing 0, key evolution 0, fresh entropy 0, post-compromise 1 incidental in #1274). Formalized in core Lean as a candidate-list entropy cap with encoding sharpness, deterministic singleton dichotomy, exposed-epoch census, and modular full-coverage iff.",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2016/1013",
+        "title": "A Formal Security Analysis of the Signal Messaging Protocol",
+        "authors": [
+          "Katriel Cohn-Gordon",
+          "Cas Cremers",
+          "Benjamin Dowling",
+          "Luke Garratt",
+          "Douglas Stebila"
+        ],
+        "relationship": "Introduces post-compromise security (healing after state compromise via fresh key material) for ratcheting protocols; the signer-state entropy frontier here is the exact candidate-count analogue.",
+        "priority_evidence": "The Signal analysis models healing qualitatively for messaging sessions and states no PQ signer epoch entropy threshold lam<=e*k."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "PQ signer secret state (SK.seed/SK.prf) whose compromise and epoch refresh the candidate model abstracts.",
+        "priority_evidence": "FIPS 205 specifies key generation and signing but no post-compromise healing entropy budget for signer state refresh."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/post-compromise-healing-entropy-frontier.json",
+    "reproduce": "pnp check research/submissions/post-compromise-healing-entropy-frontier.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 in about 2s, zero sorry/native_decide/bv_decide, axioms exactly propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa790cbFE58412B4A0A50eE0f84A53631d62F2017",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: post-compromise healing entropy frontier, core-Lean formalization, duplicate check against track PR titles and body search."
+  },
+  "limitations": "Candidate-set model only: the update is an arbitrary deterministic function of state and fresh entropy, entropy is uniform and independent over [0,M) each epoch (M=2^e for e fresh bits), and the attacker knows the update and the compromised state but observes no side channels during refresh and no public-key consistency filtering of candidates (filtering could only shrink the candidate set, so the cap and healing necessity stand; the sufficiency construction is an abstract modular encoding update, not a concrete PQ scheme). Forgeability is equated with a singleton candidate list or a covering guess list; computational hardness of enumerating candidates, signing before the first refresh completes, and compromise of the entropy source itself are outside the model."
+}

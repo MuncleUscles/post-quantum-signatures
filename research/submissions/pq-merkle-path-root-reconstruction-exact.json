@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle path reconstruction is exact in both pinned schemes: foldPath of sibling subtrees is the buildTree root (XMSS 32, SPHINCS 8+8+10, FORS 10)",
+  "claim": "Proves merkle_path_root_reconstruction_exact over EthLib@7e6e4b91 for the pinned HashSig Merkle machinery shared by leanXMSS and leanSPHINCS. For every leaf function, node function, height h and index idx, folding leaf idx up h levels with the sibling subtree roots buildTree l ((idx/2^l) xor 1) at each level l gives exactly buildTree h (idx/2^h), with no bound on idx or h; the sibling index differs from idx/2^l, halves to idx/2^(l+1), and is idx/2^l+1 when that quotient is even and idx/2^l-1 when it is odd. Instantiations in Id for every permutation pi: leanXMSS treeFold of a key's own treePath over logLifetime=32 levels from its treeNode leaf is exactly the treeNode root at height 32; leanSPHINCS treeFold at any layer (heights 8, 8, 10, summing to 26) with sibling-subtree path is exactly the buildTree root of that layer's node function; and leanSPHINCS forsTreeRecover (height 10) with sibling-subtree opening path is exactly the buildTree root of the FORS node function whenever the hashed secret is the leaf value.",
+  "novelty": "Closest credited work is PR #1023 (XMSS authentication-path sibling-block involution: sibling map pairs {2p,2p+1}, side is the index bit) and PR #1029 (leanXMSS epoch paths: bijective directions, unchanged siblings, counted root repair); the sibling-index formula here is auxiliary and not claimed new against #1023. Neither proves the reconstruction identity foldPath(sibling subtrees) = buildTree root for the pinned HashSig.foldPath/buildTree, nor its leanXMSS treeFold/treePath/treeNode, leanSPHINCS hypertree-layer and FORS instantiations at heights 32, 8+8+10 and 10. PR #944 (index-bit flip preserves root iff sibling equals current node) is a position-binding law, not reconstruction from the honest sibling subtrees. Screened 2026-12-14: PR search foldPath buildTree returned only the leanXMSS correctness milestone PR #434, treeFold treePath treeNode returned #434 and forgery-extraction #645, forsTreeRecover buildTree and sibling xor Merkle path returned none; research tree 1365 paths has no path-reconstruction record. Exact new step: the unrestricted-height/index reconstruction identity and its three pinned scheme instantiations in one result.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1023 (XMSS authentication-path sibling-block involution law, merged 2026-12-13)",
+      "relationship": "Closest credited work: sibling map pairs {2p,2p+1}, side is the index bit, node serves exactly 2^k leaves. It does not prove foldPath of sibling subtrees equals the buildTree root, nor any SPHINCS/FORS instantiation."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1029 (leanXMSS epoch paths, merged 2026-12-13)",
+      "relationship": "Bijective path directions, unchanged siblings and exact counted root repair across epochs. Different quantity: path evolution between epochs, not reconstruction of the root from one honest path in either scheme."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.HashSignatures (EthLib@7e6e4b91)",
+      "relationship": "Pinned definitions reused: HashSig.OverPermutation.foldPath/buildTree, LeanXmss treeFold/treePath/treeNode, Sphincs treeFold/forsTreeRecover and layer heights. The library states no path-reconstruction identity."
+    }
+  ],
+  "research_direction": "Hash-based signature Merkle geometry: exact authentication-path reconstruction for pinned leanXMSS and leanSPHINCS trees.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib formal Ethereum library",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Proof developed against the pinned EthLib HashSignatures module exposing leanVM's HashSig, leanXMSS and leanSPHINCS definitions.",
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM leanXMSS and leanSPHINCS statements",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "foldPath, buildTree, treeFold, treePath, treeNode and forsTreeRecover are leanVM statement definitions as exposed through EthLib.",
+        "priority_evidence": "Statement package pinned through EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures PRs for foldPath/buildTree, treeFold/treePath/treeNode and forsTreeRecover (2026-12-14: only correctness milestone #434 and forgery extraction #645) and the research tree (1365 paths, no reconstruction record). Read the pinned foldPath/buildTree recursions and proved the sibling-subtree reconstruction identity by induction on height, then instantiated it for the three pinned tree systems. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-merkle-path-root-reconstruction-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-merkle-path-root-reconstruction-exact.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the complete Lean proof: unrestricted foldPath/buildTree reconstruction by height induction with the xor-sibling arithmetic, sibling-index census, sequenceFin evaluation in Id, and the leanXMSS, leanSPHINCS hypertree-layer and FORS instantiations with exact heights 32, 8+8+10 and 10."
+  },
+  "limitations": "Exact reconstruction identity in the Id monad for the pinned node functions and honest sibling-subtree paths only: it proves no collision resistance, position binding, verifier cost or security bound, and does not claim equality of the corresponding effectful computations in a general monad, where buildTree and foldPath perform different numbers of hash calls. The SPHINCS layer statement assumes the leaf index is below 2^(layer height), as leafOfIndex guarantees in the scheme."
+}

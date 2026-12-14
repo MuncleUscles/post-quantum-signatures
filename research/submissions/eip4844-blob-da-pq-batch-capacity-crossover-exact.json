@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EIP-4844 blob DA for PQ signature batches: exact capacity, packing overhead and calldata-floor crossover frontier",
+  "claim": "Exact frontier for publishing post-quantum signature batches in EIP-4844 blobs for data availability (validity/fraud proof verified on-chain) versus calldata at the EIP-7623 floor of 40 gas/byte. One blob is 4096 field elements packed 31 usable bytes each: usable capacity exactly 126976 bytes, raw 131072, packing overhead exactly 4096 bytes (1/32, efficiency 31/32). Least blob count for P payload bytes is ceil(P/126976) with sharp two-sided bounds; most N-byte signatures per blob is floor(126976/N) with waste < N, sharp. Real tiers: N=2920 (PORS+FP) fits 43/blob waste 1416, N=3204 (FORS+C) 39 waste 2020, N=3704 (C7) 34 waste 1040, one more never fits. Equal-price crossover: one blob (131072 blob gas) strictly beats calldata floor for B signatures iff 131072<40*B*N, least such B is floor(131072/(40N))+1, sharp both sides. Single-signature dichotomy: lone signature wins in a blob iff N>=3277 (sharp 3276/3277), so 2920/3204 tiers lose alone, 3704 wins alone; full-blob tier batches win by exact margins 4891328/4867168/4906368 gas.",
+  "novelty": "New structure family: the data-availability layer for PQ proof batches. Credited/open batch work optimizes calldata partition under gas caps, bundle fixed-cost amortization (ERC-4337) and signature-internal merge-DAG aggregation; none formalizes EIP-4844 blob capacity, field-element packing overhead, or the blob-versus-calldata-floor crossover. Blob/4844/data-availability keywords are absent from credited slugs, open PR titles and the bricks index. This is the exact capacity/packing/crossover classification with sharp boundaries and real parameter tiers.",
+  "prior_art": [
+    {
+      "reference": "Credited eip7623-capped-batch-balanced-optimum and eip7623-capped-batch-partition",
+      "relationship": "Optimal partition of signatures in calldata under a gas cap; this result moves the batch to the blob DA layer with exact field-element packing capacity and crossover against the calldata floor."
+    },
+    {
+      "reference": "Open PR #1719 ERC-4337 bundle x EIP-7623 crossover",
+      "relationship": "Bundle fixed-overhead amortization versus separate transactions in calldata; this result is a different layer (EIP-4844 blob DA), with capacity floor(126976/N), 31/32 packing efficiency and single-signature 3277-byte dichotomy."
+    },
+    {
+      "reference": "Open PR #1171 SPHINCS- batch-aggregation crossover",
+      "relationship": "Merge-DAG byte/hash thresholds inside signature aggregation; this result is signature-agnostic DA economics and does not touch signature internals."
+    }
+  ],
+  "research_direction": "Mempool aggregation economics of post-quantum verification: exact blob data-availability capacity and crossover frontiers for PQ signature batches",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Vitalik Buterin",
+          "Dankrad Feist",
+          "Diederik Loerakker",
+          "George Kadianakis",
+          "Matt Garnett",
+          "Marius van der Wijden",
+          "Ansgar Dietrichs"
+        ],
+        "priority_evidence": "Public EIPs predate this contribution.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "relationship": "Blob is 4096 field elements (131072 bytes), blob gas 131072 per blob; 31 usable bytes per element is the standard arbitrary-data packing. EIP-7623 supplies the 40 gas/byte calldata floor.",
+        "title": "EIP-4844 shard blob transactions"
+      }
+    ],
+    "discovery_basis": "Searched credited post-quantum-signatures slugs (710), open PR titles (611), merged PR titles via GitHub search, and bricks index (651 bricks) for blob/4844/data-availability on 2026-12-15: zero matches in all four; closest batch/bundle items disclosed. Title-level search cannot exclude uncredited full-text overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip4844-blob-da-pq-batch-capacity-crossover-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip4844-blob-da-pq-batch-capacity-crossover-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x53B336b06d06E402040885db344C0f053399F734",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the blob-DA batch model, exact blob-count and per-blob capacity closed forms with sharpness, 31/32 packing overhead, equal-price crossover batch threshold, single-signature 3277-byte dichotomy, real parameter tiers and price-ratio monotonicity; proved in core Lean, no imports, axioms clean. Agent-assisted formalization."
+  },
+  "limitations": "Model assumes 31 usable bytes per field element packing, uniform signature size N, and DA-only use of blobs (blob contents are not EVM-readable; on-chain validity/fraud proof cost is outside scope). Crossover compares blob gas and calldata-floor gas at stated prices pb/pe; blob base-fee dynamics and proof generation cost are outside scope. Formulas are exact within the stated model."
+}

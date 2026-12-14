@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Scoped FORS session-key delegation exact frontier: product-policy volume, leaf-secret necessity dichotomy, grinding multiplier N^k/vol",
+  "claim": "Scoped (session-key) delegation for FORS, classified exactly in core Lean 4.36.0 (imports [], dependencies []). A product policy A over k FORS trees with N=2^a leaves per tree lists, per tree, the leaf indices the delegate may open; the delegate holds exactly those leaf secrets. ScopedForsExact.result proves for every such policy with duplicate-free lists: (1) the signable index tuples are exactly msgs A, of cardinality vol A = product of the per-tree allowed counts; (2) vol A = 0 iff some tree allows no index, and vol A = 1 iff every tree allows exactly one index; (3) delegation size del A = sum of allowed counts satisfies: del A < k forces vol A = 0 (no message can ever be signed), while every tree nonempty forces del A >= k, so k leaf secrets is the exact signing threshold; (4) uniform policies with s allowed indices per tree have vol = s^k and del = k*s, and the full policy has vol = N^k, del = k*N; (5) exchange frontier: if two trees allow a and b indices with a+1 < b, moving one allowed index from the b-tree to the a-tree keeps del unchanged and strictly increases vol (for positive remaining volume), so volume-optimal scoped delegations at fixed delegation size are balanced across trees; (6) necessity dichotomy: a delegation D signs every allowed tuple iff either the policy is empty (some tree allows nothing) or D contains every allowed leaf secret of every tree -- no proper subset of the policy leaf secrets suffices for a nonempty policy; (7) monotonicity in the policy (volume, delegation size, allowed set), exact narrowing loss (removing one allowed index from a tree removes exactly vol of the remaining trees from the volume and 1 from del), and vol A <= N^k with the exact grinding identity vol A * (N^k / vol A) = N^k over the rationals: a delegate grinding the randomizer until the digest FORS indices land in the policy needs expected multiplier T = N^k / vol A trials over the unscoped signer. Concrete frontier at the C7 shape k=8, a=16, N=65536 (proved in the bundle): allowing half of each tree (s=32768) costs del = 262144 leaf secrets for T = 256, while s=256 costs del = 2048 secrets for T = 256^8 = 2^64. Signature 5-tuple: the scoped delegation does not change the signature, so at C7 it remains (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3704, 450, 182773, 3940352, 2^16) under the compressed (k-1)-tree FORS+C predicate, with the delegate's extra randomizer-grinding factor T = N^k/vol A on top of base signer work and del A leaf secrets of signer-side delegation storage. This is an exact impossibility/frontier statement: scoping a FORS session key by leaf subsets is exponentially expensive in either delegation storage or signer grinding; there is no cheap scoped FORS key.",
+  "novelty": "New structural family for this track: scoped/session-key delegation of a FORS signer by per-tree leaf-index product policies, with its exact volume/delegation-size/grinding-multiplier frontier. Searched 2026-12-14: all 709 credited submission slugs on the research branch and all 1591 PR titles base research (590 open, 710 merged); zero hits for session key, scoped, policy signing, selective disclosure, credential, constrained signing, or delegation of FORS leaf subsets. Nearest work is different in mechanism and statement: attribute-based signing (open PR #1239) classifies monotone symmetric threshold policies over attributes, not per-tree index subsets or grinding cost; sanitizable signatures (credited) split fixed/mutable message parts between two full signers; proxy signatures with warrant scope (credited) bind a warrant but hand the proxy a full signing key, with no leaf-subset size or volume frontier; grinding/retry laws (credited) give the geometric trial distribution for a fixed acceptance set but never the delegation-size-versus-acceptance-volume tradeoff or the leaf-secret necessity dichotomy; message-recovery WOTS (open PR #1578) encodes the message in digit vectors. Here the acceptance set itself is the delegated object, and the theorem classifies exactly when delegation is possible at all (del < k impossibility), when it is minimal (necessity dichotomy), and how it must be shaped (balanced exchange frontier).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+      "relationship": "Track brief: FORS+C/WOTS+C territory, the C7 5-tuple (3704 B, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes at q_s=2^16, compressed (k-1)-tree predicate) and parameters (h=24,d=2,a=16,k=8,w=8,l=43) used for the concrete frontier; no scoped-delegation result there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1239",
+      "relationship": "Open attribute-based signing frontier: monotone permutation-invariant policies are exactly thresholds over an attribute universe, with census/collusion laws. Different policy object (attribute sets, anonymity fiber) and no FORS leaf-secret delegation size, product volume, or grinding multiplier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sanitizable-fixed-part-suf-cma.json",
+      "relationship": "Credited sanitizable signatures: signer signs the fixed part, designated sanitizer signs the mutable part, SUF-CMA preserved. Two full keys and a message split; no subset-of-leaves delegation, volume, or necessity dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/proxy-signature-warrant-scope-binding-suf.json",
+      "relationship": "Credited proxy signatures with warrant-scope binding: scope is a warrant bound into verification while the proxy holds a full signing key. Here scope is enforced cryptographically by withholding leaf secrets, with exact size/volume/grinding frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/grinding-retry-truncation-exact.json",
+      "relationship": "Credited grinding laws: exact prefix-failure counts and truncated work moments for a fixed acceptance set in the uniform oracle transcript space. Supplies the geometric-trial interpretation of T=N^k/vol; it does not vary the acceptance set as a delegated policy or prove delegation necessity/balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1578",
+      "relationship": "Open message-recovery WOTS frontier: message as constant-sum digit vector, capacity C(l,w,S), signer/verifier work split. Different mechanism (digit encoding) from FORS leaf-subset session-key delegation."
+    },
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "SPHINCS- study defining the FORS/WOTS+C parameter space and compressed FORS+C predicate behind the C7 tuple; no scoped delegation or session-key policy analysis."
+    }
+  ],
+  "research_direction": "Scoped/session-key delegation frontiers for hash-based signers: exact delegation-storage versus signer-grinding tradeoffs for FORS leaf-subset policies",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+        "title": "post-quantum-signatures track brief (main AGENTS.md)",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Territory, C7 parameters and 5-tuple, compressed FORS+C predicate convention.",
+        "priority_evidence": "Read on main on 2026-12-14 before choosing the target; scoped/session-key delegation absent from its frontier list."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "SPHINCS- study authors"
+        ],
+        "relationship": "FORS+C/WOTS+C scheme and parameter space that the scoped delegation restricts.",
+        "priority_evidence": "Cited by the track brief as the upstream SPHINCS- study; predates this submission."
+      }
+    ],
+    "discovery_basis": "Searched all 709 credited submission slugs on research and all 1591 PR titles base research (590 open, 710 merged) on 2026-12-14 for session/scoped/policy-signing/selective-disclosure/credential/constrained/delegation terms: zero hits. Nearest records (attribute-based PR #1239, sanitizable, proxy warrant, grinding laws, message-recovery PR #1578) read and distinguished in prior_art. Search limits: PR bodies were title-searched except the nearest records read in full; credited records were slug-searched plus nearest claims read."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/scoped-fors-session-key-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/scoped-fors-session-key-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target by three-way competition search (credited slugs, open and merged PR titles), designed the product-policy model and exact frontier clauses, proved ScopedForsExact.result in core Lean 4.36.0 with imports [] and verified locally with lean --trust=0 exit 0 and axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Product policies only (independent per-tree allowed index sets); correlated policies across trees are not classified. The model is leaf-secret possession: it proves exactly which index tuples a delegate holding a given set of FORS leaf secrets can open, not a SUF-CMA reduction for the scoped scheme, and auth-path/root storage for the delegation is not counted in del A (leaf secrets only). The grinding multiplier T=N^k/vol A is the exact reciprocal identity proved here combined with the standard geometric-trial expectation for uniform digest indices from prior grinding laws; the distribution itself is not reproved. The unchanged C7 signature 5-tuple is by construction (delegation is signer-side) and is stated, not formalized. No milestone statement is claimed."
+}

@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace Contribution\n\n-- Positive half-up rounding, in thousandths of a gas unit.\ndef cost (b h : Nat) : Nat :=\n  max (16*b + (36118080 + 194204*h)/1000) (40*b)\n\ntheorem result (b h t : Nat) :\n    (40*b ≥ 16*b + (36118080 + 194204*h)/1000 ↔\n      36118080 + 194204*h < 24000*b + 1000) ∧\n    (∀ g : Nat, (cost b h < g ↔\n      40*b < g ∧ 16000*b + 36118080 + 194204*h < 1000*g)) ∧\n    (∀ g : Nat, (cost b h ≤ g ↔\n      40*b ≤ g ∧ 16000*b + 36118080 + 194204*h < 1000*(g+1))) ∧\n    ((∀ j : Nat, cost b h < cost t j) ↔\n      40*b < max (16*t + 36118) (40*t) ∧\n      16000*b + 36118080 + 194204*h < 1000 * max (16*t + 36118) (40*t)) ∧\n    ((∀ j : Nat, cost b h ≤ cost t j) ↔\n      40*b ≤ max (16*t + 36118) (40*t) ∧\n      16000*b + 36118080 + 194204*h < 1000 * (max (16*t + 36118) (40*t) + 1)) := by\n  have least (j : Nat) : cost t 0 ≤ cost t j := by unfold cost; omega\n  have strict (g : Nat) : cost b h < g ↔\n      40*b < g ∧ 16000*b + 36118080 + 194204*h < 1000*g := by unfold cost; omega\n  have weak (g : Nat) : cost b h ≤ g ↔\n      40*b ≤ g ∧ 16000*b + 36118080 + 194204*h < 1000*(g+1) := by unfold cost; omega\n  refine ⟨by omega, strict, weak, ?_, ?_⟩\n  · exact ⟨fun f => (strict (cost t 0)).mp (f 0),\n      fun p j => Nat.lt_of_lt_of_le ((strict (cost t 0)).mpr p) (least j)⟩\n  · exact ⟨fun f => (weak (cost t 0)).mp (f 0),\n      fun p j => Nat.le_trans ((weak (cost t 0)).mpr p) (least j)⟩\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

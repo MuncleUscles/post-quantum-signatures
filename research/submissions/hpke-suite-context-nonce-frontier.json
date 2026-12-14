@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact HPKE suite/context binding and nonce-sequence frontier for PQ hybrid KEMs: suite_id/context injective, nonce reuse iff seq repeats, 2^96 cap (formal)",
+  "claim": "HpkeBinding.result proves in core Lean 4.36.0 (imports []) the exact encoding-level binding and nonce frontier of HPKE (RFC 9180), the key-establishment layer registering post-quantum ML-KEM and hybrid kem_id values. suite_id = \"HPKE\" || I2OSP(kem_id,2) || I2OSP(kdf_id,2) || I2OSP(aead_id,2) is exactly 10 bytes and injective over id triples below 2^16, so a PQ suite cannot alias any classical suite at the labeled key-schedule framing; key_schedule_context = mode || psk_id_hash || info_hash is injective at fixed hash length Nh and exactly 1+2*Nh bytes (65/97/129 for Nh = 32/48/64, the HKDF-SHA256/384/512 output lengths), so the four modes and distinct PSK/info inputs are separated at the framing. The AEAD nonce base_nonce XOR I2OSP(seq,Nn) satisfies the exact reuse law: nonces under a fixed base_nonce collide iff the sequence numbers are equal, including for cloned contexts sharing key and base_nonce, which is the AES-GCM forbidden-attack and ChaCha20-Poly1305 keystream-reuse condition. With Nn = 12 for every registered AEAD, the sequence numbers 0..2^96-1 give pairwise distinct nonces and a context seals at most 2^96 messages before sequence overflow forces rekeying.",
+  "novelty": "No HPKE, HKDF or key-schedule record exists in post-quantum-signatures (GitHub search 2026-12-14: 'HPKE' 0 hits, 'HKDF' 0 hits; scan of 580 open PR titles: no HPKE/key-schedule/nonce-sequence title). Nearest work binds other objects: SLH-DSA context framing (#1573 open, FIPS 205 length-prefix injectivity for signature context strings), ADRS field packing (#1555 open, mixed-radix address codec), ML-DSA ExpandMask nonce codec (#1408 open, signer mask derivation). The new step is the HPKE-specific frontier: suite_id and key_schedule_context injectivity at the deployed field widths separating PQ kem_id suites and the four modes, the exact nonce-reuse iff for the sequence construction including cloned contexts, and the sharp 2^96 message cap at Nn = 12 with deployed context lengths 65/97/129.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9180",
+      "relationship": "Specification source: HPKE suite_id and labeled extract/expand framing, key_schedule_context = mode || psk_id_hash || info_hash, and nonce = base_nonce XOR I2OSP(seq, Nn) with overflow error. This work proves the exact injectivity and reuse frontier of those encodings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1573",
+      "relationship": "Open: exact SLH-DSA context framing and opt_rand length law. FIPS 205 signature context length-prefix injectivity; no HPKE suite/context binding or AEAD nonce sequence law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1555",
+      "relationship": "Open: exact ADRS field packing, mixed-radix codec injective with sharp range bound. SLH-DSA address encoding; no key-schedule framing or nonce reuse condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1408",
+      "relationship": "Open: ML-DSA ExpandMask coefficient frontier with nonce codec. Signer mask derivation inside FIPS 204; no HPKE context binding or AEAD sequence frontier."
+    }
+  ],
+  "research_direction": "PQ hybrid key establishment: exact HPKE suite/context binding and AEAD nonce-sequence reuse frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked suite_id byte layout and context lengths for Nh = 32/48/64 against RFC 9180 field widths before formalization. Duplicate check 2026-12-14: GitHub search in post-quantum-signatures for HPKE and HKDF (0 hits) and scan of 580 open PR titles. Formalized from scratch in core Lean: two-byte big-endian injectivity, fixed-length append injectivity for the context, and XOR cancellation for the nonce sequence law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hpke-suite-context-nonce-frontier.json",
+    "reproduce": "pnp check research/submissions/hpke-suite-context-nonce-frontier.json; locally the artifact source compiles with Lean 4.36.0 (core only, imports []) with exit code 0 in about 1 second, no sorry/native_decide/bv_decide, and #print axioms HpkeBinding.result reports exactly propext and Quot.sound. The theorem is HpkeBinding.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: HPKE framing and nonce-sequence analysis at deployed field widths, duplicate check against open post-quantum-signatures records, and core-Lean formalization (suite/context injectivity, XOR nonce-reuse iff, 2^96 sequence frontier)."
+  },
+  "limitations": "This is an encoding-level result: distinct suite/context framings give distinct labeled KDF inputs, so key separation additionally requires the KDF to behave as a PRF on distinct inputs, which is not proved here. Nonces are modelled as integers under XOR, matching I2OSP(seq,Nn) for seq < 2^(8*Nn); the 2^96 cap is the exact encoding frontier, while deployed AEAD usage limits require rekeying far earlier. PQ kem_id values are treated generically below 2^16 rather than by draft codepoint, and exporter-secret and PSK-mode key derivations beyond the context framing are not modelled."
+}

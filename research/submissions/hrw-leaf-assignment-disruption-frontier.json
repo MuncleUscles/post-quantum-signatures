@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Rendezvous (HRW) XMSS leaf assignment exact disruption frontier: 1/(n+1) migration vs n/(n+1) modulo (formal)",
+  "claim": "For a stateful XMSS/leanXMSS signer fleet sharding the one-time leaf space across n instances, rendezvous (highest-random-weight) assignment of each leaf to a highest-hash-score instance has an exact resizing disruption frontier. Growing n to n+1 instances: an old owner keeps a leaf iff the new instance does not strictly outscore it, and if the new instance strictly outscores every old instance it is the unique owner, so migration is only ever to the new instance, never old-to-old. Removing an instance never moves a leaf owned by a survivor. Over all (n+1)! strict score rankings of n+1 instances, any given instance tops exactly n! rankings, so the new instance takes exactly a 1/(n+1) share of leaves. The naive modulo assignment instead remaps exactly n*n of every n*(n+1) consecutive leaves (exactly n stay), a n/(n+1) share and a factor n worse. Any reassignment remaps at least the leaves the new instance takes, with equality iff no leaf moves between old instances, which HRW attains. Concretely 3-to-4 instances move 6/24 = 1/4 of leaves under HRW against 9/12 = 3/4 under modulo, and 7-to-8 move 5040/40320 = 1/8 against 49/56 = 7/8. This is an assignment-layer result for stateful hash-based signers: the signature 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) and the FORS predicate are unchanged by leaf ownership, so no parameter set is claimed.",
+  "novelty": "Novelty survey on 2026-12-15 over every PR of this track: 1,962 unique PRs (#1-#1963), 838 open and 1,124 closed (818 merged), title and body. The terms rendezvous, consistent hashing, highest random weight, load balancing, Maglev, AnchorHash and jump consistent hashing occur in 0 titles and 0 bodies. The nearest thematic work is different in kind: two-instance sharding persist-cap dichotomy (open PR #1587) and threshold WOTS chain sharding (open PR #1484) concern state persistence and threshold signing, not the assignment function; bit-reversed leaf allocation (merged PR #1286) and dyadic subtree allocation (merged PR #1375) allocate leaves inside one signer; parallel leases/reservations/fencing (merged PR #840, open PR #887) make a given assignment safe, but none states how many leaves change owner when the fleet resizes, nor compares assignment functions. The exact HRW-versus-modulo disruption counts, the no-old-to-old migration law, and the matching optimality lower bound are new to this ledger. HRW itself is classical prior art (Thaler-Ravishankar 1998); the contribution is its exact formalization and quantitative frontier for stateful hash-based signer leaf placement. Rechecked 2026-12-15 before staging: newest PR #1982; PRs #1968-#1982 (title and body) contain no rendezvous/HRW/consistent-hashing/leaf-assignment/fleet-resize work (nearest #1979 cross-shard attestation aggregation, different in kind), and GitHub phrase searches for rendezvous, HRW, highest random weight, fleet resize and load balancing return 0 PRs; generic 'leaf assignment' mentions in older PRs #1642/#1463/#1180/#1431 concern identity capacity, workload order, signature-to-leaf fibers and auth paths, not assignment-function disruption on resize.",
+  "prior_art": [
+    {
+      "reference": "D. Thaler and C. Ravishankar, Using Name-Based Mappings to Increase Hit Rates, IEEE/ACM Transactions on Networking, 1998 (rendezvous / highest-random-weight hashing).",
+      "relationship": "Classical HRW assignment: each key scores every server and is owned by the highest score, with minimal disruption on server addition/removal. This submission formalizes that assignment for XMSS leaf placement and proves the exact disruption counts against the modulo baseline; no priority for HRW itself is claimed."
+    },
+    {
+      "reference": "RFC 8391, XMSS: eXtended Merkle Signature Scheme (stateful hash-based signatures, one-time leaf indices).",
+      "relationship": "The stateful scheme whose one-time leaves are being assigned: leaf reuse is fatal, so fleet resizing must migrate leaf ownership and signer state exactly, which is the cost quantified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1587",
+      "relationship": "Nearest open track work: two-instance leanXMSS sharding persist-cap dichotomy. It governs safe persistence at a shard boundary, not which leaves change owner under an assignment function or the exact migrated share."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1286",
+      "relationship": "Merged bit-reversed leaf allocation inside one XMSS signer (first 2^t signatures hit each subtree once). It orders leaf consumption, but does not assign leaves across signer instances or price fleet resizing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/840",
+      "relationship": "Merged parallel XMSS leases under durable rollback: safety of concurrent leaf reservation given an assignment. Complementary to this result, which counts how many leaves a resizing fleet must re-reserve under HRW versus modulo."
+    }
+  ],
+  "research_direction": "Exact signer-state migration cost of resizing a stateful hash-based signer fleet under rendezvous leaf assignment.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1109/90.663937",
+        "title": "Using Name-Based Mappings to Increase Hit Rates",
+        "authors": [
+          "David G. Thaler",
+          "Chinya V. Ravishankar"
+        ],
+        "relationship": "Classical rendezvous / highest-random-weight hashing: each key scores every server and is owned by the highest score, with minimal disruption on server addition or removal. This submission formalizes that assignment for XMSS leaf placement and proves exact disruption counts against the modulo baseline; no priority for HRW itself is claimed.",
+        "priority_evidence": "Published IEEE/ACM Transactions on Networking 1998, DOI 10.1109/90.663937; rendezvous hashing predates this track ledger by decades and is cited as prior art, not claimed as new."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Alfonso Mohilla"
+        ],
+        "relationship": "The stateful hash-based scheme whose one-time leaf indices are assigned across signer instances; leaf reuse is fatal, so fleet resizing must migrate leaf ownership and signer state exactly, which is the cost quantified here.",
+        "priority_evidence": "IETF RFC 8391 published May 2018; the XMSS scheme and its stateful leaf-index discipline are established prior art referenced for the application setting."
+      }
+    ],
+    "discovery_basis": "Surveyed all 1,962 PRs of MuncleUscles/post-quantum-signatures (838 open, 1,124 closed, 818 merged) by title and body on 2026-12-15, clustering themes (WOTS+C layer statistics, FORS occupancy, Merkle auth paths, signer counters/caches/leases, grinding/retry laws, invented OTS families, advanced signature functionalities). Assignment-function disruption was the in-scope stateful-signer theme with zero hits for rendezvous/consistent-hashing/load-balancing terminology and no thematic duplicate among sharding, allocation, lease or reservation PRs. Candidate proof was written and checked locally before preparing this record; no fork, PR, signature or submission was made during the survey."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hrw-leaf-assignment-disruption-frontier.json",
+    "reproduce": "Lean 4.36.0 with the pinned Mathlib: check the artifact source (imports as listed in the bundle) with lean --trust=0 -DwarningAsError=true; it exits 0 and #print axioms HrwLeafAssignment.result reports only propext, Classical.choice, Quot.sound. Static check: pnp check research/submissions/hrw-leaf-assignment-disruption-frontier.json with OPEN_MATH_PROBLEM_DIR set to a post-quantum-signatures main checkout."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Novelty survey over all track PRs, theorem statement, Lean proof and submission record drafted by Muse Spark (Meta AI) for Rahadian1702. HRW assignment is Thaler-Ravishankar prior art, cited as such; no third-party code or text reused beyond the cited classical assignment rule."
+  },
+  "limitations": "Assignment layer only: scores are abstract naturals (hash outputs), and the exact 1/(n+1) share is counted over strict score rankings (distinct scores, equivalently a fixed tie-break); with raw tied scores the new instance must win strictly to take a leaf, so migration is at most the ranking share, not exactly it. No unforgeability, load-concentration (max-load), weighted-shard, or state-transfer byte-cost claim is proved, and the signature format, verifier/signing hash counts, gas and security are unchanged. The modulo baseline is counted over one full period of n*(n+1) consecutive leaves; a finite leaf space whose size is not a multiple of the period has boundary effects not stated here."
+}

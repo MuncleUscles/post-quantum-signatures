@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact birthday law for the pinned Keccak-256 signature sponge: the matching collision attack on keccak256With over a random permutation (formal)",
+  "research_direction": "Tightness of random-permutation collision bounds for the Keccak-256 hash that the pinned hash-based signatures use.",
+  "claim": "Selected theorem BirthdaySponge.result (Lean 4.36.0, imports Statement.RandomPermutation at leanVM@b813e679 plus Mathlib, no dependencies, no custom definitions in the statement). Let N = Fintype.card KeccakState (the 2^1600 Keccak states). For every list ms of q pairwise distinct byte messages, each shorter than one 136-byte rate block, the theorem counts the permutations pi of the Keccak states under which the pinned keccak256With (over pi, in Id) gives the q messages pairwise distinct digests: count * N^(q) = N! * prod_{i<q} (N - i * 2^1344), where N^(q) is the falling factorial N.descFactorial q. It also proves that each 256-bit digest (the first four lanes of the final state) has exactly 2^1344 preimage states. Each such message costs one permutation call, and distinct short messages enter the permutation at distinct states, by padding and lane-packing injectivity. So the plain birthday search fails with probability exactly prod_{i<q} (N - i 2^1344)/(N - i) under a uniform permutation: it hashes q distinct single-block messages with q forward calls and wins on any digest collision. This matches the adaptive upper bound of credited #1157, whose per-call factor is (N - (i+1) 2^1088 - i 2^1344)/(N - i). It also matches the digest part of #1156's c = 1 bound, up to only the capacity term (i+1) 2^1088, about 2^-512 relative per call. The generic collision bound of the pinned sponge is therefore attained, and the birthday term is exact.",
+  "novelty": "Credited #569 (BUFF over Keccak-256) states as a limitation that 'No matching attack is formalized; a generic birthday search on Keccak-256 is the folklore lower bound'. Credited #1157 and #1156 prove adaptive collision upper bounds for the pinned sponge and state 'The product is a lower bound, not exact' and 'Bound not claimed tight'. This record formalizes the matching attack and its exact success law on the pinned keccak256With. The new parts are an exact count of digest-collision-free permutations over any q distinct short messages, the exact 2^1344 fiber size of the digest projection (credited records prove only the upper bound), and an equal-fiber argument. That argument extends any injective partial assignment to a permutation by Equiv.extendSubtype, which transfers the count from tuples to permutations. #568's leanXMSS birthday attack is a codeword-restricted 128-bit message-binding search in a different event. This record is the full 256-bit Keccak-256 collision search in the sponge itself. The padding and lane-packing injectivity helpers follow #1157's CC0 code.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "Defines keccak256With, absorbWith, padBlock and littleEndianLane over an arbitrary permutation, which this record analyzes unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1157",
+      "relationship": "Credited adaptive forward collision bound for the pinned sponge; this record gives the matching attack, equal to it up to the capacity term. Padding and lane helpers adapted from its CC0 source."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1156",
+      "relationship": "Credited two-sided multi-target preimage and collision bound, not claimed tight; its digest term is attained here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+      "relationship": "Credited BUFF binding over Keccak-256 whose limitations name the missing matching birthday attack on Keccak-256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+      "relationship": "Credited leanXMSS message-binding birthday attack on a codeword-restricted 128-bit digest; a different event and hash interface."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-540-78967-3_11",
+        "title": "On the Indifferentiability of the Sponge Construction (EUROCRYPT 2008)",
+        "authors": [
+          "Guido Bertoni",
+          "Joan Daemen",
+          "Michael Peeters",
+          "Gilles Van Assche"
+        ],
+        "relationship": "Generic sponge collision bounds and the birthday attack they are tight against, here formalized exactly for the pinned Keccak-256 over a random permutation.",
+        "priority_evidence": "Published EUROCRYPT 2008, LNCS 4965, pp. 181-197."
+      }
+    ],
+    "discovery_basis": "The limitations of #569, #1156 and #1157 leave the generic collision bound without a formal matching attack; counting tuples with distinct digests and lifting by equal permutation fibers gives the exact law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-birthday-collision-exact.json",
+    "reproduce": "scripts/verify_full_lean.py at protocol 05a99f55 with the track policy (sha256 1a1c83a6...), the Policy v7 image ba418ed1 and an empty dependency manifest; theorem BirthdaySponge.result. Or pnp check research/submissions/keccak256-birthday-collision-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It wrote the exact digest-fiber, distinct-digest tuple count, permutation-extension and fiber-transfer lemmas, the single-block hashing bridge, the statement, its proof and this record. The padding and lane helpers follow credited #1157 (CC0)."
+  },
+  "limitations": "Classical random-permutation model with a uniform permutation of all Keccak states. Not fixed Keccak-f[1600], and not QROM. The attack is non-adaptive and uses single-block messages shorter than 136 bytes. It matches the adaptive bound of #1157 up to its capacity term (i+1) 2^1088. The counting statement leaves N = Fintype.card KeccakState symbolic (2^1600) and gives no closed-form numerics; about 0.39 collision probability at q = 2^128 is a standard estimate, not a formal claim. Collisions in the full 32-byte digest only. Truncated digests (leanXMSS/leanSPHINCS Trunc_16) and signature forgery are not covered."
+}

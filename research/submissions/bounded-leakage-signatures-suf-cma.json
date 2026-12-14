@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded leakage costs exactly lambda security bits: SUF-CMA frontier, decodable leakage collapses the key (formal)",
+  "research_direction": "Bounded leakage and side-channel key exposure in the pinned random-permutation SUF-CMA game",
+  "claim": "Proves BoundedLeakage.result in Lean 4.36.0 (import Statement.HashSignatures; dependency pr-532) over leanVM@b813e679's random-permutation SUF-CMA game. BoundedLeakage.leakGame A f adv is the bounded-leakage game: keys are generated as in the pinned game, the adversary leaks lambda bits of the secret key through a public-key-adaptive function f : Pk -> Sk -> Fin (2^lambda), and then runs the forgery strategy adv (f pk sk) against the logging signing oracle with the pinned verification and winning condition. (1) Exact sum form: the leakage-game winning probability is at most the sum over all 2^lambda leakage values i of the base-game winning probabilities of adv i; the reduction must commit to a guessed leakage value before the key is known, since the true value depends on the secret key itself, so the proof averages over fixed permutations and union-bounds over the leakage value (pr-532 eager/union), with selection reading the secret key from the key-generation outcome. (2) If A is strongly unforgeable up to Qs signings at bits security bits, every leakage adversary with q own permutation calls and Qs signing requests wins with probability at most 2^lambda*(q+slack)*2^-bits. (3) For lambda <= bits this is (q+slack)*2^-(bits-lambda): lambda leaked bits cost exactly lambda security bits. (4) Zero leakage costs nothing. (5) Collapse endpoint: if a decoder d recovers the secret key from the leakage value (d (f pk sk) = sk), then f pk is injective and the leaked value reproduces the signer's exact signing computation on every request, so decodable leakage is full key compromise. Graceful exactly-priced degradation below the key-encoding threshold and total collapse at it delimit the frontier sharply.",
+  "novelty": "First bounded-leakage result in this track: prior-art search over open+closed+merged PRs for leakage, bounded leakage, side channel, partial key exposure, memory attack, cold boot and related terms returned no hits. Adjacent guessing-loss results guess a key index (pr-532 multi-key), an uncorrupted party (threshold), a fresh output (blind one-more) or a chain level; here the guess is over the leakage value, a function of the secret key chosen adaptively after the public key is known, and the statement pairs the exact sum/factor/bit-loss bound with the decodable-leakage collapse endpoint and the zero-leakage endpoint, giving the full frontier rather than a bound alone.",
+  "limitations": "One leakage query of total lambda bits, chosen after seeing the public key and before the signing-oracle phase (standard bounded leakage); continual or transcript-adaptive multi-round leakage is not claimed. The factor 2^lambda is the exact price supported by the black-box StronglyUnforgeable hypothesis alone; scheme-specific leakage resilience would need extra structure. The collapse endpoint assumes an exact decoder for the leakage function.",
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "importance": "Provides the averaging and union-bound machinery the leakage-value guessing reduction reduces through",
+      "use": "MultiKey.eager (fixed-permutation averaging), union (leakage-value union bound) and fixedImpl, referenced directly in the main proof"
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bounded-leakage-signatures-suf-cma.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/bounded-leakage-signatures-suf-cma.json --lean."
+  },
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined the bounded-leakage game in the pinned model, the exact sum form over leakage values, the factor and bit-loss bounds, the zero-leakage endpoint and the decodable-leakage collapse. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532, multi-key SUF-CMA)",
+      "relationship": "Fixed-permutation averaging (eager), union bound over an index (union) and fixedImpl, referenced directly in the main proof."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The SUF-CMA game, StronglyUnforgeable and query costs, used unchanged; the leakage game shares its key-generation prelude and post phase."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing on 2026-12-14: gh search over open+closed+merged PRs for leakage, bounded leakage, leakage resilient, side channel, partial key exposure, key leakage, memory attack, cold boot, bounded retrieval, auxiliary input, exposure resilient and leak (zero hits), plus domain separation, aggregate/rogue-key, batch verification, adaptor, homomorphic, forward-secure, key-insulated, ring and group notions to screen neighbouring families, and a rejection-lessons check for prior merit rejections. The construction encodes bounded leakage as a public-key-adaptive leakage function into Fin (2^lambda) with the forgery strategy indexed by the leaked value, inside the pinned game. Limits: search covers this track's PRs at writing time; concurrent unmerged work under different terminology could exist.",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "title": "Multi-key SUF-CMA from leanVM's one-key game (pr-532)",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures (credited pr-532)",
+        "relationship": "Snapped dependency: MultiKey.eager, union and fixedImpl, referenced directly in the main proof.",
+        "priority_evidence": "Credited record pr-532-d943fbe24b94-22d4e1c1d832 on the research branch."
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "title": "leanVM formal statements (b813e679)",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "relationship": "The pinned SUF-CMA game the result is stated over.",
+        "priority_evidence": "Track policy pin leanEthereum/leanVM@b813e679."
+      }
+    ]
+  }
+}

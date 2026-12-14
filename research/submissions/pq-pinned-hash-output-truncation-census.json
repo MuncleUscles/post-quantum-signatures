@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS/leanXMSS hash-output truncation census exact: XMSS verify discards half, SPHINCS verify excess 4 bytes",
+  "claim": "Proves pinned_hash_output_truncation_census_exact over EthLib@7e6e4b91: the exact census of hash-output bytes produced, used and discarded by key generation, signing and verification in the pinned leanSPHINCS and leanXMSS schemes. Every hash call produces 32 bytes; almost every construction keeps only truncateHash's low 16 bytes (proved: the output is the kept half plus 2^128 times a discarded high half below 2^128). The exceptions are proved from the pinned definitions: leanXMSS chain-pair derivations keep both halves (hashHalfForChain 0 and 1 reconstruct the full output), and leanSPHINCS's two message-digest calls keep 34 of 64 bytes (truncateMessageDigest is the first output plus 2^256 times the low 2 bytes of the second), discarding 30. leanSPHINCS key generation makes 264,193 calls, produces 8,454,176 output bytes, uses 4,227,104 and discards 4,227,072 (used exceeds discarded by exactly 32, the one full SK.prf output). Successful signing at counters c0,c1,c2 makes 470,574+c0+c1+c2 calls, uses 7,529,202+16*(c0+c1+c2) bytes and discards 7,529,166+16*(c0+c1+c2), a constant excess of exactly 36 (32 full plus 4 from the digest pair); failure by counter exhaustion at layers 0/1/2 makes 337,901+2^32, 404,141+c0+2^32 and 470,381+c0+c1+2^32 calls with the same excess 36. leanSPHINCS verification makes exactly 268/342/416 calls when the encoding check fails at layer 0/1/2 and 491 on acceptance, discarding 4,286/5,470/6,654/7,854 bytes, and uses exactly 4 bytes more than it discards in every case. leanXMSS key generation makes 226*2^32+1 calls and discards 16*194*2^32 bytes, used exceeding discarded by exactly 1024*2^32+32 (the 32*2^32+1 full-output calls); successful signing at trial j makes 226*2^32+j-89 calls with the same excess and exactly 16 more discarded bytes per extra trial; failed signing makes 2^32+3 calls with excess 32. leanXMSS verification is the opposite extreme: every call is truncated, so the one-call rejection and the 93-call acceptance (2,976 produced bytes) use exactly as many bytes as they discard - exactly half. Component decompositions are proved for the hypertree/FORS/one-time-signature/XMSS-tree/authentication-path censuses, and produced = used + discarded for every census.",
+  "novelty": "Closest credited work is PR #1268 (HashSig codec exact: truncateHash forgets exactly the high half of one output, in isolation) - the new step is the run-level census over both pinned schemes and all phases: which calls keep a full output, which keep 34 of 64 bytes, and which discard half, aggregated to exact produced/used/discarded byte counts with the sharp used-minus-discarded constants (SPHINCS verification +4 at every failure layer and on acceptance, XMSS verification exactly 0, keygen/signing +32/+36 and +(1024*2^32+32)). Credited PR #586 (leanSPHINCS verifier permutation count 515), PR #692 (verify-work spectrum), PR #959/#1004 (keygen/signing permutation counts) and PR #1078 (target-sum code) count permutations or codewords, not output bytes; queued hash-input length census, signer/keygen hashed-byte volume and critical-path depth measure absorbed input bytes and dependent permutations, the input side and schedule, not the output side. Open PR #1231 (message digest uses 266 of 272 bits, six discarded bits inside the 34-byte digest) is adjacent but distinct: this census counts the 30 bytes of the second digest call discarded before the 34-byte truncation, and every other call of both schemes; no digest-bit partition is claimed.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1268 (merged), HashSig codec exact: truncateHash forgets exactly the high half",
+      "relationship": "Closest credited work: the single-output truncation fact in isolation. This result aggregates the truncation classification over every hash call of key generation, signing and verification in both pinned schemes, including the full-output and 34-of-64-byte exceptions, to exact produced/used/discarded byte censuses; no codec roundtrip is claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures record leansphincs-verifier-keccak-permutation-count (PR #586, 515) and hashsig-verify-work-spectrum (PR #692)",
+      "relationship": "Credited verifier permutation counts and work spectrum. Permutations are not hash calls (leaf and FORS-roots calls cost 8 and 4 permutations) and neither record counts output bytes; the verification call spectra here (268/342/416/491 and 1/93) and discarded-byte counts are a different quantity."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records leansphincs-keygen-sign-keccak-permutation-count (PR #959) and leanxmss-keygen-sign-keccak-permutation-count (PR #1004)",
+      "relationship": "Credited keygen/signing total permutation counts. This census counts hash calls by output use (full, digest-pair, truncated) and the resulting output bytes, not permutations."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1231 (open), leanSPHINCS message digest uses exactly 266 of 272 bits",
+      "relationship": "Adjacent open work on the six discarded bits inside the 34-byte message digest. This result counts bytes discarded at the hash-output boundary (30 bytes of the second digest call, 16 bytes of every truncated call) across both schemes; the internal bit partition is not claimed."
+    },
+    {
+      "reference": "Queued (not yet submitted) pq-pinned-hash-input-length-rate-census, pq-pinned-signer-keygen-hashed-byte-volume, pq-pinned-verifier-critical-path-depth-exact, pq-pinned-signer-keygen-critical-path-depth",
+      "relationship": "Same-phase input-side and schedule quantities (absorbed bytes, input lengths, dependent-permutation depth), disclosed for anti-splitting judgment. Output-side truncation accounting is a distinct quantity with distinct sharp constants (+4 versus exactly half at verification)."
+    }
+  ],
+  "research_direction": "Pinned leanXMSS/leanSPHINCS hash-output accounting: exact produced/used/discarded output bytes by phase.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned at EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c per Policy v7.",
+        "reference": "https://github.com/ethereum/EthLib",
+        "relationship": "Proof developed against the pinned EthLib LeanSphincs Permutations module and the leanVM Statement leanXMSS/leanSPHINCS definitions it imports.",
+        "title": "EthLib formal Ethereum library"
+      }
+    ],
+    "discovery_basis": "Screened post-quantum-signatures research tree (1379 paths, 687 submission records; no discarded/output-byte census record), open PRs (pages 1-2) and PR searches for truncateHash, discarded and output bytes on 2026-12-14; read every pinned key-generation, signing and verification construction of both schemes and classified each hash call by output use. Proof written independently against the pinned EthLib checkout."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/pq-pinned-hash-output-truncation-census.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/pq-pinned-hash-output-truncation-census.json"
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "Wrote the complete Lean proof: output-census definitions by call kind (full, digest-pair, truncated), grounding lemmas from the pinned truncateHash, hashHalfForChain and truncateMessageDigest definitions, component decompositions (hypertree tree, FORS instance, one-time signature, XMSS subtree and authentication path as a sum over 32 sibling subtrees), and exact produced/used/discarded closed forms and spectra for key generation, signing success and failure, and verification in both schemes.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x6510d6C38bD9eA919dd72152bE19FbEBa756A958"
+  },
+  "limitations": "Census functions are defined from the pinned constructions' component multiplicities (64 chains, digit sums 128/133, 24 FORS trees of height 10, hypertree heights 8/8/10, XMSS height 32) and each construction's output use, not from a monadic trace of keccakHash calls; the grounding lemmas prove the three output-use behaviours (truncated half, both halves, 34 of 64 bytes) from the pinned definitions, and component decompositions are proved, but no trace-level call-count theorem is claimed. Counters c0,c1,c2 and trial j are those a successful run carries; failure is by the layer whose counter search exhausts. Used bytes count bytes kept at the hash-output boundary, including the six digest bits open PR #1231 shows are later discarded inside the 34-byte digest. It is an output-byte census, not a permutation-count, input-volume, depth, gas, correctness or security statement; in particular discarded output bytes are not claimed to be wasted work, since truncation is the schemes' domain-separation and size design."
+}

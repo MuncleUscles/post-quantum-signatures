@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Aggregated leanXMSS and leanSPHINCS signatures in leanVM: a forged aggregate needs a forged signature, a collision or a forged child, and conversely (formal)",
+  "claim": "Proves `Ag.result` (no dependency) over the pinned leanVM b813e679, importing Statement.Corollaries unchanged. It is about the aggregate signature that leanVM builds from leanXMSS and leanSPHINCS signatures: a proof of the guest program for a node statement that lists signature claims (public key, message).\n\nSetting: upstream's random-permutation experiment. game A runs an adversary A (logged queries to pi and its inverse) that outputs a program, a public input, a proof and auxiliary data aux, then the pinned leanVmVerifier. stmt aux is a node statement; Gx aux and Gs aux are any sets of leanXMSS and leanSPHINCS claims, read as the honestly signed ones. Unsigned: the statement lists a claim outside them. Forged: the verifier accepts, the program is the guest, the input is the statement's digest under the deployed IV, its deferred claim holds and the statement is Unsigned.\n\nFor every decoder program d and straight-line extractor e:\n\n(1) Upper bound. If AggregateSound d e (upstream's end statement) and A makes at most Q permutation calls, then\nPr[Forged] <= knowledgeSoundnessBound Q + Pr[SigForged] + Pr[Collision] + Pr[ChildForged],\nall in the same game. The last three are read from the decoding that e and d extract. SigForged: its witness holds a raw signature that verifyWithKeccak accepts on a claim outside Gx or Gs. Collision: a Keccak-256 collision among upstream's statement-digest candidates. ChildForged: its witness has a child whose proof verifyDeferred accepts for an Unsigned child statement.\n\n(2) Converse. If GuestProverComplete, then for every G with at most Q calls that outputs a guest choice (statement, witness, rate) and aux:\nPr[Knows] <= Pr[Forged, for agg G] + completenessBound Q.\nKnows: the choice is Valid (NodeRelation, deployed limits), its statement has the digest of stmt aux, and stmt aux is Unsigned with a holding deferred claim. agg G runs the pinned guestProve on the choice. So a valid witness for an Unsigned statement, or for a statement whose digest collides with one, gives a forged aggregate.\n\n(3) Instance. For lists xs, ss of at most 2,048 leanXMSS and 512 leanSPHINCS raw signatures that verifyWithKeccak accepts, with a claim outside Gx or Gs, the choice leaf xs ss h (no children, zero DA digest, zero evaluation point) satisfies Knows. With (2): one forged signature forges an aggregate, up to completenessBound Q.\n\nReading. With Gx, Gs the claims an honest signer signed (a function of aux), Pr[SigForged] is the probability that the run contains a forgery of leanXMSS or leanSPHINCS.\n\nProof. (1): outside AggregateSound's event the decoding explains the statement. An explained Unsigned statement has, by SignatureClaimsHeld, an unsigned claim among the raw signatures or in a child that ChildrenProven accepts; the other branch is the collision. (2): the game on agg G is upstream's completeness experiment, so a Valid choice is rejected with probability at most completenessBound Q, and an accepted one is Forged.",
+  "novelty": "No record states or proves unforgeability of leanVM's aggregate signature. Searched on 2026-12-14 13:49 UTC the 702 merged records, the heads of all PRs to #1641 and their artifacts for AggregateSound, NodeRelation, GuestProverComplete, guestProve, ExplainsStatement and aggregate unforgeability; and on the sibling track verified-ethereum its 583 merged records and the PR heads to #2213. Dated, not exhaustive. Nearest:\n- #146 (credited): soundness of union/remove aggregation DAGs in an abstract weighted model. It assumes per-node error budgets and a leaf EUF-CMA failure bound, and does not treat the recursive verifier. Here the experiment is the pinned verifier's own and the node's error is upstream's bound.\n- #971 (credited): the counting rule above individually verified signatures; it \"does not prove signature unforgeability\".\n- Open #1465, #1517 and my open #1468: EthLib's assumption AggregateSoundOn (no accepted aggregate call is a forgery). They assume aggregate unforgeability; this record derives it for leanVM's aggregate.\n- verified-ethereum #611, #548, #1079 (credited): AggregateSound for the Rust verifier, for batches, and recursive extraction. They end at NodeRelation: #1079 says \"The success case asserts signature verification, not unforgeability\", #611 \"Completeness is not covered\".\n- leanVM b813e679 states both end statements and no unforgeability statement.\n- Literature: Drake et al. (ePrint 2025/055) call aggregation of hash-based signatures by a succinct argument a folklore method. The reduction is standard; no new idea is claimed.\n\nNew: (a) the unforgeability inequality for the aggregate over the pinned definitions, with upstream's bound and three named events; (b) the converse from prover completeness; (c) an explicit leaf instance within the deployed capacities; (d) auxiliary output, so the honest set may depend on the adversary's run.\n\nNot claimed: AggregateSound and GuestProverComplete (upstream), or any bound on the three events.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/146",
+      "relationship": "Credited (0xf86368EE): soundness of arbitrary union/remove aggregation DAGs in #109's finite weighted model. Its limits: it assumes \"ValidDag per-node error budgets and leaf EUF-CMA failure bound eSig\" and does not prove the recursive verifier. This record works in the pinned verifier's own experiment; the node error is upstream's bound, and one step only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/971",
+      "relationship": "Credited (0x2Bfd1565): threshold aggregation is exactly distinct-signer counting. Its limits: each entry is assumed individually verified; it \"does not prove signature unforgeability\". A layer above this record's statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1468",
+      "relationship": "Open, same wallet: EthLib's leanXMSS assumption VerifySoundOn reduced to the N-key SUF-CMA game. EthLib's aggregate assumption AggregateSoundOn is left as an assumption there, as in the open #1465 and #1517 (0x0d6979c7). This record derives aggregate unforgeability for leanVM's own aggregate; no bridge to EthLib's check is given."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/611",
+      "relationship": "Sibling track, credited (0xa61c1b75): the Rust aggregate verifier in upstream's AggregateSound. Ends at ExplainsStatement; its limits say \"Completeness is not covered\". Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/1079",
+      "relationship": "Sibling track, credited (0xd5994dab): recursive extraction from one root. Its limits: \"The success case asserts signature verification, not unforgeability\". This record states the unforgeability reading for one step, and the converse. Not imported."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Corollaries.lean",
+      "relationship": "Upstream, imported unchanged: AggregateSound, ExplainsStatement, GuestChoice, guestCompletenessExperiment and GuestProverComplete. The two end statements are this record's hypotheses."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Upstream: item 2, \"Recursion composes\", says that the guest's theorems cover one aggregation step and that the tree follows from an assumption, not a theorem. This record keeps that limit: the child term is not unrolled."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake, Khovratovich, Kudinov, Wagner, Hash-based multi-signatures for post-quantum Ethereum: aggregation of hash-based signatures by a succinct argument, which the abstract calls a folklore method. The reduction's shape is the standard one; no text is taken."
+    }
+  ],
+  "research_direction": "Unforgeability of aggregated leanXMSS and leanSPHINCS signatures: reduction to the base schemes' forgery events over the pinned definitions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Corollaries.lean",
+        "title": "leanVM's composed end statements (AggregateSound, GuestProverComplete)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Extended: upstream's statement that an accepted guest proof is explained by NodeRelation or a collision becomes an unforgeability inequality, and its prover completeness the converse. Imported unchanged; both are hypotheses here.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanVmGuest.lean",
+        "title": "leanVM's guest statement (NodeStatement, NodeWitness, NodeRelation)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The node relation whose clauses SignatureClaimsHeld and ChildrenProven the case split reads. Imported unchanged; no proof text is taken.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "The paper setting: hash-based signatures aggregated by a succinct argument, with unforgeability from knowledge soundness. This record machine-checks that step for leanVM's aggregate; no text is taken.",
+        "priority_evidence": "IACR ePrint 2025/055."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading leanVM's Corollaries.lean and LIMITATIONS.md for what the aggregate's end statement leaves open: it ends at NodeRelation or a collision, and no pinned file or record says what that means for a forger of the aggregated signatures. A search of the merged records, of all PR heads and of the PR artifacts on this track, and of the sibling track verified-ethereum, found no unforgeability statement for the aggregate and no converse. The search is dated (2026-12-14 13:49 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-aggregate-signatures-unforgeable-with-converse.json",
+    "reproduce": "pnp check research/submissions/leanvm-aggregate-signatures-unforgeable-with-converse.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Ag.result; imports Statement.Corollaries, Common.QueryCost and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 d7cba3c137082b6896a85284920696801a50e86dfb56b1d1fc1f2f42546891bf, 33220 bytes) passed all six checkers in about 8 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 30549 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The verifier, the guest and the two end statements are by leanEthereum contributors."
+  },
+  "limitations": "Scope. The objects are leanVM's aggregation layer (guest program, verifier, AggregateSound). The statement is the unforgeability of the aggregate of leanXMSS and leanSPHINCS signatures; no property of the proof system is proved here.\nAggregateSound d e and GuestProverComplete are hypotheses. Upstream proves them in lean_vm (LeanVM.corollaries_hold), which the track's image cannot import.\nOne aggregation step. Pr[ChildForged] is not unrolled: a node checks its children with fixed Keccak while the experiment's verifier uses the random permutation (upstream LIMITATIONS.md, item 2), so no induction over the tree is given.\nThe three probabilities on the right of (1) are not bounded. Pr[SigForged] is a forgery event under fixed Keccak for an adversary that also queries the random permutation. It is not related to leanVM's SUF-CMA game, which is stated in the random-permutation model, so no number follows for leanXMSS or leanSPHINCS. Pr[Collision] is a located Keccak-256 collision.\nGx and Gs are arbitrary predicates of aux. The game has no signing oracle: the adversary carries the transcript, and nothing ties Gx and Gs to an honest signer.\n(1) and (2) have different left sides (Forged for A, Knows for G) and do not give an equality for one adversary. (2) loses completenessBound Q and needs the choice within the deployed limits. (3) covers a leaf with the zero evaluation point; children and the DA digest are not instantiated.\nQ is the adversary's permutation-call budget, as in upstream's statements. No running time.\nClassical adversaries, random-permutation model.\nThe rendered statement is close to the limit (30,549 of 32,768 bytes); the static check warns (statement-bloat-warn).\nThe mathematics is standard; the contribution is the machine-checked statement over the pinned definitions."
+}

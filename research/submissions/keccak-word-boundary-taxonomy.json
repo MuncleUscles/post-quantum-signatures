@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact KECCAK256 word-boundary taxonomy: 128-to-144-bit node cliff iff 16 divides n, free-padding capacity, sharp 6H aggregation, 86H EIP-7623 floor penalty",
+  "claim": "For KECCAK256 opcode gas keccakGas L = 30 + 6*ceil(L/32), the two-node Merkle hash price is exactly 30 + 6*ceil(n/16) for node size n, monotone, always a multiple of 6, with keccakGas (L+32) = keccakGas L + 6. Growing the node n to n+1 raises the two-node price by exactly 6 iff 16 divides n and is free otherwise, so the 128-to-144-bit step (n=16 to 18, input 32 to 36 bytes) crosses the unique cliff in 1..32: price 36 iff n<=16, 42 iff 17<=n<=32, and with a 32-byte header 42 iff n<=16 versus 48 iff 17<=n<=32. Padding L bytes by p is opcode-free iff p <= 32*ceil(L/32)-L (28 bytes at L=36), but calldata padding is never total-free: at L=36 the opcode-plus-EIP-7623-floor total is 42+40p iff p<=28. Over H two-node hashes every n>=17 pays at least 42H opcode gas, equality (H>0) iff n<=32, so 144-bit pays exactly 6H more than 128-bit and no larger node recovers 36. Per Merkle level (one sibling node in calldata) the 128-to-144-bit step costs exactly 38 gas standard-regime (292 to 330) and 86 gas in the EIP-7623 floor regime (676 to 762), i.e. 86H over H levels, of which calldata is 80H and the opcode cliff only 6H: the 144-bit penalty is calldata-dominated. This is not a signature parameter set, so the signature 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) does not apply; the equivalent exact cost quantities are the per-level figures above. No FORS predicate is involved and no security claim is made at any q_s.",
+  "novelty": "The track calibrated model prices a verifier hash smoothly (194.204 gas/hash, costs.sage); the raw opcode schedule beneath it is a step function whose cliff for two-node inputs had not been pinned in this track: open-PR search 2026-12-14 for keccak gas / word boundary / free padding / 144-bit node found no overlapping result (nearest neighbours disclosed in prior_art). New here: the cliff-location iff (16 divides n), both plateaus with and without a 32-byte header, the free-padding capacity iff together with its calldata non-freeness, the sharp 42H aggregation lower bound, and the exact 38/86 per-level regime dichotomy showing calldata, not the opcode cliff, dominates the 144-bit penalty.",
+  "prior_art": [
+    {
+      "reference": "Ethereum Yellow Paper / EVM gas schedule: KECCAK256 G_sha3=30, G_sha3word=6 per 32-byte word",
+      "relationship": "Normative source of the opcode price function formalized here; the cliff/plateau taxonomy for two-node signature inputs is not stated there."
+    },
+    {
+      "reference": "EIP-7623: Increase calldata cost (floor 10 gas/token, 4 tokens per nonzero byte = 40/nonzero byte; standard 16/nonzero byte)",
+      "relationship": "Source of the 16 and 40 per-byte calldata regimes in the per-level dichotomy; EIP-7623 itself does not analyze the KECCAK256 word boundary."
+    },
+    {
+      "reference": "nconsigny/EVM-SPHINCs-Parameters costs.sage calibrated model: TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B)",
+      "relationship": "Smooth per-hash price used by the track gas floors; this result pins the discontinuous opcode component that calibration averages over."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1425: EIP-7623 Merkle-arity gas dichotomy, binary optimal iff n>=18",
+      "relationship": "Nearest neighbour, complementary: arity optimality under the calibrated model. It does not state the raw opcode cliff iff, plateaus, free-padding capacity, or sharp 42H bound proved here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #873: EIP-7623 marginal hash-price step law (194/195)",
+      "relationship": "Step law of the calibrated compute term in H; distinct from the opcode step in node size n proved here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1524: SHA-2 compression cost / SHA-256 precompile gas for SLH-DSA-SHA2",
+      "relationship": "Analogue for the SHA-2 instantiation (one-block frontier, precompile 60+12*words); this is the KECCAK256 opcode counterpart for hash-based nodes."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PRs #1111/#1214: EIP-7623 calldata token census and zero-byte token law",
+      "relationship": "Calldata token statistics over signature bytes; neither states the opcode word-boundary taxonomy or per-level 38/86 dichotomy."
+    }
+  ],
+  "research_direction": "SPHINCS-/leanSPHINCS 144-bit node EVM verification cost floors: KECCAK256 opcode word boundary under EIP-7623",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "relationship": "Defines the calldata floor (10 gas/token) behind the 40/nonzero-byte floor regime.",
+        "priority_evidence": "TOTAL_COST_FLOOR_PER_TOKEN = 10; tokens = zero_bytes + 4*nonzero_bytes.",
+        "authors": [
+          "Toni Wahrstätter",
+          "Vitalik Buterin"
+        ]
+      }
+    ],
+    "discovery_basis": "Open-PR collision rescan 2026-12-14: cached 569 open PR titles (keccak gas/word boundary/free padding/144-bit node/opcode gas: 0 hits) plus live GitHub search (word boundary: 0; free padding: only #1448 XMSS duplicate padding; 144-bit node: #1595 auth-path profile, #1425 arity dichotomy; keccak gas: 13, none on opcode word boundary)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-word-boundary-taxonomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/keccak-word-boundary-taxonomy.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb77a532c41D155bD011cFb56ea8Aeee11994D1A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the KECCAK256 opcode price and proved, in one conjunction quantified over all L,n,H,p: closed form, monotonicity, cliff-location iff, 36/42 and header 42/48 plateaus, free-padding capacity iff with calldata non-freeness, sharp 42H aggregation bound with exact 6H 128-vs-144 gap, and the 38/86 per-level EIP-7623 regime dichotomy (86H = 80H calldata + 6H opcode). Verified locally Lean 4.36.0, Mathlib-only, axioms propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "limitations": "Opcode-schedule and calldata-regime arithmetic only: memory expansion, CALL/precompile overhead, and the calibrated 194.204 gas/hash verifier model are out of scope, as are zero-byte calldata discounts (sibling/padding bytes priced as nonzero). Not a signature parameter set: the 5-tuple does not apply and no FORS predicate or security level at any q_s is claimed; per-level exact costs are given instead. One self-definition (keccakGas) transcribes the Yellow Paper schedule."
+}

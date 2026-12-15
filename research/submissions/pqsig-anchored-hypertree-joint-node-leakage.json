@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Joint leaked-node splice across hypertree layers is all-or-nothing: consistent keeps exactly 2^z0 leaves, inconsistent 0 (formal)",
+  "claim": "Contribution.result formalizes, over the pinned EthLib.Cryptography.Sphincs.Constants (HEIGHT = TOP_HEIGHT + 2*LOWER_HEIGHT, LAYERS = 3, layerSigSize LOWER_HEIGHT = 1156; heights 8/8/10, total 26, FIPS 205 hypertree layout): a leaked intermediate hypertree node at height z serves exactly the dyadic leaf block {i < 2^HEIGHT | i / 2^z = a}, which has exactly 2^z leaves (Fin (2^z) equiv Blk z a). For one leaked node in each of the three layers, at heights z0<=LOWER_HEIGHT, z1<=LOWER_HEIGHT, z2<=TOP_HEIGHT with block indices a0,a1,a2 in range, the joint usable leaf set Joint is all-or-nothing: it is nonempty iff the three blocks are ancestor-consistent (a0 / 2^(LOWER_HEIGHT+z1-z0) = a1 and a0 / 2^(2*LOWER_HEIGHT+z2-z0) = a2); if consistent it is equivalent to Fin (2^z0), i.e. exactly 2^z0 leaves with grinding factor 2^(HEIGHT-z0) (2^z0 * 2^(HEIGHT-z0) = 2^HEIGHT), so the upper leaked nodes cost nothing extra; if inconsistent it is exactly empty (IsEmpty). There is no intermediate regime.",
+  "novelty": "New joint leakage regime: three leaked hypertree nodes, one per layer, splice all-or-nothing. Credited WOTS+ intermediate chain-value leakage #1537 prices a single WOTS chain digit-sum drop min(s,15-C%16); it has no hypertree blocks, no ancestor consistency and no joint splice count. Three-check joint grinding Smith taxonomy #1510 orders FORS+C / EIP-7623 / WOTS+C checks; no leaked authentication-path nodes. Closed leaf-index privacy #1859 bounds report accuracy; different quantity. Dedup: research tree 763 submissions + 704 artifacts, splice 0 hits, intermediate-node-leakage 0; live GitHub rescan 2026-12-15 repo:MuncleUscles/post-quantum-signatures 'hypertree joint node leakage' 0, 'leaked node splice' 0, slug 0, 'hypertree leakage' only closed #1859. The exact equiv + consistency iff + empty dichotomy over pinned EthLib Sphincs Constants/layerSigSize is not stated by any credited or open record.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1537",
+      "relationship": "Credited WOTS+ intermediate chain-value leakage: s steps early drops digit sum by at most min(s,15-C%16). Single WOTS chain leakage; here three hypertree layer nodes jointly splice to exactly 2^z0 leaves iff ancestor-consistent, else exactly 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1510",
+      "relationship": "Credited exact Smith taxonomy for three-check joint grinding (FORS+C, EIP-7623 zero-byte, WOTS+C). Check ordering taxonomy; no leaked hypertree nodes, no dyadic leaf blocks, no consistency dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1859",
+      "relationship": "Closed leaf-index privacy accuracy frontier R/(R+N-1). Report-accuracy bound; not a leaked-node splice count."
+    },
+    {
+      "reference": "EthLib.Cryptography.Sphincs.Constants (pinned EthLib, HEIGHT/TOP_HEIGHT/LOWER_HEIGHT/LAYERS/layerSigSize)",
+      "relationship": "Upstream pinned declaration the root is stated over; heights 8/8/10 and layerSigSize are taken from that file, not redefined."
+    }
+  ],
+  "research_direction": "SPHINCS hypertree joint leakage frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines the SPHINCS+ hypertree of XMSS trees and authentication paths (Algorithm 19 idx_tree/idx_leaf split) cited in pinned EthLib Sphincs Constants.lean. The joint leaked-node splice classification is formalized here; no text or code is reused.",
+        "priority_evidence": "DOI URL as cited in pinned EthLib Sphincs Constants.lean, read locally 2026-12-15; layout/heights 8,8,10 from that file (leanSPHINCS parameter set)."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS trees and authentication paths, the per-layer structure of the hypertree. Pinned EthLib Sphincs Constants.lean (HEIGHT=26, LOWER_HEIGHT=8, TOP_HEIGHT=10, LAYERS=3, layerSigSize), read locally from tools/ethlib-pinned 2026-12-15, supplies the declarations the root imports and states over.",
+        "priority_evidence": "RFC 8391, May 2018; EthLib pinned Constants.lean read locally 2026-12-15 before writing the bundle."
+      }
+    ],
+    "discovery_basis": "Anchored-reserve preparation 2026-12-15: credited leakage work prices single-chain WOTS+ intermediate values (#1537) and check-ordering grinding (#1510), leaving joint multi-layer hypertree node leakage unpriced. Dedup: 763 research submissions + 704 artifacts (splice 0), live GitHub rescan 2026-12-15 'hypertree joint node leakage' 0, 'leaked node splice' 0, slug 0. Dyadic-block equiv plus ancestor-consistency gives the all-or-nothing splice count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqsig-anchored-hypertree-joint-node-leakage.json",
+    "reproduce": "Artifact bundle version 2, imports EthLib.Cryptography.Sphincs.Constants and Mathlib.Logic.Equiv.Defs, dependencies [], theorem Contribution.result. Compile with pinned Lean 4.36.0 --trust=0 -DwarningAsError=true against pinned EthLib oleans and Mathlib: pass; #print axioms Contribution.result lists [propext, Classical.choice, Quot.sound] only; no sorry/native_decide/bv_decide/unfold. Source 6581B, canonical pp.all 5938B, pnp estimated statement 10865B, both size measures under 12000B. Artifact source ends with end Contribution and passes B_ wrapper simulation compile. Definitive check is hosted Lean after the signed claim is submitted."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author account: ridhitaakhtee-collab. Own work: a self-contained Lean formalization over pinned EthLib Sphincs Constants of the dyadic leaf block of a leaked hypertree node and the joint three-layer leaked-node splice all-or-nothing classification (exact 2^z0 leaves iff ancestor-consistent, exactly empty otherwise). Neighbouring records are cited, not imported. Assisted by an AI agent under the account owner's direction."
+  },
+  "limitations": "Leaf-block model: a leaked node serves exactly its dyadic leaf block of bottom leaves; hash collision/second-preimage resistance of node values, FORS layer, and signature forgery beyond leaf splicing are not modeled. Heights are the pinned leanSPHINCS parameter set (8/8/10); other FIPS 205 parameter sets are not claimed."
+}

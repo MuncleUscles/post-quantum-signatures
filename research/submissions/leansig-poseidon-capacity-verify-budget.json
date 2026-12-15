@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Poseidon frontier of leanSig Devnet 4: leaf cost 25 is minimal only at capacity 9, digests cap at 8 elements, verification is 181 perms (formal)",
+  "claim": "Theorem LeanSigPoseidon.result (Mathlib imports only; no definitions in the statement). Object: leanSig Devnet 4 (c08a3ba), lifetime-2^32 aborting target-sum instantiation over KoalaBear p = 2,130,706,433. Parameters: PARAMETER_LEN 5, TWEAK_LEN_FE 2, MSG_LEN_FE 9, RAND_LEN_FE 7, HASH_LEN_FE 8, CAPACITY 9, v = 46, w = 8, T = 200, LOG_LIFETIME 32. PoseidonTweakHash hashes a chain step with one width-16 compression and two siblings with one width-24 compression. It hashes the 46 chain ends with a width-24 replacement sponge (rate 24 - CAPACITY) after one width-24 domain-separator compression. The aborting message hash is one width-24 compression.\n(1) Capacity frontier: p^8 < 2^256 <= p^9. A capacity of 9 elements is the least with at least 256 bits, the 2^128 generic sponge (birthday) level. The same inequality makes 9 the least number of elements that hold a 32-byte message.\n(2) Leaf cost: the leaf input is 5 + 2 + 46·8 = 375 = 25·15 elements. For every capacity 9 <= c <= 23 the sponge needs ceil(375/(24 - c)) >= 25 permutations, with equality iff c = 9. The deployed capacity therefore fills exactly 25 rate blocks with no partial block. Capacity 8, below the 256-bit line, would need 24.\n(3) Digest width: the width-24 tree compression needs 5 + 2 + 2·eta <= 24, i.e. eta <= 8. The chain compression alone would allow 9. So HASH_LEN_FE = 8 is the largest digest the tree admits, and 2^247 < p^8 < 2^248.\n(4) Message hash: 5 + 7 + 2 + 9 = 23 elements fit one width-24 compression with exactly one to spare. With 2^30 <= p < 2^31 (the source's 30 bits per element), the tweak needs 2 elements (30 < 56 <= 60) and the message 9 (240 < 256 <= 270).\n(5) Verification budget: for every codeword x of the layer (sum 200), the chain steps left to the verifier are sum(7 - x_i) = 122. A signature with an honest-length co-path therefore costs exactly 1 + 122 + (1 + 25) + 32 = 181 Poseidon permutations, 59 of width 24. The 8-element output needs no extra squeeze at rate 15.\nCheck: verify_open.py at protocol 01535ba8, pass/isolated/production_verified, six kernels; axioms propext, Classical.choice, Quot.sound; formal_statement 15,488 B.",
+  "novelty": "#282 (akrusz, merged) certifies the lifetime-2^32 parameters against DKKW25's conditions (13)-(16) and shows that one capacity, hash, parameter, randomness element or chain less fails them. This record's conjunct (1) restates the capacity line under the generic sponge criterion and is not new on its own. New: (2) among all secure capacities the leaf sponge's cost ceil(375/(24 - c)) is minimal exactly at c = 9, because 375 = 25·15 leaves no partial block, while c = 8 would save one permutation. (3) HASH_LEN_FE = 8 is the maximum the width-24 tree compression admits (an upper limit, where #282 gives a lower one). (4) gives the exact one-element slack of the message hash. (5) the verifier's exact 181-permutation cost (59 of width 24) from chain-step conservation. A title search of all 2,152 PRs at 12:40Z (Poseidon, KoalaBear, capacity, sponge, leanSig) finds no permutation count or width frontier for leanSig. Our #505/#509/#540/#543/#544 are security results, and others' leanSig items are panic defects (#2058, #2071, #2090). Keccak-side budgets exist for leanXMSS/leanSPHINCS (#514, #1038, #959) but not for leanSig's Poseidon instantiation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+      "relationship": "The object: PoseidonTweakHash (width-16 chain compression, width-24 tree compression, width-24 replacement sponge after a domain-separator compression) and its compile-time width assertions, whose slack the theorem pins exactly."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs",
+      "relationship": "The deployed lifetime-2^32 parameters (PARAMETER_LEN 5, TWEAK_LEN_FE 2, MSG_LEN_FE 9, RAND_LEN_FE 7, HASH_LEN_FE 8, CAPACITY 9, v 46, w 8, T 200)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss.rs",
+      "relationship": "The verifier: walks each chain 7 - x_i steps, hashes the chain ends into the leaf and folds the co-path (hash_tree_verify in tweak_hash_tree.rs), which conjunct (5) counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/509",
+      "relationship": "Ours (merged). leanSig's overwrite sponge equals the additive sponge on a bijective re-encoding. Security transfer only; no capacity or cost frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/544",
+      "relationship": "Ours (merged). The verifier's missing co-path length check. Conjunct (5) is stated for honest-length co-paths because of it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/282",
+      "relationship": "akrusz (merged). DKKW25 parameter certificate of the same set: each of capacity, hash, parameter, randomness length and chain count is minimal under conditions (13)-(16). Conjunct (1) overlaps its capacity minimality; (2)-(5) are new."
+    },
+    {
+      "reference": "G. Bertoni, J. Daemen, M. Peeters, G. Van Assche, On the indifferentiability of the sponge construction, EUROCRYPT 2008",
+      "relationship": "Generic sponge bound with capacity c bits giving about 2^(c/2) security, which motivates the 256-bit capacity line of conjunct (1)."
+    }
+  ],
+  "research_direction": "Exact parameter limits of leanSig's Poseidon/KoalaBear instantiation: widths, capacities and permutation budgets.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/tweak_hash/poseidon.rs",
+        "title": "leanSig Poseidon tweakable hash (c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned construction and width assertions the statement quantifies.",
+        "priority_evidence": "leanSig commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (Devnet 4)."
+      }
+    ],
+    "discovery_basis": "Read leanSig's compile-time width assertions for the deployed instantiation and computed each one's slack; the leaf input 375 turned out to be an exact multiple of the rate at the least 2^128-level capacity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-poseidon-capacity-verify-budget.json",
+    "reproduce": "pnp check research/submissions/leansig-poseidon-capacity-verify-budget.json --lean, or scripts/verify_open.py at protocol 01535ba8 with the track policy (Policy v7, eight libraries) and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem LeanSigPoseidon.result, bundle_hash e8952d301648b15f9ad9bf0bf1234a5593455f94104629a325fb8af14d79bb6d, statement_hash 5aaafb58fcaa56f703bcf1fbed59c9d3c59c9a8995f64e503ebb8d1fe674a0a9."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Computed every Poseidon width and capacity constraint of the deployed leanSig instantiation and its exact slack. Proved the capacity and digest-width frontiers, the unique cost-minimal secure capacity by case analysis, and chain-step conservation on the (46, 8, 200) layer, which gives the 181-permutation verification budget.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "The theorem is about the arithmetic of the pinned parameters. The Rust code is described in the header and this record, not modelled in Lean. Permutation counts assume the code paths read at c08a3ba (one permutation per compression, replacement sponge with chunks_exact). The 256-bit capacity criterion is the generic sponge birthday level; Poseidon's own security is not addressed, and HASH_LEN_FE 8 (about 247.9 bits) caps collision resistance near 2^124 regardless of capacity. The 181 count is for a co-path of the honest length 32. The verifier reads the depth from the co-path and does not check it (our #544), so a malformed signature can cost less. Key generation and signing costs are not counted."
+}

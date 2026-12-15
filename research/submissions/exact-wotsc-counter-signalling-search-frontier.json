@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C counter-signalling census bound at pinned leanSPHINCS horizon: any s-bit signal recovers at most 2^s*r counters within r verifier hashes",
+  "claim": "Contribution.result proves a single census-optimality statement bound to the pinned leanSPHINCS declarations (LeanVM@b813e679 Statement.LeanSphincs, imported via the bundle imports array): for any signal f taking fewer than 2^s values with s <= Sphincs.counterBits (the 32-bit WOTS+C encoding counter width), at most 2^s * r counters below Sphincs.encodingAttemptLimit (the 2^32 attempt horizon) have verifier search rank at most r inside their signal class. So no s-bit signal of the least accepted WOTS+C counter - the verifier already holds the message root and can recompute the encoding hash for candidate counters - can recover more than 2^s * r counters within r verifier encoding hashes, for any signal whatsoever (injective encoding c |-> r * f c + (rank f c - 1) into range (2^s * r)). Residue signalling (transmit C % 2^s, search the class in increasing order) is the attaining scheme: the same source proves as named supporting lemmas that the residue search returns exactly the least accepted counter with every earlier class candidate rejected (findResidue_correct), residue trials are c / 2^s + 1 with trials <= r iff c < 2^s * r (residueTrials_le_iff), the exact geometric tail identity (M^S - B^S) * conv B M S R + B^(S*R) = M^(S*R), i.e. E[trials] = 1 / (1 - q^S) (conv_identity), the density bound q^S <= t / (t + S) hence E[trials] <= 1 + t / S in cross-multiplied form (miss_pow_bound, expected_le), and the sharp attempt-cap worst case 2^(counterBits - s) trials at the pinned parameters (cap_worst_leanSphincs). At leanSPHINCS density 1/14670.37 that is E = 2.337 expected hashes per layer at s = 13 (three counters pack 12 B to 5 B) and 1.0116 at s = 16 (6 B), versus 14670.37 for full omission.",
+  "novelty": "Checked 2026-12-15: gh search prs in MuncleUscles/post-quantum-signatures for 'signalling', 'signaling', 'omit counter', 'counter omission', 'partial counter', 'counter-signalling' and 'residue search counter' all return no PRs (same result as the 2026-12-13 title scout over 2348 open/closed PQ/VE titles). Nearest counter work encodes C exactly for a verifier that must know it: #1169 (LEB128/gamma/Rice variable-length counter, expected Rice 15.34 bits at leanSPHINCS, length growing with C) and #1043 (optimal Rice at 144 bits), both merged 2026-12-13; #1202 (counter covert channel / least-counter enforcement) and #1040 (144-bit retry tail) remain open; #1189 (least-valid-trial lifecycle) merged 2026-12-13; #1193 omits XMSS leaf-index bits, a different field. None signals fixed bits of the counter with verifier class search, and none proves a census bound over all fixed-bit signals at the pinned attempt horizon. Open #2017 (exact expected WOTS+C counter trials, capped mean/variance) is distinct: its root is an expected-trials formula for the full counter search, whereas this root is the census lowRank signalling bound (at most 2^s*r counters recoverable from any s-bit signal within r verifier hashes); expected-search results here are supporting lemmas only, not the root claim.",
+  "prior_art": [
+    {
+      "reference": "WOTS+C least-counter encoding search (pinned leanSPHINCS Statement.LeanSphincs, LeanVM@b813e679: Sphincs.counterBits=32, Sphincs.encodingAttemptLimit=2^32, chainCount=64, targetSum=128; merged #511, #1189)",
+      "relationship": "That the signer searches for the least counter whose encoding digest is a target-sum codeword is pinned scheme semantics, and the root theorem is stated directly over Sphincs.counterBits and Sphincs.encodingAttemptLimit. This record formalizes partial signalling of that counter: the census bound 2^s * r over all s-bit signals at the pinned horizon, residue-search correctness from leastness, the exact expected-search identity and density bound, and the sharp 2^(counterBits - s) worst case."
+    },
+    {
+      "reference": "post-quantum-signatures merged #1169, #1043 (Rice/Golomb variable-length counter encoding, merged 2026-12-13); open #1202 (counter covert channel / least-counter enforcement)",
+      "relationship": "Exact counter encoding for a verifier that must know C, with length growing in C, versus fixed s signal bits plus bounded verifier search here; #1202 bounds information in the full counter, not recovery from a partial signal. The census bound here is over every s-bit signal, stronger in scope than a Rice-family optimum, at bounded signature bytes."
+    }
+  ],
+  "research_direction": "WOTS+C counter-signalling census bound at pinned leanSPHINCS horizon: optimal fixed-bit signal vs verifier search, expected/worst hashes, packed bytes",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "WOTS+C least-counter search and geometric retry tails are known. The extension is the fixed-bit signalling frontier stated at the pinned parameters: rank census bound 2^s * r for any signal with s <= Sphincs.counterBits over counters below Sphincs.encodingAttemptLimit (injective encoding into range (2^s * r)), residue search correctness from leastness with trials(c) = c / 2^s + 1, tail-series identity (M^S - B^S) * conv B M S R + B^(S*R) = M^(S*R) giving E[trials] = 1 / (1 - q^S), Bernoulli density bound q^S <= t / (t + S) hence E <= 1 + t / S, packed bytes ceil(3s/8) (12 B at s = 32 to 5 B at s = 13, 6 B at s = 16), sharp 2^(counterBits - s) attempt-cap worst case, instantiated at leanSPHINCS density 1/14670.37 (E(13) = 2.337, E(16) = 1.0116). Collision scout refreshed 2026-12-15 (gh phrase searches: no hits; #1169/#1043 merged 2026-12-13, #1202/#1040/#1193 open).",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-wotsc-counter-signalling-search-frontier.json",
+    "reproduce": "pnp check research/submissions/exact-wotsc-counter-signalling-search-frontier.json under Policy v7 (bundle imports [\"Statement.LeanSphincs\"] from pinned LeanVM@b813e679; source has no import lines), then hosted preflight. The supporting lemmas are the spare9 core-Lean proof verified 2026-12-13 with Lean 4.36.0 --trust=0 -DwarningAsError=true (axioms propext, Classical.choice, Quot.sound); the v2 root and cap_worst_leanSphincs are direct applications of census_le / cap_worst at Sphincs.counterBits and Sphincs.encodingAttemptLimit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: counter-signalling model, census-optimality/residue-search/tail-series/density-bound exactness, leanSPHINCS and 144-bit instances, core-Lean formalization, and duplicate check against fresh open and closed PQ/VE PR titles and bodies."
+  },
+  "limitations": "Counts are exact for the stated uniform-digest model (accept count A out of M digests per counter trial, independent trials); probabilities appear only in exact count/tail-series form, with no random-oracle or QROM security reduction. Instance expected-trial values use the exact codeword count A (leanSPHINCS density 1/14670.37) only through the proved density interval; the theorem does not recompute A. Signalling is a scheme change: the verifier must search the signal class and cap the search at 2^(counterBits - s) trials per layer, so an invalid signature can force that worst-case encoding-hash work (versus one encoding hash with a full counter) - a denial-of-service / timing trade that the byte saving must be weighed against. The root theorem is the census bound; search correctness, expected-search and worst-case results are named supporting lemmas in the same source, not conjuncts of the root statement."
+}

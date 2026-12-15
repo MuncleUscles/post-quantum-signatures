@@ -1,0 +1,60 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: target selection after three-ledger duplicate check (including dropping the occupied Motzkin family), Roman-domination encoding design, three-state DP capacity recurrence, antichain and verifier-work proofs, exact 94-chain floor computation, and core-Lean formalization.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7E8D3b55B4e30C8802E484087e9990BEC76cD4a2"
+  },
+  "claim": "RomanOTS.result proves, in Lean 4.36.0 with imports [\"EthLib.Cryptography.Xmss.Types\"] (pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c), the exact size floor of the Roman-domination one-time signature encoding: l cap-2 hash chains in a path (16-byte chain values), codewords are the ternary digit words of constant sum T in which every 0 digit has a neighbouring 2 digit. (1) The three-state DP capacity cap l T is exactly the codebook size, (codewords l T).length = cap l T, and obeys cap (l+1) T = capD l T + (if 1 <= T then cap l (T-1) else 0) + (if 2 <= T then capA l (T-2) else 0), where capA/capD are the two auxiliary automaton-state capacities. (2) The codebook is an antichain under the pointwise digit order, and every codeword has verifier work exactly 2*l - T chain steps. (3) Capacity at least 2^128 forces l >= 94 chains, i.e. at least 1504 signature bytes; at l = 94 exactly the sums 112 <= T <= 121 attain 2^128, so the byte-optimal verifier work is 188 - 121 = 67 hashes, with 2^128 <= cap 94 121 < 2^129. (4) cap l T <= 3^l for all l, T. This is a conditional encoding-capacity floor for this covering-constrained family, not a full EUF-CMA reduction. (5) Anchor to the pinned upstream scheme parameters: 16*94 < EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE.toNat, i.e. the 1504-byte Roman-domination floor is below the 1556-byte leanXMSS signature size fixed in EthLib.Cryptography.Xmss.Types; the root statement therefore uses an upstream EthLib declaration, and the comparison is the byte-size comparison this floor is about.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/roman-domination-ots-exact-floor.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/roman-domination-ots-exact-floor.json --lean, or hosted preflight. The artifact imports [\"EthLib.Cryptography.Xmss.Types\"] (pinned EthLib@7e6e4b91; XMSS_SIGNATURE_SIZE : UInt64 := 1556) and its source has no import line. Locally (no upstream checkout) the source was verified with a stub defining EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE : UInt64 := 1556 with the same full name and value prepended: lean --trust=0 -DwarningAsError=true (Lean 4.36.0) exits 0 in about 14 s, no sorry/native_decide/bv_decide; #print axioms RomanOTS.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "Cap-2 chains only and 16-byte chain values; the 1504-byte floor is for this covering-constrained family and does not improve the unrestricted WOTS+C/SPHINCS- byte floors (2792 B union floor is a different, hypertree-inclusive model) or the balanced-ternary floor (87 chains, open PR 1791). Capacity is an encoding count: signer grinding to a Roman dominating word and a full EUF-CMA/QROM reduction are not formalized. Byte-optimal work 67 is lexicographic (minimum bytes first); larger l can trade more bytes for less work. The path adjacency is part of the encoding definition; other host graphs (cycle, grid) are not treated. The EthLib anchor is only the signature-size comparison 1504 < 1556 = XMSS_SIGNATURE_SIZE.toNat; no leanXMSS correctness or security statement is imported or reproved, and local verification used a same-name/same-value stub for that one constant (hosted preflight imports the real pinned module).",
+  "novelty": "Checked 2026-12-14 against all three ledgers, refreshed after the ballot claim was submitted: 712 research-branch submission slugs, 288 bricks-index entries for this track (titles and theorem names), and 1731 open+merged PR titles to research (720 open, 714 merged), plus the 30 most recent open PRs up to 1821. Zero hits for roman, domination or dominating in any of them (the only dominat* hits are geometric domination in PR 1776, chain domination in a grid-Winternitz PR 1704, dominating parameter triples in PR 182, and the slug undominated-front-quorum-dp). The Motzkin prefix family considered earlier as a reserve is no longer available: open PR 1806 (Motzkin ternary prefix-balance, 87 chains) and open PR 1805 (a second ballot-prefix floor) sit next to the submitted ballot PR 1787 and the Lukasiewicz PR 1779, so any further prefix-balance variant would be a same-family variant. Roman domination is a different constraint type: a local covering condition (every 0 adjacent to a 2) on cap-2 chains, not a prefix/balance condition, not an unrestricted constant-sum layer (credited Sperner/LYM work, PR 459, PR 14, PR 1012), and not the balanced-ternary multinomial layer (open PR 1791, 87 chains, signer work = verifier work). Its exact floor (94 chains, 1504 bytes, attaining sums 112..121, byte-optimal work 67), three-state capacity recurrence and antichain package are new. The new step is the exact all-(l,T) Roman-domination capacity characterization plus the sharp 94-chain / 1504-byte floor with complete attaining-sum classification.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/459",
+      "relationship": "Credited universal mixed-radix Sperner/verifier-budget antichain optimality for unrestricted WOTS+C grids. It bounds antichains in general; it does not define Roman-domination (covering-constrained) codewords, prove their exact count or recurrence, or give the 94-chain floor. No dependency imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/14",
+      "relationship": "Credited LYM inequality and average verifier-cost bound on chain products. Average-case and unrestricted; the present result is an exact worst-case capacity, antichain and byte floor for the Roman-domination cap-2 family only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1012",
+      "relationship": "Credited weighted strong Sperner capacity for OptimalOTS chain portfolios under budget caps. Different constraint (rank/budget bands, no covering condition) and no Roman-domination recurrence or attaining-sum interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1791",
+      "relationship": "Open balanced-ternary WOTS+C floor (87 chains, multinomial capacity, signer work = verifier work = 87). Same cap-2 alphabet but the unrestricted constant-sum layer with a balanced-digit restriction; no adjacency covering condition, different capacity, floor, attaining sums and work (94 chains, T in [112,121], work 67 here). Listed as the nearest cap-2 neighbour."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1806",
+      "relationship": "Open Motzkin ternary OTS floor (prefix-balance digit paths, 87 chains). A prefix/balance constraint, not a local covering constraint; this is also why the earlier Motzkin reserve idea was dropped in favour of Roman domination."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1787",
+      "relationship": "Open ballot-prefix OTS floor (136 binary chains) from the same programme. Binary prefix constraint with free endpoint balance; distinct alphabet, constraint type, floor and work from the ternary Roman-domination family here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1771",
+      "relationship": "Open Lipschitz WOTS+C digit profiles (adjacent-digit slope bound). A slope constraint on digit differences, not a covering condition; no Roman-domination capacity or floor."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Roman domination on a path is classical graph theory. The extension is the exact hash-chain encoding package: constant-sum Roman dominating words on cap-2 chains are antichains with verifier work 2l-T, their capacity is counted by a three-state automaton (previous digit 2 / satisfied / uncovered 0) with recurrence cap (l+1) T = capD l T + cap l (T-1) + capA l (T-2), prepending a 1 is capacity-monotone, and kernel evaluation of the DP row pins the sharp 2^128 floor at 94 chains with attaining sums exactly 112..121. Duplicate check 2026-12-14: 712 research slugs, 288 bricks entries, 1731 open+merged PR titles plus 30 most recent open PRs; roman/domination zero hits. The previously considered Motzkin reserve was abandoned after open PR 1806 occupied that family.",
+    "mode": "extension",
+    "sources": []
+  },
+  "research_direction": "OTS/SPHINCS-/XMSS size floors: exact capacity frontier of a new covering-constrained (Roman domination) hash-chain encoding family",
+  "schema_version": 3,
+  "title": "Exact Roman-domination OTS size floor: 94 cap-2 chains, 1504 bytes, attaining sums 112-121, verifier work 67"
+}

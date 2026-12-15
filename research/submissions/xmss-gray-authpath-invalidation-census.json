@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS Gray-code leaf traversal auth-path invalidation census: step distribution identical to natural order, exact total 2^(H+1)-H-2 (formal)",
+  "claim": "For a height-H XMSS/LMS-style tree, sib h i = (i / 2^h) XOR 1 is the sibling subtree index at height h on leaf i's authentication path, changedCount H i j counts the heights whose sibling node differs between leaves i and j, and gray k = k XOR (k/2) is the binary reflected Gray code. The bundle proves: (1) for h < H, sib h i differs from sib h j iff 2^h <= i XOR j, so changed heights are exactly the initial segment below the highest differing bit; (2) for leaves i,j < 2^H, changedCount H i j = 0 if i = j and otherwise log2(i XOR j) + 1; (3) every Gray-code step invalidates exactly as many cached authentication-path nodes as the corresponding natural-order step: changedCount H (gray k) (gray (k+1)) = changedCount H k (k+1) for k+1 < 2^H, even though consecutive Gray indices differ in a single bit; (4) the exact step census over the full traversal: for 1 <= s <= H, exactly 2^(H-s) of the 2^H - 1 Gray steps change exactly s auth nodes; (5) the lifetime invalidation total over a full Gray traversal is exactly 2^(H+1) - H - 2 nodes, identical to natural order, so Gray ordering buys no authentication-path cache savings; (6) the same identity stated at the leaf index held by EthLib XMSSLeafCounter (c.nextLeafIndex), so it applies directly to the upstream signer counter state; (7) the worst step changes all H nodes and this bound is attained. This settles, with an exact distribution rather than an average, whether one-bit index updates help a verifier or signer that caches authentication paths across a non-sequential (Gray-order) leaf schedule.",
+  "novelty": "Searched open and merged PR titles on post-quantum-signatures (authentication path, Gray code, traversal order, auth path jump) and credited submission slugs on 2026-12-14: no Gray-order authentication-path invalidation law or step census exists. Nearest neighbours: credited xmss-consecutive-authpath-delta-cache-law (natural consecutive steps only: changed heights at/below the carry and lifetime transmission total; no Gray schedule, no per-step distribution, no equality between schedules), open xmss-two-leaf-shared-authpath-law (shared sibling count for an arbitrary pair; no traversal census), credited erase-capable Gray leaf-index counter (counter capacity/torn-write safety; no auth-path invalidation), and WOTS+C one-swap Gray Hamiltonian path (different graph). The new content is the schedule-comparison identity (Gray step invalidation equals natural step invalidation at every step, not just in total), the exact distribution 2^(H-s) of step sizes over the full Gray traversal, and the resulting no-savings conclusion for path caching under Gray ordering, proved in one kernel-checked statement.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS stateful leaf indices and authentication paths, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical stateful-signer setting; contribution is the exact Gray-schedule invalidation census in Lean/Mathlib."
+    },
+    {
+      "reference": "Binary reflected Gray code, classical (Frank Gray, 1953)",
+      "relationship": "Classical one-bit-change ordering; its interaction with Merkle authentication-path caching is what is measured here. Not used as a proof source."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-consecutive-authpath-delta-cache-law",
+      "relationship": "Natural-order consecutive delta law and lifetime total; this bundle proves the Gray schedule has identical per-step invalidation and gives its exact step distribution. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open xmss-two-leaf-shared-authpath-law (PR #976)",
+      "relationship": "Arbitrary-pair shared sibling count; no traversal schedule or census. Not used."
+    }
+  ],
+  "research_direction": "Exact authentication-path cache invalidation laws for non-sequential XMSS leaf schedules",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-14 over open/merged PR titles and credited slugs in MuncleUscles/post-quantum-signatures (queries: authentication path, Gray code, traversal order, auth path jump, sibling index xor) found no Gray-order auth-path invalidation census. The identity was found by direct computation (brute-force verified for H=1..8: Gray and natural step invalidation sequences are equal term-by-term, distribution 2^(H-s), total 2^(H+1)-H-2) and then formalized from scratch in Lean/Mathlib; no external proof source was used."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-gray-authpath-invalidation-census.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-gray-authpath-invalidation-census.json --lean. Locally compiled with Lean 4.36.0 and pinned Mathlib fc4f59e5; axioms are only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6b487dB1eD8B83b289c699B5E8FE44C1CA096F12",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Discovered the Gray/natural step-invalidation identity and exact census by computation, formalized the full bundle in Lean/Mathlib (sibling-change characterization, changedCount closed form, Gray step equality, distribution census, lifetime total, sharp worst case), and verified it locally with the pinned toolchain."
+  },
+  "limitations": "The model counts sibling-subtree index changes, which is exactly the set of authentication-path nodes a cache must refresh when node values are distinct; it does not model hash collisions, signer-side BDS precomputation, or multi-leaf multiproof sharing. The no-savings conclusion is for full Gray traversal versus natural order under per-step path caching; other schedules (e.g. subtree-blocked order) are outside scope. No signature parameters are in scope, so the FORS predicate and 5-tuple do not apply."
+}

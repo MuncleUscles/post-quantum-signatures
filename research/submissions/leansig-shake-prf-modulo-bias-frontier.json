@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact modulo bias of leanSig's SHAKE-to-KoalaBear PRF: 2^-99.01 per element, 2^-58.49 per key; 20 bytes/element needed for 2^-128, 25 per key (formal)",
+  "claim": "Theorem LeanSigPrfBias.result (Mathlib imports only; no definitions in the statement). Object: leanSig Devnet 4 (c08a3ba) ShakePRFtoF. Every field element of a chain start (get_domain_element) and of the message-hash randomness (get_randomness) is F::from_u128(u128::from_be_bytes(buf)) of 16 fresh SHAKE128 bytes, i.e. x mod p for x uniform on [0, 2^128), with KoalaBear p = 2,130,706,433. Here q = floor(2^128/p) = 159704012552224956587144545140 and r = 2^128 mod p = 1,111,325,836.\n(1) Exact fibres: residue y < p has q + [y < r] preimages in [0, 2^128).\n(2) Exact distance: the statistical distance of x mod p from uniform is (1/2)(r((q+1)/2^128 - 1/p) + (p - r)(1/p - q/2^128)). Both brackets are positive (p(q+1) > 2^128 > pq), and the distance equals r(p - r)/(p·2^128), strictly between 2^-100 and 2^-99 (about 2^-99.01).\n(3) Width frontier per element: with b output bytes per element the distance is r_b(p - r_b)/(p·2^(8b)), r_b = 2^(8b) mod p. It exceeds 2^-128 for every 1 <= b <= 19 and is below it at b = 20. So 20 bytes, not 16, is the least width with a 2^-128 per-element distance.\n(4) Per key: one lifetime-2^32 key derives 2^32 · 46 · 8 = 1,580,547,964,928 chain-start elements. The union bound n · r_b(p - r_b)/(p·2^(8b)) on their joint distance from uniform exceeds 2^-128 for every b <= 24 and first drops below it at b = 25 bytes. At the deployed 16 bytes it lies strictly between 2^-59 and 2^-58 (about 2^-58.49).\nProof: (1) from Mathlib's Nat.count_modEq_card; (2) by field arithmetic from N = pq + r; (3)–(4) by case analysis on b with kernel-evaluated integer inequalities (cross-multiplied, no rationals). Check: verify_open.py at protocol 01535ba8, pass/isolated/production_verified, six kernels; axioms propext, Classical.choice, Quot.sound; formal_statement 25,285 B.",
+  "novelty": "#1243 (backburner036-prog, merged) proves the generic modulo-bias law for digest-to-index selection: fibre census, total-variation distance r(m - r)/(m·2^n), uniformity iff m is a power of two. This record re-proves the two generic facts it needs from Mathlib, as bundle lemmas, and does not restate them in the statement. It applies them to an object no PR covers: leanSig's PRF-to-field reduction over KoalaBear. New: the exact per-element bias of the deployed 16-byte reduction (2^-99.01), its per-key accumulation (2^-58.49 by the union bound over all 2^40.52 chain-start elements), and the width frontier: 20 bytes per element for a 2^-128 per-element bias, 25 for a whole key. Title search of all 2,152 post-quantum-signatures PRs at 13:00Z (SHAKE, PRF, modulo, bias, from_u128, uniform field) found no leanSig PRF result. Our #540/#543 treat the message hash and SSZ decoding, and the companion record on leanSig's aborting message hash shows that the hash, unlike this PRF, uses rejection to be exactly uniform.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/prf/shake_to_field.rs",
+      "relationship": "The object: ShakePRFtoF reads PRF_BYTES_PER_FE = 16 SHAKE128 bytes per field element and reduces them with F::from_u128. This record proves that reduction's exact bias and width frontier."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs",
+      "relationship": "The lifetime-2^32 instantiation: ShakePRFtoF<HASH_LEN_FE = 8, RAND_LEN_FE = 7>, 46 chains, which fixes the per-key element count 2^32·46·8."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1243",
+      "relationship": "backburner036-prog (merged). Generic modulo-bias law (fibres, TV distance r(m-r)/(m·2^n)). Same formula, re-proved here as bundle lemmas; the leanSig instance, per-key accounting and width frontier are new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/540",
+      "relationship": "Ours (merged). leanSig codeword-reuse bound in the ROM, which models hash and PRF outputs as uniform field elements. The present distance quantifies that modelling step for the PRF."
+    },
+    {
+      "reference": "NIST SP 800-90A Rev. 1, Appendix A.5 (random number to integer conversion)",
+      "relationship": "Standard guidance that reducing an s-bit random value modulo n needs s - log2 n extra bits to make the bias negligible. Conjunct (3) gives the exact count for KoalaBear at the 2^-128 level."
+    }
+  ],
+  "research_direction": "Exact parameter limits of leanSig's Poseidon/KoalaBear instantiation: PRF-to-field bias and width frontiers.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/prf/shake_to_field.rs",
+        "title": "leanSig SHAKE-to-field PRF (c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned reduction whose bias the statement computes.",
+        "priority_evidence": "leanSig commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (Devnet 4)."
+      }
+    ],
+    "discovery_basis": "Compared how leanSig makes field elements uniform: the message hash rejects (exactly uniform), the PRF reduces 16 bytes modulo p. Computing 2^(8b) mod p for every width gave the per-element and per-key frontiers."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-shake-prf-modulo-bias-frontier.json",
+    "reproduce": "pnp check research/submissions/leansig-shake-prf-modulo-bias-frontier.json --lean, or scripts/verify_open.py at protocol 01535ba8 with the track policy (Policy v7, eight libraries) and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem LeanSigPrfBias.result, bundle_hash 782d2918da6c0ecea659ab1ded875971ad4d45784106f246a9b62722cd9c1606, statement_hash d9edb09efd6eeba82f0526d0b46f5e5d9c25efb5cbdee1bd66b49a6ff3ed379a."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the residue-fibre law and the exact distance formula from Mathlib's count lemma. Computed the KoalaBear constants at 2^128. Proved the per-element (20 bytes) and per-key (25 bytes) width frontiers by kernel case analysis, and placed the deployed 16-byte values in (2^-100, 2^-99) and (2^-59, 2^-58).",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "About the arithmetic of the reduction, not the Rust code: x mod p of a 16-byte big-endian integer is restated in Lean, SHAKE128 is modelled as uniform bytes, and the Rust is not modelled. The per-key figure is the union (hybrid) bound n·d, an upper bound on the joint distance. Its exact value for n independent elements is not computed, so (4) is a frontier of that bound and not a matching attack. Statistical distance of secret chain starts is a proof-technique loss when replacing the PRF by uniform elements. It does not give an attack on leanSig's unforgeability, which needs chain preimages; the bias is far too small to exploit directly. Randomness elements (7 per signing attempt) add to the per-key count and are not included."
+}

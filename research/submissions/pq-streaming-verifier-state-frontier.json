@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One-pass streaming verifier state frontier: exact one-node minimum, sub-node state impossible for Merkle paths and WOTS+C endpoint compression",
+  "claim": "Root theorem StreamingStateFrontier.result is anchored to the pinned leanXMSS parameters (imports Statement.LeanXmss, LeanVM@b813e679): node values are Fin (2^HashSig.digestBits) (the HashSig.Digest node via BitVec.toFin), authentication-path inputs are HashSig.Digest x Bool siblings folded over LeanXmss.logLifetime levels, and WOTS+C endpoint inputs are HashSig.Digest values folded over LeanXmss.chainCount chains; the internal lemmas prove the classification at every parameter and the root instantiates it at the pinned parameters. Streaming verification resource frontier for hash-based signatures. A one-pass (finite-state) verifier consumes its input once: Merkle authentication-path siblings are folded into the current node, and WOTS+C chain endpoints are folded into the public-key compression accumulator. Model: node/accumulator values in a type A, inputs in I, semantic fold stepA : A -> I -> A injective in the current value for every input (ideal tweakable-hash assumption: the combine function is injective in each argument), machine start/stepS/accept with state type S, correct at input length n if after any n inputs it accepts exactly the true fold value. StreamingStateFrontier.result proves at the pinned leanXMSS parameters (internal lemmas: all parameters at once): (1) Prefix frontier: at any common prefix length d <= n, two histories whose current node values differ occupy different machine states -- no prefix of a one-pass verification can be compressed below one full node (append a common suffix; suffix folding is injective, so correctness forces the states apart). (2) Hence every correct one-pass verifier has |A| <= |S| states (root: pinned path fold; endpoint card via corollary endpoint_card_le). (3) Attainment: storing the current node / accumulator (S = A) is correct at every height and chain count (root: pinned path fold), so the minimum state is exactly one node. (4) Bit frontier: for A = Fin (2^m), any injective encoding of the state into b bits forces m <= b; a truncated accumulator or any sub-node state makes exact one-pass verification impossible, while exactly m bits suffice. For the 16-byte leanXMSS / leanSPHINCS node (m = 128) the exact minimum semantic state is 128 bits. Corollaries authPath_card_le (sibling + side bit, combine injective in each argument, any height) and endpoint_card_le (WOTS+C endpoint compression, combine injective in the accumulator, any chain count) instantiate the bound. Self-contained, dependencies [].",
+  "novelty": "Credited streaming work on this track (#602 leanSPHINCS, #606 leanXMSS) proves equality of a streaming implementation with the pinned verifier and a sharp 128-BYTE pending-input carry for the compression hash; it gives no lower bound on semantic state and no impossibility for sub-node state. This submission is the complementary exact frontier: one full node (128 bits at lean parameters, not 128 bytes) is necessary at every input prefix and sufficient, for both authentication-path folding and endpoint compression, at every height and chain count. The makespan/latency line (#714 lane calendars, #1187 lockstep batch latency, open #1328 timelock parallelism) quantifies rounds and lanes, not memory/state; the spot-check line (#1115, #221) quantifies sampled verification, not one-pass state. Fooling-set / distinguishing-suffix arguments are classical automata theory and disclosed; novelty is the exact one-node frontier classification for hash-based signature streaming verification, including the prefix-wise statement and the bit-level truncation impossibility. Root statement anchored at the pinned leanXMSS digest/height/chain-count parameters (HashSig.Digest, HashSig.digestBits, LeanXmss.logLifetime, LeanXmss.chainCount).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/602",
+      "relationship": "Credited: streaming leanSPHINCS verifier compression equals pinned otsLeaf/forsRecover, pending hash input carry at most 128 bytes, sharp after the fifth digest. Implementation equality plus carry length; no state lower bound, no sub-node impossibility. This result bounds semantic state (one node = 128 bits at lean parameters), a different resource from pending-input bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Credited: stream the whole leanXMSS verifier, sharp 128-byte leaf carry. Same distinction as #602: construction/carry, not a state-cardinality frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/714",
+      "relationship": "Credited: exact lane calendars and attained makespan for barrier-batched leanSPHINCS verification (minimum wave duration max(longest chain, ceil(work/P))). Rounds/lanes resource; no memory or state bound. Cited to delimit: parallel-time frontier there, one-pass state frontier here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1328",
+      "relationship": "Open: timelock XMSS parallelism frontier (rounds vs parallel hash evaluations), explicitly does not claim exact intermediate-width makespan. Different resource (rounds/width) and different game (adversary key opening vs verifier state)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1975",
+      "relationship": "Open, claimed after this submission was first opened: exact one-pass memory 2^n+1 for EthLib XMSS aggregate claim sets (subset of distinct required claims plus permanent rejection state, repeated/out-of-order entries). Different verifier and state object: claim-set subset memory there, single-node fold state for authentication-path / endpoint-compression verification here; no prefix node-value frontier, no |A|<=|S| one-node bound, no bit/truncation classification."
+    },
+    {
+      "reference": "Classical fooling-set lower bounds for deterministic finite automata (Myhill-Nerode distinguishing suffixes)",
+      "relationship": "The distinguishing-suffix proof technique is classical; novelty is claimed only for the exact one-node state frontier, prefix-wise form, bit/truncation classification, and the authentication-path / endpoint-compression instantiations for hash-based signature verification."
+    }
+  ],
+  "research_direction": "Streaming verification resources: exact one-pass state frontier vs credited carry constructions",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/602",
+        "title": "Stream leanSPHINCS verifier compression with a sharp 128-byte carry",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Credited streaming verifier construction whose pending-input carry is sharp; this submission proves the complementary semantic-state lower bound and attainment.",
+        "priority_evidence": "PR #602 merged 2026-12; GitHub searches 2026-12-14 for streaming verifier memory / streaming state lower bound / one-pass verifier state found no state-cardinality frontier PR; bricks queries streaming (2 credited carry results), memory (0), delegation (0) on 2026-12-14."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines WOTS+ chains, L-tree endpoint compression and Merkle authentication paths whose one-pass folding is modeled here.",
+        "priority_evidence": "RFC 8391 published August 2018; scheme classical, no priority claimed over it, only the kernel-checked state frontier."
+      }
+    ],
+    "discovery_basis": "Track scan 2026-12-14 (scan-next2-pqsig-theory candidate 5, streaming verifier memory frontier) rechecked same day: makespan candidate killed by credited #714 and constant-sum budget candidate by credited #459; streaming state lower bound had zero same-statement competition in GitHub full-text search and bricks index (only credited carry constructions #602/#606 adjacent)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-streaming-verifier-state-frontier.json",
+    "reproduce": "Lean 4.36.0, Mathlib pin fc4f59e5, imports [Mathlib.Tactic, Statement.LeanXmss] (LeanVM@b813e679, Policy v7): prepend the artifact imports to the artifact source and compile with lake env lean --trust=0 -DwarningAsError=true; kernel check passes and #print axioms StreamingStateFrontier.result gives [propext, Classical.choice, Quot.sound]. Locally: pnp format both JSON files, then pnp check research/submissions/pq-streaming-verifier-state-frontier.json (static)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Anchoring of the root statement at the pinned leanXMSS parameters (HashSig.Digest/digestBits, LeanXmss.logLifetime/chainCount), one-pass streaming verifier model for authentication-path folding and WOTS+C endpoint compression, prefix-wise state frontier, cardinality and bit/truncation classification, attainment construction, both instantiations, and the full Lean formalization were produced for this submission. Fooling-set technique and the XMSS/WOTS+ scheme are classical prior art and disclosed as such."
+  },
+  "limitations": "The root statement instantiates the frontier at the pinned leanXMSS parameters (node Fin (2^HashSig.digestBits), path length LeanXmss.logLifetime, endpoint count LeanXmss.chainCount); the internal lemmas cover every parameter. Deterministic one-pass finite-state model with exact acceptance: no randomized or approximate verification, no two-pass or random-access signature storage, no hash-query or time bound, and no claim about concrete Keccak-f[1600] injectivity -- steps are assumed injective in the current value (ideal tweakable-hash/compression abstraction; a collision in the combine function is exactly the event that could let two node values share a state). State is semantic state cardinality / encoded bits; pending hash-input carry bytes (#602/#606), code size, and input buffering outside the state type are not counted. Input length n (height / chain count) is fixed per correctness statement; the bound and construction are uniform in n."
+}

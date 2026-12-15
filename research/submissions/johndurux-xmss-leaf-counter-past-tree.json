@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "counterexample",
+  "title": "Pinned EthLib XMSS leaf counter hands out leaves past the height-32 tree",
+  "claim": "At the pinned EthLib revision 7e6e4b91, getNextXmssLeafIndex succeeds iff the counter is below 2^64-1, returning the counter itself, with no tree-height bound. The pinned Types module fixes leanXMSS as one tree of height 32 (valid leaves 0..2^32-1, signature 1556 bytes), yet at the exact exhaustion boundary the counter returns .ok (2^32, counter 2^32+1): a fictitious leaf past the tree. Every counter value from 2^32 to 2^64-2 likewise succeeds. A signer relying on this counter to stop at key exhaustion would be handed leaves that do not exist in the tree instead of an error.",
+  "novelty": "Prior credited work characterized the counter's 2^64 success boundary as exact behavior. This submission proves the same characterization and identifies it as a spec defect: the bound the code enforces (UInt64 top) is not the bound the pinned scheme fixes (2^32 leaves, height-32 tree), with the concrete boundary counterexample at 2^32. No open or merged PR claims this exhaustion defect; GitHub search for getNextXmssLeafIndex across MuncleUscles returns zero PRs.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297, EthLib XMSS leaf counter exact characterization (merged)",
+      "relationship": "Proved draw succeeds iff below the top leaf (2^64 boundary) as exact behavior; this submission reframes that boundary as a defect against the height-32 tree bound and adds the 2^32 boundary counterexample."
+    },
+    {
+      "reference": "ethereum/EthLib pinned 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, EthLib/Cryptography/Xmss/Leaves.lean and Types.lean",
+      "relationship": "Source of the counter definition under test and of the height-32 tree / 1556-byte signature parameters it violates."
+    }
+  ],
+  "research_direction": "leanXMSS signer safety: leaf-counter exhaustion must fail at the tree bound, not the UInt64 bound.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Xmss Leaves/Types modules directly, compared the counter's only failure mode (addChecked UInt64 overflow) against the height-32 tree fixed in Types, and searched MuncleUscles PRs for getNextXmssLeafIndex (0 hits) and XMSSLeafCounter (10 hits, none claiming the exhaustion defect)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/johndurux-xmss-leaf-counter-past-tree.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/johndurux-xmss-leaf-counter-past-tree.json --lean; locally the same source builds against the pinned EthLib Leaves/Types modules with lake build, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x005aE2f6e8d492cCB189bb56e8030a4642b36c35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Found the spec-versus-code bound mismatch by reading the pinned modules, proved the exact success characterization and boundary counterexample in Lean 4.36, and checked for duplicate claims across the track repositories."
+  },
+  "limitations": "Proves the defect in the pinned counter API only. It does not verify downstream wiring from this counter into leanVM signing or signature encoding, and does not claim a deployed signer currently reuses a leaf. If the track pin moves to a revision with a tree-bound guard, the counterexample no longer applies."
+}

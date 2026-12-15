@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Selective-disclosure FORS exact frontier: privacy fiber 2^(a*redacted), presentation hashes + a*redacted = k(a+1)",
+  "claim": "Selective disclosure of a FORS opening, classified exactly in Lean 4.36.0 (imports [Statement.LeanSphincs], dependencies []), anchored to the pinned leanSPHINCS FORS parameters of LeanVM@b813e679. A disclosure p over k FORS trees with N=2^a leaves per tree is a list of options: some j discloses tree leaf index j (leaf secret plus its a auth-path hashes are shown), none redacts the tree (only its root hash is shown). SelectiveForsExact.result proves for every disclosure p: (1) the completions fib p are exactly the index tuples extending p (same length, agreeing on every disclosed tree); (2) the privacy fiber has exact size |fib p| = N^(rn p) = 2^(a*rn p), where rn p is the number of redacted trees; (3) presentation size in hashes is hs a p = k + a*ds p, where ds p is the number of disclosed trees and ds p + rn p = k; (4) exact frontier invariant hs a p + a*rn p = k*(a+1), i.e. in bytes 32*hs a p + 32*a*rn p = 32*k*(a+1): every hash (32 bytes) saved by redaction exactly doubles the privacy fiber, with no slack in either direction; (5) pinning dichotomy: the fiber is a singleton iff no tree is redacted, while any single redacted tree forces fiber >= N >= 2 -- a proper selective disclosure never identifies the signed index tuple; (6) marginal exchange rate: disclosing one more tree costs exactly a extra hashes and divides the fiber by exactly N. Concrete C7-shape frontier (corollary SelectiveForsExact.concrete in the bundle, k=8, a=16, N=65536): disclosing d of 8 trees costs exactly 8+16d hashes = 256+512d bytes and leaves fiber exactly 2^(16(8-d)); endpoints: full disclosure 136 hashes (4352 B) fiber 1, disclose 7: 120 hashes (3840 B) fiber 65536, disclose 4: 72 hashes (2304 B) fiber 2^64, disclose 0: 8 hashes (256 B, roots only) fiber 2^128. Signature 5-tuple unchanged at C7: (3704, 450, 182773, 3940352, 2^16), compressed (k-1)-tree FORS+C predicate; disclosure is post-signing presentation. This is an exact impossibility/frontier statement: there is no presentation that is both shorter than the full opening and pins the tuple, and the privacy bought per byte saved is exactly one bit per hash saved, forced by the invariant. Pinned leanSPHINCS clause (final conjunct of the root theorem): for every disclosure q of the actual leanSPHINCS FORS opening -- q.length = Sphincs.forsTreeCount (24) trees, leaf indices Sphincs.ForsLeafIndex = Fin (2^Sphincs.forsTreeHeight), height Sphincs.forsTreeHeight = 10, 16-byte hashes -- the fiber is exactly 2^(10*rn q), presentation bytes satisfy 16*hs 10 q + 16*(10*rn q) = Sphincs.forsOpeningByteCount (= 24*176 = 4224, the full FORS opening byte count). So each 16-byte hash withheld from the pinned FORS opening exactly doubles the completion fiber, priced against the scheme's own opening size.",
+  "novelty": "New structural family for this track: selective disclosure / redaction of a FORS opening by whole trees, with its exact privacy-fiber versus presentation-bytes frontier. Searched 2026-12-14: 711 credited slugs, bricks index (628; selective disclosure/redact/SelectiveFors/privacy fiber zero), 900 PR titles base research (600 open, 265 merged; selective/credential zero), code search zero. Nearest work is different in mechanism and statement: scoped FORS session-key delegation (open PR #1693, same author) delegates future signing capability by per-tree allowed-index product policies, with volume/delegation-size/grinding-multiplier frontier -- here nothing can sign anything new; a fixed already-signed tuple is partially shown, and the classified objects are the completion fiber and presentation hashes, governed by the conservation invariant hs + a*rn = k(a+1), not a product volume or grinding cost. Merkle redaction sibling-hash leakage (open PR #1516) counts which hidden blocks of one Merkle tree are exposed by sibling hashes; chameleon redactable signatures (open PR #1183) redact message content under a trapdoor; FORS partial verification (open PR #1540) and FORS+C omission spectrum (open PR #1503) price verifier soundness when trees are skipped or omitted from checking, not the privacy fiber of a holder's disclosure; FORS disclosure archives (credited, PR #562) realize outage antichains for archive availability; attribute-based signing (open PR #1239) classifies threshold policies over attributes. Here the disclosure pattern itself is the object: when it pins the tuple (never, if any tree is redacted), what it costs, and the exact bytes/fiber exchange rate. The root theorem also instantiates the frontier to the pinned leanSPHINCS FORS opening (Sphincs.forsTreeCount/forsTreeHeight/ForsLeafIndex/forsOpeningByteCount, Statement.LeanSphincs at LeanVM@b813e679), which defines the scheme but states no selective-disclosure fiber or presentation-size result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+      "relationship": "Track brief: FORS+C/WOTS+C territory, the C7 5-tuple (3704 B, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes at q_s=2^16, compressed (k-1)-tree predicate) and parameters (h=24,d=2,a=16,k=8,w=8,l=43) used for the concrete frontier; no selective-disclosure result there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1693",
+      "relationship": "Open scoped FORS session-key delegation (same author): per-tree allowed-index product policies delegate future signing capability; volume, delegation size, leaf-secret necessity, grinding multiplier N^k/vol. Essential difference: delegation of signing power over future tuples versus post-signing partial presentation of one fixed tuple; product-policy volume versus completion fiber 2^(a*rn) and the hash-conservation invariant hs+a*rn=k(a+1). No grinding, no delegate, no signing capability here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1516",
+      "relationship": "Open Merkle redaction sibling-hash leakage: exposed hidden blocks of a single Merkle tree are exactly split pairs, at most min(r,2m-r). Different object (block exposure inside one tree via sibling hashes) and no FORS multi-tree disclosure pattern, completion fiber, or presentation-byte frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1183",
+      "relationship": "Open chameleon-hash redactable signatures: one outer SLH-DSA signature serves every message, non-trapdoor redaction extracts a forgery. Redaction there rewrites signed content under a trapdoor; here redaction only withholds whole FORS trees from a presentation, with exact fiber/bytes accounting and no trapdoor or forgery extraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1540",
+      "relationship": "Open FORS randomized partial verification: a forgery is accepted by exactly C(k-d,t) checked tree subsets, full check iff sound. That prices verifier soundness loss when checking fewer trees; this prices holder privacy (completion fiber) versus presentation size when showing fewer trees. Opposite direction, different invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1503",
+      "relationship": "Open exactly-t-zero FORS+C any-subset omission spectrum: disjoint exposure and C(k,t) price for omitting trees from the compressed predicate. Omission from verification, not selective disclosure to a verifier; no privacy fiber or byte-conservation law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/fors-outage-antichain.json",
+      "relationship": "Credited FORS disclosure archives (PR #562): weighted enumeration and Hall-marriage feasibility for archives realizing a prescribed minimal outage antichain. Availability of archived disclosures under outages, not the privacy fiber of a partial disclosure or its presentation-size frontier."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned Policy v7 upstream (LeanVM@b813e679, module Statement.LeanSphincs): defines leanSPHINCS FORS parameters Sphincs.forsTreeCount=24, forsTreeHeight=10, ForsLeafIndex, ForsTreeOpening and forsOpeningByteCount=4224. The root theorem's final clause anchors the selective-disclosure frontier to exactly these declarations (fiber 2^(10*rn), 16-byte presentation invariant against forsOpeningByteCount). Upstream states no disclosure fiber, redaction, or presentation-size classification; that frontier is the new content. (Attribute-based signing #1239, threshold policies over attributes, likewise has no FORS disclosure fiber.)"
+    }
+  ],
+  "research_direction": "Selective-disclosure and redaction frontiers for hash-based signers: exact privacy-fiber versus presentation-size tradeoffs for FORS tree openings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+        "title": "post-quantum-signatures track brief (main AGENTS.md)",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Territory, C7 parameters and 5-tuple, compressed FORS+C predicate convention.",
+        "priority_evidence": "Read on main on 2026-12-14 before choosing the target; selective disclosure absent from its frontier list."
+      },
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: efficient stateless post-quantum signature verification on the EVM",
+        "authors": [
+          "SPHINCS- study authors"
+        ],
+        "relationship": "FORS+C/WOTS+C scheme and parameter space whose opening is selectively disclosed.",
+        "priority_evidence": "Cited by the track brief as the upstream SPHINCS- study; predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (pinned Policy v7 upstream)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned leanSPHINCS FORS declarations anchoring the root theorem: forsTreeCount, forsTreeHeight, ForsLeafIndex, forsOpeningByteCount.",
+        "priority_evidence": "Pinned in signatures track Policy v7 (LeanVM@b813e679); read locally at that commit 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Three-way search 2026-12-14: 711 credited submission slugs on research (zero selective/credential/undisclosed), bricks index 628 indexed bricks (queries selective disclosure/redact/SelectiveFors/privacy fiber: zero matches; 'disclosure FORS' matched only the outage-archive brick PR #562, distinguished), and 900 PR titles base research (600 open, 265 merged; zero selective/credential), plus GitHub code search SelectiveDisclosure/selective-disclosure zero. Nearest records (#1693 scoped delegation, #1516 Merkle redaction, #1183 chameleon redaction, #1540 partial verification, #1503 omission spectrum, #562 disclosure archives, #1239 attribute-based) distinguished in prior_art. Search limits: PR bodies title-searched except nearest records; credited records slug-searched plus bricks claim search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/selective-disclosure-fors-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/selective-disclosure-fors-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target by three-way competition search (credited slugs, bricks index, open and merged PR titles plus code search), designed the Option-disclosure model and exact frontier clauses, anchored the root theorem to the pinned leanSPHINCS FORS declarations (Sphincs.forsTreeCount/forsTreeHeight/ForsLeafIndex/forsOpeningByteCount in Statement.LeanSphincs, LeanVM@b813e679) with a substantive pinned-scheme clause, proved SelectiveForsExact.result (and concrete corollary) in Lean 4.36.0 and verified locally with lean --trust=0 exit 0 and axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Whole-tree disclosure only: a tree is either fully opened (secret + auth path) or replaced by its root; within-tree partial disclosure (e.g. showing some auth-path nodes) is not classified. The fiber counts index tuples consistent with the disclosure pattern; it is an information-theoretic completion count, not a zero-knowledge or unlinkability proof against a verifier who also holds the message digest (the digest indices themselves are outside this presentation model). Presentation size counts hashes at 32 bytes each and excludes framing/metadata for which trees are disclosed. The unchanged C7 signature 5-tuple is by construction (disclosure is post-signing presentation) and is stated, not formalized. The pinned leanSPHINCS clause classifies disclosure of the FORS opening at the index/presentation level; it does not formalize Sphincs.verifyWithKeccak acceptance of a partial presentation. No milestone statement is claimed."
+}

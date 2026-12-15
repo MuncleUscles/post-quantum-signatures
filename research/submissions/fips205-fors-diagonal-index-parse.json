@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 FORS md offset never advances: all k trees open at the first index, one signature forges 1/64 of digests at 128f (formal)",
+  "claim": "Contribution.result proves the exact frontier for a digest-parse slip in FIPS 205 SLH-DSA FORS signing and verification: md is split into k indices of a bits each, one per FORS tree, but the bit offset in the parsing loop never advances, so every tree is opened at the first a-bit index i_0, signer and verifier consistent so honest signatures still verify and signature shape is unchanged. Index tuples are f : Fin (m+1) -> Fin t with t = 2^a and k = m+1 trees, and R is the set of leaf indices revealed under one FORS key. (1) Diagonal collapse: the tuples that can ever occur are exactly the diagonal tuples (i, i, ..., i), counted with Fintype.card as exactly t = 2^a of the t^k = 2^(a*k) tuples, however large k is. (2) One-signature forgery: a single observed signature reveals i_0 in every tree at once, so replaying its k openings forges every digest whose first index is i_0. The tuples with first index in R number exactly |R| * t^(k-1) by Fintype.card, so one signature forges exactly t^(k-1) of t^k digests, a fraction 1/t = 2^(-a), and grinding a message costs about 2^a trials. The accepted diagonal tuples at revealed indices are exactly the |R| tuples diag i for i in R, counted with Finset.card of the filtered universe. (3) Contrast: with the correct parse the tuples all of whose indices lie in R are the piFinset, exactly |R|^k, a fraction (|R|/t)^k; r < r^k strictly once r >= 2 and k >= 2, with r^k = r only in the degenerate cases r <= 1 or k = 1, so the slip removes the exponent k from FORS few-time security. (4) Six FIPS 205 sets: (n, h, d, k, a) is (16,63,7,14,12), (16,66,22,33,6), (24,63,7,17,14), (24,66,22,33,8), (32,64,8,22,14), (32,68,17,35,9) for 128s, 128f, 192s, 192f, 256s, 256f; the tuple (2^a, a*k, k*(a+1)*n, sig_bytes) with sig_bytes = n*(1 + k*(a+1) + d*(2n+3+h/d)) is (4096, 168, 2912, 7856), (64, 198, 3696, 17088), (16384, 238, 6120, 16224), (256, 264, 7128, 35664), (16384, 308, 10560, 29792), (512, 315, 11200, 49856). So one signature forges a fraction 1/4096, 1/64, 1/16384, 1/256, 1/16384, 1/512 of digests instead of 2^(-168), 2^(-198), 2^(-238), 2^(-264), 2^(-308), 2^(-315). At 128f the whole 33-tree FORS layer is decided by a 6-bit index: about 64 grinding trials forge from one observed signature under the same FORS key.",
+  "novelty": "Neighbouring records treat other FORS index failures. PR #1526 (open, ours) omits the leaf index inside fors_skGen, so secret leaves coincide across indices; here secret derivation and addresses are intact and the md parse itself collapses to the diagonal. The credited fors-tree-index-omission recombination record drops the tree index from addresses and counts recombined tuples; here no address field is dropped, the verifier only ever asks for one index, and the forgeable fraction from one signature is 2^(-a) against 2^(-a*k). PR #1222 (open) is the correct-parse few-time product law r^k, which is exactly the contrast term proved here alongside the diagonal count. PR #1083 (open) has the verifier checking 13 of 14 trees, freeing the last index; here all k trees are checked, at the same wrong index. The credited sphincs-hmsg-digest-parsing and sphincs-digest-fibers records parse the digest split and count padding fibers of the split itself; neither states the diagonal tuple count, the first-index fiber |R| * t^(k-1), or the six-set forgery fractions. Duplication was checked by searching open and closed pull requests and the research/submissions index for diagonal FORS, first index, md offset, and same leaf index in every tree immediately before writing.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Sections 7 and 8: fors_sign and fors_pkFromSig, md split into k a-bit indices, parameter sets Table 2",
+      "relationship": "Source of the FORS index shape and the six (n, h, d, k, a) parameter sets. The standard reads a fresh a-bit index per tree; here the exact consequence of never advancing the offset is proved."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1526 (open): FORS leaf-index omission in fors_skGen is a single-slip total break, one signature presents all 2^(a*k) index tuples",
+      "relationship": "Omits the leaf index from secret-key derivation. Here derivation is intact, the digest parse is diagonal, and one signature forges a 2^(-a) fraction of digests rather than presenting every tuple."
+    },
+    {
+      "reference": "post-quantum-signatures fors-tree-index-omission (credited, PR #1513): both address slips forge exactly |R|^k recombined tuples, either binding alone forces the honest tuple",
+      "relationship": "Address-field omissions with recombination counting. Here the counting is the diagonal collapse t of t^k tuples and the first-index fiber |R| * t^(k-1), with the piFinset count |R|^k as the correct-parse contrast."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1222 (open): FORS few-time reuse, exact forgeable-tuple product law with sharp r^k bound",
+      "relationship": "The correct-parse product law. This record proves the same piFinset count inside the root and shows the parse slip replaces the exponent k by 1, with strict inequality and degenerate equality cases."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1083 (open): FORS verifier checking 13 of 14 trees frees the last index, 4096 forgeries, exactly 12 bits lost",
+      "relationship": "A skipped tree check at 128s. Here every tree is checked but at the first index, so the loss is a*k - a bits of digest grinding at every parameter set, 192 bits at 128f."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA digest-parse frontiers: which md parsing slips collapse FORS few-time security exponents",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines FORS signing and verification with k trees of height a, md split into k a-bit indices, FORS signature size k*(a+1)*n bytes, and the six parameter sets with (n, h, d, k, a) as in Table 2.",
+        "priority_evidence": "FIPS 205 Sections 7 and 8 algorithms and Table 2 parameter sets; sig_bytes recomputed from the Table 2 values and checked against the credited hypertree records on 2026-12-15."
+      }
+    ],
+    "discovery_basis": "The k FORS indices enter verification only through the md split. Reading the first a bits for every tree makes the tuple diagonal, so one observed opening set covers every digest with that first index and the remaining (k-1)*a digest bits are free. Formalized in Lean 4.36.0 with Mathlib Finset and Fintype card lemmas in the root statement, no sorry, no native_decide, and no credited dependencies; axioms propext, Classical.choice, and Quot.sound, checked locally with the pinned toolchain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-fors-diagonal-index-parse.json",
+    "reproduce": "pnp check research/submissions/fips205-fors-diagonal-index-parse.json --lean; locally compiled with Lean 4.36.0 and the listed Mathlib imports, theorem Contribution.result, no sorry or native_decide, axioms propext, Classical.choice, and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the consistent slip: signer and verifier must both read the first a-bit index for every tree for honest signatures to verify; a verifier with the correct parse rejects these signatures except when the true tuple is already diagonal, a fraction 2^(-a*(k-1)) of digests. The forgery replay needs one observed signature under the same FORS key, meaning the same hypertree leaf selection, and grinding the message digest to the revealed first index; the hypertree part of that signature is replayed unchanged, so no new hypertree forgery is claimed. Counts are exact over index tuples; turning tuple fractions into trial counts assumes md behaves uniformly, and no hash-function property, preimage, or collision advantage is proved. The root is stated for k = m+1 trees and t = 2^a index values in general, with the six FIPS 205 sets as the numeric table."
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Merkle built-tree law: one build holds the node value, every leaf path, 2^(h+1)-1 nodes (formal)",
+  "claim": "Exact built-tree law for the pinned EthLib Merkle tree (Lean 4.36, imports EthLib.Cryptography.Merkle.Tree and Mathlib.Data.Nat.Bitwise, theorem Contribution.result, stated over the upstream EthLib.Cryptography.Merkle declarations build, Built.path, Built.value, node, root, path, siblings, Position.ancestor and Position.sibling, in the identity monad over an arbitrary position-tweaked hash and arbitrary leaves). One build of a perfect binary Merkle tree is proved to hold everything a hash-based signer or verifier reads from it, with no recomputation and no wasted node: (1) for every position p, the built tree's value is exactly the node at p, (build hash leaves p).value = node hash leaves p, so a build returns the same root and the same subtree values as the direct node recursion at every position; (2) the built tree holds exactly 2^(level+1)-1 nodes at every level and index (the artifact's builtCount), the exact storage price of keeping every node once, with no duplicated subtree; (3) for every height h and leaf j < 2^h, the path read from the built tree equals the independently computed authentication path, (build hash leaves <h,0>).path h j = path hash leaves h j, so one build serves the authentication path of every leaf below it; (4) entry l of that path is exactly the sibling of the leaf's ancestor at level l, node hash leaves ((<0,j>).ancestor l).sibling, for every l < h; (5) sibling geometry is exact: sibling is an involution, no position is its own sibling, and isLeft flips across a sibling pair; (6) deployed height-32 instantiation (the leanXMSS tree height): the build holds exactly 2^33-1 nodes, its value is root hash leaves 32, and its read path equals path hash leaves 32 j for every leaf j < 2^32. All parts are quantified over every hash, leaves, height, index and leaf; the only custom definition in the statement is the node counter builtCount. 5-tuple unchanged: this is an exact storage/path law for the pinned Merkle tree the schemes instantiate, not a parameter change.",
+  "novelty": "First exact built-tree law on this track: the pinned EthLib Merkle build (which computes every node under a position once and keeps them all) is proved to return the direct node value at every position, to hold exactly 2^(h+1)-1 nodes, and to serve every leaf's authentication path identically to the standalone siblings/path recursion, with the path entries identified as ancestor siblings. Prior-art search 2026-12-15 paged all 1049 ledger records (756 credited, 287 rejected, 3 provisional, 3 expired), swept 757 open PR titles against research, and checked the 748 merged research submission slugs: zero hits for built, build tree, Built.path or isLeft in ledger claims, open titles or slugs. Nearest work is open PR #1506 (EthLib Merkle covers is the ancestor partial order, helperBefore total preorder, climb reconstructs root), which prices the ancestor order and the climb, not the built tree's value, storage count or read paths; open PR #1539 (foldPath of sibling subtrees is the buildTree root in the pinned schemes) is about the leanVM Statement fold, a different definition in a different library; BDS traversal work (open #2073/#1485, credited cache schedules) prices which siblings a signer keeps over time, not the exact contents of one full build. The result is the exact one-build storage and path law behind signer tree caches for the height-32 leanXMSS tree and the hypertree layers.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1506, EthLib Merkle covers is the ancestor partial order, helperBefore total preorder, climb reconstructs root",
+      "relationship": "Closest EthLib Merkle geometry: ancestor order and climb reconstruction from a path. It does not state the built tree's value, its exact node count, or that Built.path read from one build equals the standalone path recursion for every leaf."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1539, Merkle path reconstruction is exact in both pinned schemes: foldPath of sibling subtrees is the buildTree root (XMSS 32, SPHINCS 8+8+10, FORS 10)",
+      "relationship": "About the leanVM Statement foldPath/buildTree definitions of the deployed schemes. This bundle is about the EthLib Merkle build/Built.path definitions and their exact storage count, a different library object."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2073 EthLib-anchored BDS parity schedule and #1485 optimal BDS-style parity schedule for XMSS right siblings",
+      "relationship": "Traversal schedules pricing which authentication siblings a stateful signer retains over its lifetime. No statement that one full build's value, node count and read paths are exactly the node recursion, 2^(h+1)-1 and the path recursion."
+    }
+  ],
+  "research_direction": "Merkle/hypertree geometry: exact built-tree storage and authentication-path law at the pinned EthLib Merkle tree",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-15: paged all 1049 ledger records via pnp list (756 credited, 287 rejected, 3 provisional, 3 expired), swept 757 open PR titles against research and checked 748 merged research slugs for built, build tree, Built.path, isLeft, siblings, climb and related Merkle terms (zero built-tree hits; nearest open #1506 ancestor/climb, #1539 Statement foldPath, #2073/#1485 BDS schedules). The proof is by induction on level/height over the upstream EthLib definitions in the identity monad, compiled locally against the pinned EthLib checkout under Lean 4.36.0 with warningAsError; axioms propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-built-tree-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-merkle-built-tree-exact.json --lean under Policy v7, or hosted pnp preflight on the PR. Locally: lake env lean -DwarningAsError=true on the artifact source with imports EthLib.Cryptography.Merkle.Tree and Mathlib.Data.Nat.Bitwise under Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x115A0935BAEbf6B0F2A3B6A844A78Ce294C547D8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted (Muse via Muse harness, directed by the wallet owner): identified the built-tree gap in the ledger, formulated the exact value/count/path law over the pinned EthLib Merkle definitions with the height-32 instantiation, wrote the Lean proof (level induction for value and count, ancestor-sibling characterization of siblings and of Built.path read from a build, sibling involution geometry), and prepared this PR. No dependencies."
+  },
+  "limitations": "Identity-monad statement over an arbitrary position-tweaked hash and arbitrary leaves: it is an exact structural law for the pinned EthLib Merkle build/path definitions, not a collision-resistance, ROM/QROM, gas or byte-floor result, and it does not change any deployed parameter set or 5-tuple. The node count 2^(h+1)-1 counts held Built nodes, not bytes or hash calls; the height-32 instantiation is the leanXMSS tree height, and the same law at hypertree layer heights 8/8/10 is the general statement. Built.path is read at the height the tree was built; reading above the built height (where the upstream definition repeats a leaf value) is outside the stated equality."
+}

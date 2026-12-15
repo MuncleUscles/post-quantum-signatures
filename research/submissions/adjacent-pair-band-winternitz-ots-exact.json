@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Adjacent-pair-band Winternitz OTS exact frontier: two-sided pair-work cap, weighted transfer capacity, 44 chains at 2^144 (formal)",
+  "claim": "New codeword family for Winternitz one-time signatures: digit lists of length l with every digit <= c, total sum exactly S, and every adjacent pair sum in a two-sided band [L,U]. Signer work on an adjacent chain pair is a+b in [L,U] and verifier work on that pair is 2c-(a+b) in [2c-U,2c-L], so both sides' per-pair work (the unit for L-tree pair processing / lockstep parallel verification) is band-capped a priori, while total signer work stays S and total verifier work stays l*c-S. Core Lean (imports [], theorem AdjBandOts.result) proves for all parameters: (1) exact enumeration characterization (membership in the enumerator iff length l, digits <= c, sum S, and the band condition) with no duplicates; (2) capacity cnt <= (c+1)^l; (3) capacity monotone under band widening; (4) the band is vacuous for all digit pairs iff L=0 and 2c<=U; (5) U<L with l>=2 gives capacity exactly 0; (6) same-sum codewords form an antichain (coordinatewise <= plus equal sum implies equality), so a one-time forgery from a revealed codeword can only be that codeword; (7) a general weighted transfer-matrix (Perron-type) capacity bound: for any positive weight v bounded by vmax with p*v(prev) <= q*(sum of v(d) over band-compatible d) for every prev, some S <= l*c has p^(l-1)*sum(v) <= q^(l-1)*vmax*(l*c+1)*cnt(c,L,U,l,S); (8) the concrete frontier point c=15 (w=16), band [8,22], l=44: some S <= 660 has capacity cnt >= 2^144, i.e. a 144-bit message space on 44 chains where every adjacent pair costs signer and verifier each between 8 and 22 hashes (unconstrained layer: [0,30]); disjoint adjacent pairs then force 176 <= S <= 484, so total signer and verifier work are each in [176,484] and sum to 660. Model 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (792, <=484, <=142784, <=484, 1) at 18-byte hashes (44*18), verifier hashes 660-S, gas max(16B+round(36117.58+194.204H),40B) evaluated at the H<=484 bound, signing hashes S, one-time use; no FORS predicate is used. An external (unformalized) DP estimate puts the unconstrained layer at l=38, S=285, capacity about 2^145.8, so the band costs about 6 extra chains to cap per-pair work from [0,30] to [8,22] on both sides. Root statement is anchored to Mathlib Nat.choose Pascal recursion.",
+  "novelty": "The adjacent-pair band [L,U] is a new two-sided structural constraint axis on the codeword family itself: the lower bound L>0 caps verifier pair work and the upper bound U<2c caps signer pair work simultaneously, which no one-sided budget, slope constraint, census of an existing layer, or permutation/grid codeword family gives. The capacity lower bound is not a corollary of constant-sum layer counting: it needs the weighted transfer-matrix bound plus sum pigeonhole, formalized for general (c,L,U,l) and instantiated at the 44-chain 2^144 point. Sweeps on 2026-12-14 (620 open + 791 merged PR titles, 651 research artifact slugs) and a re-sweep of the newest 300 open PR titles on 2026-12-15 found no adjacent-pair-band family; nearest neighbours are distinguished in prior_art. This is not a parameter variant, census, readout combination, or gated variant of a credited result: band widening monotonicity and the vacuous/empty classification pin exactly where the family degenerates to the unconstrained layer or to nothing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1750",
+      "relationship": "Closest neighbour: exact frontier under a one-sided adjacent-pair budget x_i+x_{i+1}<=C (max total sum, parity dichotomy, maximizer classification). One-sided only: it caps signer pair work but not verifier pair work, proves no capacity count and no 2^144 point, and has no lower band edge. This result is the two-sided band family with weighted-transfer capacity lower bound and the 44-chain frontier point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1548",
+      "relationship": "Exact adjacent-pair-sum census over every existing unconstrained constant-sum WOTS+C layer: distribution counting of a family defined without any pair constraint. Here the band is the defining constraint of a new subfamily, and the results are its capacity frontier and pair-work caps, not a pair-sum distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1771",
+      "relationship": "Lipschitz WOTS+C digit profiles: adjacent slope constraint |x_{i+1}-x_i|<=d with vacuity/rigidity classification. A difference constraint, not a pair-sum band: it does not cap a+b or 2c-(a+b), so neither signer nor verifier per-pair work is bounded by it; capacity method and frontier point also differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1714",
+      "relationship": "Fibonacci no-adjacent-ones binary OTS exact floor (189 chains, weight 52). Binary adjacency exclusion, a different codeword family with no digit band, no two-sided pair-work cap, and a much longer chain count; only the antichain idea is shared, as in all constant-sum layers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1704",
+      "relationship": "Two-dimensional grid Winternitz OTS exact frontier (capacity min(a,b)+1, 36-vs-30 chains at 144 bits). Same new-family exact-frontier route but a grid/diagonal structure; no adjacent-pair constraint, no per-pair work band, and capacity is a closed form rather than a transfer-matrix bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1678",
+      "relationship": "Factoradic permutation OTS exact floor (35 chains, 35! codewords). Permutation codewords with factorial capacity; digits are a permutation, so adjacent pair sums are uncontrolled and per-pair signer/verifier work is not band-capped. Different family, different capacity proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/922",
+      "relationship": "Credited WOTS+C constant-sum counts (sliding-window identity, row tabulation) for the unconstrained layer. The band subfamily capacity here is not a specialization of those counts: the lower bound needs the weighted transfer matrix, and monotonicity/vacuity results only relate the two families at the degenerate band."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1187",
+      "relationship": "Credited lockstep latency law and tail counts for batched verification of the existing unconstrained encoding: latency distribution of a fixed family. This result changes the family so per-pair latency is capped a priori on both sides and prices that cap in chains (44 vs about 38 unconstrained); object and method differ."
+    }
+  ],
+  "research_direction": "Hash-based OTS encodings with a priori bounded per-pair signer/verifier work: exact capacity frontiers for locally constrained constant-sum layers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-14: open PR titles (620), merged PR titles (791), research artifact slugs (651) for adjacent/band/forbidden/rook/derangement/orthogonal/latin/steiner/matroid/catalan/dyck/ballot/menage/permanent/matching with no same-family hit (adjacent only census, band only checksum/two-band leak). Re-swept newest 300 open PR titles 2026-12-15 before opening this reserve PR: no adjacent-pair-band family; nearest are #1750 one-sided pair budget, #1771 Lipschitz slope, #1548 pair-sum census, each distinguished in prior_art. Title/slug-level search, not full-text of every artifact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/adjacent-pair-band-winternitz-ots-exact.json",
+    "reproduce": "Run pnp check research/submissions/adjacent-pair-band-winternitz-ots-exact.json for static diagnostics; the Lean source compiles standalone under Lean 4.36.0 with imports [] via lean --trust=0 (exit 0) and #print axioms AdjBandOts.result shows only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the adjacent-pair-band codeword family, proved enumeration/antichain/monotonicity/vacuous-empty classification and the general weighted transfer-matrix capacity bound in core Lean 4.36.0, instantiated the c=15 band [8,22] l=44 capacity >= 2^144 frontier point, and swept open/merged/slug tables for prior art."
+  },
+  "limitations": "Abstract digit-list model: no pinned EthLib/OptimalOTS WOTS+C definition, no grinding/checksum encoding into the band layer, no measured implementation, and no QROM/security reduction beyond the antichain one-time argument. The concrete point proves existence of some S (with 176<=S<=484 by disjoint pairs), not the exact capacity or exact optimal S/l; the unconstrained l=38 comparison is an external DP estimate, not formalized. The 5-tuple is an explicit model composition at 18-byte hashes, not a SPHINCS- parameter set."
+}

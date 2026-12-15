@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Two-level checkpoint index for leanXMSS epoch roots: exact storage floor and storage-times-scan frontier (formal)",
+  "claim": "A hardware-wallet signer that must authenticate any of N epoch roots (leanXMSS/leanSPHINCS epoch or leaf roots) from stored checkpoints faces a storage-versus-scan tradeoff: with S stored checkpoint roots each covering a block of at most B epochs, authentication scans at most B hashes from the nearest checkpoint. The Lean theorem Contribution.result proves the exact frontier for every N and B: (1) any block cover with block sizes at most B and S blocks covers at most S*B epochs, with equality iff every block has size exactly B; (2) covering N epochs forces S >= cdiv N B = ceil(N/B), so ceil(N/B) is the exact storage floor at scan cap B, and N <= B*cdiv N B < N+B, i.e. the storage-times-scan product excess over N is less than one block; (3) uniform blocks attain the floor, and when B divides N the excess is exactly zero and S = N/B. Anchored instance at the pinned leanXMSS parameters (Statement.LeanXmss, LeanVM@b813e679): logLifetime = 32 and lifetime = 2^32 epoch/leaf roots; at scan cap B = 65536 the exact floor is cdiv lifetime 65536 = 65536 stored roots, 65536*16 = 1048576 bytes (1 MiB) at 16-byte nodes, with 65536*65536 = lifetime exactly, so the product frontier is attained with zero excess at the full leanXMSS lifetime. This prices the simplest index a constrained signer can maintain, one stored root per block and no tree traversal state, complementary to dyadic/multi-level structures.",
+  "novelty": "The closest credited card is the dyadic accumulator frontier (popcount root floor for append-only Merkle-mountain-range epoch roots): it prices a multi-level dyadic peak set whose size is popcount n and whose update merges are logarithmic. This submission prices the opposite design point, a single-level uniform checkpoint index, and proves a different exact law: ceil(N/B) is the exact storage floor at worst-case scan cap B for every block cover, equality in the cover bound holds iff all blocks are full, uniform blocks attain the floor with product excess below one block, and excess zero exactly in the divisible case, instantiated with zero excess at the pinned leanXMSS lifetime 2^32. Treehash stack state and forward-secure dyadic cover count retained Merkle nodes / future key seeds inside one signer tree, not a checkpoint index over epoch roots with a scan bound. No credited slug (754 checked), bricks entry (691 indexed; storage-scan query zero matches) or open/merged PR title (763 open, 1310 closed) on this track states a storage-times-scan product frontier for epoch-root authentication.",
+  "prior_art": [
+    {
+      "reference": "exact-dyadic-accumulator-frontier (credited, post-quantum-signatures ledger, PR #1000)",
+      "relationship": "Multi-level dyadic (MMR) peak set for append-only epoch roots, popcount storage floor and batch merge counts. This submission is the single-level uniform checkpoint index and proves the exact storage floor ceil(N/B) at scan cap B with equality rigidity and the storage-times-worst-scan product frontier, a different structure and law."
+    },
+    {
+      "reference": "xmss-treehash-stack-state-law (credited, post-quantum-signatures ledger)",
+      "relationship": "Retained treehash stack nodes while generating XMSS authentication paths inside one tree. It does not price an index over epoch roots or a worst-case scan bound from stored checkpoints."
+    },
+    {
+      "reference": "forward-secure-dyadic-state-law (credited, post-quantum-signatures ledger)",
+      "relationship": "Dyadic future cover of signing-key seeds by period, popcount state size. Different object (key material exposure) and different cost (seed count), not checkpoint storage versus authentication scan."
+    },
+    {
+      "reference": "MMR inclusion-proof law for PQ epoch roots (open PR #1063, not credited)",
+      "relationship": "Per-leaf proof-size distribution in a Merkle mountain range. The checkpoint index has no Merkle proof; its cost pair is stored roots versus linear scan hashes, with an exact floor for any block cover."
+    },
+    {
+      "reference": "wots-chain-checkpoint-storage-work-tradeoff (credited, post-quantum-signatures ledger)",
+      "relationship": "Checkpoint placement inside WOTS hash chains trading stored chain values against hashing work. This result checkpoints epoch roots across the signer lifetime, not positions inside one chain, and its law is the exact ceil(N/B) storage floor at a scan cap."
+    }
+  ],
+  "research_direction": "Hardware-wallet signer state: exact storage, scan and traversal frontiers for epoch-root authentication",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup re-run 2026-12-15 via GitHub API: 754 credited submission slugs on research, research tree 1516 paths (no bricks file; pnp bricks index 691 entries, storage-scan query zero matches, checkpoint-index matches only WOTS+C chain-checkpoint cards), 763 open and 1310 closed (845 merged) PR titles keyword-searched (checkpoint, storage, scan, epoch root, block cover, two-level). The originally prepared permutation-codeword OTS claim was found occupied by open PRs #1695 and #1678 and abandoned; this checkpoint-index family has no same-family record. Closest cards distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/checkpoint-index-storage-scan-frontier.json",
+    "reproduce": "Run pnp check research/submissions/checkpoint-index-storage-scan-frontier.json for static diagnostics; the Lean source was verified locally with Lean 4.36.0 --trust=0 (exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide) against a stub mirroring the pinned Statement.LeanXmss logLifetime/lifetime definitions, imports [Statement.LeanXmss]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x36A13A134494ed64476BD5AbCe91298a098914E8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Chose the target after ledger/bricks/PR dedup (abandoning the permutation-codeword OTS family found occupied by open PRs), strengthened the frontier with the exact ceil(N/B) storage floor and equality rigidity, anchored the instance to the pinned leanXMSS lifetime, wrote the Lean proof and verified it locally."
+  },
+  "limitations": "This is a counting/frontier theorem for the index structure, not a hash-binding or security proof: checkpoint roots must themselves be authenticated (e.g. signed or committed in a hypertree root), and scan hashes are counted abstractly. It covers a single checkpoint level with a uniform scan cap; multi-level/dyadic indexes beat the product frontier at the cost of traversal state, which is exactly the tradeoff being priced. Worst-case scan is stated, not average scan, and update cost when appending epochs is not modeled. The 1 MiB instance counts 16-byte roots only, not index metadata."
+}

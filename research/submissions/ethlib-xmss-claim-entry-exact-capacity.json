@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS claim entries: exact 1,620-byte encoding, decoder length law, and 647-entry 1 MiB capacity",
+  "claim": "Transcribing XMSS_SIGNATURE_SIZE (EthLib/Cryptography/Xmss/Types.lean L24) and claimEntrySize, encodeClaimEntry, decodeClaimEntry, decodeClaimEntries (EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean L50-76) verbatim from ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, with the pinned type aliases unfolded (an entry is (Vector UInt8 32 x Vector UInt8 32) x Vector UInt8 XMSS_SIGNATURE_SIZE.toNat: 32 key bytes, 32 message bytes, 1556 signature bytes), the root theorem states the size, single-entry codec and capacity directly about the pinned upstream declarations EthLib.Cryptography.Xmss.claimEntrySize, encodeClaimEntry and decodeClaimEntry (imports [EthLib.Cryptography.Proofs.Xmss.ClaimSet]), bound to the transcribed local codec by definitional rfl lemmas, and proves the exact specification of the leanXMSS claim-entry codec that the upstream module doc states without proof ('Each entry takes 1,620 bytes, so a beacon chain proof of more than 647 signatures exceeds its limit', ClaimSet.lean L25): (1) claimEntrySize = 1620 = 32+32+1556, every encoded entry is exactly 1620 bytes, decodeClaimEntry inverts encodeClaimEntry, and the encoding is injective; (2) decodeClaimEntries inverts the flat encoding of any entry list with exact flat length entries.length*1620, every byte string it accepts has length exactly entries.length*1620, and it accepts a byte string if and only if its length is a multiple of 1620, so no padding or truncation is tolerated by the raw decoder; (3) exact 1 MiB capacity: n entries fit in 2^20 bytes if and only if n <= 647, with exactly 436 bytes of slack at 647, so a claim-set payload within the limit carries at most 647 entries and 647 is attainable with exact round trip. Lean 4.36.0 over the pinned EthLib import, no sorry/native_decide/bv_decide; axioms exactly propext, Classical.choice, Quot.sound; pnp estimatedStatementBytes 11305.",
+  "novelty": "The raw claim-entry codec itself is uncovered: claimEntry, encodeClaimEntry, decodeClaimEntry and decodeClaimEntries occur in zero credited submissions/artifacts on this track and zero GitHub PR titles (searched 2026-12-15), and bricks matchedCount for claimEntry is 0. This is not the aggregate-acceptance frontier of merged #1448 (xmss-claimset-proof-exact: a proof is accepted iff it decodes to valid covering claims, accepted sizes 1620*n for n>=distinct claims, duplicate padding free), nor the distinct-claim byte floor of open #1454 (pq-xmss-claimset-byte-floor), nor the claim-set composite of open #1517: those characterize which proofs a check accepts, while this bundle characterizes the codec layer underneath - decoder acceptance iff length % 1620 = 0 for arbitrary bytes (including bytes no check would accept), encode injectivity and exact round trip, and the sharp 647-entry 1 MiB capacity with 436 bytes of slack from the upstream doc statement, which none of them states. Upstream EthLib defines the codec with no size, decoder-length-law, injectivity or capacity theorem.",
+  "research_direction": "leanXMSS signature aggregation encoding: exact claim-entry byte layout, decoder length law, and proof-payload capacity",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean L25, L43, L50-76",
+      "relationship": "Source definitions transcribed (claimEntrySize, encodeClaimEntry, decodeClaimEntry, decodeClaimEntries) and the unproved doc statement that each entry takes 1,620 bytes and more than 647 signatures exceed the beacon-chain proof limit, which this bundle proves exactly."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Xmss/Types.lean L24, L29-37 and EthLib/Base/Bytes.lean L23",
+      "relationship": "XMSS_SIGNATURE_SIZE = 1556 and the 32-byte key/message types, unfolded in the bundle entry type, fixing 32+32+1556 = 1620."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #1448 xmss-claimset-proof-exact; open #1454 pq-xmss-claimset-byte-floor; open #1517 xmss-leanvm-checks-exact",
+      "relationship": "Closest prior work characterizes aggregate-proof acceptance and distinct-claim byte floors over this codec; none states the raw decoder acceptance iff, encode injectivity, or the 647-entry 1 MiB capacity proved here."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography Proofs Xmss ClaimSet and Xmss Types (leanXMSS claim-entry encoding)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c transcribed verbatim with file/line citations in the bundle header; theorem is about that claim-entry encoding and its capacity.",
+        "priority_evidence": "Policy v7 pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in post-quantum-signatures-config/.open-math/open-policy.json; local pinned checkout HEAD verified equal to the pin and cited lines re-read with git show 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c:<path> on 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions/artifacts and GitHub open+merged PRs on 2026-12-15: claimEntry/encodeClaimEntry/decodeClaimEntry/decodeClaimEntries zero PR titles and zero credited occurrences; bricks claimEntry matchedCount 0. Adjacent claim-set acceptance (#1448 merged, #1454/#1517 open) distinguished in novelty. Statement compressed from estimatedStatementBytes 22600 to 11305 after binding the root theorem to the pinned upstream declarations by unfolding type aliases, dropping layout slices and the general-budget law, keeping decoder iff, injectivity and exact 647 capacity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-claim-entry-exact-capacity.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Cryptography.Proofs.Xmss.ClaimSet] at the Policy v7 pin: run the trusted open-agent check on this record with --lean (axioms propext/Classical.choice/Quot.sound via #print axioms XmssClaimEntryExact.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xacfE6a1b80cb06Fb3C3799EAAd5C7CD5eDFF0985",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by Muse (AI agent) working for the wallet owner: target selection against the credited corpus and open PRs, verbatim transcription from the pinned EthLib tree with line citations, proof, and local verification. No human-authored proof text was copied; the only transcribed material is the pinned upstream definitions (CC0-1.0), credited above."
+  },
+  "limitations": "The root theorem is about the pinned upstream claimEntrySize/encodeClaimEntry/decodeClaimEntry directly; the list-decoder laws are about the transcribed decodeClaimEntries, bound to the upstream single-entry codec by rfl lemmas. It is about the claim-entry codec only: it does not prove that any signature verifies, that claim-set checks accept exactly the signed claims (merged #1448), or anything about STARK aggregation soundness. The 1 MiB budget is the 2^20 limit behind the upstream doc's 647 figure. Type aliases are unfolded and binder names shortened for statement size; the definitions are otherwise verbatim, and the termination proof of decodeClaimEntries uses a core-only length argument in place of upstream's Mathlib lemma."
+}

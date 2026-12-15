@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact OptimalOTS query-concatenation cost frontier: split penalty, saving residues, free prefix bits (formal)",
+  "claim": "Contribution.result is a formal Lean 4.36 proof over the pinned OptimalOTS definitions (import OptimalOTS.Dag, OptimalOTS commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c), not a self-invented model: every conjunct is about the pinned oracle query cost blockCost (512 input bits per compression, at least one compression) and the pinned DAG parameters idxCost, trials, msgBits, nonceBits and maxSignatureBits. It proves the exact cost bands blockCost k = n iff 1 <= n, k <= 512*n and (n = 1 or 512*(n-1) < k); concatenating two hash queries never costs more than hashing them separately and saves at most one compression, saving exactly one iff both lengths are positive with nonzero residues mod 512 summing to at most 512, with both extremes attained; appending p prefix/domain-separation bits to a k-bit query is free iff p <= 512*blockCost k - k; a whole extra block adds exactly one compression to any nonempty query; splitting a list of queries into separate oracle calls costs at most one extra compression per extra query, and one concatenated call is never more than one compression above the split total; and at the pinned parameters the DAG index query H(m || nonce) costs idxCost = 1 compression with exactly 128 free prefix bits, the signer gets trials = 2^20 index trials, and hashing a maximal 5504-bit signature costs exactly 11 compressions. This is the exact frontier deciding when domain-separation prefixes, nonce/message concatenation and query batching are free in the OptimalOTS compression accounting every OTS lower/upper bound on this track is charged in.",
+  "novelty": "Searched 2026-12-15: research-branch submission slugs (763) and artifact slugs (704) contain no block-cost, query-cost, concatenation, free-prefix or prefix-capacity slug; GitHub issue search on this track for blockCost returns only the closed OracleAlgorithm record PR 482, which uses blockCost inside a scheme verification bound and states no concatenation/splitting/free-prefix frontier; query concatenation returns 0 hits. Credited OptimalOTS work is whole-word DAG lower bounds, cut-price/capacity and disclosure laws over Graph/Scheme; none classifies the oracle cost function itself under concatenation, splitting into a list of queries, or prefix extension, and none gives the residue condition for the one-compression saving or the exact free-prefix capacity 512*blockCost k - k. The pinned upstream Model.lean defines blockCost/queryCost and proves only budget monotonicity (CostAtMost.mono); Dag.lean defines idxCost/trials without evaluating them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/482",
+      "relationship": "Closed OptimalOTS OracleAlgorithm compression record (<=84). It charges concrete scheme queries through blockCost; it does not classify blockCost under concatenation/splitting/prefix extension or evaluate idxCost/trials."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/optimalots-cut-price-frontier.json",
+      "relationship": "Credited DAG cut-price law over Graph disclosure/reconstruction costs. Graph-level pricing, not the oracle query-cost function frontier for concatenated or split hash inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/dag-disclosure-exact.json",
+      "relationship": "Credited disclosure monotonicity and reconstruct/reveal accounting over OptimalOTS.Dag Graph/Scheme. No statement about blockCost bands, saving residues, or free prefix bits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1641",
+      "relationship": "Open operational cost of the pinned DAG contract (CostAtMost of keygen/sign/verify). Budget bounds for whole algorithms; this work is the exact per-query concatenation/splitting frontier those budgets are built from, including when prefixes are free."
+    }
+  ],
+  "research_direction": "Incomparable hash-chain and one-time signature encodings: exact OptimalOTS oracle query-cost frontier under concatenation, splitting and prefix extension",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Anchored redesign after the target rule (root statement must use pinned upstream declarations): selected pinned OptimalOTS blockCost/idxCost/trials from the track open-policy libraries (OptimalOTS@8b140a99) and classified the cost function under the operations OTS schemes actually perform on hash inputs - concatenation of message/nonce/prefix, splitting into separate queries, and prefix extension - then evaluated the pinned DAG index-query parameters. Dedup: research slugs 763 submissions + 704 artifacts scanned for block-cost/query-cost/concatenation/free-prefix (0 hits); GitHub issue search blockCost (only closed 482), query concatenation (0), free prefix bits (no cost-frontier hit)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-query-concatenation-cost-frontier.json",
+    "reproduce": "Run pnp check research/submissions/optimalots-query-concatenation-cost-frontier.json --lean; the selected theorem is Contribution.result in the version-2 bundle with import OptimalOTS.Dag and no dependencies. Locally verified by transcription of the pinned blockCost/blockBits/msgBits/maxSignatureBits/signBudget and Dag nonceBits/idxCost/trials definitions, Lean 4.36.0 --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBD2e00286459F841Fb2e3989B7cca970f184B939",
+    "contributions": "jibv0166383 is the contributor and credit recipient. AI-assisted tools were used for prior-art search, formalization, local Lean verification and submission preparation.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The frontier is about the pinned compression accounting (blockCost: started 512-bit blocks, minimum one), not about concrete SHA-256 padding or wall-clock hashing cost; the free-prefix capacity is exact within that accounting. The list-splitting bound is the sharp per-query penalty form stated; it does not model oracle answer reuse or caching of repeated queries, which the pinned model charges per query."
+}

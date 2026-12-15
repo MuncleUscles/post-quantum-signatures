@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Macaroon caveat attenuation exact frontier: extension-only derivability iff reachable injectivity, scope dichotomy, tag-size caveat floor",
+  "claim": "Lean 4.36 over the pinned Statement.HashSignatures (leanVM b813e679), theorem Macaroon.result. A root authorization minted once by a hash-based signature carries a caveat list cs (head = most recently added) and tag cs with tag [] = root and tag (c::cs) = H c (tag cs) for the public hash step H; any holder attenuates publicly, with no secret and no signer interaction, by prepending a caveat. Exact frontier: (1) 0 hypotheses: caveat lists are recoverable from tags iff H is injective on reachable tags and the root is not a hash image. (2) Under that condition, a token whose tag is obtained by attenuating cs with es carries exactly the caveat list es ++ cs: no caveat can be dropped, reordered or replaced, and the root tag is carried only by the empty list. (3) Attenuation narrows scope exactly by the added caveats, and a caveat is a no-op iff it is already implied by the existing list. (4) k one-bit caveats give exactly 2^k distinct tags, and any injective encoding of attenuation histories into s bits forces k <= s, sharp via the caveat list itself; a 128-bit tag therefore distinguishes at most 128 one-bit caveats. (5) Pinned instantiation: when the root tag and every attenuation step are HashSig.truncateHash of a 256-bit hash output (tags HashSig.Digest, as in leanXMSS/leanSPHINCS), recoverability gives extension-only derivability for that step and at most HashSig.digestBits = 128 distinguishable one-bit caveats. Deployment combo: the SPHINCS-minus C7 root signature (3704 B, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes, q_s = 2^16, compressed (k-1)-tree FORS+C predicate) is paid once at minting; each attenuated authorization then carries only its caveats plus a 16-byte tag and costs one hash step per caveat to verify, instead of a fresh 3704-byte signature per scoped authorization.",
+  "novelty": "First macaroon/caveat-attenuation result on the track: macaroon, caveat, attenuat*, biscuit, capability and bearer all score 0 in credited slugs (764), PR titles (2193 open+merged+closed), bricks (691 on this track, title+theorem+id) and GitHub code search on the track repo. The essential difference from neighbouring delegation results is public attenuation: any holder narrows scope by prepending caveats with no secret, no signer interaction and no new signature, and derivability is exactly list extension. Session-key delegation, functional signatures, proxy signatures and attribute-based signing all require a signer/delegatee secret or a policy-key derivation and do not state the extension-only iff, the reachable-injectivity characterization, or the tag-size caveat floor. This replaces the earlier designated-verifier reserve, whose family was occupied by open PR #1107. The root statement is anchored to the pinned upstream HashSig.truncateHash/Digest/digestBits (Statement.HashSignatures), not a self-contained model: the digestBits bound is the sharp tag-size floor at the deployed 16-byte tag size. Rechecked 2026-12-16 via GitHub search API on the track repo: macaroon 0 PRs, attenuat 0, caveat only 2 generic-English body mentions (#875 FORS+C witnesses, #139 docs), in:title caveat 0; no collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1693",
+      "relationship": "Closed scoped FORS session-key delegation frontier (product-policy volume, leaf-secret necessity). Delegation there is signer-issued with a leaf secret; macaroon attenuation is public and secret-free, with extension-only derivability and a tag-size floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2130",
+      "relationship": "Open functional signatures from hash seed trees (dyadic-cover frontier). Functional keys are derived by the signer for a function class; here any holder attenuates by caveat extension and the exact object is the caveat-list/tag correspondence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1042",
+      "relationship": "Credited proxy signatures with warrant-scope binding. A proxy signer holds a delegated secret and signs; a macaroon holder holds no signing secret and can only narrow, never widen, scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1239",
+      "relationship": "Closed attribute-based signing frontier (monotone symmetric policies are thresholds). Attribute keys are issued by an authority; attenuation here needs no authority and the scope law is the exact extension/no-op dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1107",
+      "relationship": "Open designated-verifier SUF-CMA frontier; it occupied the previous reserve family, which this reserve replaces. Designated verification is unrelated to caveat attenuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/artifacts/hashsig-codec-truncation-exact.json",
+      "relationship": "Credited exact codec/truncation laws for the same pinned HashSig.truncateHash/Digest (fiber = free high half). That result characterizes the truncation map itself; here truncateHash is the attenuation step and root-tag map, and the exact objects are caveat-list recoverability, extension-only derivability and the digestBits caveat floor, none of which it states."
+    }
+  ],
+  "research_direction": "Hash-based signatures: macaroon caveat attenuation for scoped PQ authorizations.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-15 three-gate check: credited slugs 764 via research-branch tree, PR titles 2193 (741 open, 855 merged) via GitHub API, bricks 691 on post-quantum-signatures from ethpq.org/bricks.json generated 2026-12-14T23:58:49Z; macaroon/caveat/attenuat/biscuit/capability/bearer 0 hits in all three gates and 0 in GitHub code search (macaroon, caveat, attenuat, biscuit) on the track repo. Neighbours checked: session-key delegation #1693, functional #2130/#1860, proxy #1042 credited, attribute-based #1239, identity-based delegation #1642, designated #1107, deniable #1717, convertible #1765, index-coded #1792, VRF #1725. 2026-12-16 recheck (GitHub search API, read-only): macaroon 0, attenuat 0, caveat 2 generic body mentions (#875, #139), in:title caveat 0; own account open PRs on this track 0 (#1792 closed, slot released). Root statement re-anchored to pinned Statement.HashSignatures HashSig.truncateHash/Digest/digestBits after #1792 was rejected under the target rule for imports=[]."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/macaroon-caveat-attenuation-exact-frontier.json",
+    "reproduce": "Run the pinned verifier on Macaroon.result (imports [Statement.HashSignatures]); locally Lean 4.36 lake env lean --trust=0 with import Statement.HashSignatures prepended exits 0, axioms exactly propext/Classical.choice/Quot.sound. Source 10076 B. pnp check (pin 05a99f55) syntax-pass, estimatedStatementBytes 11540, warnings []."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7de76c3407C7f6Cc84D608Ef08e036635946FfC2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement design, exact frontier derivation, Lean proof and local verification, with AI assistance."
+  },
+  "limitations": "Disclosure-level hash model: H is an abstract public hash step and reachable injectivity/root separation is the exact collision-resistance condition characterized in the theorem, not a computational reduction for a concrete hash. Caveats are atomic; the counting floor is stated for one-bit caveats (grouping bits gives the b-bit form). Third-party caveat discharge is deployment context, not modeled; root minting is modeled only through the pinned truncateHash instantiation (conjunct 5), not a full SPHINCS-/XMSS signing/verification reduction."
+}

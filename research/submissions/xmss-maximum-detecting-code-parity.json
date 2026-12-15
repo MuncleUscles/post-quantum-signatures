@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal flip-detecting XMSS leaf-index stores are exactly the two parity classes: the equality case of the one-parity-bit law (formal)",
+  "claim": "Proves MaxDetectingParity.result in Lean 4.36.0 + Mathlib, no dependencies. Model: a persisted XMSS/LMS leaf-index store is a set C of n-bit words (Fin n -> Bool, bit j of the stored word); it detects single-bit flips if flipping any one bit of a stored word never gives a stored word. Credited #1102 proves such a store in b+1 bits holds at most 2^b words and one parity bit attains it. For every width n this record classifies the stores that attain it, i.e. with 2|C| = 2^n. (1) If C detects single-bit flips and 2|C| = 2^n, then for every stored word x and every word y: y is in C iff the Hamming distance between x and y is even. So an optimal store is a parity class, and is fixed by any one of its words. (2) Any two optimal detecting stores C, D are equal or complementary (C = D or C is the complement of D): exactly two exist, the even- and odd-parity words. Consequence for signer state: an encoder that stores all 2^b leaf indices flip-detectably in b+1 bits must map them onto one parity class, so its validity test is exactly a parity check; no other optimal detecting layout exists. The 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) of any scheme is unchanged: only persisted signer state is concerned, and no FORS predicate is used.",
+  "novelty": "New argument: a covering step for every coordinate (C and its bit-i flip image are disjoint and together have 2^n words, so they cover the whole space, so every bit flip toggles membership), followed by an induction on Hamming distance that turns these toggles into the parity description, and a complement step (the complement of an optimal store is optimal; two optimal stores that share a word coincide). This closes the gap credited #1102 (xmss-parity-bit-index-storage, 150) names in its limitations: 'the equality-case classification of maximum detecting codes is not proved'. #1102 pairs words along bit 0 only to bound |C|; its bound, its parity construction and its incompatibility corollaries are not restated or re-proved here (this record has no capacity bound and no construction), so it is not an installment or port of #1102: it answers which stores are optimal, which #1102 leaves open. No credited or open PR classifies optimal flip-detecting signer-state stores (searched open PRs for parity detecting, bit flip, maximum detecting code, parity coset, single-bit flip classification).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1102",
+      "relationship": "Credited capacity law (at most 2^b flip-detecting words in b+1 bits, attained by one parity bit). Its limitations name the equality-case classification as not proved; this record proves it. Not a dependency: the proof uses neither its bound nor its construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/925",
+      "relationship": "Credited Gray-code leaf counter with one-bit increments; #1102 shows flip detection excludes one-bit increments. Different failure mode (torn writes), not used here."
+    },
+    {
+      "reference": "F. J. MacWilliams and N. J. A. Sloane, The Theory of Error-Correcting Codes, North-Holland, 1977, Ch. 1",
+      "relationship": "Background on minimum-distance-2 codes and parity checks; the classification of optimal distance-2 binary codes as the even- or odd-weight code is folklore there. This record machine-checks it in the signer-state model of #1102."
+    }
+  ],
+  "research_direction": "Exact design space of corruption-detecting persisted state for stateful hash-based signers (XMSS/LMS leaf indices).",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1102",
+        "title": "One parity bit is exactly the price of single-bit-flip detection for XMSS leaf-index storage, at every width",
+        "authors": [
+          "argia04"
+        ],
+        "relationship": "Names the open equality case closed here.",
+        "priority_evidence": "Credited as pr-1102-9714f8192e02-e12d436cbe1c (150 points)."
+      }
+    ],
+    "discovery_basis": "Read #1102's limitations; its bit-0 pairing bound is tight, so the pairing must be exact for every bit, giving the toggle law and hence the parity classes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-maximum-detecting-code-parity.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/xmss-maximum-detecting-code-parity.json, root MaxDetectingParity.result, imports Mathlib.Data.Fintype.Pi, Mathlib.Algebra.Group.Nat.Even, Mathlib.Tactic, no dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, proof and Lean formalization; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Single-bit flips only, as in #1102: multi-bit corruption, torn writes, rollback and adversarial rewriting are out of scope, and parity detects but neither corrects nor authenticates. Words are modelled as Fin n -> Bool (bit j of the stored word, n = b+1) rather than #1102's Nat below 2^(b+1) with xor 2^i; the two are the same words via Nat.testBit, but that translation is not stated in Lean. Only the equality case 2|C| = 2^n is classified; stores with fewer words are not described. The mathematics (optimal distance-2 binary codes are the parity codes) is classical; the contribution is closing #1102's named gap in the signer-state model. Signature size, verifier work, gas and signing hashes are unaffected."
+}

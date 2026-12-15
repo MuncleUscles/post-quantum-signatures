@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS aggregate statement canonical encoding exact: 32(k+1) bytes, injective, batch wire size 32+1588k (formal)",
+  "claim": "Over the pinned EthLib XMSS aggregate types (EthLib@7e6e4b91, EthLib.Cryptography.Xmss.Checks/Types: XMSSAggregateStatement, XMSSPubkey, XMSSSignature, XMSS_SIGNATURE_SIZE), the canonical wire encoding of an aggregate statement (the 32 bytes of each public key in order, then the 32-byte message) is exact in one conjunction: (1) a statement with k public keys encodes to exactly 32(k+1) bytes, so the key count is recovered exactly as length/32 - 1 and the length is 0 mod 32; the first 32k bytes are exactly the concatenated public keys and the last 32 bytes are exactly the message; (2) the encoding is injective on aggregate statements, across all key counts, so no two distinct statements (different key list or different message) share a wire encoding; (3) a statement together with one pinned XMSS signature (1556 bytes) per key has exact total wire size 32 + 1588k bytes; (4) the empty-key statement encodes to exactly the message bytes, and appending a public key inserts exactly its 32 bytes before the message. This is the exact size composition and unambiguity frontier for transmitting XMSS aggregate statements (the statement a STARK aggregate proof is checked against) with their signatures.",
+  "novelty": "No prior result characterizes the wire encoding of the pinned XMSSAggregateStatement type itself: GitHub search on 2026-12-15 for 'XMSSAggregateStatement' and 'aggregate statement encoding' in MuncleUscles/post-quantum-signatures returns 0 PRs, the slug is absent from the 709 research-branch slugs, and bricks.json has no 'aggregate statement' brick. The encoding is not a parameter census: injectivity across variable key counts plus the exact take/drop split and the joint statement-plus-signatures size 32+1588k close the ambiguity question for aggregate-statement transport (length alone determines k, keys and message are recoverable by position, and no aliasing between statements of different shapes is possible).",
+  "prior_art": [
+    {
+      "reference": "research slug leansphincs-key-framing-exact (credited): leanSPHINCS key expansion and message framing exact",
+      "relationship": "Closest framing result, but it is about leanSPHINCS seed/domain framing inside Statement.LeanSphincs (keyDerivationInput, framedMessage). This result is about the EthLib XMSS aggregate statement type used for STARK aggregate verification, its variable-length key list encoding, injectivity across key counts, and joint size with XMSS signatures; different pinned declarations and different object."
+    },
+    {
+      "reference": "PR #2079 (open): EthLib leanXMSS claim entries exact 1620-byte encoding, decoder length law, 647-entry 1MiB capacity",
+      "relationship": "Encodes leanXMSS claim entries (a different EthLib type, from Proofs/Xmss/ClaimSet), not XMSSAggregateStatement; no aggregate statement, no variable key-count injectivity, no statement-plus-signatures composition."
+    },
+    {
+      "reference": "research slugs laminar-aggregate-merge-budget, compressed-signature-quorum, threshold-aggregation-distinct-signer-counting-dichotomy",
+      "relationship": "Aggregate merge budgets / quorum compression / distinct-signer counting at the protocol level; none defines or characterizes a canonical byte encoding of the pinned aggregate statement type or proves it injective with exact size."
+    },
+    {
+      "reference": "PR #1064 (open): exact varint encoding frontier for PQ signature wire lengths; PR #1451 (closed): signer-set encoding frontier for committees",
+      "relationship": "Varint length prefixes and committee signer-set bitsets are different encoding objects; neither touches XMSSAggregateStatement, its 32-byte key/message fields, or the 1556-byte XMSS signature composition."
+    }
+  ],
+  "research_direction": "XMSS aggregate statement transport: exact canonical wire encoding, injectivity across key counts, and joint statement-plus-signatures size",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Searched this track on 2026-12-15 before submitting: credited research-branch slugs, the live bricks index, and GitHub open+merged PR titles/bodies for the slug, theorem name and family keywords (details in the candidate spec). No hit states this result; the closest prior results are distinguished in prior_art. Search is limited to this track's records and keyword variants, so it is not proof of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-aggregate-statement-encoding-exact.json",
+    "reproduce": "Run the trusted pnp check research/submissions/xmss-aggregate-statement-encoding-exact.json (static) and verify the artifact source with Lean 4.36.0 --trust=0 against the pinned EthLib@7e6e4b91 imports ['EthLib.Cryptography.Xmss.Checks']; theorem Contribution.xmss_aggregate_statement_encoding_exact depends only on propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the statement over the pinned EthLib XMSS aggregate types, searched prior art in this track, wrote the Lean proof against the real pinned EthLib sources (EthLib@7e6e4b91), verified it locally with lean --trust=0 (axioms: propext, Quot.sound), and prepared this submission record and artifact. This anchored resubmission replaces the closed imports[] PR #1785."
+  },
+  "limitations": "The encoding is the canonical concatenation defined in the submission (aggregateEncoding); the theorem does not claim a counting lower bound against arbitrary encodings, and does not address verifyAggregates soundness, which the pinned XMSSChecks structure deliberately leaves untied to individual verify. Byte order inside each 32-byte field is inherited from the pinned types."
+}

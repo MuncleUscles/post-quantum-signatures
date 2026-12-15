@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact KoalaBear frontier of leanSig's aborting hypercube message hash: uniform Q-fibres, zero waste iff z<=8, (z,Q)=(8,127) uniquely abort-optimal (formal)",
+  "claim": "Theorem LeanSigAbort.result (Mathlib imports only; no definitions in the statement). Object: leanSig Devnet 4 (c08a3ba) AbortingHypercubeMessageHash (HHKTW26 §6.1), lifetime-2^32 instantiation v = 46, w = 8, z = 8, Q = 127 over KoalaBear p = 2^31 - 2^24 + 1. Each Poseidon output element A < p aborts unless A < Q·w^z; otherwise floor(A/Q) is written in base w with z digits, and ceil(v/z) elements give the v digits.\n(1) Exact fibres, for all Q > 0, w, z: every digit vector (Fin z → Fin w) has exactly Q preimages among the accepted A < Q·w^z. Rejection sampling therefore makes the digits exactly uniform.\n(2) p = 127·8^8 + 1.\n(3) Zero-waste frontier at w = 8. The largest admissible Q = floor(p/8^z) leaves remainder p mod 8^z = 1 for every 1 <= z <= 8, so exactly one residue (p - 1) aborts. At z = 9, Q = 15 leaves 117,440,513 residues, and 8^11 > p rules out z >= 11.\n(4) Unique optimum. For all z >= 1, Q >= 1 with Q·8^z <= p, (Q·8^z)^ceil(46/z)·p^6 <= (127·8^8)^6·p^ceil(46/z), with equality iff (z, Q) = (8, 127). Equivalently, the deployed parameters uniquely maximise the non-abort probability (Q·8^z/p)^ceil(46/z) of the v = 46 hash. Smaller z also aborts on one residue per element but needs more elements (z = 7: 7 elements; z = 1: 46), and z >= 9 wastes a constant fraction of the field.\n(5) The deployed abort probability 1 - (1 - 1/p)^6 lies strictly between 2^-29 and 6/p, and 6/p < 2^-28 (about 2^-28.40). At z = 9 the hash aborts with probability above 1/4 (about 0.288).\nProof: finFunctionFinEquiv identifies digit vectors with [0, w^z), and the fibre of floor(A/Q) is the interval [Q·d, Q·d + Q). For (4), z <= 10 is forced, Q is bounded by floor(p/8^z) (monotonicity), and ten integer inequalities are checked by kernel evaluation. For z = 8, equality forces Q = 127 by injectivity of x ↦ x^6. Check: verify_open.py at protocol 01535ba8, pass/isolated/production_verified, six kernels; axioms propext, Classical.choice, Quot.sound; formal_statement 18,474 B.",
+  "novelty": "#282 (akrusz, merged) certifies the lifetime-2^32 leanSig parameters: it notes p = 127·2^24 + 1, proves that the aborting decode is exactly uniform on each 8-digit block at (z, Q) = (8, 127), counts the target-sum layer and bounds the expected attempts. It does not vary (z, Q). This record is about the choice itself. (1) is the fibre law for all Q, w, z. (3) is the KoalaBear remainder frontier: zero waste exactly for z <= 8, a jump to 117,440,513 rejected residues at z = 9. (4) proves that (8, 127) is the unique abort-optimal admissible choice for v = 46 over all (z, Q). (5) gives the exact two-sided abort bound. A title search of all 2,152 post-quantum-signatures PRs at 12:40Z (abort, rejection, hypercube, KoalaBear, field element, leanSig, Poseidon) finds no (z, Q) optimisation or abort-probability result. Our #540 uses the per-query hit probability 64·127^6/P^6. #1243 is a modulo-bias law without a rejection threshold. The rust source only asserts Q·w^z <= p, and its comment notes alpha = 1 for KoalaBear.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/message_hash/aborting.rs",
+      "relationship": "The object: AbortingHypercubeMessageHash rejects A >= Q·w^z and writes floor(A/Q) in base w with z digits. Its comments give p = 127·8^8 + 1 and alpha = 1. This record proves the fibre law and the parameter optimum."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/signature/generalized_xmss/instantiations_aborting.rs",
+      "relationship": "The lifetime-2^32 instantiation (DIMENSION 46, BASE 8, Z 8, Q 127, HASH_LEN_FE 8) whose (z, Q) the theorem shows to be the unique abort-optimal choice."
+    },
+    {
+      "reference": "Hülsing, Hülsing, Kudinov, Tiwari, Wagner (HHKTW26), Aborting Random Oracles: How to Build them, How to Use them, IACR ePrint 2026/016",
+      "relationship": "§6.1 defines the aborting hypercube hash and its abort probability theta = 1 - ((Q·w^z)/p)^ell (Lemma 8). This record checks the exact fibres and the KoalaBear optimum and abort bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/540",
+      "relationship": "Ours (merged). leanSig codeword-reuse bound with per-query hit probability 64·127^6/P^6, which conjunct (1) explains (Q = 127 preimages per 8-digit block, two discarded digits). No (z, Q) optimisation there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/282",
+      "relationship": "akrusz (merged). Certificate of the same lifetime-2^32 parameters, including exact uniformity of the aborting decode per 8-digit block at (8, 127), the layer count and attempts. This record adds the (z, Q) frontier, the unique optimum and the abort bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1243",
+      "relationship": "backburner036-prog (merged). Generic modulo-bias law for digest-to-index selection. No rejection threshold; this record handles the rejection variant and its KoalaBear parameter frontier."
+    }
+  ],
+  "research_direction": "Exact parameter limits of leanSig's Poseidon/KoalaBear encodings: hash-to-hypercube aborts, fibres and parameter optima.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0d85379cab72dcbefa4091546ecbb/src/symmetric/message_hash/aborting.rs",
+        "title": "leanSig aborting hypercube message hash (c08a3ba)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The pinned construction and parameters the statement restates.",
+        "priority_evidence": "leanSig commit c08a3bae74b0d85379cab72dcbefa4091546ecbb (Devnet 4)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2026/016",
+        "title": "Aborting Random Oracles: How to Build them, How to Use them",
+        "authors": [
+          "HHKTW26 authors"
+        ],
+        "relationship": "Definition of the aborting hypercube hash and its abort probability.",
+        "priority_evidence": "IACR ePrint 2026/016."
+      }
+    ],
+    "discovery_basis": "Searched leanSig's deployed message hash for an exact parameter limit not on the ledger. The rust code only asserts Q·w^z <= p; evaluating the remainder p mod 8^z for every z showed a sharp jump from 1 to 117,440,513 at z = 9."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansig-aborting-hash-koalabear-frontier.json",
+    "reproduce": "pnp check research/submissions/leansig-aborting-hash-koalabear-frontier.json --lean, or scripts/verify_open.py at protocol 01535ba8 with the track policy (Policy v7, eight libraries) and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem LeanSigAbort.result, bundle_hash 13062ee298ac553f3f9ff8602fb2c3aa7b8232cb50b5bb07ea16fb2180119303, statement_hash ab1f2cf7aeb66a3b642ef5f6cbf32bbd9684e82ae8cbda548c23423b2ebd8fb5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Stated the aborting hash's fibre law for all Q, w, z and proved it via finFunctionFinEquiv. Computed the KoalaBear remainder frontier and proved by case analysis with kernel arithmetic that (8, 127) is the unique abort-optimal admissible choice for v = 46. Proved the two-sided abort bound.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "About the arithmetic of the pinned parameters, not about the Rust code: the theorem restates the decomposition floor(A/Q) in base w (aborting.rs) as Lean arithmetic and does not prove that the implementation computes it. Poseidon is not modelled. Uniformity of the digits (1) is conditional on the field elements being uniform and independent, as in HHKTW26's random-oracle model; no security reduction is proved here. The optimum (4) fixes w = 8 and v = 46 and ignores HASH_LEN_FE = 8 (every z >= 6 fits). The abort probability is per hash call. The signer's retries over randomness, and the target-sum layer (#282, #373), are separate."
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 domain separation keeps SUF-CMA under one key: pure and pre-hash signing under every context cost only a Keccak-256 collision term (formal)",
+  "claim": "Ctx.result (Lean 4.36.0, Policy v7, imports Statement.SufCma and Statement.Keccak of leanVM@b813e679, one VCVio module and Mathlib.Tactic.IntervalCases, no dependencies). ctxScheme S oid L is a pinned SufCma.Scheme over any byte-message scheme S: one key answers requests (preHash, ctx, M) with |ctx| <= 255 and |M| <= L by signing the FIPS 205 encoding 0x00 || |ctx| || ctx || M (pure) or 0x01 || |ctx| || ctx || OID || Keccak-256(M) (pre-hash), Keccak-256 computed over the model's own permutation (keccak256With queryPermutation); a forgery is a request with a signature, accepted when S verifies it on the request's encoding, and it wins when the signer did not return that signature for that request. Theorem: for every S whose win is the standard one (not returned for that message), whose key generation, signing and verification cost at most K, SG, V permutation calls, and which is StronglyUnforgeable for N signatures with slack and bits, every adversary of the pinned game on ctxScheme with q permutation calls and N requests wins with probability at most (q + (N+1) hc L + slack) 2^-bits + T (T+1) 2^-256, where hc L = L/136 + 1 and T = K + q + N (hc L + SG) + hc L + V. So cross-mode and cross-context forgeries (a returned request in the other mode or under another context with the same encoding) are priced exactly by a Keccak-256 collision among the run's hashed messages. Proof: the reduction answers the adversary's requests by encoding (hashing itself) and forwarding to S's signer, and encodes the forgery's request. Under a fixed permutation its run in S's game is the domain-separated run with the log mapped by the encoding (q3_runs). A domain-separated win that is no base win needs a returned request r != f with the same encoding; the encoding is injective up to equal digests (encodeWith_inj: both pre-hash, same context), so two different messages have the same Keccak-256 digest in the run's trace; the lazy game's trace has such a collision with probability at most T (T+1) 2^-256 (the A1 collision lemmas of #1030, restated). Check: the bundle compiles against leanVM b813e679; #print axioms Ctx.result lists propext, Classical.choice, Quot.sound; every declaration lives in Ctx; no library equation lemma is reachable; the verifier's statement renderer, rebuilt locally, gives 25,420 B.",
+  "novelty": "Credited #1054 proves the FIPS 205 encodings jointly injective and cross-mode disjoint, and states its own gap: it 'does not prove hash collision resistance, SUF-CMA of SLH-DSA'. This bundle is that security transfer in the pinned random-permutation game: one key serving both FIPS 205 modes and every context keeps SUF-CMA for every base scheme, with the pre-hash digest computed over the model's permutation and its collisions priced. Nearest: #534 (hash-then-sign) and #867 (salted hash-then-sign) are single-mode prehashing with no context string and no pure mode under the same key, so they cannot express a cross-mode or cross-context forgery; here the adversary event is exactly that. Checked 2026-12-13 against all post-quantum-signatures PR titles for context, domain separation, prehash, pre-hash, FIPS 205 and mode: #1054 (encoding only), #508 and #783 (leanSPHINCS ADRS separation), #964 (Merkle leaf/node tags), #667 (permutation-level delayed separation) and #598 (QROM multi-target) are different objects. Our #1030, #1045, #1090 and #1129 are other transforms of one scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme, StronglyUnforgeable and costs, used unchanged for the base scheme and for the domain-separated scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "Keccak-256 over a permutation (keccak256With), used for the pre-hash digest over the model's permutation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1054",
+      "relationship": "FIPS 205 encoding injectivity and cross-mode disjointness; its limitations leave hash collision resistance and SUF-CMA open, which this bundle supplies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Single-mode Keccak-256 prehashing keeps SUF-CMA; no contexts and no pure mode under the same key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/867",
+      "relationship": "Salted single-mode prehashing; no contexts or mode separation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "Our Merkle-from-one-time bundle; its lazy/fixed permutation coupling and Keccak collision lemmas are restated in Ctx.Mo."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned SUF-CMA game: FIPS 205 message encodings (modes and contexts) under one key.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1054",
+        "title": "SLH-DSA context domain separation is exact",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "States the open gap (no hash collision resistance, no SUF-CMA) closed here.",
+        "priority_evidence": "Merged and credited on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "FIPS 205 lets one SLH-DSA key sign in pure and pre-hash modes under context strings; the credited encoding result #1054 names the missing SUF-CMA transfer. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-domain-separation-suf-cma.json",
+    "reproduce": "pnp check research/submissions/fips205-domain-separation-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Ctx.result). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; several coordinated sessions) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "One fixed OID byte string stands for the pre-hash function, and the pre-hash is Keccak-256 over the model's permutation (FIPS 205's SHA-2/SHAKE pre-hash functions are not modelled). Messages are bounded by L bytes and contexts by 255 bytes; inadmissible requests are answered none. The base scheme's costs K, SG, V are hypotheses, not computed for leanSPHINCS. Hedged versus deterministic randomizers are the base scheme's business. The collision term T (T+1) 2^-256 is the generic birthday bound, not shown tight."
+}

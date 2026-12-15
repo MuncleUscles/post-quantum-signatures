@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FORS md extraction at stride a-1: k tree indices share bits, exactly k-1 bits of entropy lost (32 bits at SLH-DSA-128f) (formal)",
+  "claim": "Proves ForsStrideOverlap.result in Lean 4.36.0, imports [Statement.LeanSphincs], the sixth conjunct anchored at the upstream leanSPHINCS shape Sphincs.chainCount. FIPS 205 FORS reads k tree indices of a bits each from the message digest md, advancing the bit offset by a per tree. This formalises the faulty variant that advances by a-1, so consecutive indices share exactly one digest bit. Modelling md as a bit list and the indices as width-a windows at stride a-1, in six conjuncts: (1) there are m+1 windows for m=k-1, each of length a once md supplies need=a+m*(a-1) bits; (2) adjacent windows overlap exactly in the shared bit, drop (a-1) of one equals take 1 of the next, so the top bit of each index equals the bottom bit of its successor; (3) the windows determine the digest bits injectively, hence exactly 2^(a+(k-1)*(a-1)) index tuples are reachable out of 2^(k*a); (4) stride a-1 consumes exactly k-1 fewer digest bits than the correct stride a, for every a>=1 and k; (5) at the FIPS 205 parameter sets the consumed bits are 166 vs 198 (128f, k=33 a=6, 32 bits lost), 155 vs 168 (128s, k=14 a=12, 13 lost), 232 vs 264 (192f, 32 lost), 281 vs 315 (256f, 34 lost), 222 vs 238 (192s, 16 lost) and 287 vs 308 (256s, 21 lost); (6) injectivity also holds at the upstream Sphincs.chainCount window count with a=6. Security consequence: a signer/verifier pair with this one-bit stride slip still interoperates, but the FORS index tuple carries k-1 fewer bits of entropy, so a forged digest matching an opened tuple is 2^(k-1) times easier to grind than the parameter set intends (2^32 at 128f). Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "No overlapping-window FORS index extraction result exists on this track: live GitHub search on 2026-12-15 over post-quantum-signatures for 'overlapping bits', 'bit overlap', 'stride a-1', 'md parsing' and 'digest parsing offset' returned zero PRs in any state, and 'overlapping bits' returned zero on pq-theory, pq-evm-blueprints and verified-ethereum. Nearest neighbours differ in kind: #2051 (open) is the stride-0 fault where the md offset never advances and all k trees open at the first index, not the one-bit-overlap stride a-1 frontier with its exact k-1 bit loss at every parameter set; #1526 (open, FORS leaf-index omission in fors_skGen) omits the leaf index from secret generation, not from digest parsing; the merged fors-tree-index-omission recombination drops the tree index from the address, it does not share digest bits between indices; #1624 (open) is leanXMSS payload injectivity. None states that adjacent FORS indices at stride a-1 share exactly one bit, that the reachable tuple count drops from 2^(k*a) to 2^(a+(k-1)*(a-1)), or the per-parameter-set losses 32/13/32/34/16/21 bits. This is a plausible implementation slip (off-by-one in the base_2b/md offset loop) that passes sign/verify round-trip tests while silently costing up to 34 bits of FORS security.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), FORS sign/verify and md parsing into k indices of a bits",
+      "relationship": "Defines the correct stride-a extraction of FORS tree indices from md whose a-1 variant is priced here."
+    },
+    {
+      "reference": "D. J. Bernstein et al., SPHINCS+, Submission to the NIST post-quantum standardization process (2019), FORS few-time signature",
+      "relationship": "Original FORS construction; its security accounting assumes k independent a-bit indices from md."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2051 (open, FORS md offset never advances), #1526 (open, FORS leaf-index omission in fors_skGen)",
+      "relationship": "Nearest digest-parsing/address faults on this track; neither treats the one-bit-overlap stride a-1 extraction or its exact entropy loss."
+    }
+  ],
+  "research_direction": "Hash-based signature implementation security: exact entropy frontiers for digest-parsing faults in SLH-DSA/FORS signers and verifiers",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-15, gh as think0988): search/issues over MuncleUscles/post-quantum-signatures for 'overlapping bits'=0, 'bit overlap'=0, 'stride a-1'=0, 'md parsing'=0, 'digest parsing offset'=0 in any state; 'overlapping bits'=0 also on pq-theory, pq-evm-blueprints, verified-ethereum. Nearest neighbours checked the same run: #2051 open (stride-0, offset never advances), #1526 open (leaf-index omission in fors_skGen), merged fors-tree-index-omission artifact, #1624 open (leanXMSS payload injectivity). Candidate chosen inside the track objective (hash-based scheme mechanics, FORS index extraction) with exact quantitative content: shared-bit overlap identity, injectivity of the window map, need(a-1)+k-1=need(a) for all a,k, and the six FIPS 205 parameter-set bit counts. Local Lean 4.36.0 compile passes with a stub Sphincs.chainCount=64, axioms exactly propext/Classical.choice/Quot.sound, source 6019 bytes.",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "FORS parameters (k,a) per parameter set and md index extraction used throughout.",
+        "priority_evidence": "Published by NIST as FIPS 205, final, August 2024."
+      },
+      {
+        "reference": "https://sphincs.org/data/sphincs+-r3.1-specification.pdf",
+        "title": "SPHINCS+ specification",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Hulsing",
+          "Stefan Kolbl",
+          "Ruben Niederhagen",
+          "Joost Rijneveld",
+          "Peter Schwabe"
+        ],
+        "relationship": "Original FORS few-time signature and its index extraction from the message digest.",
+        "priority_evidence": "NIST PQC round 3 submission specification, 2022."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-md-stride-overlap-frontier.json",
+    "reproduce": "pnp check research/submissions/fors-md-stride-overlap-frontier.json for format; then pnp preflight PR --wait (imports [Statement.LeanSphincs], theorem ForsStrideOverlap.result, root statement anchored at Sphincs.chainCount)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the FORS md stride-(a-1) overlap frontier in core Lean: window count and width, the exact shared-bit overlap identity between adjacent tree indices, injectivity of the digest-to-index-tuple map, the exact k-1 bit entropy loss against correct stride-a extraction for all a and k, and the six FIPS 205 parameter-set bit counts (32 bits lost at 128f). Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "Digest bits are modelled as an abstract bit list and indices as width-a windows; the concrete base_2b byte order of FIPS 205 md parsing and the hash functions F/H/T_l are not modelled, and no collision or preimage probability is proved. The reachable-tuple count 2^(a+(k-1)*(a-1)) follows from the proved injectivity over need-bit digests; surjectivity onto overlap-consistent tuples is not separately formalised. Only the stride a-1 fault is treated; stride 0 is PR #2051 and other strides would need the analogous window analysis."
+}

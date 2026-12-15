@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "kind": "lemma",
+  "problem": "post-quantum-signatures",
+  "title": "Exact EIP-7623 calldata grinding frontier for SPHINCS- signatures: zero-byte counting law, optimal-strategy classification, tight expected-gas bounds",
+  "claim": "Sphincs7623Grind.result is a kernel-checked exact frontier for the calldata component of EIP-7623 gas of a single B-byte signature, for every B and every number t of grinding candidates, in the uniform counting model over all 256^B byte strings (the ideal-hash model for SPHINCS- signature bytes). Definitions: zc s is the number of zero bytes of s; cntEq B z = C(B,z) * 255^(B-z) counts strings with exactly z zero bytes; cntLt B j sums cntEq below j; maxZ c is the largest zero-byte count among the t candidates c; S B t = sum over j=1..B of (256^(B*t) - cntLt B j ^ t); expZ B t = S B t / 256^(B*t) is the expected maximum zero-byte count; expGas B t = 40*B - 30*expZ B t. The theorem proves nine clauses: (1) the exact zero-byte counting law: #{s : zc s = z} = cntEq B z for z <= B; (2) the exact tail law: for t > 0, #{c : j <= maxZ c} = 256^(B*t) - cntLt B j ^ t; (3) the exact expectation numerator: sum over all candidate tuples of maxZ c equals S B t, so expZ B t is the exact expected maximum zero-byte count; (4) the EIP-7623 floor always binds on calldata: 16*B - 12*z <= 40*B - 30*z for z <= B, i.e. calldata gas is exactly 40*B - 30*z, each zero byte saving exactly 30 gas against the all-nonzero baseline 40*B used by the credited gas floors; (5) exact extremal classification of grinding strategies: every deterministic selector sigma has total zero-byte count at most S B t over all tuples, with equality if and only if sigma selects a maximum-zero-byte candidate on every tuple; (6) the exact per-step saving: 256^(B*(t+1)) * (expZ B (t+1) - expZ B t) = sum over j=1..B of cntLt B j ^ t * (256^B - cntLt B j), a sum of nonnegative terms, so expected calldata gas is nonincreasing in t with exact decrement 30 times this saving; (7) convergence to the all-zero limit: for every m < B some t has expZ B t > m, so expected calldata gas approaches 10*B; (8) the exact threshold criterion: expGas B t <= 40*B - 30*m iff m * 256^(B*t) <= S B t; (9) at the credited gas-optimal profile size B = 3348, the unground expected calldata gas is exactly expGas 3348 1 = 34183080/256 = 133527.65625, against the all-nonzero calldata charge 40*3348 = 133920 embedded in the credited 134,547 total floor. The proof is pure finite counting: fiberwise counting over zero-byte position sets, a product bijection for candidate tuples, tail-sum expectation, and rational arithmetic; no decide over large ranges is used. Machine checked locally with Lean 4.36.0, exit code 0 including --trust=0, no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound. Platform six-checker verification remains the admission gate.",
+  "novelty": "The credited gas floors PR 156 (134,547 at q_s = 2^16) and PR 157 (153,705 at q_s = 2^20), the attaining witnesses of PR 142, and the fixed-grinding bounds of PRs 166/162 all price calldata at the all-nonzero charge 40*B: PR 156 states its gas is the study's calibrated estimate with all-nonzero calldata. None of them states how the calldata charge varies with the actual zero-byte content of the submitted signature, what signer grinding over t candidates buys in expectation, which selection strategies are optimal, or the exact per-step saving. PR 591 prices a mixed-layer PORS+FP joint floor at one fixed signing-hash budget, and PR 225 a capped batch; neither is a single-signature grinding frontier. PR 419 bounds forgery probability of a grinding signer, a security statement, not a gas frontier. This record supplies the missing exact layer: the floor-always-binds comparison making calldata gas exactly 40*B - 30*z, the exact counting and tail laws for zero bytes, the exact expected maximum over t candidates with its exact per-step saving and convergence to the all-zero limit 10*B, the classification of optimal selectors as exactly the max-zero selectors, and the exact threshold criterion, uniformly in B and t. Combined with the credited floors it refines their 40*B calldata term to an exact function of grinding effort; e.g. at B = 3348 the unground expected calldata gas is 34183080/256, already 392.34375 gas below the all-nonzero charge before any grinding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+      "relationship": "Credited GasFloor.gas_floor: universal lower bound 134,547 at q_s = 2^16 with all-nonzero calldata pricing. This record does not reprove the parameter-space floor; it gives the exact zero-byte/grinding dependence of the calldata component that PR 156 prices at 40*B."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/157",
+      "relationship": "Credited GasFloor20.gas_floor: the 2^20 analogue (153,705), likewise all-nonzero calldata. Same distinction as PR 156."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/142",
+      "relationship": "Credited GasWitness.calibrated: attaining witnesses for the gas floors, including the 3,348-byte profile used in clause (12). Witnesses only; no zero-byte distribution or grinding frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/591",
+      "relationship": "Credited mixed-layer PORS+FP joint floor at 50,000 signing hashes: a parameter-space floor at one fixed budget, not a per-t grinding frontier or strategy classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/225",
+      "relationship": "Credited capped-batch gas result: batch verification pricing, not the single-signature calldata grinding frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/419",
+      "relationship": "Credited ForsCGrind.result: forgery probability against a grinding signer. Security side of grinding; this record is the gas side."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "EIP-7623: calldata floor pricing (10 gas per token; zero byte = 1 token, nonzero byte = 4 tokens) against standard calldata pricing (4/16 gas). Clause (4) is the exact comparison of the two schedules."
+    }
+  ],
+  "research_direction": "Exact single-signature EIP-7623 calldata grinding frontier for SPHINCS-: counting law, optimal selectors, tight expected-gas bounds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIP-7623: Increase calldata cost",
+        "authors": [
+          "Ethereum Magicians contributors"
+        ],
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "relationship": "Source of the token floor schedule (10 gas/token, 1 token per zero byte, 4 per nonzero byte) and the standard 4/16 calldata schedule compared in clause (4).",
+        "priority_evidence": "EIP-7623 final specification; schedules as stated in the EIP."
+      },
+      {
+        "title": "Prove the universal lower half of the SPHINCS- FORS+C EIP-7623 gas floor (PR 156, fors-gas-floor-q16)",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/156",
+        "relationship": "Credited floor whose all-nonzero calldata term 40*B this record refines to the exact 40*B - 30*z and grinding frontier; its 3,348-byte optimal profile size is the B of clause (12).",
+        "priority_evidence": "Credited before this work; read 2026-12-14 (bricks index and PR page)."
+      }
+    ],
+    "discovery_basis": "Surveyed 2026-12-14: the track bricks index (628 bricks; queries 7623/calldata/grinding/gas), credited submissions fors-gas-floor-q16 and neighbours, and open/merged PR titles. The parameter-space gas floor is occupied (PRs 156/157/142/591); the zero-byte dependence of calldata gas and the grinding frontier are not stated anywhere in the index. The frontier formulas were derived by tail-sum counting and verified numerically against brute-force enumeration at small B before formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs7623-grind-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs7623-grind-frontier.json --lean. Locally: Lean 4.36.0 compiles the artifact source in about 11 seconds (exit 0, also with --trust=0); #print axioms Sphincs7623Grind.result lists only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6Ec81A108BB9244F7e972d354502E70BD7d25EA2",
+    "contributions": "Chose the target after a three-gate survey of the track (credited ledger, bricks index, PR titles); derived the counting-model frontier (tail-sum expectation, strategy classification, exact saving and threshold laws); wrote and debugged the Lean proof (715 lines). An AI agent session (Muse) performed the survey, proof design and Lean development under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Calldata component only: execution/verification gas (the calibrated verifier-hash term of PRs 142/156) is additive and outside this theorem; total gas = calldata gas here + that term. The counting model treats signature bytes as uniform over all 256^B strings, i.e. the ideal-hash model: real SPHINCS- signatures have structured parts (e.g. WOTS+C checksum digits, FORS indices) whose zero-byte distribution is not exactly uniform, so the frontier is exact for the uniform model and an idealization for concrete encodings. Grinding is modeled as t independent uniform candidates with a deterministic selector; signer-side hashing cost of producing t candidates and any security interaction (cf. PR 419) are outside scope. The result is uniform in B and t and does not re-derive the parameter-space floors of PRs 156/157/591; it composes with them by replacing their 40*B calldata term. EIP-7623 floor comparison uses the EIP's token schedule (10/token) against the standard 4/16 schedule, excluding the 21,000 transaction base cost, matching the credited floors' convention."
+}

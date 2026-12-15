@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact OptimalOTS compression-cost frontier: merging hash inputs saves one compression iff last-block slacks fit one block",
+  "claim": "Over pinned OptimalOTS blockCost/blockBits (512-bit blocks, empty input costs one) and Dag.idxCost/Dag.trials (OptimalOTS@8b140a99, import OptimalOTS.Dag): blockCost k = c exactly on 512(c-1) < k <= 512c with k=0 in the c=1 class. With slack k = k - 512*(blockCost k - 1) in [0,512], merging two hash inputs saves at most one compression, and exactly one iff slack a + slack b <= 512, unconditionally, including empty inputs and positive multiples of 512. Splitting into n>=1 queries costs between blockCost of the total length and that plus n-1, and the maximal n-1 saving from merging is attained iff the pieces' total slack is at most 512. Whole-word inputs of m 128-bit words cost max 1 ((m+3)/4): one compression iff m<=4, at least two iff m>=5. The DAG index query is exactly one compression and trials = 2^20.",
+  "novelty": "Pinned OptimalOTS.blockCost/Dag frontier (OptimalOTS@8b140a99): the unconditional slack iff for the one-compression merge saving, the exact n-query splitting frontier with maximal-saving iff total slack <= 512, and the whole-word threshold max 1 ((m+3)/4). Credited OptimalOTS work gives disclosure cost laws, whole-word alignment and byte packing, and open PRs give DAG encode/decode and operational CostAtMost; none states the n-query maximal-saving classification or the whole-word compression threshold. Screened 2026-12-15: no credited slug, brick, or merged PR states this frontier; the closest open reserve #1912 is distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1912 optimalots-query-concatenation-cost-frontier (reserve, unclaimed)",
+      "relationship": "Closest prior work: same pinned blockCost cost bands, a two-query saving condition stated only for positive lengths with nonzero residues mod 512, free-prefix capacity, a list-splitting penalty bound, and idxCost/trials/maxSignatureBits values. This submission differs in the unconditional slack iff (empty inputs and positive multiples of 512 included, e.g. merging 512-bit and empty inputs saves one), the exact n-query frontier (split total between blockCost(total) and blockCost(total)+n-1, maximal saving iff total slack <= 512, which the penalty bound does not classify), and the whole-word threshold max 1 ((m+3)/4) with m<=4 iff one compression. The shared cost-band and idxCost/trials facts are restated only as the frame for these new classifications."
+    },
+    {
+      "reference": "Credited dag-disclosure-exact",
+      "relationship": "Disclosure-set evaluated-antitone and reconstructCost/revealBits exact tradeoff. This result is the hash-input-length blockCost merge/split law; it involves no disclosure set."
+    },
+    {
+      "reference": "Credited wholewords-word-aligned #1576",
+      "relationship": "128-bit alignment, 42-word disclosure cap, verifyCost decomposition. This result gives the m-word input compression threshold max 1 ((m+3)/4) and the merge slack iff; it proves no alignment or disclosure cap."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #2080 DAG encode/decode",
+      "relationship": "Payload length and disclosed-value recovery. No compression-cost statement."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1641 DAG operational cost",
+      "relationship": "Keygen/sign/reconstruct/verify CostAtMost exactly equals declared costs, including idxCost=1 and trials=2^20. This result proves the underlying blockCost interval, merge-saving iff and n-query splitting frontier; idxCost/trials are restated only as an instance."
+    },
+    {
+      "reference": "Credited optimalots-byte-packing-codec",
+      "relationship": "Bit-string byte-packing codec. No query-cost statement."
+    },
+    {
+      "reference": "Milestone PR #482/#428 OptimalOTS compression records",
+      "relationship": "84-compression upper bound and whole-word 91 lower bound record statements. This result is the exact merge/slack frontier of the cost model itself and claims no record or lower bound."
+    }
+  ],
+  "research_direction": "OptimalOTS oracle-algorithm compression accounting: exact hash-input merging and splitting costs over pinned blockCost",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev",
+        "title": "leanEthereum/ots.golf-dev pinned 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c, formal/OptimalOTS/Model.lean and formal/OptimalOTS/Dag.lean",
+        "relationship": "Pinned definitions quantified in the root statement: OptimalOTS.blockCost/blockBits (512-bit blocks, minimum one compression), Dag.idxCost and Dag.trials.",
+        "priority_evidence": "Policy v7 OptimalOTS library pin for post-quantum-signatures; three-way screen 2026-12-15 (credited slugs, bricks index, open+merged PR titles and body search) found no merge-slack frontier, whole-word compression threshold, or n-query maximal-saving classification; closest open reserve #1912 distinguished in prior_art.",
+        "authors": [
+          "leanEthereum"
+        ]
+      }
+    ],
+    "discovery_basis": "Reading the pinned blockCost definition: the last started block's occupancy slack k = k - 512*(blockCost k - 1) satisfies the identity sum of slacks + 512*(sum of blockCosts) = total length + 512*n over any list of query lengths, by induction. That identity yields the unconditional two-query merge iff, the exact n-query splitting frontier with maximal saving iff total slack <= 512, and the whole-word threshold. Three-way novelty screen run 2026-12-15 and re-scanned before submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-blockcost-merge-slack-frontier.json",
+    "reproduce": "pnp check research/submissions/optimalots-blockcost-merge-slack-frontier.json (syntax-only, estimatedStatementBytes 7180); local stub verification against verbatim pinned blockCost/Dag definitions with Lean 4.36.0 --trust=0, axioms propext, Classical.choice, Quot.sound only; hosted Lean after signed claim re-runs the bundle against pinned OptimalOTS.Dag."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x065C68ad5d9265A53d6C6F41588B9571AAF8dE35",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the merge-slack frontier, wrote the pinned-anchored Lean proof, verified it locally against a verbatim stub of the pinned definitions with Lean 4.36.0 --trust=0 and axiom audit, ran the three-way novelty screen, and prepared this submission with AI assistance."
+  },
+  "limitations": "Cost accounting over the pinned blockCost definition only: merging two hash inputs into one query changes the oracle input itself, so this does not claim a merged scheme is secure or that any particular verifier can merge its queries without changing semantics. No new compression record or lower bound is claimed."
+}

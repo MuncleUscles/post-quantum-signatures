@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: cross-track defect sweep, full leanSig source read at pinned head, guard-arithmetic transcription and execution, anti-duplication search, exact-injective witness construction separating the defect from upstream #57, Lean formalization and this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8D008a725A3201F19CE5Cd45cFD9B30DB6e3A71f"
+  },
+  "claim": "At leanEthereum/leanSig c08a3bae74b0, PoseidonMessageHash::apply (src/symmetric/message_hash/poseidon.rs:205-290) carries a detailed compile-time parameter-validation suite (input fits Poseidon width 24, 1<=HASH_LEN_FE<=24, BASE in [2,256], DIMENSION<=256, message/tweak bit capacity, injective-decode guard) but never asserts PARAMETER_LEN+RAND_LEN_FE+TWEAK_LEN_FE+MSG_LEN_FE >= HASH_LEN_FE. apply feeds the combined input into poseidon_compress::<F,_,24,HASH_LEN_FE> (poseidon.rs:117-125), whose documented runtime assert (src/symmetric/tweak_hash/poseidon.rs:101-115) panics when input.len() < OUT_LEN. The sibling AbortingHypercubeMessageHash const-asserts exactly this invariant (src/symmetric/message_hash/aborting.rs:117-121, 'Input shorter than requested output'), so the invariant is recognized upstream and missing only in Poseidon. Contribution.result proves the guard suite does not imply the compress precondition and gives the concrete witness PoseidonMessageHash<5,6,23,90,256,2,9> (input 22 < HASH_LEN_FE 23) passing every guard, with exact injectivity p^23 <= 256^90 for KoalaBear p=2^31-2^24+1 and target-sum expectation 11475=90*255/2 admissible, while the sibling guard rejects the same shape at compile time and the shipped shape (input 22, hash 5) passes everything. In the full scheme GeneralizedXMSSSignatureScheme<ShakePRFtoF<7,6>, TargetSumEncoding<PoseidonMessageHash<5,6,23,90,256,2,9>,11475>, PoseidonTweakHash<5,7,2,9,90>, 8>, key_gen succeeds (it never encodes), but sign panics on the first encode attempt instead of returning Err, and verify with hashes.len()=90 panics instead of returning false: parameters the public API declares valid at compile time crash the supported sign/verify entry points on minimal valid input.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansig-poseidon-message-hash-input-shorter-than-output-defect.json",
+    "kind": "formal",
+    "reproduce": "Lean: pnp check on this submission record and hosted preflight; artifact self-contained over Mathlib.Tactic.NormNum, no sorry. Upstream witness: leanEthereum/leanSig@c08a3bae74, instantiate GeneralizedXMSSSignatureScheme<ShakePRFtoF<7,6>, TargetSumEncoding<PoseidonMessageHash<5,6,23,90,256,2,9>,11475>, PoseidonTweakHash<5,7,2,9,90>, 8>, key_gen(rng,0,256) succeeds, then sign(sk,0,message) panics in poseidon_compress assert input.len()>=OUT_LEN (22>=23 false) instead of returning Err; verify likewise panics instead of false."
+  },
+  "kind": "lemma",
+  "limitations": "The Lean theorem is about the transcribed guard domains and exact integer arithmetic, not a refinement proof over the Rust code; the link to upstream is by line-cited transcription. Rust was not built locally; the panic is deduced from the explicit runtime assert in poseidon_compress. No shipped instantiation is affected (shipped Poseidon input 22/hash 5, aborting input 23/hash 8); upstream may fix by adding the sibling assert to Poseidon, in which case the defect is the false declared-valid domain. The witness parameters are generic-scheme parameters the API declares valid, the same shape as the LOG_LIFETIME=2 record; no live-network impact is claimed.",
+  "novelty": "Search-first 2026-12-15: GitHub search org:MuncleUscles PoseidonMessageHash total=0, 'Poseidon message hash' 0, HASH_LEN_FE 0, poseidon_compress panic 0; leanSig panic total=2 (our open #1593 LOG_LIFETIME=2 and credited #519), neither states this defect. Upstream leanSig open issues/PRs do not state input<output: #57 and fix PRs #67/#69 concern only the weaker injective-decode guard, and the witness here satisfies exact injectivity p^23<=256^90, so it survives even the exact guard proposed there and still panics. Credited leanSig records cover different defects (SSZ limb #543, co-path #544, target-sum domain #505, sponge #509). The new step is the classification that the Poseidon guard suite does not imply the compress precondition, the exact-injective witness scheme, and the sibling-assert contrast isolating the single missing invariant.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanSig@c08a3bae74b0 src/symmetric/message_hash/poseidon.rs:117-125,205-290 (apply, guard suite, compress call)",
+      "relationship": "Source of the declared-valid parameter domain and the call into poseidon_compress with OUT_LEN=HASH_LEN_FE; no input>=HASH_LEN_FE assert anywhere in the suite."
+    },
+    {
+      "reference": "leanEthereum/leanSig@c08a3bae74b0 src/symmetric/tweak_hash/poseidon.rs:101-115 (poseidon_compress panic precondition)",
+      "relationship": "Runtime assert input.len()>=OUT_LEN that guard-valid parameters violate, turning sign/verify into panics."
+    },
+    {
+      "reference": "leanEthereum/leanSig@c08a3bae74b0 src/symmetric/message_hash/aborting.rs:117-121 (sibling invariant assert)",
+      "relationship": "AbortingHypercubeMessageHash const-asserts PARAMETER_LEN+RAND_LEN_FE+TWEAK_LEN_FE+MSG_LEN_FE>=HASH_LEN_FE with the compression-mode rationale; proves the invariant is recognized upstream and missing only in Poseidon."
+    },
+    {
+      "reference": "leanEthereum/leanSig issue #57 and PRs #67/#69 (injective-decode guard)",
+      "relationship": "Closest upstream work; it strengthens only the injective guard. The witness satisfies exact injectivity, so those fixes do not close this defect."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Wave-15 sweep of tracks outside pq-evm-blueprints 2026-12-15: all 24 leanSig Rust files read at head c08a3bae74b0; guard arithmetic for the witness scheme transcribed and executed (all guards pass, exact injectivity holds, input 22 < hash 23); anti-duplication org search totals 0 for PoseidonMessageHash/HASH_LEN_FE; upstream #57/#67/#69 patches read and shown not to cover input<output.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "main head c08a3bae74b0 read via GitHub contents API 2026-12-15; guard suite, compress assert and sibling assert transcribed with line citations.",
+        "reference": "https://github.com/leanEthereum/leanSig/blob/c08a3bae74b0/src/symmetric/message_hash/poseidon.rs",
+        "relationship": "Pinned upstream source of the guard suite and compress call.",
+        "title": "leanSig PoseidonMessageHash"
+      }
+    ]
+  },
+  "research_direction": "leanSig/leanXMSS conformance: declared parameter-validation domain versus runtime compress precondition at the public sign/verify entry points",
+  "schema_version": 3,
+  "title": "leanSig PoseidonMessageHash defect: guard-valid parameters with input shorter than HASH_LEN_FE panic in sign/verify"
+}

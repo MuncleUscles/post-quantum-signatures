@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 SLH-DSA-SHAKE exact Keccak permutation bounds across all six parameter sets via pinned EthLib sponge",
+  "claim": "Formal Lean 4.36 proof SlhShakeCost.result over pinned EthLib.Cryptography.Hash.Keccak and EthLib.Cryptography.Xmss.Types (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c). Proves: (1) EthLib.Cryptography.Hash.Keccak.Internal.spongeAbsorb at Keccak.RATE_256 = 136 executes exactly inputBytes / 136 + 1 permutations, equalling 1 iff inputBytes < 136; (2) for FIPS 205 SHAKE256 primitives (32-byte ADRS, output <= 1088 bits), F and PRF absorb in 1 Keccak permutation iff n <= 51, while H absorbs in 1 permutation iff n <= 34 (covering all n in {16, 24, 32}, strictly beating SLH-DSA-SHA2 where H overflows 64-byte SHA-256 at n > 16); (3) exact WOTS+ conservation wotsSignF + wotsVerifyF = 15*(16*q + 3) and decomposition wotsVerifyF = 45 + 255*(csum/256) + 15*((csum/16)%16) under FIPS 205 left-shifted 2-byte base_2b checksum for all q in [1, 15], with sharp per-layer bounds [45, 240*q + 30]; (4) unique binary auth-path XOR sibling height j < h' for every leaf l != idx < 2^h' and lower-layer ht_sign cancellation showing htSignPerms depends only on the top hypertree layer; (5) exact parametric verification and signing permutation bounds over arbitrary valid layer messages; (6) exact verification [min, max], signing [min, max], single-tree keygen, signature size, attained verification endpoints, and strict >5x XMSS_SIGNATURE_SIZE gap across all six FIPS 205 SLH-DSA-SHAKE parameter sets: 128s ([598..3853] verify, [2200216..2200681] sign, 289791 keygen, 7856 B), 128f ([1402..11632], [105615..106080], 4527, 17088 B), 192s ([707..5642], [3799018..3799723], 423423, 16224 B), 192f ([1580..17090], [170382..171087], 6615, 35664 B), 256s ([896..8456], [3312955..3313900], 279039, 29792 B), 256f ([1481..17546], [349536..350481], 17439, 49856 B).",
+  "novelty": "Audited post-quantum-signatures credited filenames and open PR titles on 2026-12-15: existing FIPS 205 SHA-2 verification/signing records (#1524, #2203) analyze SLH-DSA-SHA2 compressions with 22-byte ADRSc and explicitly exclude SHAKE sets, while open #1651 gives a verifier-only count restricted to single set SLH-DSA-SHAKE-128s with no signing/keygen law, no parametric WOTS+ conservation proof, and no EthLib Keccak sponge bridge. Here we prove the general parametric Keccak-p[1600,24] verification, signing cancellation, and keygen laws anchored to EthLib.Cryptography.Hash.Keccak.Internal.spongeAbsorb and instantiate all six FIPS 205 SLH-DSA-SHAKE parameter sets with attained endpoints.",
+  "prior_art": [
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "NIST FIPS 205 specifies Algorithms 4-20 and the six SLH-DSA-SHAKE parameter sets (Table 2, Section 11.1); this submission proves the exact Keccak sponge permutation bounds and lower-layer cancellation laws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+      "relationship": "Open PR covering FIPS 205 SLH-DSA-SHA2 verification SHA-256/SHA-512 compression counts; SHAKE sets are outside #1524."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2203",
+      "relationship": "Open PR covering FIPS 205 SLH-DSA-SHA2 signing and keygen compressions; explicitly marks SHAKE sets out of scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1651",
+      "relationship": "Open PR counting verifier hashes for single set SLH-DSA-SHAKE-128s only; excludes signing, keygen, general parameter sets 128f..256f, and EthLib Keccak sponge instrumentation."
+    }
+  ],
+  "research_direction": "Post-quantum hash-based signatures: exact Keccak-p[1600,24] permutation costs and WOTS+ work conservation across FIPS 205 SLH-DSA-SHAKE",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA-SHAKE parameters and internal algorithms 6-20 formalized here.",
+        "priority_evidence": "Published NIST standard (August 2024)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib.Cryptography.Hash.Keccak (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned Keccak.RATE_256 and Internal.spongeAbsorb/absorbBlocks instrumented for exact permutation counts.",
+        "priority_evidence": "Policy v7 pinned EthLib 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions and 500 open PRs in post-quantum-signatures on 2026-12-15; all-six-set SLH-DSA-SHAKE Keccak permutation bounds anchored to EthLib.Cryptography.Hash.Keccak had zero prior coverage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-shake-sign-verify-perm-cost.json",
+    "reproduce": "Compile Candidate with lean4:4.36.0 against pinned EthLib@7e6e4b91 (imports EthLib.Cryptography.Hash.Keccak and EthLib.Cryptography.Xmss.Types) using --trust=0 -DautoImplicit=false -DwarningAsError=true; verify SlhShakeCost.result uses only [propext, Classical.choice, Quot.sound], canonical bytes 25606 <= 32768, and 0/11 conjuncts fall to intake triviality tactics."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBdE18f0A42A1e239dDd7D7AfB334D12D9e57BF97",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized and locally verified in Lean 4.36.0 against pinned EthLib modules."
+  },
+  "limitations": "Per-call Keccak counts exclude PRF_msg and H_msg (since H_msg depends on message and context byte lengths, adding (3*n + |ctx_framed| + |M|) / 136 + 1 permutations) and exclude RSA/lattice schemes or circuit-gate optimization."
+}

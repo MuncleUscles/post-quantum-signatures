@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss"
+  ],
+  "source": "namespace Contribution\n\ntheorem result:\n(∀ h B v s:Nat,s<h→h-s-1+8*B<h-s+8*B∧v+2^(s+1)*h=v+2^s*h+2^s*h)∧\n(∀ h B v c s:Nat,s≤h→40≤c*h→40*((h+7)/8+B)+c*(v+h)≤40*((h-s+7)/8+B)+c*(v+2^s*h))∧\n(∀ h B v c:Nat,h%8=1→c*h<40→40*((h-1+7)/8+B)+c*(v+2*h)<40*((h+7)/8+B)+c*(v+h))∧\n(∀ B:Nat,40*(B+EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE.toNat)=40*B+62240)\n:= by\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · intro h B v s hs\n    have hpow : 2 ^ (s + 1) * h = 2 ^ s * h + 2 ^ s * h := by\n      have h2 : 2 ^ (s + 1) = 2 ^ s + 2 ^ s := by rw [Nat.pow_succ]; omega\n      rw [h2, Nat.add_mul]\n    omega\n  · intro h B v c s\n    induction s with\n    | zero =>\n      intro _ _\n      simp\n    | succ s ih =>\n      intro hs hc\n      have ih' := ih (by omega) hc\n      have hpow : 2 ^ (s + 1) * h = 2 ^ s * h + 2 ^ s * h := by\n        have h2 : 2 ^ (s + 1) = 2 ^ s + 2 ^ s := by rw [Nat.pow_succ]; omega\n        rw [h2, Nat.add_mul]\n      have hge : c * h ≤ c * (2 ^ s * h) := by\n        apply Nat.mul_le_mul_left\n        have h1 : 1 ≤ 2 ^ s := Nat.one_le_two_pow\n        calc h = 1 * h := by omega\n          _ ≤ 2 ^ s * h := Nat.mul_le_mul_right h h1\n      have hV : c * (v + 2 ^ s * h) + 40 ≤ c * (v + 2 ^ (s + 1) * h) := by\n        have hexp : c * (v + 2 ^ (s + 1) * h) =\n            c * (v + 2 ^ s * h) + c * (2 ^ s * h) := by\n          rw [hpow, ← Nat.add_assoc, Nat.mul_add]\n        omega\n      have hbytes : (h - s + 7) / 8 ≤ (h - (s + 1) + 7) / 8 + 1 := by omega\n      omega\n  · intro h B v c hmod hc\n    have hbytes : (h + 7) / 8 = (h - 1 + 7) / 8 + 1 := by omega\n    have hV : c * (v + 2 * h) = c * (v + h) + c * h := by\n      have h2 : v + 2 * h = (v + h) + h := by omega\n      rw [h2, Nat.mul_add]\n    omega\n  · intro B\n    show 40*(B+1556)=40*B+62240\n    omega\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

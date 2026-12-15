@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact RFC 6962 consistency-proof size frontier for PQ epoch-root logs",
+  "claim": "For an append-only Merkle log of post-quantum epoch roots (leanXMSS/leanSPHINCS epoch or committee roots) using the RFC 6962 tree hash, CTLog.result gives the exact consistency-proof size frontier. With C(m,n,b) the node count of RFC 6962 SUBPROOF(m, D_n, b) and split(n) the largest power of two below n: for 1 <= m <= n and n >= 2, C(m,n,b) <= log2(n-1) + 2 for both flags b; the bound is the exact maximum, attained at m = 3 for every n >= 4 and more generally at every odd 3 <= m <= split(n) when n >= 5; at a power-of-two first size 2^t < n the count is exactly log2(n-1) + 1 - t; and the b = false proof has exactly one extra node over b = true iff m is a power of two, otherwise the counts are equal. Instance continuing the dyadic-accumulator example: at n = 100000, split = 65536, the maximum consistency proof has 18 nodes (attained at m = 3), C(65536, 100000) = 1 and C(99999, 100000) = 11.",
+  "novelty": "Anti-duplicate search on 2026-12-15: gh search prs across MuncleUscles for 'consistency proof Merkle log', 'dyadic accumulator inclusion proof', 'MMR inclusion proof size' and 'epoch roots inclusion proof' returned no consistency-proof result (the dyadic accumulator frontier PR #1000 prices stored roots and merge hashes and explicitly leaves proof sizes out; open PR #1063 prices MMR inclusion proofs, a different proof in a different tree shape). Grep of the post-quantum-signatures research-branch submission slugs for consistency/transparency/dyadic/accumulator found only exact-dyadic-accumulator-frontier and unrelated dyadic laws. The new step is the exact maximum, its odd attainers, the power-of-two exact count and the b-flag dichotomy for the RFC 6962 SUBPROOF recursion, proved in core Lean 4.36 with imports [] and dependencies [].",
+  "research_direction": "Append-only PQ epoch-root/key transparency log: exact RFC 6962 consistency-proof sizes between snapshots.",
+  "prior_art": [
+    {
+      "reference": "RFC 6962, Certificate Transparency, Section 2.1.2 (Merkle consistency proofs, SUBPROOF)",
+      "relationship": "Defines the consistency proof and the SUBPROOF recursion whose node count is classified here; the RFC gives the algorithm, not the exact maximum, attainers, power-of-two count or b-flag dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1000",
+      "relationship": "Exact dyadic (MMR) accumulator frontier for PQ epoch roots: stored-root floor, feasible interval and batch merge hashes, with proof sizes explicitly out of scope. This result prices consistency proofs in the RFC 6962 log tree for the same epoch-root roster, including its n = 100000 instance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1063",
+      "relationship": "Open PR pricing MMR inclusion-proof sizes for PQ epoch roots. Inclusion proofs in the mountain-range shape are different from consistency proofs between two snapshots of the RFC 6962 tree classified here."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc6962#section-2.1.2",
+        "title": "RFC 6962: Certificate Transparency",
+        "authors": [
+          "B. Laurie",
+          "A. Langley",
+          "E. Kasper"
+        ],
+        "relationship": "Source of the SUBPROOF(m, D_n, b) recursion and split point formalized here.",
+        "priority_evidence": "Published RFC (2013) predating this submission."
+      }
+    ],
+    "discovery_basis": "Brute-force evaluation of the SUBPROOF recursion in Python for n up to 500 suggested the log2(n-1)+2 maximum, odd attainers, power-of-two count and b-flag dichotomy; the Lean proof then verified each statement for all m and n."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ctlog-consistency-proof-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ctlog-consistency-proof-exact-frontier.json --lean. Selected theorem: CTLog.result. Core Lean 4.36.0, no imports, no sorry, no native_decide; local compile of the artifact source took about 3 seconds and #print axioms CTLog.result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfd13Da1B33D339cA2f2C0B8CC86acaf742FfCf2E",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Yana directed the research. Muse assisted with the survey, brute-force exploration, Lean formalization and independent verification.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Node counts for the RFC 6962 SUBPROOF recursion only: this does not price inclusion proofs, verifier hash counts beyond the proof nodes themselves, calldata/gas, or hash-function security, and it is not a signature parameter set, so no signature 5-tuple applies. The log framing is an append-only roster of PQ epoch roots or keys; unforgeability of the underlying leanXMSS/leanSPHINCS signatures is assumed, not proved. It is not a registered milestone claim."
+}

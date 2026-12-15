@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the ring-buffer signing-log game in the pinned SUF-CMA model (freshness judged against the last k transcript entries), the transcript-length bound from signing cost, the zero-bit bound at or above capacity by support monotonicity over the common computation, the filler-signing eviction adversary and its exact transcript shape, and the probability-1 collapse one signing past capacity under correctness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves RingLog.result, RingLog.collapse and RingLog.deployment_127 in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. Key generation, the signing oracle, the transcript and verification are exactly pinned; only freshness is judged against the last k transcript entries (a ring-buffer/rotating audit log of capacity k). (1) At or above capacity: if A is strongly unforgeable up to Qs signings at bits security bits and Qs <= k, every adversary with q permutation calls and at most Qs signing queries wins with probability at most (q+slack)*2^-bits, the pinned bound unchanged, because at most Qs signings produce a transcript of length at most Qs <= k so the ring retains the whole transcript and a ring win is a pinned win; a 127-bit credit with 2^10 signings behind a capacity-2^10 ring is unchanged. (2) One signing past capacity: sign the target request once, sign a second distinct request k times so the filler entries evict the target pair from the ring, and output the target pair -- win probability exactly 1 with k+1 signing queries and 0 permutation calls, under correctness alone, at any security level. The threshold is sharp at a single signing: retention capacity, not signature strength, is the security boundary once signings pass capacity, so a rotating audit log must cap lifetime signings at k or retain the transcript outside the ring.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ring-buffer-signing-log-threshold.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ring-buffer-signing-log-threshold.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The ring retains the last k pairs in signing order and freshness is pair absence from the retained ring, exactly as strong freshness is pair absence from the transcript; time-based expiry, log sampling, log compression and hash-chained retention are not modelled. The bound assumes the pinned winning condition accepts a pair absent from the full transcript, as the standard strong-freshness condition does. The collapse assumes correctness for every reachable signature (a produced signature verifies surely) and two distinct requests. Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized. The 0-bit price is exact for this retention discipline; no black-box lower bound against all reductions is proved.",
+  "novelty": "First ring-buffer/retention-capacity result in the track: bounded audit-log retention priced exactly by capacity, 0 bits at identical budgets when the signing budget fits the ring versus a probability-1 eviction forgery one signing past capacity, with the threshold sharp at a single signing. Collision searches 2026-12-16 over open+closed+merged PRs: ring buffer, ring-buffer, bounded transcript, transcript capacity, log capacity, audit retention, transcript retention, bounded log, log rotation, audit log, signing log, transcript, eviction, retention. Nearest neighbours: append-only signing-log consistency proofs (#1372 closed) price proving a retained log was not rewritten, not bounded retention of an honest log; XMSS anti-replay leaf-window laws price leaf-index windows, not transcript capacity; backup rollback (#413 merged) moves signer state backwards, not oldest-entry eviction by later signings; cache-eviction records (#727/#733/#758/#770 closed) price verifier-stream retention work, not SUF-CMA freshness. No prior merit rejection of this family found. Distinct from verification-cache key scope, challenge-response freshness, multi-tenant transcript scope, policy-restricted oracle, related keys, blind signing and leakage: single signer, requested request signed, only retention capacity varies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679, imported as Statement.HashSignatures) that the ring-buffer game extends at the freshness check only; key generation, signing oracle, transcript and verification unchanged. Signing-log consistency and anti-replay-window records are the nearest neighbours and do not imply this retention-capacity threshold."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-16: gh search over open+closed+merged PRs for ring buffer, ring-buffer, bounded transcript, transcript capacity, log capacity, audit retention, transcript retention, bounded log, log rotation, audit log, signing log, transcript, eviction, retention, plus malleability, canonical encoding, revocation, key rotation, expiry, delegation, normalization, idempotency, quota, counter wrap and key-reuse alternatives searched and not chosen (credited/open neighbours or reskins of existing stock families). Nearest neighbours read at title/claim level. No ring-buffer retention-capacity result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by ring-buffer freshness; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Ring-buffer signing-log retention capacity in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Ring-buffer signing log: capacity k costs 0 bits up to k signings, k+1 signings evict and forge (formal)"
+}

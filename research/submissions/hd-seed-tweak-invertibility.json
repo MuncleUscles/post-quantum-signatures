@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HD seed derivation by public tweak is invertible: one leaked child recovers parent, all N siblings, N*N grandchildren; PRF need not (formal)",
+  "research_direction": "Key-management audit: exact blast radius of one leaked child seed under BIP32-style HD derivation vs PRF/hardened derivation.",
+  "claim": "HdSeedTweakInvertibility.result proves, in Lean 4.36.0 importing Statement.LeanSphincs, with the root statement anchored at the upstream leanSPHINCS shape (Sphincs.forsTreeCount children): hierarchical seed derivation by public tweak is invertible, and this is the exact dividing line against PRF-style derivation. Porting BIP32-style hierarchical derivation to hash-based signers tempts child i = parent XOR tweak i with tweak public (chain code and index), so child public keys can be derived from the parent public key. The bundle proves one leaked child seed plus the public tweaks recovers the parent seed exactly, hence every sibling: with N children the blast radius of one leak is all N child seeds (pairwise distinct when the tweaks are injective on the child range, exact N-entry census), all N*N grandchild pairs, and a leaked descendant at any depth recovers the root by XOR-ing the public tweaks along its path, with stepwise path derivation. The same break covers the affine generalisation child i = phi parent XOR tweak i for any public bijection phi with public inverse. By contrast PRF-style derivation child i = F parent i need not determine anything from one leak: for every index j there are a derivation function F and two distinct parents whose child at j agree while their children at every other index differ, so no recovery procedure can determine the parent or any sibling for PRF derivation in general. The dividing line is exactly whether the tweak is public and the parent enters through a public bijection: then one leak is a total break of the subtree, so the seed must enter through a one-way function (hardened/PRF derivation). Instantiated at the upstream shape, one leaked child compromises all Sphincs.forsTreeCount sibling seeds and all Sphincs.forsTreeCount^2 grandchild pairs. A kernel-checked witness (parent 165, tweak i = i, leaked child 3) is included. No unverified computation is used as evidence.",
+  "novelty": "Swept 2026-12-15 same-hour before building: 693 submission records on the research branch (slug sweep), all 873 open PR titles against research, and GitHub PR search for BIP32 / child derivation / hardened / chain code / extended key / hierarchical deterministic / seed tweak. No credited or open result treats hierarchical (HD) child seed derivation. Closest prior art is a different mechanism: BIP39 checksum frontier for PQ signer seed backup (open #1490) counts valid mnemonics and undetected typos -- backup encoding, no child derivation and no leak blast radius; Shamir threshold seed sharing (open #1368, #965) splits one seed into shares that reconstruct by design at threshold -- here a single child seed plus public data, with no threshold, recovers everything; related-key signatures (open #1569) bound the security-loss factor when signing under derived keys -- no seed-recovery algebra and no public-tweak invertibility; identity-based hash signatures (open #1642) give an escrow/hierarchical-delegation dichotomy for identity keys, not HD wallet child derivation from a parent seed; key-insulated XMSS (open #1233) bounds period-key blast radius inside one XMSS tree -- period keys are not publicly tweaked children of a parent seed, and there is no PRF dividing line. New here as one package: exact parent recovery from one leaked child under any public-tweak (indeed any public-bijection affine) derivation, exact N-child and N*N-grandchild blast-radius censuses with distinctness, root recovery from a leaked descendant at arbitrary depth, the upstream-shape instance, and the contrasting PRF non-determination theorem showing the dividing line is sharp.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #1490 BIP39 checksum frontier for PQ signer seed backup",
+      "relationship": "Counts valid mnemonics and undetected typos in seed backup encoding. No child derivation, no leaked-child blast radius, no public-tweak invertibility."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #1368/#965 Shamir threshold seed sharing/custody",
+      "relationship": "Splits one seed into threshold shares that reconstruct by design, with perfect privacy below threshold. Here a single child seed plus public tweaks, with no threshold, recovers the parent and every sibling."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1569 related-key signatures",
+      "relationship": "Bounds the security-loss factor for signing under derived keys. It does not give seed-recovery algebra or show public-tweak derivation is invertible from one leak."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1642 identity-based hash signatures",
+      "relationship": "Escrow and hierarchical-delegation dichotomy for identity-based keys. Not HD wallet child seed derivation from a parent seed by public tweak."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1233 key-insulated XMSS",
+      "relationship": "Period-key blast radius inside one XMSS tree. Period keys are not publicly tweaked children of a parent seed, and there is no PRF non-determination dividing line."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep performed 2026-12-15 as described in novelty: research-branch tree (693 submission records) slug sweep, all 873 open PR titles against research, and GitHub PR search for BIP32/child derivation/hardened/chain code/extended key/hierarchical deterministic/seed tweak. The dividing-line statement was derived from the public-tweak derivation model and formalized from scratch; no external code or text was copied. Search limits: keyword-based; a result phrased without HD/derivation/tweak vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hd-seed-tweak-invertibility.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hd-seed-tweak-invertibility.json --lean. Locally verified 2026-12-15 with Lean 4.36.0: proof core compiles with the upstream constant stubbed at its deployed value (no sorry) and #print axioms HdSeedTweakInvertibility.result reports only propext, Quot.sound; hosted worker compiles against Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Algebraic/ideal-model result only: seeds and tweaks are natural numbers under XOR, and the PRF side is a non-determination statement (some derivation functions leak nothing from one child), not a ROM/QROM proof that a concrete PRF derivation is secure, and no concrete hash function, probability, byte or gas floor is claimed. The break assumes the tweak is fully public (chain code known to the adversary, as in BIP32 non-hardened derivation where the parent extended public key is public) and that the leaked value is the full child seed; partial leaks, secret tweaks, and derivations where the parent seed enters through a one-way function are exactly the safe side of the dividing line and are not claimed broken. Distinctness of the N compromised child seeds assumes injective tweaks on the child range; without it the census counts derivable child positions, some of which may coincide. The upstream-shape instance instantiates the child count at Sphincs.forsTreeCount as a deployed-shape scale; it is not a claim that leanSPHINCS itself derives seeds by public tweak."
+}

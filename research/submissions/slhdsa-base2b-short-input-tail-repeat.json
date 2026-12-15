@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned SLH-DSA base2b short-input defect: floor(8|x|/b) genuine digits, then toInt x mod 2^b repeats (formal)",
+  "claim": "Proves Base2bTail.result over the pinned VCVio@de1c84d6 SLH-DSA definitions (imports HashSig.SLHDSA.Fors and HashSig.SLHDSA.EncodingLemmas, no dependencies). Root theorem statement literally references the upstream declarations SLHDSA.base2b, SLHDSA.toInt, SLHDSA.forsIdx, SLHDSA.Params and SLHDSA.Byte. The upstream docstring of base2b (FIPS 205 Algorithm 4, used for WOTS+ digits at b = lg_w and FORS leaf indices at b = a) says missing bits read as zero, and the upstream lemma base2b_bigEndian characterizes only the sufficient-input regime outLen*b <= 8*|x|. Clauses: (1) exact closed form on every input: base2b x b outLen is the first min(outLen, floor(8|x|/b)) genuine MSB-first digits toInt x / 2^(8|x|-b(i+1)) mod 2^b, followed by the constant digit toInt x mod 2^b repeated outLen - floor(8|x|/b) times; so exactly floor(8|x|/b) digits are genuine and the tail is a constant repeat, not zero padding and not an error. (2) Extension law: once outLen >= floor(8|x|/b), asking for one more digit appends exactly [toInt x mod 2^b], so extra digits carry no new information about x beyond its low b bits. (3) FORS consequence: for every Params p, digest md and tree index i with floor(8|md|/p.a) <= i < p.k, forsIdx p md i = toInt md mod 2^p.a; a digest shorter than ceil(k*a/8) bytes therefore collapses every FORS tree index from floor(8|md|/a) on to the same leaf index, instead of zero-padding to leaf 0. (4) Sharpness witness: base2b [0xAB] 4 4 = [10,11,11,11], not [10,11,0,0]. Significance: a truncated or short digest fed to the pinned digit/index extraction produces no failure signal and no zero digits; it silently aliases the remaining WOTS+ digit positions / FORS tree indices to one repeated value determined by the low b bits of the input, which is exactly the boundary any caller relying on the documented zero-fill behaviour must guard. No new parameter set is proposed and no 5-tuple changes; the FORS predicate is the pinned k-tree construction of SLHDSA.forsIdx, not a plain/compressed predicate choice.",
+  "novelty": "Short-input exact law for the pinned SLH-DSA base2b. Collision search 2026-12-15: full-text queries base2b (only the leanSPHINCS byte-reversal digit identity, sufficient-input reading of a different pinned decoder), SLHDSA.base2b, base2b short input, base2b truncated, insufficientInput base2b, zero-pad digit, SLH-DSA base2b all returned no same-result record; title scan over all PRs (open/closed/merged) found only distinct neighbours read at statement level: the leanSPHINCS base_2b little-endian byte-reversal identity (one scheme, full-length digest), the HashSig little-endian codec roundtrip with truncateHash forgetting the high half (different codec, no base2b), and the OptimalOTS bytesOfBits truncation codec (different library and function). Upstream VCVio itself proves base2b_length, base2b_lt and base2b_bigEndian for sufficient input only; the short-input regime, the exact genuine-digit threshold floor(8|x|/b), the constant tail toInt x mod 2^b, the extension law and the forsIdx index collapse are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Encoding.lean",
+      "relationship": "Pinned SLH-DSA Encoding: SLHDSA.base2b/base2bFill/base2bGo and toInt are quantified over here; its docstring claims missing bits read as zero, which this bundle shows is false in the short-input regime."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/EncodingLemmas.lean",
+      "relationship": "Pinned upstream lemmas base2b_bigEndian (sufficient input only), toInt_append_byte; the sufficient-input digit formula is reused for the genuine prefix, the short-input tail is new."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Fors.lean",
+      "relationship": "Pinned SLHDSA.forsIdx, the FORS leaf-index extraction whose short-digest index collapse is clause (3)."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 Algorithm 4 base_2b; the standard requires enough input bytes and does not specify the pinned implementation's short-input behaviour."
+    }
+  ],
+  "research_direction": "Pinned SLH-DSA digit/index extraction boundary behaviour (WOTS+ digits, FORS leaf indices)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Encoding.lean",
+        "title": "VCVio HashSig.SLHDSA.Encoding (SLH-DSA integer/byte/base helpers)",
+        "authors": [
+          "Verified-zkEVM/VCVio contributors"
+        ],
+        "relationship": "Defines base2b and documents zero-fill for missing bits; the short-input behaviour proved here contradicts that documentation.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Algorithm 4 base_2b used for WOTS+ digits and FORS indices.",
+        "priority_evidence": "Published August 2024, before this formalization."
+      }
+    ],
+    "discovery_basis": "Evaluated the pinned SLHDSA.base2b on short inputs on 2026-12-15: base2b [0xAB] 4 4 = [10,11,11,11] and base2b [0x12,0x34] 6 5 = [4,35,52,52,52] with 52 = toInt % 64, contradicting the docstring zero-fill claim. Tracing base2bFill/base2bGo shows the fill step exhausts the input below b buffered bits, the shift truncates to zero, and the low digit repeats. Collision search over PR titles and full-text queries found no short-input base2b result; upstream lemmas cover only sufficient input."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-base2b-short-input-tail-repeat.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slhdsa-base2b-short-input-tail-repeat.json --lean (imports HashSig.SLHDSA.Fors, HashSig.SLHDSA.EncodingLemmas; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The short-input closed form, genuine-digit threshold, constant tail, extension law, forsIdx collapse and witness are new here. Upstream VCVio definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Helper-boundary result only: it characterizes the pinned base2b/forIdx extraction on inputs shorter than the digit count requires, a regime the scheme's own callers avoid when they pass full-length digests (FORS md of ceil(k*a/8) bytes, WOTS+ message of len1*lg_w bits); it does not claim the deployed SLH-DSA signer or verifier ever feeds a short input, and says nothing about SUF-CMA security, forgery probabilities or hash behaviour. The genuine-prefix digit formula is the upstream base2b_bigEndian; the new content is the exact threshold, the constant tail, the extension law and the index-collapse consequence. No parameter set or 5-tuple is proposed."
+}

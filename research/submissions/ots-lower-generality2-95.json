@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact generality-2 whole-word DAG lower bound: two-signature security forces >= 95 compressions (lower_generality_2_95)",
+  "claim": "Selected theorem lower_generality_2_95 proves OptimalOTS.LowerBoundGenerality2 95 over OptimalOTS.WholeWords: for every whole-word DAG one-time signature scheme S : OptimalOTS.Dag.Scheme (S.graph.WholeWords) satisfying S.Secure2 (strong unforgeability against an adversary that adaptively obtains two signatures under one key, formalized here as Dag.Adversary2/Dag.experiment2/Scheme.Secure2 extending the pinned Dag.Secure experiment), there exists a signature index i with 95 <= S.verifyCost i. Equivalently, no scheme with S.verifyCost i <= 94 for all i satisfies S.Secure2. The proof: (1) pair-dominance counting: with dD i j = #{k : PS k <= PS i or PS k <= PS j} (PS = pr-428's evaluated hash-node sets), #{(i,j) : dD i j <= 2} <= 8W + W^2 and #{(i,j) : dD i j <= 1} <= 2W for W = Nat.choose 133 41 (antichain width at |PS| <= 92 via pr-428's ac_cnt/cdl peeling), because incomparable cut pairs dominate at least max(downC i, downC j)+1 cuts; this yields the rate bound avg_{i,j} dD/(R0+dD) >= (3 - (10W+W^2)/numCuts^2)/(R0+3) with R0 = 2^68; (2) an explicit two-signature adversary (cost 0 in both choose stages, at most 2^60 + keygenBudget + 190 compressions in forge) that reconstructs the root from either revealed cut via pr-428's dominated-cut reconstruction (fGiv/wfr_aux) and grinds a fresh message nonce into the pair-dominated cut set, achieving forging probability strictly exceeding B / 2^127 with B = 2^60 + 5*keygenBudget + 300, contradicting S.Secure2.",
+  "novelty": "First lower bound for the generality-2 (two-signature) security class of whole-word DAG one-time signatures. The credited generality-1 result (pr-428, OptimalOTS.LowerBoundGenerality1 91) quantifies over one-signature adversaries (Dag.Secure); generality-2 quantifies over a strictly larger adversary class (Dag.Secure2: the attacker adaptively chooses a second message after seeing the first signature and must forge a pair distinct from both signed pairs), so the exact threshold is a different classification, not a parameter upgrade of the 91 bound: the quantifier structure of the security experiment changes (two signing oracle answers under one key). The new mathematical content is the pair-dominance counting: two disclosures dominate the union of the two single-cut dominance sets, and incomparable cut pairs dominate at least one extra cut beyond max(downC i, downC j), which is exactly what pushes the threshold from 91 (one disclosure) to 95 (two disclosures). The single-cut dominance machinery of pr-428 (ac_cnt antichain bound, cdl peeling, fGiv/wfr_aux reconstruction, idx_step_lb grinding analysis) is reused as a credited dependency and generalized from cuts to cut pairs; the two-signature experiment, adversary, pair peeling bound #{dD<=2} <= 8W+W^2, pair rate bound and the final numeric threshold at |PS| <= 92 (W = C(133,41)) are new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/WholeWords.lean",
+      "relationship": "Pinned Policy v7 library defining OptimalOTS.Dag.Graph.WholeWords and OptimalOTS.LowerBoundGenerality1; the generality-2 statement here extends its LowerBoundGenerality1 form to two-signature security."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Dag.lean",
+      "relationship": "Pinned Policy v7 library defining OptimalOTS.Dag.Scheme, numCuts, verifyCost and the one-signature Scheme.Secure experiment that Scheme.Secure2 extends to two signatures."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#428 (ots-lower-generality1-91, credited)",
+      "relationship": "Generality-1 exact bound 91 for one-signature security. Different adversary quantifier (one signing answer vs two adaptive answers) and different threshold; reused here as a formal dependency for its dominance-poset counting and dominated-cut reconstruction lemmas, generalized to cut pairs."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#494",
+      "relationship": "Open PR restating the generality-1 bound 91 (duplicate of the credited pr-428 family). It does not address two-signature security; this submission's Secure2 class and 95 threshold are disjoint from it."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1576",
+      "relationship": "Open PR on a DAG disclosure-budget law (disclosure cost accounting). Different statement: it bounds disclosure budgets, not the verification-cost threshold forced by two-signature unforgeability; no overlap with the pair-dominance rate argument here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1646",
+      "relationship": "Open generality-1 improvement LowerBoundGenerality1 93 (one-signature security, four-level truncated-deficit counting on single cuts). Distinct classification: this result bounds the strictly smaller generality-2-secure scheme class (two adaptive signing answers) at 95 via pair-dominance counting over cut pairs, a different adversary quantifier and a different counting object; the 95 threshold is not implied by the generality-1 93 bound."
+    }
+  ],
+  "research_direction": "OptimalOTS whole-word DAG lower bounds: exact verification-cost thresholds by signature count (generality-k hierarchy).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/WholeWords.lean",
+        "title": "Whole-word DAG OTS formal definition (OptimalOTS.WholeWords)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines Graph.WholeWords and LowerBoundGenerality1; LowerBoundGenerality2 here extends the same form to two-signature security.",
+        "priority_evidence": "Pinned Policy v7 library at commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/428",
+        "title": "OptimalOTS Generality-1 Whole-Word DAG Lower Bound 91",
+        "authors": [
+          "credited contributor"
+        ],
+        "relationship": "Credited generality-1 proof; its L91 dominance-counting and reconstruction library is reused as a formal dependency and generalized to cut pairs.",
+        "priority_evidence": "Credited on-chain (pr-428-b3036bcef068-9c4f1394fc32) before this submission."
+      }
+    ],
+    "discovery_basis": "Credited ledger scan (research/submissions slugs + chain list): generality-1 91 credited (pr-428); bricks search 'generality' hits only pr-428. GitHub open PR search 'generality' on post-quantum-signatures (2026-12-15): 2 hits, #494 (generality-1 duplicate) and #1576 (disclosure-budget law, different statement); no generality-2/two-signature lower bound found. The two-signature threshold 95 and pair-dominance counting were derived here from pr-428's dominance framework."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-lower-generality2-95.json",
+    "reproduce": "Run pnp check research/submissions/ots-lower-generality2-95.json --lean with the pinned Policy v7 verifier. The version-2 Lean bundle imports OptimalOTS.WholeWords, depends on credited pr-428 (snap), selects lower_generality_2_95, and uses only [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [
+    {
+      "id": "pr-428-b3036bcef068-9c4f1394fc32",
+      "use": "L91 counting/reconstruction library (ac_cnt, cdl, mem_xs_md, fGiv, wfr_aux, idx_step_lb) generalized to two-signature disclosure",
+      "importance": "essential: pair-dominance counting and dominated-cut forged-root reconstruction are reused; the two-signature adversary, pair peeling and rate bound are new"
+    }
+  ],
+  "attribution": {
+    "wallet": "0x5EC6FE9dC12B120c5B71461CF2f6E234268f490c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Two-signature security formalization (Adversary2/experiment2/Secure2/LowerBoundGenerality2), pair-dominance counting and peeling bounds, pair rate bound, two-signature adversary and its probability/cost analysis, final threshold computation at 95. Reuses pr-428's credited L91 library as a formal dependency (snap)."
+  },
+  "limitations": "The bound is for the two-signature experiment formalized here (adaptive second message choice, forgery distinct from both signed pairs, pathwise budget over keygen + two signings + forge + verify). It does not settle generality-k for k>=3, nor a matching upper-bound witness scheme with max verifyCost 95 under Secure2; 95 is the threshold forced by the pair-dominance counting at antichain width C(133,41), and the counting margin at |PS|=93 fails, so tightness beyond this method is open."
+}

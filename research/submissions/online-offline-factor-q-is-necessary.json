@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The factor Q in #975's online/offline SUF-CMA bound is necessary: weak one-time keys meet its hypotheses, Q requests win w.p. >= Q/(Q+2^k) (formal)",
+  "claim": "Oot.result (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679, dependency pr-975-d0334b3e6e17-7a205246b6dd, whose ooScheme and selected theorem OnOff.result are used). weak n O is any one-time scheme O with weak keys: key generation runs O's and draws one coin of the model in [0, n]; the key is flagged weak (flag public) when the coin is 0; verification under a weak key accepts every forgery, otherwise it is O's; signing and the winning condition are O's. atk Q m0 m1 requests m0 Q times, takes the first answer whose one-time key is weak (else the first answer) and outputs it as a signature of m1. Theorem: for every B, O, toB, toO, mkFB, mkFO meeting #975's hypotheses (costs KB, SB, KO, SO, injective encodings, strong winning conditions) with B correct for every fixed permutation (its verifier accepts what its signer returns), every n + 1 = 2^k, Q >= 1 and m0 != m1: (1) StronglyUnforgeable O 1 slack bits implies StronglyUnforgeable (weak n O) 1 (slack + 2^(bits-k)) bits for k <= bits, and weak n O has O's costs, so it meets #975's hypothesis on O; (2) atk makes no permutation call and Q signing requests, and wins the pinned forgeryGame of ooScheme B (weak n O) in the random-permutation model with probability at least Q / (Q + 2^k); (3) #975's bound for the same scheme: with Q <= 2^c it is StronglyUnforgeable up to Q signatures with slack slackB + slackO + 2^(bits-k) + KB + Q (KO + SB + SO) and bits - (c+1) bits. With q = 0 and small slacks (3) is about 2^(c+1) 2^-k, about 2Q 2^-k for Q = 2^c, while (2) is about Q 2^-k: the factor Q (log2 Q + 1 bits) of #975 is necessary up to one bit, for every B. Proof: (1) the game of weak n O is O's game against the adversary with the flag false unless the coin is 0, which has probability 2^-k <= 2^(bits-k) 2^-bits; (2) by eager sampling the probability is an average over fixed permutations; for each, the Q signings are independent, each one-time key is strong with probability n/(n+1), so some key is weak with probability at least 1 - (n/(n+1))^Q >= Q/(Q+n+1); then B accepts its own signature on that key, the weak key accepts the copied one-time signature for m1, and m1 was never requested. Check: the bundle compiles against leanVM b813e679 and the dependency with no compiler output; #print axioms Oot.result lists propext, Classical.choice, Quot.sound; every declaration lives in Oot; the verifier's statement renderer, rebuilt locally, gives 30,386 B.",
+  "novelty": "Credited #975 (online/offline signatures keep SUF-CMA, 1200 pts) states in its limitations: 'The loss of log2 Q + 1 bits comes from guessing the request whose one-time key is forged and is not shown tight.' Credited #1184 (EGM non-adaptive upgrade) loses log2 Q + 2 bits and says the bound is not shown tight. This record shows the guessing loss is necessary: no reduction can prove ooScheme's security from the same hypotheses with a loss independent of Q, since weak n O satisfies them and Q requests win Q times as often as one. The matching upper bound is #975's own theorem, applied in the bundle. Checked 2026-12-15 against all post-quantum-signatures PR titles for online/offline, one-time, tight, tightness, guessing loss and weak key: #1568 (open, brilliantnodes) is the same phenomenon for the N-key reduction #532, a different reduction and scheme (keys of one scheme, not per-signature one-time keys of a composed scheme); #1662 is XMSS leaf guessing; no record addresses #975's loss.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+      "relationship": "Online/offline signatures keep SUF-CMA with a log2 Q + 1 bit loss; its limitations leave tightness open, closed here (dependency)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1184",
+      "relationship": "EGM non-adaptive upgrade on #975's scheme; same guessing loss, stated not tight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1568",
+      "relationship": "Open: weak-key matching attack for the N-key reduction of #532; the same idea for a different reduction."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, StronglyUnforgeable and costs, used unchanged."
+    }
+  ],
+  "research_direction": "Tightness of generic SUF-CMA reductions in leanVM's random-permutation model.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+        "title": "Online/offline signatures keep SUF-CMA in leanVM's random-permutation game",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "States the open tightness question closed here; its scheme and theorem are used.",
+        "priority_evidence": "Merged and credited before 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Limitations of credited generic SUF-CMA records scanned on 2026-12-15; #975 names its loss as not shown tight."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/online-offline-factor-q-is-necessary.json",
+    "reproduce": "pnp check research/submissions/online-offline-factor-q-is-necessary.json for format; then pnp preflight PR --wait (Policy v7; theorem Oot.result). Locally the source compiles against leanVM b813e679 and pr-975-d0334b3e6e17-7a205246b6dd with no output; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-975-d0334b3e6e17-7a205246b6dd",
+      "use": "OnOff.ooScheme is the composed scheme attacked; OnOff.result, applied to weak n O, gives clause (3); MultiKey.eager and MultiKey.fixedImpl reduce the attack's probability to fixed permutations.",
+      "importance": "Supplies the scheme whose loss is shown necessary and the matching upper bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; several coordinated sessions) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "The matching is up to one bit and the slack terms: (3) carries #975's slack and the extra 2^(bits-k), and the lower bound is Q/(Q+2^k), not 2Q 2^-k. B must be correct for every fixed permutation (its verifier accepts its own signatures); without correctness the attack's copied B signature need not verify. The weak keys are a counterexample scheme built from any O, as in black-box separations: concrete one-time schemes (WOTS+C) are not shown to have weak keys. #1184's extra bit is not addressed separately. Classical adversaries only, as in the pinned model."
+}

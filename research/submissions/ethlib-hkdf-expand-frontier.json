@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib HKDF-SHA-256 exact frontier: expand succeeds iff PRK >= 32 and length <= 8160, with prefix law",
+  "claim": "Deterministic exact frontier for the pinned EthLib HKDF-SHA-256 (EthLib.Cryptography.Hash.Hkdf.expand / hkdf / extract, RFC 5869) at the Policy v7 EthLib pin. For every prk, info and length: expand returns ok with output of exactly the requested size iff 32 <= prk.size and length <= 8160 (= 255*32); it returns error keyTooShort prk.size iff prk.size < 32, with priority over the length check; it returns error outputTooLong length iff 32 <= prk.size and 8160 < length. Prefix law: at fixed prk and info, the output at any accepted shorter length is exactly the prefix (extract 0 length) of the output at any accepted longer length, so output length alone is not domain separation between derived keys. Totality: extract always returns 32 bytes, so hkdf salt ikm info length returns ok with exact size iff length <= 8160 for every salt and ikm, and its only possible error is outputTooLong above the cap; keyTooShort is unreachable through hkdf.",
+  "novelty": "No credited or open record in the track corpus mentions HKDF, keyTooShort/outputTooLong, or the 8160 cap (search 2026-12-15 over credited 763 / open 728 plus gh open search; the only HKDF mention is open #2027, HPKE suite/context framing injectivity, which proves nothing about the pinned EthLib expand/hkdf functions). Upstream EthLib proves only expandBlocks_size and expand_size (a successful expansion has the requested length); the acceptance iff, error classification and priority, prefix law, and hkdf totality/error exclusivity are not upstream. The prefix law is the security-relevant content for hybrid/PQ key schedules that derive several keys from one PRK: separating derived keys by length alone fails exactly, separation must come from info.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2027",
+      "relationship": "Open HPKE suite/context binding and nonce frontier: encoding-level injectivity of suite_id and key_schedule_context framing, HKDF output lengths mentioned as constants. No statement about pinned EthLib Hkdf.expand/hkdf acceptance, errors, prefix law, or totality."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc5869",
+      "relationship": "RFC 5869 defines HKDF-Extract/Expand, the 255*HashLen cap and the counter-octet block structure that the pinned EthLib code implements; the exact frontier, error priority and prefix law are proved here on the pinned code, not restated from the RFC."
+    }
+  ],
+  "research_direction": "Key derivation for hybrid post-quantum key schedules: exact acceptance, error and prefix behaviour of the pinned EthLib HKDF-SHA-256",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Hkdf.lean",
+        "title": "EthLib.Cryptography.Hash.Hkdf at the pinned Policy v7 commit",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines HkdfError, extract, expandBlocks, expand and hkdf, over which the frontier, error classification, prefix law and totality are stated.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c is the Policy v7 EthLib revision for this track."
+      }
+    ],
+    "discovery_basis": "Sixth inventory piece deliberately rotated off the SufCma recombination-census family (three of five inventory pieces) to an EthLib structure law. Candidates C (derandomized multi-block sponge cost) was rejected because the salted hash-then-sign inventory piece already proves the (32+|M|)/136+1 permutation-call cost law; E (verifier spectrum attainment under Keccak-f) needs witness search with kernel-volume risk; F (indexed hypertree composition) is again a recombination/extraction census. HKDF was found by scanning pinned EthLib Cryptography modules against the corpus: zero HKDF records. Proof: expand is unfolded and the two guards classified; accepted outputs are rewritten in RFC block form T(1)|T(2)|... via an expandBlocks characterization, giving size and the prefix law by block-append and ByteArray extract lemmas; hkdf totality follows since extract is an HMAC output of exactly 32 bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hkdf-expand-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-hkdf-expand-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: guard classification of pinned expand, RFC block characterization of expandBlocks, prefix law via block append and extract lemmas, hkdf totality from extract size."
+  },
+  "limitations": "Deterministic structure law on the pinned code only: no PRF/security statement for HMAC-SHA-256 or HKDF, no independence of derived keys at distinct info, and no statement about HKDF with other hash functions (SHA-384/512) or about HPKE key-schedule usage beyond the prefix consequence. The 8160 cap and 32-byte PRK floor are exactly the pinned guards; whether callers should impose stricter limits is out of scope."
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 SLH-DSA-SHA2 signing cost: WOTS+ F-work conservation leaves only the top layer message-dependent; exact six-set compression totals",
+  "claim": "SlhSha2SignCost.result counts the SHA-2 compressions of FIPS 205 slh_sign_internal (Algorithm 19, without PRF_msg and H_msg) for the SHA2 parameter sets, with every call taken literally from Algorithms 6-12 and 14-17: xmss_node / fors_node recursion, the h' authentication-path calls of xmss_sign / fors_sign, wots_sign (len PRF plus sum-of-digits F), xmss_pkFromSig on layers 0..d-2 only (Algorithm 12 skips the top), fors_pkFromSig and one T_k. It is stated over the pinned EthLib FIPS 180-4 padding and proves: (0) EthLib bridge: (Sha256.pad m).size = 64 * b256 |m| and (Sha512.pad m).size = 128 * b512 |m|, so the prices c256 x = b256(22 + x) and c512 x = b512(22 + x) (22-byte ADRSc payloads after the per-key PK.seed midstate) are EthLib compression counts. (1) WOTS+ F-work conservation: for every digit vector with digits <= 15, the F calls of wots_sign plus those of wots_pkFromSig (checksum digits base_2b(toByte(csum << 4, 2), 4, 3)) equal exactly 15 * len. (2) Authentication-path partition (Algorithms 10 and 16): for idx, l < 2^h with l != idx there is exactly one height j < h with floor(l / 2^j) = floor(idx / 2^j) XOR 1, so one auth path computes every other leaf exactly once (2^h - 1 leaves, no repeats). (3) General signing law, for all prices f (PRF = F), q (H), t (T_len), u (T_k), all heights h', a, k, len and all layer messages ms ++ [top] with digits <= 15: sign + work(top) * f + t + (h' + 1 + k + |ms|) * q = k * 2^a * (2f + q) + u + d * 2^h' * (16 * len * f + t + q), with d = |ms| + 1. So the signer's cost depends on the message only through the verifier work of the top-layer WOTS+ message. (4) Exact totals for every valid choice of the d layer messages, both ends attained (top all-0 and all-15, any lower layers): category 1 SHA-256 compressions 128s [2,217,950, 2,218,415], 128f [106,263, 106,728]; categories 3/5 SHA-256 + SHA-512 compressions 192s [3,798,763, 3,799,468], 192f [170,085, 170,790], 256s [3,314,672, 3,315,617], 256f [349,458, 350,403]. Auxiliary lemmas (same artifact, outside the headline): sha512_share (SHA-512 part 317,913 / 10,323 / 399,310 / 23,024), keygen_eq and keygen_values (keygen 292,351 / 4,567 / 423,423 / 6,615 / 279,295 / 17,455).",
+  "novelty": "Track records count signing for the lean schemes in Keccak-f calls (#959 leanSPHINCS, #1004 leanXMSS), give abstract hash counts for split-height hypertrees (#1333: rebuilding every layer tree, SLH-DSA-128s shape 2,007,033 hashes) and XMSS auth-path recomputation (#1319, open), and price FIPS 205 SHA2 verification at the compression level (#1524). None counts FIPS 205 SLH-DSA-SHA2 signing as the standard specifies it. New here: the WOTS+ F-work conservation law and its consequence that only the top-layer WOTS+ message moves the signing cost (window exactly Wmax - 45 = 465/705/945 F calls); the auth-path partition lemma that explains the 2^h' - 1 leaf count of xmss_sign / fors_sign (not 2^h' as in a full-tree rebuild); the exact FORS-plus-hypertree compression totals including PRF, T_len and T_k blocks for all six SHA2 sets; and the SHA-512 share for categories 3/5.",
+  "research_direction": "Exact signing and key-generation cost of standardized FIPS 205 SLH-DSA-SHA2 at the SHA-2 compression level, next to its verification cost.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+      "relationship": "Same cost model (EthLib padding bridge, ADRSc payload prices after the PK.seed midstate) for FIPS 205 SHA2 verification. This record covers signing and key generation instead. No proof or declaration is imported; the bridge lemmas are re-proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1333",
+      "relationship": "Abstract hash-count frontier for split-height hypertrees, signing modelled as rebuilding each layer tree. Here: the literal FIPS 205 auth-path recomputation (2^h' - 1 leaves by the partition lemma), FORS, PRF/T_len/T_k block prices and message dependence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/959",
+      "relationship": "Exact Keccak-f counts of pinned leanSPHINCS key generation and signing. Here: FIPS 205 SHA2 compressions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1004",
+      "relationship": "Exact Keccak-f counts of pinned leanXMSS key generation and signing. Here: FIPS 205 SHA2 compressions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1319",
+      "relationship": "Open record: RFC 8391 XMSS h=10 keygen and auth-path recomputation in hash calls. Here: the general partition lemma for FIPS 205 auth paths and SLH-DSA-SHA2 compression totals."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+      "relationship": "Algorithms 6-12 and 14-19, Section 11.2.1-11.2.2 SHA2 instantiation and Table 2 parameters (checked against the official PDF)."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative signing algorithms, SHA2 instantiation and parameter sets formalised here.",
+        "priority_evidence": "Published August 2024."
+      }
+    ],
+    "discovery_basis": "Searched open, closed and merged PR titles on this track (through #2199, 15 Dec 2026) for SLH-DSA signing/signer/keygen cost, signing cost, signer cost, SHA-256 compressions, SLH-DSA-SHA2, conservation and auth-path recomputation. Found lean-scheme Keccak signing counts (#959, #1004), the abstract split-height frontier (#1333), XMSS keygen counts (#1319, #1322) and FIPS 205 SHA2 verification cost (#1524), but no FIPS 205 SHA2 signing or key-generation compression count."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-sha2-sign-keygen-compression-cost.json",
+    "reproduce": "Run pnp check with --lean. SlhSha2SignCost.result: two EthLib padding bridges, WOTS+ conservation, the auth-path partition lemma, the general signing law over all prices and layer messages, and six per-set Law packages (bounds over every valid layer-message choice plus attained extremes). Auxiliary lemmas sha512_share, keygen_eq and keygen_values are in the same artifact. Imports EthLib.Cryptography.Hash.Sha256, EthLib.Cryptography.Hash.Sha512, EthLib.Cryptography.Proofs.Hash.Padding (pinned EthLib@7e6e4b91), Mathlib.Tactic.Linarith and Mathlib.Data.Nat.Bitwise; axioms propext, Classical.choice and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: stated the FIPS 205 SHA2 signing-cost law, checked the call structure against the NIST PDF and wrote and locally kernel-checked the Lean proof.",
+    "agent": {
+      "harness": "grok-bot"
+    }
+  },
+  "limitations": "Cost model: compression-function calls (padded blocks of the pinned EthLib FIPS 180-4 padding) after one per-key PK.seed midstate (not counted). Categories 3/5 add SHA-256 and SHA-512 compressions unweighted in the headline; sha512_share gives the SHA-512 part. PRF_msg (HMAC) and H_msg (MGF1) depend on the message length and are excluded. The algorithms are counted as FIPS 205 writes them (auth-path subtrees recomputed per signature, no caching); optimized signers that cache trees are not modelled and no optimality claim is made. The extremes range over layer digit vectors independently; whether a real signature's top-layer message attains all-0 or all-15 digits is a hash-output question and is not claimed. SHAKE sets are out of scope."
+}

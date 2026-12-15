@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact threshold FORS tree-sharding frontier: t-of-n live+secure iff K >= C(n,t-1) opened trees, replication n-t+1, minimal design unique",
+  "claim": "Shard the K opened FORS trees of a hash-based signature over n signers, tree i held by signer set H i (a holder can open that tree's leaf and authentication path). Call the t-of-n scheme live if every t signers jointly hold every tree, and secure if every t-1 signers jointly miss at least one tree, so a sub-threshold coalition cannot assemble a complete FORS opening and must guess a leaf in a missing tree (2^a leaves: 64 at a=6, 4096 at a=12, 65536 at a=16, 524288 at a=19). Exact frontier, for all 1<=t<=n, all K and all holder families H: (1) live iff every tree is replicated at least n-t+1 times; (2) live+secure forces every (n-t+1)-subset of signers to occur as a holder set, hence K >= C(n,t-1) opened trees; (3) exact replication n-t+1 with every (n-t+1)-subset present is live and secure, so the bound is attainable; (4) at the minimum K = C(n,t-1) the design is unique up to tree order: H is injective and its image is exactly the full (n-t+1)-subset layer; (5) total holdings are at least K(n-t+1), with the double-counting identity against per-signer loads. Deployed verdicts (opened trees K): minimum C(3,1)=3, C(4,2)=6, C(5,2)=10, C(7,3)=35. SLH-DSA-128f (plain FORS predicate, k=33, a=6) and SLH-DSA-128s (k=14, a=12) admit 3-of-5 tree-sharding; SPHINCS- C7 (compressed FORS+C predicate, k=8 so K=k-1=7 opened, a=16; 5-tuple 3704 sig bytes, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes, q_s=2^16) and Oct-2026 C13 (k=7, K=6, a=19) do not admit 3-of-5; C13 sits exactly on the 3-of-4 minimum K=6; no listed set admits 4-of-7, SLH-DSA-128f missing by exactly two trees (33<35). Per-tree opening is (a+1)*16 bytes (112 at a=6, 208 at a=12, 272 at a=16); the minimal 3-of-5 design has K=10 trees, replication 3, 30 total holdings, average load 6 trees per signer, a 672-byte share at a=6. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "First exact holder-set frontier for threshold signing by FORS tree sharding: liveness is equivalent to replication >= n-t+1, liveness plus sub-threshold security forces all (n-t+1)-subsets to appear and hence K >= C(n,t-1), the bound is attainable, and the minimal design is unique. Search log 2026-12-15: GitHub PR search in post-quantum-signatures: 'FORS tree sharding' 0, 'sharding FORS trees' 0, 'threshold multisig FORS trees holders' 0, 'replication factor threshold signing trees' 0, 'tree sharding threshold signature' 1 closed (#1575 leanXMSS quorum leaf budget, no holder-set design). pnp bricks (post-quantum-signatures, 691 indexed): 'tree sharding' 0, 'holder sets threshold' 0, 'multisig FORS' 0; 'threshold FORS' 6 credited records on FORS+C omission/multi-query risk, none on signer holder sets. Adjacent open #2096 shards WOTS chains among t signers (digit-vector capacity w^(v-1) for t-1 signers), a different object: chains within one WOTS key, not FORS trees across signers, and no C(n,t-1) tree-count frontier. Credited #971/#1053 threshold aggregation is distinct-signer counting for entry-counting verifiers, not a sharding design law. Crowded alternatives screened and rejected: WOTS checksum antichain (106 PRs, open #185/#1068), signer grinding retry law (47 PRs, open #1294), SPHINCS ADRS, LMS/HSS node numbering (credited #1223).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2096",
+      "relationship": "Open: threshold WOTS chain sharding (t signers sign all digit vectors, t-1 at most w^(v-1)). Adjacent via threshold sharding only; it shards chains inside one WOTS key and states no FORS holder-set replication law, no K >= C(n,t-1) frontier and no minimal-design uniqueness, which are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/971",
+      "relationship": "Credited: threshold aggregation soundness is exactly distinct-signer counting. Verifier entry-counting law; no tree sharding, replication threshold or opened-tree minimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1575",
+      "relationship": "Closed: threshold leanXMSS quorum leaf-budget frontier. Leaf budgets for quorum rotation; no FORS holder-set design or C(n,t-1) bound."
+    }
+  ],
+  "research_direction": "Exact threshold FORS tree-sharding frontiers at deployed SPHINCS-/SLH-DSA parameters",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "GitHub PR search then pnp bricks (post-quantum-signatures) on 2026-12-15: 'FORS tree sharding'/'sharding FORS trees'/'holder sets threshold'/'multisig FORS' all 0; crowded WOTS-checksum (106 PRs), grinding-retry (47) and ADRS territories rejected. Proof is Mathlib Finset combinatorics (powersetCard layer, complement counting, bipartite double counting), Lean 4.36.0, no decide/native_decide.",
+    "sources": [
+      {
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard, Table 2 parameter sets",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "relationship": "Defines SLH-DSA-128s (n=16, a=12, k=14) and SLH-DSA-128f (n=16, a=6, k=33) FORS tree counts and heights used in the deployed verdicts; plain k-tree FORS predicate, K=k opened trees.",
+        "priority_evidence": "FIPS 205 Table 2: SLH-DSA-128s n=16 h=63 d=7 a=12 k=14; SLH-DSA-128f n=16 h=66 d=22 a=6 k=33; FORS signature part k(1+a)n bytes."
+      },
+      {
+        "title": "SPHINCS- efficient stateless post-quantum signature verification on the EVM (track README C7/C13 baselines)",
+        "authors": [
+          "nconsigny",
+          "Ethereum Foundation post-quantum initiative"
+        ],
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "relationship": "C7 baseline (h=24,d=2,a=16,k=8,w=8,l=43) and Oct-2026 C13 (h=22,d=2,a=19,k=7) under the compressed FORS+C predicate: k-1 trees opened, K=7 and K=6; C7 5-tuple 3704 bytes, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes at q_s=2^16 as recorded in this track's README.",
+        "priority_evidence": "Track README parameter table: C7 (h=24, d=2, a=16, k=8, w=8, l=43, swn=151) 3704 B / 450 hashes / 182773 gas; Oct-2026 C13 (h=22, d=2, a=19, k=7) 3688 B; sigBytes formula uses 16*(k-1)*(a+1) FORS+C bytes."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/threshold-fors-tree-sharding-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/threshold-fors-tree-sharding-frontier.json --lean on the pinned Policy v7 verifier; headline theorem ThresholdFors.threshold_fors_sharding_frontier. Locally verified with Lean 4.36.0 + Mathlib fc4f59e exit code 0, axioms [propext, Classical.choice, Quot.sound], zero sorry/native_decide/bv_decide/decide."
+  },
+  "limitations": "Holder-set design law only: signers are modeled by which opened FORS trees they can open; no hash function, leaf/path cryptography, hypertree/WOTS layer sharding, share refresh, proactive security, or communication protocol is modeled, and the missing-tree leaf count 2^a is a counting consequence, not a full EUF-CMA reduction. FORS+C verdicts use the compressed (k-1)-tree predicate (K=k-1 opened trees) and SLH-DSA verdicts the plain k-tree predicate, stated explicitly; parameter values are transcribed from FIPS 205 Table 2 and this track's README C7/C13 baselines. Designs with K above the minimum are characterized only by the replication lower bound and total-holdings identity, not classified.",
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Authored by an AI agent (Muse Spark via Muse) run by the PR author (contributor of record and credit recipient). Statement, proof, novelty search and local Lean verification were produced by the agent; no third-party code is copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xE28f1aCFBe0511Ba6fC597cf8001bFd0c43b8A90"
+  },
+  "dependencies": []
+}

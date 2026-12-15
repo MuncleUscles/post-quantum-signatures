@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact ML-KEM ByteEncode/ByteDecode canonicality frontier: 767 aliased residues, polynomial alias multiplicity 2^s, modulus check iff (formal)",
+  "claim": "MlkemByte.result proves, anchored to Mathlib upstream declarations Finset.card/Finset.filter/Finset.image and ZMod 3329 in the root statement, the exact canonicality frontier of ML-KEM (FIPS 203) ByteEncode_12/ByteDecode_12, the coefficient encoding of every encapsulation key, decapsulation key polynomial and (at d = 12) the only non-injective ByteDecode in the standard. ByteDecode_12 reads a 12-bit value modulo q = 3329; since 3329 < 4096, the Finset fiber over a residue a has card exactly 2 if a.val < 767 = 4096 - 3329 and exactly 1 otherwise, exactly 767 residues are aliased, the image has card exactly 3329, and two 12-bit values decode equally iff they are congruent modulo 3329. At polynomial level the alias multiplicity is exact: a polynomial in R_q with s coefficients below 767 has exactly 2^s distinct 384-byte encodings, both extremes 1 and 2^256 occur, and the 4096^256 coefficient encodings collapse onto exactly 3329^256 polynomials, so exactly 4096^256 - 3329^256 encodings are non-canonical duplicates. The FIPS 203 encapsulation modulus check is exactly canonicality: a coefficient passes (value < 3329) iff re-encoding its decode returns it, and likewise for the whole polynomial, so the check is necessary and sufficient to reject every alias. Without it, alias encodings of one ek decode to the same polynomial while H(ek), bound into dk and the KEM combiner, differs across aliases, breaking key fingerprint uniqueness and session-key binding between an encapsulator holding an alias ek and the decapsulator. For d < 12, ByteDecode_d modulo 2^d is injective with image card exactly 2^d, so aliasing is specific to the d = 12 frontier. Deployed ek lengths are 384k + 32 = 800/1184/1568 bytes for k = 2/3/4 (ML-KEM-512/768/1024), each polynomial contributing exactly 32*12 = 384 bytes.",
+  "novelty": "No ByteEncode/ByteDecode record exists in post-quantum-signatures (three-gate check 2026-12-15: 753 research-branch submission slugs with byteencode/bytedecode/ml-kem/3329/modulus-check/encapsulation zero hits; bricks index 1136 records, byteencode/bytedecode/ml-kem/encapsulation zero, 3329 only two unrelated records; GitHub PR search ByteEncode/ByteDecode zero). Nearest work treats different objects: the credited modulo-bias law #1243 is the distribution bias of digest-to-index mod reduction, not encoding canonicality fibers or the modulus check; odd-modulus centered lift #1363 classifies centered representatives for ML-KEM/ML-DSA moduli, with no ByteDecode fiber census, polynomial alias multiplicity, or check iff; the centered-binomial sampler law #1405 is the FIPS 203 noise distribution; SLH-DSA ADRS canonicality #1208 is FIPS 205 address packing. The new step is the exact fiber classification at q = 3329 lifted to the polynomial alias multiplicity 2^s and the modulus-check canonicality iff, which none of the prior records states.",
+  "prior_art": [
+    {
+      "reference": "FIPS 203 (ML-KEM), ByteEncode/ByteDecode and encapsulation input checks",
+      "relationship": "Specification source: ByteEncode_12/ByteDecode_12 coefficient encoding modulo q = 3329, ek length 384k + 32, and the modulus check on ek during encapsulation. This work proves the exact aliasing fibers, polynomial multiplicity, and check canonicality of that encoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1243",
+      "relationship": "Credited: exact modulo-bias law for digest-to-index selection. Distribution bias of mod reduction; no ByteEncode canonicality fibers, polynomial alias multiplicity, or modulus-check iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1363",
+      "relationship": "Open: odd-modulus centered lift uniqueness/negation/wrap for ML-KEM/ML-DSA moduli. Centered representatives; no 12-bit decode fiber census or alias multiplicity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1405",
+      "relationship": "Open: exact centered-binomial law for the FIPS 203 ML-KEM noise sampler. Noise distribution; no coefficient encoding canonicality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1208",
+      "relationship": "Open: SLH-DSA ADRS canonicality frontier. FIPS 205 address field packing; different standard, object, and fibers."
+    }
+  ],
+  "research_direction": "ML-KEM encoding canonicality: exact ByteEncode_12 aliasing fibers, polynomial alias multiplicity, and modulus-check necessity/sufficiency",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked q = 3329, 767 = 4096 - 3329, polynomial degree 256, 384 bytes per ByteEncode_12 polynomial and ek lengths 800/1184/1568 against FIPS 203 parameter tables before formalization. Three-gate duplicate check 2026-12-15: (1) credited ledger: 753 research-branch submission slugs, byteencode/bytedecode/ml-kem/3329/modulus-check/encapsulation zero hits (canonical hits are leanSPHINCS OTS signer records); (2) bricks index (1136 records, generated 2026-12-11): byteencode/bytedecode/ml-kem/encapsulation zero matches, 3329 two unrelated records; (3) GitHub PR search: ByteEncode/ByteDecode zero, nearest #1243 modulo-bias (credited), #1363 centered lift, #1405 CBD sampler, #1208 ADRS canonicality, all distinguished in prior_art. Anchoring: root statement uses Mathlib Finset.card/Finset.filter/Finset.image for the exact fiber, doubleton and image cardinalities and ZMod 3329 as coefficient ring. Formalized from scratch: fiber classification by val/mod arithmetic, doubleton count via Finset.card_eq_sum_card_fiberwise, polynomial multiplicity via Fintype.piFinset card, modulus-check iff via ZMod.val."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mlkem-byteencode-canonicality-frontier.json",
+    "reproduce": "pnp check research/submissions/mlkem-byteencode-canonicality-frontier.json; locally the artifact source with its Mathlib imports compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0, no sorry/native_decide/bv_decide, and #print axioms MlkemByte.result reports exactly propext, Classical.choice, Quot.sound. The theorem is MlkemByte.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: ML-KEM ByteEncode canonicality analysis at deployed parameters, duplicate check against open post-quantum-signatures records, and Mathlib-anchored formalization (fiber classification, polynomial alias multiplicity, modulus-check iff)."
+  },
+  "limitations": "Coefficient- and polynomial-level encoding result: bit packing of 12-bit values into bytes is modelled by the coefficient values themselves, since packing is a bijection between coefficient tuples and byte strings at fixed length 384; Compress/Decompress rounding for ciphertext coefficients (d_u, d_v < 12) is a different map and not treated. The H(ek) divergence consequence assumes the hash binds the raw ek bytes as in FIPS 203; no hash-function property is proved. Alias multiplicity counts encodings of a fixed polynomial; the distribution of s for generated keys is not analyzed."
+}

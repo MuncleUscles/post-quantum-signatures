@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leaf-reuse forgery dichotomy for constant-sum XMSS/WOTS OTS: new forgery iff meet deficit at least 2 or an unsaturated agreeing chain",
+  "claim": "Exact classification of when reusing one XMSS/WOTS leaf twice already exposes a genuinely new constant-sum codeword. Codewords are digit vectors over L hash chains, digits at most cap c, digit sum exactly S (the WOTS+C hyperplane). Proved for all L, c, S in Lean 4.36.0 with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE: (1) the codebook is an antichain, so one reveal exposes no second codeword; (2) a codeword f is forgeable from two reveals d, e (hashing forward from either reveal on every chain) if and only if f lies componentwise above the meet Mt d e; (3) for distinct reveals, a new forgeable codeword f distinct from both d and e exists if and only if the meet deficit Df d e (digit sum of d above the meet) is at least 2, or some chain where d and e agree is unsaturated (digit below cap c). The unique safe boundary is deficit exactly 1 with every agreeing chain saturated at the cap: then the only forgeable codewords are d and e themselves. In particular two-chain codebooks with deficit 1 and saturated-boundary configurations at any L are exactly the reuse-safe cases, and every other pair of distinct reveals at one leaf is already fatal. (4) Exact work split: verifier chain hashes sm (c - d) plus S equals L*c for every codeword. (5) Byte-exact anchor: at 16 bytes per revealed chain node plus a 4-byte leaf index, 4+16*L is at most the pinned leanXMSS signature size XMSS_SIGNATURE_SIZE if and only if L is at most 97, with exact fill 4+16*97 = XMSS_SIGNATURE_SIZE = 1556 bytes. This is the OTS leaf-reuse component only: no FORS predicate is invoked, neither the plain k-tree nor the compressed (k-1)-tree predicate, and no SPHINCS- tuple at q_s=2^16 or 2^20 is claimed; q_s=1 per leaf in the model, and the result quantifies exactly what a second signature at the same leaf costs.",
+  "novelty": "New structure: an exact two-reveal exposure classification, not a codebook count, size floor, or parameter table. Prior constant-sum work counts or optimizes the hyperplane codebook itself; prior leaf-counter work proves the counter never repeats a leaf; neither characterizes what a repeated leaf exposes. Here the meet deficit is the exact invariant: deficit at least 2 always yields a new forgery by a one-unit transfer between an ahead-chain and a behind-chain, deficit exactly 1 yields a new forgery exactly when an agreeing chain is unsaturated (raise the meet there), and deficit 1 with all agreeing chains saturated is proved to expose nothing new, via a unit-decomposition of every codeword above the meet. The cap-saturation boundary is invisible to the usual qualitative statement that leaf reuse is catastrophic, and to uncapped models where deficit 1 at L at least 3 always exposes a new codeword. The root theorem is anchored to the pinned EthLib XMSS_SIGNATURE_SIZE declaration with an exact 97-chain byte-fill iff, satisfying the pinned-declaration entry rule.",
+  "prior_art": [
+    {
+      "reference": "Credited reuse-forgery probability bounds (unseen-reuse-forgery-bounds; exact forgery bounds when one WOTS+C leaf signs r random digests; distance-conditioned exposure ceilings for two reused signatures)",
+      "relationship": "Those bound or count exposure: unseen-codeword counts, Q-query forgery probabilities and bit-security collapse at concrete leanXMSS/leanSPHINCS/C13 parameters, and exposure ceilings conditioned on L1 distance. This result proves no probability or count; it is the complete deterministic pair classification for all L, c, S: a new forgeable codeword exists iff meet deficit at least 2 or an agreeing chain is unsaturated, with the saturated deficit-1 boundary proved to expose exactly the two reveals and nothing else."
+    },
+    {
+      "reference": "Credited zero-unseen-exposure family for r-time WOTS+ (anti-diagonal diagMsg family, min exposed set = r) and adjacent-exposure maxima on constant-sum layers",
+      "relationship": "Those exhibit specific zero-leak families (agreeing chains saturated at the cap) and extremal exposure maxima. This result proves the converse classification for every pair of distinct constant-sum reveals: saturation of all agreeing chains plus deficit exactly 1 is not merely sufficient for zero new exposure, it is necessary; any deficit at least 2 or any unsaturated agreeing chain yields an explicit new forgery. The byte-fit iff against pinned XMSS_SIGNATURE_SIZE is also new here."
+    },
+    {
+      "reference": "Credited XMSS leaf-counter result (EthLib XMSSLeafCounter / getNextXmssLeafIndex, 900 points)",
+      "relationship": "That result proves the stateful counter hands out each leaf once and fails rather than wrapping. This result is disjoint: it assumes the counter discipline has already failed, two distinct codewords were revealed at one leaf, and classifies exactly when that reuse exposes a new forgeable codeword, in terms of meet deficit and cap saturation."
+    },
+    {
+      "reference": "Credited WOTS+C constant-sum codebook results (counts, sharp completion, quadratic-work laws on the constant-sum layer)",
+      "relationship": "Those count or optimize the hyperplane codebook and its signer/verifier work. This result proves no count: it characterizes the two-reveal forgery set as exactly the codewords above the meet and gives the sharp iff boundary (deficit at least 2, or an unsaturated agreeing chain) for a genuinely new forgery, including the saturated deficit-1 safe boundary."
+    },
+    {
+      "reference": "Credited XMSS checks-assumptions result (XMSSChecks verify/verifyAggregates interface, 325 points)",
+      "relationship": "That result is about the abstract checks interface and its assumptions. This result does not touch the checks interface; it is a combinatorial classification of hash-chain reveal exposure anchored to XMSS_SIGNATURE_SIZE."
+    },
+    {
+      "reference": "Credited L-tree and claim-set results on this track",
+      "relationship": "L-tree geometry and aggregate claim-set accounting are different structures; nothing here counts tree nodes, helpers, or aggregate claims. The only size statement is the exact 4+16*L byte-fit iff against the pinned 1556-byte leanXMSS signature size."
+    },
+    {
+      "reference": "Spherical quadratic-sum OTS exact floor (open PR #1711, same author)",
+      "relationship": "That codebook is a quadratic sphere and its two-signature remark is a single numeric witness. This result is the constant-sum hyperplane with a complete iff classification for all L, c, S and all pairs of distinct reveals, including the exact safe boundary, which the spherical witness does not state or prove."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures: exact security boundaries for leaf reuse in XMSS/WOTS one-time components, anchored to pinned EthLib XMSS declarations.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (EthLib@7e6e4b91 in the track Policy v7) whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib; EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature background for chain-reveal semantics in WOTS/XMSS-style one-time components.",
+        "priority_evidence": "FIPS 205 WOTS+ chain construction."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "Post-Quantum Signatures track: OTS/SPHINCS-/XMSS size floors and exact combinatorics",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory and credited prior families (leaf counter, checks assumptions, L-tree, claim-set, constant-sum counts) distinguished in prior_art.",
+        "priority_evidence": "Research branch credited slugs."
+      }
+    ],
+    "discovery_basis": "Selected as an anchored reserve for this track after the 2026-12-14 pinned-declaration entry rule: the root theorem uses the pinned EthLib XMSS_SIGNATURE_SIZE declaration instead of only self-defined notions. Target chosen to avoid the credited leaf-counter, checks-assumptions, L-tree and claim-set families and the constant-sum counting family; the meet-deficit dichotomy was stated and proved directly in core Lean plus the EthLib anchor."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-leaf-reuse-forgery-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types (lean --trust=0 -DwarningAsError=true); exit code 0 and #print axioms Reuse.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the anchored leaf-reuse dichotomy target avoiding credited families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Combinatorial chain-reveal model: hash chains are abstract positions, so the result classifies exposure assuming forward hashing from a reveal is free and backward hashing is impossible; it is not a ROM/QROM unforgeability reduction and does not model grinding, FORS, hypertree authentication paths, or multi-leaf state compromise beyond the two-reveal meet characterization. The byte-fit iff assumes 16-byte chain nodes and a 4-byte leaf index against the pinned 1556-byte signature size."
+}

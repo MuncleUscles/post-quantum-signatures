@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HSS shared-prefix batch frontier: exact saving and optimal level split for q signatures in one bottom tree (formal)",
+  "claim": "For HSS (RFC 8554) with uniform node size n and LM-OTS chain count p at every level, upper level heights `upper` over a bottom tree of height b (total height H = sum upper + b), consider the batch encoding of q = s+1 signatures that all sit in the same bottom tree: the 4-byte signed-public-key count and the shared prefix (each upper level's LMS signature of the next public key, plus that public key) are sent once, then q bottom-tree LMS signatures. HssBatchFrontier.result proves the exact frontier directly. (1) Capacity and allocation: total capacity is exactly 2^H, and global signature indices decompose bijectively as u*2^b + i with upper block u < 2^(H-b) and bottom leaf i < 2^b (decomposition, uniqueness, and bounds all proved), so a batch shares one prefix exactly when its indices lie in one upper block. (2) Exact bytes and saving: batch bytes are 4 + |upper|*(36+n*(p+2)) + n*sum(upper) + q*(12+n*(p+1)+n*b), and q independent HSS signatures cost exactly the batch plus (q-1)*(4 + prefixBytes): the count and whole shared prefix are saved once per additional signature, no more and no less. (3) Optimal split with equality: at fixed H and q <= 2^H, with per-level height cap M >= 1, whenever one unit of bottom height costs more than one extra level, 36+n*(p+2) < (q-1)*n, the batch size is minimized exactly by taking b* the least height with q <= 2^b* (smallest bottom tree holding the batch) and the fewest possible upper levels each of height at most M summing to H-b* (explicit capped-list construction attaining it). Every feasible split (heights summing to H, upper heights at most M, q <= 2^b) has batch bytes at least this minimum, and equality holds iff it has the same number of upper levels and the same bottom height b = b*: raising b to drop an upper level never pays, because dropping k upper levels forces b up by at least k while each unit of b costs (q-1)*n > 36+n*(p+2). (4) Sharpness at RFC 8554 parameters n=32, w=8 (p=34), H=40, q=1024, M=25 (condition 1188 < 32736): optimal split [25,5] over a height-10 bottom tree, batch 1,490,188 bytes versus 4,792 bytes per independent signature, shared prefix 3,336 bytes saved 1,023 times, capacity 2^40; the two-level split [20] over height 20 costs 1,816,360 batch bytes despite fewer levels. No FORS predicate or 5-tuple applies: this is LMS/HSS, not FORS/SPHINCS.",
+  "novelty": "Sweep of 771 open PR titles to research and 715 credited research/submissions slugs on 2026-12-14 (unauthenticated GitHub API, base=research; credited slugs from the research git tree). The plain HSS capacity/signature-size/level-split topic is crowded and was deliberately not repeated: credited hss-multilevel-exact-law already proves capacity 2^(sum h_i), mixed-radix counter decomposition, minimum state, work conservation, binding necessity and the RFC 8554 census, and open PR #1071 (HSS level/height frontier at fixed capacity: signature bytes vs setup leaf generations), #1357 (two-level H10/H10 vs LMS H20 deferral) and #1452 (RFC 9858+8554 wire-length frontier) cover single-signature size/level tradeoffs. No open title or credited slug covers sharing the HSS signed-public-key prefix across a batch of signatures in one bottom tree, its exact (q-1)*(4+prefix) saving, or the optimal level split for a batch of given size q under a per-level height cap with the equality classification above (zero hits for the slug and for shared-prefix/batch in HSS/LMS titles; nearest batch results are leanXMSS/leanSPHINCS verifier batches and cache warming, e.g. open #1415 and credited sphincs-cache-cut-frontier / leanxmss-exact-batch-verifier-support, which concern cache misses and verifier support, not HSS prefix bytes or split optimality in q). Title/slug sweep plus nearest-neighbour claim check of hss-multilevel-exact-law; not full text of every bundle.",
+  "prior_art": [
+    {
+      "reference": "LMS/HSS hash-based signatures, classical (RFC 8554)",
+      "relationship": "Classical HSS wire format: per-signature signed-public-key chain above the bottom LMS signature. This bundle shares that chain once across a batch in one bottom tree and proves the exact saving and optimal split; the batch encoding itself is proposed here, not in the RFC. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited hss-multilevel-exact-law",
+      "relationship": "Capacity, counter decomposition, minimum persistent state, work conservation, binding necessity, RFC 8554 census for single HSS signatures. No batch prefix sharing, no saving law, no split optimum as a function of batch size q. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1071 Exact HSS level/height frontier at fixed capacity",
+      "relationship": "Single-signature RFC 8554 bytes versus setup leaf key generations, price intervals. Not batch bytes, shared prefix, or optimality in q. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1357 HSS two-level H10/H10 vs LMS H20 deferral frontier",
+      "relationship": "Equal-capacity two-level versus single-tree comparison: signature premium, initial keygen, lifetime tree work. Fixed two-level split, single signatures; no batch sharing or general optimal split. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1452 Exact RFC 9858+8554 HSS/LMS wire frontier",
+      "relationship": "Wire-length census/collisions over registered parameter sets. No batch encoding or split optimization. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited sphincs-cache-cut-frontier; open PR #1415 leanSPHINCS batch coalescing",
+      "relationship": "Batched-verification cache misses / Keccak budgets for SPHINCS. Not HSS signed-public-key prefix bytes or level-split optimality. Not used."
+    }
+  ],
+  "research_direction": "LMS/HSS batch signature encoding: shared signed-public-key prefix, exact saving and optimal level split in batch size",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Classical LMS/HSS definitions: LMS signature and public-key byte layouts, HSS signed-public-key chain, heights 5/10/15/20/25. The shared-prefix batch encoding and its frontier are formalized here.",
+        "priority_evidence": "RFC 8554 published 2019, predates this formalization."
+      }
+    ],
+    "discovery_basis": "Swept 771 open PR titles to research and 715 credited slugs on 2026-12-14 for hss/lms/level/capacity/batch/shared/prefix/cache/amortized; found single-signature HSS capacity/size/split crowded (credited hss-multilevel-exact-law claim read in full; open #1071/#1357/#1452 titles/bodies checked) and pivoted to the uncovered shared-prefix batch frontier. Title/slug sweep plus nearest-neighbour checks, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hss-shared-prefix-batch-frontier-law.json",
+    "reproduce": "Core-only Lean 4.36.0, imports []: extract artifact source to HssBatchFrontier.lean and run lean HssBatchFrontier.lean; #print axioms HssBatchFrontier.result gives [propext, Classical.choice, Quot.sound] (sharpness_h40_q1024 depends on no axioms). Then pnp check the submission and hosted preflight on the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Ran novelty sweep, found single-signature HSS capacity/size/split crowded and pivoted; authored shared-prefix batch model, exact byte/saving laws, index decomposition, capped-list construction and optimal-split proof with equality classification in core Lean; compiled locally and checked axioms."
+  },
+  "limitations": "The batch encoding is a proposed sharing of the RFC 8554 HSS wire format, not an RFC format: it assumes all q signatures sit in the same bottom tree so the signed-public-key prefix is identical and can be sent (and verified) once; batches spanning several bottom trees would share only a shorter prefix and are not modelled. Uniform n and p at every level; heights are abstract naturals capped by M, whereas RFC 8554 restricts LMS heights to 5/10/15/20/25 and HSS to at most 8 levels (the sharpness split [25,5,10] does satisfy the RFC heights; for other H/q the abstract optimum may need rounding to registered heights, which can only increase bytes). Optimality is proved in the regime 36+n*(p+2) < (q-1)*n (at n=32, p=34: q >= 39); for very small batches a taller bottom tree with fewer levels can win and that small-q frontier is not characterized. Equality classifies the number of upper levels and the bottom height, not the exact upper height list. Byte counts only: no hash-function security, LM-OTS/LMS unforgeability, or binding proof for the shared prefix (it relies on the standard HSS chain), and no verifier-work, gas, or key-generation cost model. Novelty sweep was titles/slugs plus nearest-neighbour claim/title checks, not full text of every bundle; adjacent HSS results are disclosed above."
+}

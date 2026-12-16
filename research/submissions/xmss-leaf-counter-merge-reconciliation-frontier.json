@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS leaf-counter merge frontier: max is the least safe resume, total skip equals divergence (formal)",
+  "claim": "For two diverged replicas of a stateful leanXMSS signer holding EthLib XMSSLeafCounters a and b (every leaf below a counter's nextLeafIndex may already be signed at), the merged counter max a b is the exact safe-resume frontier. It is safe for both replicas, every safe resume counter is at least it, and every counter below it is below a or below b, so resuming there reissues a possibly-used one-time leaf. The skip cost is exact: the replicas skip max-a and max-b leaves, one side skips nothing, the total skipped equals the divergence max-min, no safe resume skips less in total, and equality holds only at the merged counter. Drawing through EthLib getNextXmssLeafIndex from the merged counter hands out exactly the merged leaf, at or above both replicas' next leaves, advancing by one. Merge is commutative, associative and idempotent, so pairwise gossip in any order converges to one counter. For n replicas the maximum counter, attained by some replica, is the least safe resume; total skip plus the sum of counters is exactly n times that maximum, and counters diverged from a common ancestor within a q-leaf window skip at most (n-1)*q leaves in total. Informing all n replicas takes at least n-1 messages when each message newly informs at most one replica. Concretely replicas at 999000 and 1000000 merge to 1000000 skipping exactly 1000 leaves, and 8 replicas diverged within a 65536-leaf budget skip at most 458752 in total. Signer-state reconciliation only: the signature 5-tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is unchanged at both q_s = 2^16 and q_s = 2^20, and neither the plain nor the compressed FORS predicate is altered, so no parameter set is claimed.",
+  "novelty": "Novelty survey on 2026-12-17 over every PR of this track: 2,572 unique PRs (#1-#2574), 488 open and 2,084 closed (904 merged), title and body. The terms counter merge, merge counter, counter reconciliation, CRDT, vector clock, divergent/stale/replica counter, counter synchronization, least safe, safe resume, gossip counter, anti-entropy and semilattice occur in 0 titles and 0 bodies. Nearest work differs in kind: cloned-signer desync (closed PR #1304) counts reuse when clones sign on with no communication, not the least safe resume once counters are compared; Byzantine quorum counters (open PR #2202) prevent reuse by quorum intersection, with no merge/skip accounting; multi-device dyadic partition (open PR #2170) allocates disjoint blocks in advance; leaf-history classification (open PR #2372, merged PR #1297) censuses one counter's draws. None states the least-safe-resume characterization, the exact divergence skip identity with its equality case, or the n-replica skip accounting for diverged EthLib counters. Max-merge itself is classical CRDT prior art, cited as such; the contribution is its exact formalization as the safe-resume frontier of the pinned EthLib XMSS leaf counter and draw. Rechecked 2026-12-17 before submission: newest PR #2591, PRs #2576-#2591 are other themes; phrase searches counter merge / reconciliation / safe resume / CRDT / least safe return no divergent-replica merge (nearest #1841 closed, strided-lane safe restart watermark, a different allocation model; #2567 claim-set merge is proof bytes).",
+  "prior_art": [
+    {
+      "reference": "M. Shapiro, N. Preguica, C. Baquero, M. Zawirski, Conflict-free Replicated Data Types, SSS 2011 (join-semilattice merge).",
+      "relationship": "Classical CRDT merge: replicas converge by a commutative, associative, idempotent join. This submission instantiates that join as max on EthLib XMSS leaf counters and proves the least-safe-resume and exact skip laws; no priority for CRDT merge itself is claimed."
+    },
+    {
+      "reference": "RFC 8391, XMSS: eXtended Merkle Signature Scheme (stateful hash-based signatures, one-time leaf indices).",
+      "relationship": "The stateful scheme whose leaf counter must never move backwards: reusing a leaf exposes its one-time key, which is exactly the hazard a diverged-counter resume must avoid at minimum skip cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1304",
+      "relationship": "Nearest closed track work: cloned XMSS signer desync counts reused/distinct leaves when clones sign without communication and proposes a block partition. It does not compare diverged counters or characterize the least safe resume point and its exact skip."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Open Byzantine quorum frontier for the same EthLib counter: quorum intersection prevents reuse under faults. Complementary mechanism; it states no merge operation, divergence skip identity, or n-replica skip accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1297",
+      "relationship": "Merged exact census of one EthLib leaf counter's draws (success iff below the top leaf, capacity, unreachable top leaf). This result is about two or more diverged counters and their reconciliation, using the same pinned draw only as the resume step."
+    }
+  ],
+  "research_direction": "Exact safe-resume frontier and skip cost of merging diverged stateful XMSS leaf counters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-642-24550-3_29",
+        "title": "Conflict-free Replicated Data Types",
+        "authors": [
+          "Marc Shapiro",
+          "Nuno Preguica",
+          "Carlos Baquero",
+          "Marek Zawirski"
+        ],
+        "relationship": "Classical join-semilattice (CRDT) merge: commutative, associative, idempotent replica convergence. Formalized here as max-merge of EthLib XMSS leaf counters with exact safe-resume and skip laws; cited as prior art, not claimed as new.",
+        "priority_evidence": "Published at SSS 2011, DOI 10.1007/978-3-642-24550-3_29; CRDT merge predates this track ledger and is cited as prior art."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Alfonso Mohilla"
+        ],
+        "relationship": "The stateful hash-based scheme whose one-time leaf counter must never resume below a possibly-used leaf; the application setting for the merge frontier.",
+        "priority_evidence": "IETF RFC 8391 published May 2018; XMSS leaf-index discipline is established prior art referenced for the setting."
+      }
+    ],
+    "discovery_basis": "Surveyed all 2,572 PRs of MuncleUscles/post-quantum-signatures (488 open, 2,084 closed, 904 merged) by title and body on 2026-12-17, avoiding the saturated themes (WOTS+C layer statistics, FORS occupancy, Merkle auth paths, signer counters/caches/leases/journal, grinding/retry laws, invented OTS families, advanced functionalities, assignment-function disruption). Diverged-counter reconciliation had zero hits for counter-merge/CRDT/vector-clock/stale-replica terminology and no thematic duplicate among desync, quorum, partition, lease or leaf-history PRs. Candidate proof was written and checked locally before preparing this record; no PR, signature or submission was made during the survey."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-leaf-counter-merge-reconciliation-frontier.json",
+    "reproduce": "Lean 4.36.0, pinned Mathlib and EthLib@7e6e4b91 (Policy v7): check the artifact source (imports as listed in the bundle, including EthLib.Cryptography.Xmss.Leaves) with lean --trust=0 -DwarningAsError=true; it exits 0 and #print axioms XmssCounterMerge.result reports only propext, Classical.choice, Quot.sound. The root statement quantifies over EthLib.Cryptography.Xmss.XMSSLeafCounter/getNextXmssLeafIndex, upstream non-stdlib declarations. Static check: pnp check research/submissions/xmss-leaf-counter-merge-reconciliation-frontier.json with OPEN_MATH_PROBLEM_DIR set to a post-quantum-signatures main checkout."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Novelty survey over all track PRs, theorem statement, Lean proof and submission record drafted by Muse Spark (Meta AI) for Rahadian1702. CRDT max-merge is Shapiro et al. prior art, cited as such; no third-party code or text reused beyond the cited classical merge rule."
+  },
+  "limitations": "Reconciliation layer only: merging prevents future leaf reuse after counters are compared, but it cannot undo reuse that already happened if two replicas signed overlapping leaves while partitioned; that damage is counted by cloned-desync work, not repaired here. Safety is stated against each replica's nextLeafIndex (leaves below it may be used), so a replica whose persisted counter itself rolled back below its true signing history is outside the model. The n-1 message bound assumes each message newly informs at most one replica (no broadcast medium), and the (n-1)*q skip bound assumes a common ancestor window. Signature format, verifier/signing hash counts, gas and security are unchanged; no unforgeability or parameter-set claim is proved."
+}

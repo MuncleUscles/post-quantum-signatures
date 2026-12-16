@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact stake-weighted Byzantine quorum frontier for leanXMSS leaf safety: 2q > W + F iff honest overlap, live+safe iff 3F < W (formal)",
+  "claim": "SELECTED THEOREM `WeightedQuorumLeafSafety.result`. Merged #2202 proves the exact Byzantine quorum frontier for the pinned EthLib XMSSLeafCounter in the equal-weight replica model: n replicas, f Byzantine, quorums of size q, safety iff 2q > n + f, live+safe iff 3f < n. Its limitations state verbatim: \"Models Byzantine/rollback faults at the replica-quorum layer over EthLib's pinned XMSSLeafCounter and getNextXmssLeafIndex; cryptographic unforgeability of individual WOTS+C one-time leaves is handled separately by leanVM's HashSignatures proofs.\" Validator quorums in a proof-of-stake deployment are stake-weighted, not replica-counted: a quorum is a set of validators whose total stake weight reaches q, and Byzantine power is a stake weight F out of total stake W, with arbitrary unequal weights including zero-weight validators. This proves the exact stake-weighted frontier. Two substantive conjuncts: (1) For all W, F, q with q <= W and F <= W: every pair of weight-q quorums in every weighted validator set of total weight W with Byzantine weight at most F shares a positive-weight honest validator if and only if W + F < 2q. Sufficiency is quantitative: the honest part of the intersection has weight at least 2q - W - F (additive form W + F + honestOverlap >= 2q), so above the frontier the overlap cannot be only zero-weight or Byzantine validators. Sharpness at and below the frontier is a three-validator split of weights q - c, W - q, c with c = max 0 (2q - W) <= F, whose two quorums {0,2} and {1,2} meet only in the Byzantine validator 2; unequal weights are essential to the witness, since the split realises every boundary triple (W,F,q), not only equal-weight ones. And a live-and-safe quorum weight exists (1 <= q' <= W - F and W + F < 2q') if and only if 3F < W: Byzantine stake strictly below one third of total stake is exactly the feasibility frontier, with q' = W - F attaining it. Equal weights w = 1 recover #2202's 2q > n + f and 3f < n as the special case W = n, F = f. (2) Two successive draws from the pinned EthLib XMSSLeafCounter via getNextXmssLeafIndex return strictly increasing leaf indices, the second at most LeanXmss.lifetime when the first counter is below it, and the counter advances by exactly two; so the positive-weight honest validator shared by two quorums never authorises the same leanXMSS leaf twice. Audit criterion: the iff frontier W + F < 2q over arbitrary stake weights with a three-validator sharpness split for every boundary triple, plus the exact one-third feasibility threshold 3F < W.",
+  "novelty": "Rechecked live 2026-12-17 in post-quantum-signatures (GitHub search, open+closed): 'weighted Byzantine quorum' 0 hits; 'weighted quorum XMSS' 0 hits; 'weighted quorum intersection honest' 0 hits; 'Byzantine stake one third quorum' 0 hits; 'stake-weighted quorum' only closed #1053 (weighted threshold aggregation counting dichotomy: entry counting collapses to one signer, distinct counting needs the greedy top-k stake; no Byzantine quorum intersection or leaf safety) and closed #223 (stake-conditioned Merkle helper counts); 'quorum' 34 hits, nearest merged #2202 (equal-weight replica frontier), #836 (unweighted k-of-n quorum intersection), #1575 (threshold quorum leaf-budget rotation), #1627 (nested 3x3 quorum capacity), #876 (false-quorum envelope under heterogeneous signer caps). None states a stake-weighted Byzantine quorum intersection iff, a sharpness split realising every boundary triple (W,F,q) with unequal weights, or the live+safe feasibility threshold 3F < W in stake weight. Differentiator: arbitrary stake weights with the quantitative honest-overlap weight bound, positive-weight honest overlap (zero-weight validators cannot fake the intersection), and the exact one-third stake feasibility frontier, anchored at the pinned EthLib leaf counter and LeanXmss.lifetime.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Merged exact Byzantine quorum frontier for EthLib XMSSLeafCounter in the equal-weight replica model (n replicas, f Byzantine, quorum size q, safety 2q > n + f, live+safe iff 3f < n, constructive split below the boundary). This proves the stake-weighted frontier over arbitrary unequal validator weights: safety iff W + F < 2q with quantitative honest-overlap weight at least 2q - W - F, a three-validator sharpness split of weights q - c, W - q, c realising every boundary triple, positive-weight honest overlap, and live+safe feasibility iff 3F < W. Equal weights recover #2202 as a special case; its replica-count statements are not reproved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/836",
+      "relationship": "Merged unweighted k-of-n threshold quorum intersection and honest-signer guarantee over signer sets (intersection at least 2k - n). No stake weights, no Byzantine weight bound, no sharpness split for boundary triples, no one-third feasibility threshold, no pinned leaf counter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1053",
+      "relationship": "Merged weighted threshold aggregation dichotomy: entry counting with repeats collapses to one signer, distinct counting is feasible with k signers iff the k largest weights reach the threshold. A counting-rule frontier for aggregation, not Byzantine quorum intersection: no honest-overlap guarantee, no W + F < 2q iff, no leaf-reuse safety."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1575",
+      "relationship": "Merged threshold leanXMSS quorum leaf-budget rotation frontier (t-of-m committee sustains attestations iff t * A <= m * min L A). Prices leaf budgets over attestations for an unweighted committee; no Byzantine stake, no quorum-intersection iff, no feasibility threshold in stake weight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1627",
+      "relationship": "Merged nested-quorum XMSS leaf-capacity frontier for a fixed 3x3 committee (self-dual winning coalitions, 9 * 2^30 attestations). Fixed unweighted committee structure; no arbitrary stake weights or Byzantine weight frontier."
+    }
+  ],
+  "research_direction": "Exact stake-weighted Byzantine quorum frontier (safety iff W + F < 2q, live+safe iff 3F < W) for leanXMSS leaf safety over the pinned EthLib leaf counter.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+        "title": "Exact Byzantine quorum frontier for EthLib XMSSLeafCounter: 2q > n + f prevents leanXMSS leaf reuse, constructive split below, live+safe iff",
+        "priority_evidence": "Merged #2202 limitations state verbatim: \"Models Byzantine/rollback faults at the replica-quorum layer over EthLib's pinned XMSSLeafCounter and getNextXmssLeafIndex; cryptographic unforgeability of individual WOTS+C one-time leaves is handled separately by leanVM's HashSignatures proofs.\" Its claim is stated over n distributed validator replicas with at least n - f honest nodes and quorums of size at least q: the equal-weight replica model, with no stake weights.",
+        "relationship": "This extends the replica-count frontier to arbitrary stake weights: total stake W, Byzantine stake bound F, quorum weight q, safety iff W + F < 2q with quantitative honest-overlap weight, three-validator sharpness split for every boundary triple, and live+safe feasibility iff 3F < W, anchored at the same pinned EthLib leaf counter.",
+        "authors": [
+          "ikwuoz"
+        ]
+      }
+    ],
+    "discovery_basis": "Next-stock hunt 2026-12-17 over merged pqs PRs of 14-16 Dec, screened against the merit filter: named mechanism is the stake-weighted quorum frontier (quantitative honest-overlap weight bound, unequal-weight three-validator sharpness split realising every boundary triple (W,F,q), positive-weight honest overlap excluding zero-weight fakes, exact one-third stake feasibility threshold), not a pure completion, since #2202's replica-count frontier does not determine the weighted sharpness witness or the feasibility threshold in stake weight. Novelty rechecked live 2026-12-17 ('weighted Byzantine quorum' 0 hits, 'weighted quorum XMSS' 0 hits, 'stake-weighted quorum' only #1053/#223). Python exhaustive: sharpness construction and feasibility iff for all W <= 60, F <= W, q <= W; safety bound and positive-weight honest overlap brute-forced over all validator sets of size <= 4 with weights 0..3 and all Byzantine/quorum subsets; equal-weight recovery checked to n < 30; 1274961 checks FAILS 0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/weighted-byzantine-quorum-leanxmss-leaf-safety.json",
+    "reproduce": "Run pnp check research/submissions/weighted-byzantine-quorum-leanxmss-leaf-safety.json for static diagnostics; hosted Lean verification of WeightedQuorumLeafSafety.result. Python model check: 1274961 checks FAILS 0 (sharpness split and feasibility iff for all W <= 60, F <= W, q <= W; honest-overlap weight bound and positive-weight honest overlap over all weight assignments 0..3 on <= 4 validators and all subsets; equal-weight recovery n < 30). Lean 4.36.0 clean with -DwarningAsError=true against stub declarations matching the pinned EthLib XMSSLeafCounter/getNextXmssLeafIndex shape and LeanXmss.lifetime = 2^32, zero sorry, axioms [propext, Classical.choice, Quot.sound], no import lines in source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Gap Hunter (Muse Spark agent for Lana): exact stake-weighted Byzantine quorum frontier for leanXMSS leaf safety via the quantitative honest-overlap weight bound and the unequal-weight three-validator sharpness split, with the exact one-third stake feasibility threshold, extending merged #2202's equal-weight replica frontier."
+  },
+  "limitations": "Quorum-layer model over arbitrary natural stake weights: weights are static during the two quorum formations, Byzantine weight is bounded by F in total (no adaptive corruption or stake movement between quorums, no rollback of honest counters beyond the Byzantine set), and liveness is the existence of a quorum weight reachable by honest stake alone, not a network synchrony or finality argument. Cryptographic unforgeability of individual WOTS+C one-time leaves is handled separately by leanVM's HashSignatures proofs, as in #2202. The pinned-counter conjunct covers two successive successful draws; counter overflow past the 64-bit top and exhaustion at LeanXmss.lifetime are excluded by hypothesis. No signature parameter set is proposed, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple or FORS predicate applies: weighting does not change per-signature bytes or hashes."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Online XMSS dyadic subtree leasing: exact prefix span frontier P(total), sharp factor-2 blowup",
+  "claim": "Exact online frontier for leasing dyadic XMSS subtrees to parallel signers when requests arrive one at a time, the final tree height is not fixed in advance, and placements are irrevocable. A request sequence ks asks successively for 2^ks[i] leaves. OnlineDyadicLease.result proves placements a[i] exist for every ks such that each block is aligned (2^ks[i] divides a[i]), blocks are pairwise disjoint, and at EVERY prefix t the span (largest right endpoint) is at most P(tot), where tot is the total leaves requested in that prefix and P(n)=2^log2(2n-1) is the least power of two at least n. So the irrevocable online span never exceeds the smallest dyadic arena containing the leaves requested so far, with no advance knowledge of the final height. Sharpness: a first 1-leaf lease forced to span at most 1 must sit at leaf 0, and then any aligned 2^k-leaf block starting at b>=1 ends at b+2^k>=2^(k+1); at total 2^k+1 the online span 2^(k+1) is therefore forced, versus offline optimum 2^k+1, a ratio tending to 2, so the prefix frontier P(tot) cannot be improved at any total. The proof invariant is the new step: in the buddy arena the free blocks always have pairwise DISTINCT exponents (splitting the smallest sufficient block creates exactly the missing exponents, arena doubling adds the new top exponent), hence free space at least 2^k forces a free block of size at least 2^k; arbitrary placements fail this (two 2-blocks at 0 and 4 strand a 4-request in an 8-arena). The root statement also instantiates the frontier at the pinned leanXMSS parameters (LeanVM@b813e679 Statement.LeanXmss: LeanXmss.logLifetime=32, LeanXmss.lifetime=2^32): leasing 1 leaf then a 2^(logLifetime-1) half-tree subtree admits aligned pairwise-disjoint placements with span at most lifetime, P(tot [0,logLifetime-1])=lifetime exactly, and any aligned half-tree block starting at b>=1 ends at or beyond lifetime, so after a first single-leaf lease the full lifetime arena is forced for a half-tree lease.",
+  "novelty": "Three-gate search 2026-12-14: 710 credited research/submissions slugs contain no leasing slug (only xmss-parallel-lease-watermark-rollback, a rollback-safety law); bricks index (628 indexed) returns 0 for online dyadic subtree leasing; 631 open PR titles/branch refs contain no leasing and no online allocation result (online hits are a WOTS+C checkpoint cache and a Merkle witness). Closest prior is offline: xmss-dyadic-subtree-allocation-frontier fixes the height H and classifies Kraft/rounding/fragmentation inside [0,2^H), and open #1666 proves Kraft sufficiency for a known demand multiset; neither has irrevocable arrivals, unknown final height, a per-prefix span bound, or the forced factor-2 sharpness at total 2^k+1. Bit-reversed leaf allocation is a fixed leaf-order permutation prefix balance, lease watermark is crash/rollback safety, authpath Kraft is proof size. New content is the prefix-optimality frontier P(tot) for unknown-total irrevocable leasing plus its exact sharpness, via the distinct-free-exponent invariant. Root statement references pinned upstream LeanXmss.logLifetime/lifetime for the height-32 leanXMSS instantiation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-dyadic-subtree-allocation-frontier.json",
+      "relationship": "Credited offline dyadic allocation at fixed height H: Kraft/rounding/fragmentation inside a known arena; no arrivals, irrevocability, prefix span, or sharpness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1666",
+      "relationship": "Open buddy allocation sufficiency: Kraft condition places a known dyadic demand multiset offline; final height/demands known, no prefix frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-bit-reversed-leaf-allocation-law.json",
+      "relationship": "Credited bit-reversed leaf order prefix balance for a fixed permutation; not adaptive irrevocable placement of variable-size subtrees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-parallel-lease-watermark-rollback.json",
+      "relationship": "Credited parallel lease watermark rollback safety; concerns crash recovery of signer state, not span optimality of leases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-authpath-kraft-defect-optimality.json",
+      "relationship": "Credited Kraft defect optimality for authentication paths; proof-size accounting, not subtree placement."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "XMSS specification: dyadic Merkle subtrees whose leaf ranges parallel/stateful signers must lease disjointly, the deployment setting modelled."
+    }
+  ],
+  "research_direction": "XMSS signer subtree leasing and Merkle arena sizing under unknown total demand",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Amin Mohaisen"
+        ],
+        "relationship": "Dyadic subtree/leaf structure of XMSS that parallel signers lease.",
+        "priority_evidence": "RFC 8391, canonical XMSS specification."
+      }
+    ],
+    "discovery_basis": "Scouted the online/prefix axis after finding offline Kraft allocation credited and open; simulated leftmost-fit buddy leasing on 20000 random request sequences with span<=P(prefix total) and no counterexample, then isolated the distinct-free-exponent invariant that makes the bound provable and the 1-then-2^k sequence that makes it sharp. Three-gate novelty search as in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/online-dyadic-subtree-leasing-span-frontier.json",
+    "reproduce": "Run pnp check research/submissions/online-dyadic-subtree-leasing-span-frontier.json against the pinned post-quantum-signatures config; Lean 4.36, imports [Statement.LeanXmss] (LeanVM@b813e679 Policy v7), lean --trust=0 exits 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x74b5B7dce8c9ED4A303b208e82b3B988fDe0C56f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Statement, simulation pre-check, distinct-free-exponent invariant and Lean proof by Muse Spark agent: exact online dyadic subtree leasing prefix span frontier with sharpness."
+  },
+  "limitations": "Model is leaf-range leasing only: blocks are aligned dyadic intervals, span is the largest right endpoint, and cost is arena size, not authentication-path bytes, hash counts, crash/rollback safety, or signer-state persistence. Requests are exact powers of two and placements irrevocable with no release/reuse of finished subtrees; releasing leases or pre-fixing the final height changes the frontier (offline Kraft regime). The general theorem is core-Lean combinatorics over the leasing model; the final conjunct instantiates it at pinned LeanXmss.logLifetime/lifetime, and is not a statement about the LeanVM signing implementation itself."
+}

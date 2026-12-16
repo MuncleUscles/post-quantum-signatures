@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One SIMD layout minimizes both halves of pinned leanSPHINCS chains, with an exact padding formula",
+  "claim": "Consider any leanSPHINCS encoding, any positive width w dividing 64 and b=64/w. A permutation puts the 64 chain indices into b groups of width w. A group runs to its longest chain, with one round per counted Keccak permutation. Use the actual pinned chainWalk starting at step zero for signing and recoverChain for verification. The same ordering by increasing digit minimizes each of the two vector round counts individually over every permutation, for arbitrary seeds, addresses and starting digests. Write N_t for the number of digits at most t. At this simultaneous optimum the sum of the two counts equals 3b plus the number of t in {0,1,2} for which w does not divide N_t. If the encoding has the pinned target digit sum, the excess cannot equal one. In particular with width eight the only possible totals are 24, 26 and 27.",
+  "novelty": "The grouping is within a single layer. Both phases reuse the same chain indices even though longer signing walks imply shorter verification walks. At each threshold the sorted permutation attains the packing bound on both sides of the digit cut. I derive an exact extra round for each unaligned cut and exclude a single extra round using the pinned sum of remaining steps. Earlier lockstep results assign a separate signature to each lane, or schedule asynchronous chains without these fixed groups.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Imports the counted permutation monad, chain counts and residual sum, then compares vector layouts."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/7784c66c30b7dd8e06423058190a7cb4f73511ef/formal/Statement/LeanSphincs.lean",
+      "relationship": "The signing step in otsSignFrom calls chainWalk from zero and verification uses recoverChain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wotsc-lockstep-latency-law.json",
+      "relationship": "Sorts each row of a multi-signature batch to align lanes across signatures. Here one signature fills every lane, and signing and verification share a partition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+      "relationship": "Asynchronous scheduling is a different machine model from fixed-width groups that each wait for their longest walk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/36",
+      "relationship": "Studies padding for a family of radix-16 encodings with one signature per lane. Here the digits are pinned and one layer supplies all chains."
+    }
+  ],
+  "research_direction": "Packing the 64 WOTS+C chains of one leanSPHINCS layer into fixed-width vector groups",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+        "title": "Counted leanSPHINCS permutations",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imports the counted permutation monad, chain counts and residual sum, then compares vector layouts.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/7784c66c30b7dd8e06423058190a7cb4f73511ef/formal/Statement/LeanSphincs.lean",
+        "title": "Pinned leanSPHINCS",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The signing step in otsSignFrom calls chainWalk from zero and verification uses recoverChain.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wotsc-lockstep-latency-law.json",
+        "title": "Exact lockstep latency law and tail counts for batched constant-sum WOTS+C verification",
+        "authors": [
+          "WOTS+C lockstep record contributors"
+        ],
+        "relationship": "Sorts each row of a multi-signature batch to align lanes across signatures. Here one signature fills every lane, and signing and verification share a partition.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+        "title": "Bounded-lane asynchronous leanSPHINCS schedules",
+        "authors": [
+          "PR 1599 contributors"
+        ],
+        "relationship": "Asynchronous scheduling is a different machine model from fixed-width groups that each wait for their longest walk.",
+        "priority_evidence": "Public before this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed pinned permutation and signing source, merged lockstep work and open scheduling PRs. Applied threshold counts to complementary chain walks and used digit-sum divisibility to exclude a one-round gap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-dual-simd-packing.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-dual-simd-packing.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa proved the packing lower bound, common optimal layout, cut formula, counted-walk integration and excluded overhead."
+  },
+  "limitations": "This concerns only the 64 chain walks per layer. Chains stay in their assigned slots throughout a phase and groups run sequentially. Signing and verification are costed separately, possibly on different machines. Sorting, data movement, key expansion, encoding, retries, leaf hashing and side-channel mitigation are excluded. This does not claim measured runtime gains or constant-time execution. The no-one result is conditional on the target sum."
+}

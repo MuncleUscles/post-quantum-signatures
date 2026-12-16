@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Defined the multi-tenant signing oracle in the pinned SUF-CMA model, the two transcript scopes (global to the key vs partitioned by tenant), the exact simulation by a filtered adversary forwarding each tenant request with the tenant name dropped, the exact one-per-query signing-budget cost transport, and the one-query sure-forgery collapse under correctness and freshness. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves TenantSigning.bound, TenantSigning.collapse and TenantSigning.result in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A tenant adversary queries (tenant, request) pairs against one shared signing key (cloud KMS/HSM partition, validator signing service, custody platform); key generation, verification and the winning condition are exactly pinned. (1) Global transcript: if A is strongly unforgeable up to Qs signings at bits security bits, every tenant adversary with q permutation calls and at most Qs tenant queries in total across all tenants wins with probability at most (q+slack)*2^-bits, by an exact simulation equality with the pinned game of the filtered adversary forwarding each tenant request with the tenant name dropped. Each tenant query burns exactly one signing budget (no tenant discount, no surcharge) and costs 0 security bits at every tenant count; a 127-bit credit with 2^10 signings is unchanged. (2) Per-tenant transcript (forgery for victim tenant t0 judged against t0's log alone): one query as any other tenant t1 and the forgery submitted for t0 win surely (win probability exactly 1, 1 signing query, 0 permutation calls) under correctness and freshness alone, at any security level. Transcript scope, not tenant count, is the exact security boundary: a multi-tenant signing service must judge forgeries against the key's global transcript.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/multi-tenant-signer-transcript-dichotomy.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/multi-tenant-signer-transcript-dichotomy.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Tenants share the pinned signer and key exactly; per-tenant keys, tenant authentication, and quota or rate-limit policy are not modelled. The collapse assumes scheme correctness (keygen+sign+verify surely accepts) and a freshness winning condition (forgery absent from the transcript wins). Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation is formalized. The 0-bit price is exact for this simulation; no black-box lower bound against all reductions is proved.",
+  "novelty": "First multi-tenant signing oracle result in the track: tenant sharing of one key priced exactly by transcript scope, 0 bits at exactly one signing budget per tenant query when the transcript is global to the key versus a probability-1 one-query forgery by any other tenant when the transcript is partitioned by tenant. Collision searches 2026-12-16 over open+closed+merged PRs: tenant, partition signing, shared signing key, cloud KMS signing, HSM partition, cross-account signing, transcript partition, per-tenant, signing service isolation, purpose separation signing. Nearest neighbours: tenant hits are Keccak-work fair-share/quota records (#815/#739/#705, closed), not a tenant signing oracle; multi-key records price many independent keys (factor for the key count), not one key shared across tenants with a transcript-scope choice. No prior merit rejection of this family found. Distinct from related-key (derived verifiers), validity-oracle (verification answers), fault-substituted signing (different request signed), batch signing (list-shaped queries) and rollback signing (snapshot/restore): single signer, requested request signed, only tenant-named queries and transcript scope vary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+      "relationship": "Pinned SUF-CMA game (Statement/SufCma.lean, leanVM@b813e679, imported as Statement.HashSignatures) that the multi-tenant signing games extend with tenant-named queries; key generation, verification and winning condition unchanged. Multi-key records are the nearest key-sharing neighbours and do not imply this transcript-scope dichotomy."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-16: gh search over open+closed+merged PRs for tenant, partition signing, shared signing key, cloud KMS signing, HSM partition, cross-account signing, transcript partition, per-tenant, signing service isolation, purpose separation signing, plus coin-control/hedged, encoding-malleability and downgrade alternatives considered and killed at gate (merged coin-leakage and SSZ-aliasing neighbours, hedged merit rejection, either-combiner rejection). Nearest neighbours read at title/claim level. No multi-tenant signing oracle result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the multi-tenant signing oracle; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      }
+    ]
+  },
+  "research_direction": "Multi-tenant signing and transcript scope in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Multi-tenant signer: global transcript costs 0 bits, per-tenant transcript forges in 1 query (formal)"
+}

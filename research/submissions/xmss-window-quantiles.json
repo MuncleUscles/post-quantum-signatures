@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS helper distribution over contiguous starts and a sharp P99 drop from 38 to 37 digests at 64 to 65 leaves",
+  "claim": "Window.window_law counts the helper digests for a positional Merkle multiproof of m consecutive XMSS leaves under one height-h key. The sample space consists of all n = 2^h - m + 1 non-wrapping starts, 1 <= m <= 2^h. At each layer an active interval [l,r) needs an exterior sibling at each odd endpoint and becomes [floor(l/2),ceil(r/2)). For every k, the number requiring strictly fewer than k helpers equals F(h,n,k). At height zero F is n for positive k and zero otherwise. With one more level, F(h+1,2q,k) = 2 F(h,q,k-1) and F(h+1,2q+1,k) = F(h,q+1,k) + F(h,q,k-2), using truncated subtraction. Differences give the whole histogram. For any positive target t, budget b is the least covering at least t starts iff F(h,n,b) < t <= F(h,n,b+1). The theorem also gives the exact test for meeting a new quota u at a strictly smaller budget when the window grows by one. At LeanXmss.logLifetime, the sharp budgets for one start, ceil(99n/100) starts and all starts respectively are (26,38,57) at m=64 and (31,37,56) at m=65. Thus the minimum rises while the P99 and worst case both fall.",
+  "novelty": "The distribution is over the starting position of a fixed-length window. Counting all subsets of that size would weight different leaf sets, and a change distribution for a single deletion does not give the two marginal quantiles. The proof splits legal starts by parity and folds the unopened margins together. For an even number of starts, both parities have one helper and identical residual problems. An odd number separates into zero- and two-helper branches with unequal populations. This collapses more than four billion starts into a recurrence with at most two adjacent population sizes per depth. The proof connects the recurrence to the actual sum of indicators for the interval ascent, then proves the two-sided budget test and instantiates it at the pinned height by kernel reduction. The percentile reversal and the opposite change in the minimum illustrate how an alignment-based budget can misstate the tail.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/29",
+      "relationship": "Counts the helpers and checks parsing for a specified contiguous interval. Here we sum over every legal start and invert that count for arbitrary quotas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1730",
+      "relationship": "Gives the two exterior popcounts and height-wide extremes for range proofs. We use the two margins to count the full fixed-length distribution and prove quantile thresholds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1101",
+      "relationship": "Counts the change from dropping one opening of a cyclic batch. Our census counts absolute helper budgets across non-wrapping starts, whose number changes with length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/79",
+      "relationship": "Computes helper quantiles for uniform distinct subsets across independent wallets. Here one key serves a run of consecutive indices with a uniform legal start."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/703",
+      "relationship": "Studies interval hashing costs and a carry criterion for alignment. Our statistic is exterior helper digests, with a census for each threshold."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/LeanXmss.lean",
+      "relationship": "Supplies the pinned single-tree height via LeanXmss.logLifetime and describes the authentication path of an individual signature."
+    }
+  ],
+  "research_direction": "Size shared Merkle authentication data for contiguous batches under a single leanXMSS key using exact integer coverage targets.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1730",
+        "title": "Merkle range-proof popcount frontier",
+        "authors": [
+          "lten033700473"
+        ],
+        "relationship": "The published pointwise exterior-margin formula motivated counting ordered splits by parity. This proof starts from the bottom-up helper definition.",
+        "priority_evidence": "Public PR #1730 predates this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1101",
+        "title": "Exact tail law for one-leaf changes to cyclic FORS and XMSS authentication batches",
+        "authors": [
+          "Starling-spell"
+        ],
+        "relationship": "Related parity argument on cyclic offsets. The present theorem derives both absolute budget distributions on the non-wrapping domains.",
+        "priority_evidence": "Merged PR #1101 is listed in the ETHPQ proof index."
+      }
+    ],
+    "discovery_basis": "Reviewed the public research tree, ETHPQ bricks, pinned LeanXmss statement and PRs on contiguous openings, carry counts, alignment, cyclic batches and helper quantiles. Derived the two-branch census and checked every legal interval up to height ten against bottom-up sibling counting. No priority claim for binary carry counting, popcount identities or the general notion of a quantile. The search was limited to public sources and is not a literature survey."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-window-quantiles.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-window-quantiles.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "opencode"
+    },
+    "contributions": "AI-assisted work for rizqhika29. Derived the population recurrence, implemented independent checks, formalized the interval census and sharp budget results in Lean and documented the scope and related work."
+  },
+  "limitations": "The percentile uses uniform legal starts. The theorem measures positional Merkle helper digests only. It assumes a shared perfect tree, no wraparound and no external cache. It does not prove an implementation of a batch parser, overall signature compression, a signing distribution or a security reduction. For the existing leanXMSS scheme the tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) has 1556 bytes per standalone signature, unpriced verifier hashes, unpriced gas, unpriced signer hashes and no signing-query security parameter in this geometry model. Both 2^16 and 2^20 lengths are covered at height 32. No FORS predicate applies. The recurrence correctness is formalized. Runtime complexity of a memoized evaluator is outside the theorem."
+}

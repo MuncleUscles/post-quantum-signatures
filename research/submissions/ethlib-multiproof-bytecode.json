@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Compile pinned EthLib Merkle multiproofs once: effect-preserving stack execution and a linear tape bound",
+  "claim": "For arbitrary height, opened positions, input and helper slot lists, compile an instruction list before seeing any digests. For every label-to-digest environment and every position-keyed hash callback in any lawful Lean monad, executing that same tape from an empty stack equals EthLib.Cryptography.Merkle.verify on the mapped value lists. No well-formedness, length, distinctness or purity assumptions are needed for this equality. For a pure callback, the upstream verifier returns a value iff the tape contains no stop instruction. On every stop-free tape with m entries actually paired by the two upstream zips, instruction count is at most 2m−1. This bound includes fetches and hashes. The compiler resolves helper generation, lookups, duplicate precedence and partitions once. Replay uses only slot fetches, stack operations and keyed hashes.",
+  "novelty": "I give an executable specialization of the actual EthLib verifier with a universal replay theorem. A continuation lemma quantifies over arbitrary stack contents and instruction suffixes. It preserves effect order, including work already performed before discovering a missing right subtree. For pure hashes a structural pass/fail test and instruction bound follow from partition conservation. This differs from a shape-only stack schedule or an acceptance characterization because digest labels may be reassigned without recompilation and the equality is between monadic computations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1609",
+      "relationship": "Characterizes pure acceptance and dead inputs. Here a separate replay machine preserves arbitrary lawful monadic hash effects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1272",
+      "relationship": "Bounds live digest slots with ordered queries. This proof targets the pinned verifier including malformed inputs and counts instructions for compiled replay."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+      "relationship": "Reference functions helpers, rebuild.go and verify supply the specification. The compiler follows the reference branch and partition rules on labels."
+    }
+  ],
+  "research_direction": "Repeated XMSS and FORS proof verification for a fixed opening layout, with fresh digest inputs",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1609",
+        "title": "EthLib multiproof verifier fiber",
+        "authors": [
+          "PR 1609 contributors"
+        ],
+        "relationship": "Characterizes pure acceptance and dead inputs. Here a separate replay machine preserves arbitrary lawful monadic hash effects.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1272",
+        "title": "Ordered Merkle multiproofs",
+        "authors": [
+          "PR 1272 contributors"
+        ],
+        "relationship": "Bounds live digest slots with ordered queries. This proof targets the pinned verifier including malformed inputs and counts instructions for compiled replay.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "Pinned Merkle multiproof implementation",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Reference functions helpers, rebuild.go and verify supply the specification. The compiler follows the reference branch and partition rules on labels.",
+        "priority_evidence": "Public before this submission."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned EthLib source and compared research submissions and PRs on verifier fibers and stack scheduling. Implemented a label-based compiler and proved a continuation simulation, stop criterion and size bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-multiproof-bytecode.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-multiproof-bytecode.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa developed and proved the compiler, stack semantics, continuation simulation, stop characterization and length bound. The upstream implementation is imported from the pinned library."
+  },
+  "limitations": "The application is repeated layouts. Changing height, positions or slot lists may require recompilation. Labels are abstract and lookup cost depends on the environment. The bound is on replay instructions for structurally successful inputs, excluding compilation, memory allocation and hash implementation cost. The simple list compiler is not claimed linear. A returned root still needs comparison with a trusted commitment. No measured gas, upstream deployment or cryptographic security claim."
+}

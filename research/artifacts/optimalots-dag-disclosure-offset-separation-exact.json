@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.Dag",
+    "Mathlib.Tactic"
+  ],
+  "source": "/-\nOptimalOTS DAG disclosure offsets: exact separation law for the pinned\n`OptimalOTS.Dag.Graph.offset` / `Graph.revealBits`\n(OptimalOTS@8b140a99, `OptimalOTS/Dag.lean`).  In the disclosure string\n`Graph.encode A x`, the value of a disclosed node `v` starts at\n`Graph.offset A v` and occupies `G.len v` bits.  For every disclosed\n`v` and every later node `w`, that whole interval ends at or before\n`w`'s offset, and at or before the total disclosed length\n`Graph.revealBits A`: disclosed intervals are ordered and disjoint,\nwith no overlap between distinct disclosed nodes.\n-/\n\nopen Finset\n\nnamespace OptimalotsDagOffset\n\n/-- Exact separation of OptimalOTS DAG disclosure intervals. -/\ntheorem result :\n    ∀ (G : OptimalOTS.Dag.Graph) (A : Finset (Fin G.size))\n      (v w : Fin G.size), v ∈ A → v < w →\n      G.offset A v + G.len v ≤ G.offset A w ∧\n        G.offset A v + G.len v ≤ G.revealBits A := by\n  intro G A v w hv hvw\n  have hnot : v ∉ A.filter (· < v) := by\n    simp\n  have hsum : G.offset A v + G.len v\n      = ∑ u ∈ insert v (A.filter (· < v)), G.len u := by\n    rw [Finset.sum_insert hnot]\n    exact Nat.add_comm _ _\n  constructor\n  · rw [hsum]\n    apply Finset.sum_le_sum_of_subset_of_nonneg\n    · intro u hu\n      simp only [Finset.mem_insert, Finset.mem_filter] at hu ⊢\n      rcases hu with rfl | ⟨huA, huv⟩\n      · exact ⟨hv, hvw⟩\n      · exact ⟨huA, lt_trans huv hvw⟩\n    · intro u _ _\n      exact Nat.zero_le _\n  · rw [hsum]\n    apply Finset.sum_le_sum_of_subset_of_nonneg\n    · intro u hu\n      simp only [Finset.mem_insert, Finset.mem_filter] at hu\n      rcases hu with rfl | ⟨huA, -⟩\n      · exact hv\n      · exact huA\n    · intro u _ _\n      exact Nat.zero_le _\n\nend OptimalotsDagOffset\n",
+  "theorem": "OptimalotsDagOffset.result",
+  "dependencies": []
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS FORS address separation is sharp at heights 1..10: height 0 is the leaf address, above 10 trees collide iff t+n agrees (formal)",
+  "claim": "Proves ForsAddressAlias.result over the pinned leanVM@b813e679 statement definitions (imports Statement.LeanSphincs, no dependencies). Root theorem statement literally references the upstream declarations Sphincs.hashDomainFields, Sphincs.HashDomain.forsNode, Sphincs.HashDomain.forsLeaf, Sphincs.forsTreeHeight, Sphincs.Index, Sphincs.ForsTreeIndex, Sphincs.ForsLeafIndex. The FORS node domain carries an unrestricted natural height and node index, while the honest verifier only folds heights 1..10 with node below 2^(10-h). Clauses: (1) at height 0 the FORS node address is literally the FORS leaf address of the same tree and leaf, for every index; (2) inside the honest range 1 <= h <= 10 with node indices below 2^(10-h), the address map at fixed index and height is injective in (tree, node); (3) no honest node address equals a leaf address of the same tree; (4) above the honest range, h >= 10, the tree-index formula forsTreeIndex collapses from t*2^(10-h)+n to t+n, and two node addresses at the same index and height collide if and only if t+n agrees (below the 32-bit field truncation); (5) there the height field itself is periodic with period 2^32. The root theorem packages these as a single quantified tuple equality (height-0 node address and shifted height address against the leaf and unshifted addresses, with the injectivity, disjointness and collision laws as the remaining components). Significance: domain separation of the pinned FORS tweak addresses holds exactly on the honest height range and fails sharply on both sides of it, so any reuse of hashDomainFields outside heights 1..10 (a taller FORS tree, a height-0 node hash, an unvalidated height word) silently merges distinct hash calls into one tweak. No new parameter set is proposed: this is about the pinned scheme's own address map.",
+  "novelty": "Sharpness boundary of FORS address domain separation for the pinned leanSPHINCS. Collision search 2026-12-15 over the credited+open corpus (736 credited + 842 open full-text records) plus title-concept queries (hashDomainFields forsNode, FORS address alias, forsNode height) found no height-boundary alias result. Nearest neighbours read at statement level: the 32-byte ADRS injectivity record proves hashDomainFields injective only under the side conditions 1 <= h <= forsTreeHeight and node < 2^(forsTreeHeight-h) for FORS nodes (and 32-bit bounds for hypertree nodes), without showing either side condition is necessary; the serialized address isolation record counts hypertree coordinates and keygen-domain addresses, not FORS node/leaf aliasing; the Nat constructor truncation record characterizes makeAddress fibers modulo 2^32/2^64 and leafOfNat/forsLeafOfNat periods, not the forsTreeIndex collapse above height 10. The new content is the exact two-sided boundary: height-0 node equals leaf, honest-range injectivity and leaf/node disjointness, the iff collision law t+n above height 10, and the 2^32 height periodicity there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS specification: Sphincs.hashDomainFields, HashDomain.forsNode/forsLeaf, forsTreeIndex and forsTreeHeight = 10 are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 ADRS layout and FORS tree addressing that the pinned scheme follows; the height-boundary aliasing of the unrestricted domain type is not stated there."
+    }
+  ],
+  "research_direction": "Domain-separation boundaries of pinned leanSPHINCS FORS tweak addresses",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (leanSPHINCS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the FORS hash domains and address map whose separation boundary is characterized here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "ADRS and FORS addressing conventions adopted by the pinned scheme.",
+        "priority_evidence": "Published August 2024, before this formalization."
+      }
+    ],
+    "discovery_basis": "Read the pinned Statement.LeanSphincs HashDomain and hashDomainFields definitions on 2026-12-15: forsNode takes unrestricted Nat height and node, forsTreeIndex t h n = t*2^(10-h)+n collapses to t+n once h >= 10 (natural subtraction), and at h = 0 the node address fields coincide with forsLeaf. Corpus collision search found the honest-range injectivity record but no sharpness/alias boundary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-address-alias-boundary.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-fors-address-alias-boundary.json --lean (imports Statement.LeanSphincs; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The height-boundary alias characterization is new here. Upstream leanVM definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Address-map statement only: it characterizes when two pinned FORS hash domains receive the same tweak address and says nothing about hash collisions, SUF-CMA security, or the honest verifier, which only ever calls forsNode at heights 1..10 with in-range nodes and is therefore unaffected. Hypertree node domains, keygen domains and cross-scheme address overlap are not treated, and no parameter change is proposed."
+}

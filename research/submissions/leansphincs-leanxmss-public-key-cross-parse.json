@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS/leanXMSS public keys cross-parse with roles swapped: exact key-confusion law, 2^128 fixed keys (formal)",
+  "claim": "Proves CrossSchemeKeyConfusion.result over the pinned leanVM@b813e679 statement definitions (imports Statement.LeanSphincs and Statement.LeanXmss, no dependencies). Root theorem statement literally references the upstream declarations Sphincs.PublicKeyFields.toPublicKey, Sphincs.PublicKey.fields, Sphincs.PublicKeyFields.toBytes, LeanXmss.PublicKeyFields.toPublicKey, LeanXmss.PublicKey.fields and LeanXmss.PublicKeyFields.toBytes. As a single tuple equality, for every monad, every leanSPHINCS key fields f, leanXMSS key fields g and every pair of field-reading verdicts: (1) the leanXMSS parser reads f's encoded public key as root = f.publicSeed, parameter = f.root, and the leanSPHINCS parser reads g's encoded public key as seed = g.root, root = g.parameter; (2) the role-swapped fields re-encode to exactly the original bytes, so every encoded key of either scheme is an encoded key of the other; (3) the two byte strings agree iff f.publicSeed = g.root and f.root = g.parameter; (4) the swap fixes a key iff its two halves agree, and exactly 2^128 leanSPHINCS field pairs are fixed; (5) cross-scheme verification is exactly verification under the role-swapped key in both directions. Significance: the two pinned 32-byte public-key formats carry no scheme tag and no length or parse gate separates them, so key confusion between the schemes is total and exactly characterized: a verifier fed the other scheme's key silently checks against the seed as root (leanXMSS) or the parameter as root (leanSPHINCS), and only the 2^128 half-equal keys are immune. No new parameter set is proposed.",
+  "novelty": "Cross-scheme public-key confusion law for the pinned leanSPHINCS and leanXMSS jointly. Collision search 2026-12-16 over open/closed/merged pull requests (operation names PublicKeyFields/toBytes/publicSeed/seedTag/framedMessage and title concepts public-key halves swapped, cross-scheme key format, key confusion) found no cross-parse statement. Nearest neighbours read at statement level: the merged leanSPHINCS hash-input framing record proves framedMessage/keyDerivationInput injectivity and domain separation inside one scheme, not public-key parsing across schemes; the merged cross-scheme hash-input records separate signer/verifier hash inputs of the two schemes, which is exactly the layer where separation holds, while the public-key layer has none; the open leanSPHINCS signature byte-partition and FORS-opening codec records concern signature bytes of one scheme, not the 32-byte public keys of both; the merged wire-format bijection record proves each scheme's own parser and serializer are two-sided inverses, never reading one scheme's key with the other scheme's parser. The new content is the exact joint law: both parsers swap the semantic roles, re-encoding is byte-identical, agreement and fixed keys are characterized with the exact 2^128 count, and cross-scheme verdicts factor through the role-swapped keys.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS specification: PublicKeyFields/PublicKey.fields/toPublicKey are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS specification: PublicKeyFields/PublicKey.fields/toPublicKey are quantified over here; no theorem of theirs is reused."
+    }
+  ],
+  "research_direction": "Cross-scheme key-format confusion and verifier acceptance structure of the pinned hash-based schemes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (leanSPHINCS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanSPHINCS public key as seed then root and its parser, cross-read here by the leanXMSS parser.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (leanXMSS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanXMSS public key as root then parameter and its parser, cross-read here by the leanSPHINCS parser.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      }
+    ],
+    "discovery_basis": "Read the pinned PublicKeyFields definitions on 2026-12-16: leanSPHINCS writes seed then root, leanXMSS writes root then parameter, both 32 bytes with identical positional parsers and no scheme tag, while the credited cross-scheme records separate only the hash inputs. Corpus collision search found hash-input separation, framing injectivity and signature codecs but no public-key cross-parse law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-public-key-cross-parse.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-leanxmss-public-key-cross-parse.json --lean (imports Statement.LeanSphincs, Statement.LeanXmss; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The cross-scheme public-key confusion characterization is new here. Upstream leanVM definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Key-format and verifier-structure statement only, for an arbitrary monad oracle: it characterizes exactly how each scheme's parser and verifier read the other scheme's encoded public key, but says nothing about how hard it is to produce a signature accepted under a role-swapped key, nothing about hash collisions or SUF-CMA security, and proposes no format change. Signature formats remain length-separated; only the 32-byte public keys are confusable."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact distributed aggregation communication frontier: p leanXMSS signers must send p whole signatures, equality and exchange classified (formal)",
+  "claim": "AggComm.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types, the exact one-way communication frontier for distributed leanXMSS signature aggregation. p signers each hold one leanXMSS signature block x i : Fin (2^(8*EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE.toNat)), one of the 2^(8*1556) byte strings of EthLib.Cryptography.Xmss.XMSSSignature length; signer i sends one message e i (x i) : Fin (T i) to an aggregator, which outputs D of the messages. The aggregate R is binding in every signer's signature block: changing one signer's signature with the others fixed changes R, the Merkle node-binding idealisation. Under correctness D (fun i => e i (x i)) = R x for all x, the theorem proves the conjunction: (1) every encoder e i is injective and every message space is at least one whole signature block, 2^(8*XMSS_SIGNATURE_SIZE.toNat) <= T i; (2) the product of the signature blocks is at most the product of the message spaces, and equality of the products forces T i to equal the block size for every i, so total equality holds only for exact-size injective encoders; (3) in bits, T i = 2^(c i) gives p*(8*XMSS_SIGNATURE_SIZE.toNat) <= sum c, with the exact exchange rate: if signer j sends s bits below the signature size (c j + s = 8*XMSS_SIGNATURE_SIZE.toNat) then the other signers together send at least s bits above theirs, so no signer can be compressed below its signature without an equal surcharge elsewhere; reading p as the other signers, an aggregator who is itself a signer saves exactly its own signature and no protocol saves more; (4) no signer can send a constant message in any correct protocol, so under binding every signer's signature must cross the wire in full. No FORS predicate or parameter 5-tuple applies: this is a communication law for aggregation, not a parameter set.",
+  "novelty": "New resource axis for this track: inter-signer communication for distributed aggregation, the track's headline question of aggregating hash-based signatures across accounts, multisigs and mempool batches. Credited space frontiers price registers on one machine and explicitly disclaim memory bandwidth; credited threshold work prices which counting rule makes t-of-n mean t distinct signers once signatures have already arrived; open work prices index-coded broadcast rotation between validators who each already hold a signature. None states the p-signer-to-aggregator communication floor with its equality classification, the exact bit-for-bit exchange rate between signers, or the no-constant-message classification, here anchored at the pinned leanXMSS signature size EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. The statement is exact over arbitrary p and message sizes T i rather than an asymptotic bound; identity encoders meet the floor, so it is sharp.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #2440, index-coding broadcast frontier for leanXMSS aggregate rotation",
+      "relationship": "Nearest communication neighbour, opposite direction: n validators each already hold one signature and need the next, floor n-1 signature-sized broadcasts. Ours is p signers sending to an aggregator who holds none of their signatures and must output a binding aggregate: floor p whole signatures, with equality classification, bit exchange rate and no constant message. Rotation side-information is exactly what our aggregator lacks."
+    },
+    {
+      "reference": "credited threshold-aggregation-distinct-signer-counting-dichotomy",
+      "relationship": "Which verifier counting rule makes t-of-n mean t distinct signers, assuming each entry already carries a verified signature. Ours prices getting the signatures to the aggregator at all: bits that must cross from each signer before any counting rule can run."
+    },
+    {
+      "reference": "post-quantum-signatures PR (closed unmerged at rescan 2026-12-16) #1834, split-verification communication frontier for WOTS+C layers",
+      "relationship": "Nearest communication neighbour: two-party split verification of one constant-sum WOTS+C codeword, live partial sums plus a dead message. Ours is p-signer distributed aggregation of binding blocks: per-signer injectivity, product floor, equality classification and exchange rate; no codeword sum is verified."
+    },
+    {
+      "reference": "post-quantum-signatures PR (closed unmerged at rescan 2026-12-16) #1025, parallel PQ signature aggregation latency capacity",
+      "relationship": "Aggregation latency: fan-in, provers and rounds capacity for recursive reduction. Ours prices total communicated bits, not rounds or prover parallelism; the two frontiers are orthogonal resources for the same aggregation task."
+    },
+    {
+      "reference": "post-quantum-signatures PR (closed unmerged at rescan 2026-12-16) #1792, index-coded signature-batch dissemination exact frontier",
+      "relationship": "One broadcast packet to receivers who each already hold every signature but one; floor is one signature. Ours is the dual direction: signers who each hold one binding block must send to an aggregator who holds none of theirs, floor is every block in full."
+    },
+    {
+      "reference": "post-quantum-signatures PR (closed unmerged at rescan 2026-12-16) #1740, authenticated signature-dispersal frontier",
+      "relationship": "Dispersal of one signature into authenticated fragments, payload plus Merkle-path floor. Ours aggregates p distinct signer blocks into one binding aggregate; no fragmentation, reconstruction threshold or authentication path is priced."
+    },
+    {
+      "reference": "credited xmss-fors-hash-tree-register-frontier (Strahler register frontier)",
+      "relationship": "Single-machine space frontier for hash-tree evaluation; its limitations explicitly disclaim memory bandwidth and parallel evaluation. Ours is the data-movement axis it disclaims, for distributed aggregation rather than one tree evaluation."
+    },
+    {
+      "reference": "credited xmss-fors-pebbling-recomputation (black-pebbling register frontier)",
+      "relationship": "Peak registers under recomputation on one machine, no time or communication budget. Ours bounds bits that must cross between signers and aggregator; recomputation cannot help because each binding block is held by a different signer."
+    }
+  ],
+  "research_direction": "Communication frontiers for distributed hash-based signature aggregation: exact bit floors beside credited space and latency frontiers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision scan 2026-12-15, refreshed 2026-12-16 before submission: research branch tree, 789 credited submission slugs scanned (communication/distributed/broadcast/gossip/aggregator/mempool 0; aggregation hits read in full incl. threshold-aggregation-distinct-signer-counting-dichotomy); open PR title search communication/distributed/gossip 0, aggregation/broadcast/simultaneous hits read in full (nearest open #2440 index-coding rotation, opposite direction); bricks index 723 indexed, queries aggregation communication / distributed aggregation / communication frontier / aggregator signature all 0 matches. Earlier nearest bodies read in full: #1834, #1025, #1792, #1740, #1755, #1702 and credited register/pebbling records including limitations. Scout reserve target (q-time joint pk+sig floor) was dropped because #1702 and #1755 occupy the counting-floor family. Root statement anchored 2026-12-16 at the pinned EthLib leanXMSS signature size after PR #1901 showed the target rule applies on this track."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/distributed-aggregation-communication-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/distributed-aggregation-communication-exact-frontier.json --lean. Locally verified 2026-12-16 with Lean 4.36.0: assembled bundle (import EthLib.Cryptography.Xmss.Types + artifact source, which contains no import lines) compiles under lake env lean --trust=0 in the EthLib checkout, exit 0, no warnings; #print axioms AggComm.result = [propext, Classical.choice, Quot.sound]; statement pp.all about 16.7KB; proof-term audit finds 0 external congr_simp/match_/splitter declarations; no sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD6783d378d60228Bc3f7BcBAa0F52E1867754eC2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the distributed aggregation communication model (binding aggregate, one message per signer), the exact frontier statement anchored at the pinned leanXMSS signature size with equality classification, exchange rate and no-constant-message classification, and the Lean proof; ran the three-gate collision scan and read the nearest neighbours in full before choosing and resubmitting the target."
+  },
+  "limitations": "One-way simultaneous messages to a single aggregator; interactive, multi-round, gossip and tree-relay protocols are not modelled, and total communication is counted in message-space bits, not rounds, latency or gas. Each block is the full set of byte strings of leanXMSS signature length (XMSS_SIGNATURE_SIZE = 1556 bytes); signature validity, keys and the signed message are not modelled. Binding is an idealisation: R is assumed injective in each signer's signature block with others fixed, as a collision-free Merkle combine would be; no hash-function security reduction or byte/gas figure beyond the signature-size floor is claimed. The aggregator's own signature, if it is also a signer, is not charged, which is exactly the one-signature saving the floor quantifies."
+}

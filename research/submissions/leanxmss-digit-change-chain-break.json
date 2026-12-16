@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS message binding, the distinct-digest route: one signature for two codewords forces a located chain preimage or collision, closing #568's gap (formal)",
+  "claim": "XmssDigitChange.result (Lean 4.36.0, imports Statement.LeanXmss at leanEthereum/leanVM@b813e679 and Mathlib.Tactic, no dependencies, only pinned definitions in the statement), for every function pi : KeccakState -> Id KeccakState (not only bijections). Credited #568 bounds leanXMSS message binding on the digest-collision route (two messages with the SAME digest, ~2^72.5 Keccak calls) and names the other route as unbounded: two DIFFERENT digests mapped to one leaf by one signature's WOTS+C chains. This record settles that route structurally, at the pinned verifier's definitions. (1) Chain law: fix P, leaf index e, chain i, chain value y and digits a < b. If Verification.recoverChain pi P e i a y = recoverChain pi P e i b y, then either a chain step has a located one-step preimage of y (a step s <= 2 and a digest z with Th(P, A_chain(e, s), z || i) = y), or a chain step has a located same-address collision (a step s and u != v with Th(P, A_chain(e, s), u || i) = Th(P, A_chain(e, s), v || i)). (2) Leaf level: for two codewords x != x' of the pinned target sum 133, if the Verification.leafHash values of the recovered endpoint vectors agree, then leafHash collides on two different endpoint vectors, or (1)'s preimage event holds at some chain for that chain's revealed value, or (1)'s collision event holds. (3) Pinned verifier run: if Verification.otsLeaf returns the same leaf for two messages, with one randomizer and one set of 64 chain values, and the two Verification.messageDigest values decode differently, then one of those three events holds (otsLeaf's sequenceFin over the chains is proved pointwise in Id). Argument: the two walks share the address sequence from position b on, so the value the longer walk carries into position b either equals y, which exhibits a one-step preimage of y under the step leaving b - 1, or differs from y, and walking both through the identical suffix to one end gives a first coincidence: two different values that the SAME chain-step hash sends to one value. chainLength = 4, so the six (a, b) pairs are finite; the shared-suffix split is the new step. Equal digit sums turn x != x' into a chain opened strictly further by x'. Outside the theorem: this route needs a preimage of a value the signature publishes, or a collision on two values the walk reaches, so it is not a free 2^64 birthday search; #568's route stays the cheaper break. Official verifier at protocol 9bca3a63 on the live main policy (Policy v7, image ba418ed1), intake probe on: production_verified, axioms propext / Classical.choice / Quot.sound, no sorry, dependencies [], proof_body_uses [], probe 0 of 3 parts closed, formal_statement 8,059 bytes.",
+  "novelty": "New argument: the shared-suffix split of two WOTS+C chain walks that start at the same revealed value but at different digits. No credited record treats two different message digests accepted by one leanXMSS signature: #568 (leanxmss-message-binding-birthday, credited) bounds only the equal-digest collision route and names this one as not bounded; #1052 and #1136 are about a second signature at one leaf index with the same or a different randomizer, not about one signature accepted for two differently decoding digests; #645 and #1426 extract collisions from an accepting signature against an honest key, with the digest fixed; #520's one-swap forgery changes the digest but supplies a new chain value, where this law shows that keeping the signature's own chain values is impossible without a located preimage or a same-address collision. The step no credited record or textbook gives: that the two walks' common address suffix forces the break to sit at one address of one chain, and that the surviving case is a preimage of the signature's own published value rather than a birthday collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+      "relationship": "Credited leanXMSS message-binding birthday law (digest-collision route, matching bounds). Its limitations name the two-distinct-digest route through the WOTS+C chains and the Merkle path as not bounded; this record closes the chain and leaf-compression part of it structurally. Its theorem is not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/520",
+      "relationship": "Credited one-swap tightness forgery: a different digest with a NEW chain value plus a one-step preimage. This record is the complementary impossibility for the same signature's unchanged chain values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1136",
+      "relationship": "Credited different-randomizer binding (a second signature of a signed message). Different object: there the signature changes, here one signature is accepted for two messages whose digests decode differently."
+    }
+  ],
+  "research_direction": "What a single hash-based signature binds: which message sets one leanXMSS signature can accept, and at what located hash events.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/568",
+        "title": "leanXMSS message binding: exact birthday law for the message digest (formal)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Names the distinct-digest route as unbounded; this record settles its chain and leaf-compression part.",
+        "priority_evidence": "Credited on this ledger (900 points, leanxmss-message-binding-birthday)."
+      }
+    ],
+    "discovery_basis": "Read #568's limitations, then asked what the pinned recoverChain does when one chain value is read at two different digits: the two walks share their address suffix, which localizes the break."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-digit-change-chain-break.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/leanxmss-digit-change-chain-break.json, root XmssDigitChange.result, with an empty dependency manifest."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, shared-suffix argument, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Deterministic, in the Id monad, for every function pi: no probability and no query bound, so it does not itself bound #568's missing route numerically; the cost reading in the claim (a preimage of a published value, or a collision the walk must reach) is prose, not a theorem. The one-time layer only: clause (3) reaches the pinned otsLeaf, but not verifyFields' 32-level tree fold, so two messages accepted under one public key with different recovered leaves (a collision on the authentication path) are outside this record; that fold's extraction is #645 / #826 territory and is not reused here. Clause (2) takes the two codewords as encodings with the pinned target sum; clause (3) takes the hypothesis that the two digests DECODE differently, which is what the chains see. That two distinct digests decode to distinct encodings (all 128 bits are read) is not proved here, so a pair of distinct digests with one encoding falls under #568's equal-digest route rather than this one. The located events are of the tweakable hash Th = Trunc_16(Keccak-256) at one chain address, stated as two computed values, not of Keccak-f[1600] itself; nothing is said about the real permutation. chainLength = 4 is the pinned leanXMSS radix: the six digit pairs are handled case by case, and the argument is not stated for a general Winternitz radix."
+}

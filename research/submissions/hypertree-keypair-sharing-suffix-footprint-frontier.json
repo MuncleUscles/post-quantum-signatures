@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact hypertree keypair-sharing suffix law and batch footprint frontier: unique threshold t, |S|+d-1 <= distinct keypairs <= d|S|",
+  "claim": "Exact hypertree keypair-sharing suffix law and batch keypair footprint frontier for SPHINCS/XMSS hypertree signatures (theorem HypertreeShare.result). The hypertree has d layers of trees with B = 2^h' leaves each; a signature at leaf index x < B^d uses at layer i the WOTS keypair identified by the quotient x / B^i (layer 0 is the bottom keypair x signing the FORS public key, the top layer d-1 is x / B^(d-1)). For any two signature indices x, y < B^d and B >= 2, d >= 1, there is a unique threshold t <= d such that the two signatures share the layer-i keypair iff t <= i: sharing is always a suffix of the layers. The extremes are exact: t = 0 iff x = y (full reuse including the bottom keypair signing two FORS public keys) and t = d iff no layer keypair is shared (only the top root is common); every threshold t <= d is attained, so no sharing pattern is missing. For a nonempty batch S of signature indices, the total number of distinct layer keypairs touched, sum_{i<d} |{x / B^i : x in S}|, satisfies |S| + d - 1 <= total <= d * |S|, with equality on the left iff all indices lie in one bottom tree (x / B constant on S) and equality on the right iff the top-layer keypairs are already pairwise distinct. Anchored to the pinned EthLib leanXMSS signature size XMSS_SIGNATURE_SIZE = 1556 (EthLib@7e6e4b91). Verbatim Lean statement (inside namespace HypertreeShare, open Finset):\ntheorem result :\n    ∀ (B d : ℕ), 2 ≤ B → 1 ≤ d →\n      (∀ x y : ℕ, x < B ^ d → y < B ^ d →\n        ∃! t : ℕ, t ≤ d ∧ ∀ i : ℕ, (x / B ^ i = y / B ^ i ↔ t ≤ i)) ∧\n      (∀ t : ℕ, t ≤ d →\n        ∃ x y : ℕ, x < B ^ d ∧ y < B ^ d ∧\n          ∀ i : ℕ, (x / B ^ i = y / B ^ i ↔ t ≤ i)) ∧\n      (∀ S : Finset ℕ, S.Nonempty → (∀ x ∈ S, x < B ^ d) →\n        S.card + d - 1 ≤\n            ∑ i ∈ range d, (S.image (fun x => x / B ^ i)).card ∧\n          (∑ i ∈ range d, (S.image (fun x => x / B ^ i)).card) ≤\n            d * S.card ∧\n          ((∑ i ∈ range d, (S.image (fun x => x / B ^ i)).card) =\n              S.card + d - 1 ↔\n            ∀ x ∈ S, ∀ y ∈ S, x / B = y / B) ∧\n          ((∑ i ∈ range d, (S.image (fun x => x / B ^ i)).card) =\n              d * S.card ↔\n            Set.InjOn (fun x => x / B ^ (d - 1)) S)) ∧\n      EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE = 1556 :=",
+  "novelty": "This is the exact keypair-reuse geometry of the hypertree across signatures, the object that decides when stateless signing reuses a one-time key. The new structural content is the complete classification over arbitrary layer count d and tree size B: two signatures share layer keypairs exactly on a suffix of layers, with a unique threshold t, both extremes characterised (t = 0 iff identical index, the only regime where a bottom keypair signs two FORS public keys; t = d iff disjoint keypair sets), and every intermediate threshold attained, so partial upper-layer sharing is unavoidable and exactly quantified. The batch form prices a whole roster: distinct touched keypairs lie between |S| + d - 1 and d|S| with both equality cases classified (single bottom tree versus top-layer-distinct). Nearest results give single-index layer digits and capacity, authentication-path sibling sharing inside one tree, address-omission collapses, and position binding of accepted signatures; none classifies the two-signature sharing pattern across layers or the batch keypair footprint frontier with equality cases.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1295",
+      "relationship": "Closed sequential SPHINCS hypertree index geometry: exact layer digits, distinct layer keypairs, capacity and wrap reuse for a single index sequence. Single-index digit geometry; here the object is the two-signature sharing pattern across layers (unique suffix threshold, attainability of every threshold) and the batch distinct-keypair footprint with both equality classifications."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2194",
+      "relationship": "Open XMSS/FORS authentication-path successor law: changed sibling levels form an initial segment with shared suffix above, inside one Merkle tree for consecutive leaves. Sibling-node sharing within one tree; here sharing is of WOTS keypairs across the d hypertree layers for arbitrary index pairs and batches, with the bottom-reuse dichotomy t = 0 iff x = y."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1422",
+      "relationship": "Merged omission result: dropping setLayerAddress makes every upper-layer WOTS key two-time. An address-binding failure mode; here addresses are intact and the exact sharing suffix law shows upper-layer sharing under correct addressing is precisely the benign regime, with full reuse iff indices collide."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/994",
+      "relationship": "Merged leanSPHINCS position binding: two accepted signatures at one index differing below an agreeing hypertree/FORS position give a hash collision there. Binding of accepted signatures at a fixed index; here arbitrary distinct indices are classified by their keypair-sharing threshold and batch footprint, with no acceptance or collision hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1960",
+      "relationship": "Closed omission result: dropping setTreeAddress collapses the hypertree to d*2^(h/d) WOTS keys. A collapsed-address key count; here the intact hypertree keypair identities x / B^i are classified across signatures, including the sharp batch bounds |S|+d-1 and d|S|."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2317",
+      "relationship": "Open EthLib Merkle position LCA exact frontier: parent fibers and common ancestors of two positions in one tree. Ancestor geometry inside a single tree; here the layers are distinct hypertree trees and the classified object is keypair identity sharing and its batch footprint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2297",
+      "relationship": "Own barrier-layered hypertree verification width-depth frontier in reserve: parallel rounds iff R >= sum ceil(n_i/p). Verification scheduling across layers; unrelated to keypair identity sharing between signatures or batch keypair footprint."
+    }
+  ],
+  "research_direction": "Keypair reuse geometry of hypertree hash-based signatures: sharing thresholds across layers and batch keypair footprints.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1422",
+        "title": "Omitting FIPS 205 setLayerAddress makes every upper-layer WOTS+ key two-time: it also signs a layer-0 FORS key; 2^(h-h') such keys",
+        "authors": [
+          "cruzlxyz"
+        ],
+        "relationship": "Established that upper-layer keypair reuse is the sensitive regime when layer addressing is dropped; this submission classifies keypair sharing across layers under intact addressing, with full reuse iff indices collide.",
+        "priority_evidence": "Merged pull request #1422 in MuncleUscles/post-quantum-signatures (checked 2026-12-16)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/994",
+        "title": "leanSPHINCS position binding: two accepted signatures at one index that differ below an agreeing hypertree or FORS position give a hash collision there (formal)",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Position binding for accepted signatures at one index; complementary to the unconditional two-index sharing-threshold and batch-footprint classification here.",
+        "priority_evidence": "Merged pull request #994 in MuncleUscles/post-quantum-signatures (checked 2026-12-16)."
+      }
+    ],
+    "discovery_basis": "Three-gate dedup checked 2026-12-16 before packaging: (1) research branch submission slugs (781) contain no hypertree-keypair, sharing-suffix or footprint slug. (2) bricks index (ethpq.org/bricks.json, generated 2026-12-16T01:52Z, 2843 bricks): queries HypertreeShare, keypair-sharing, sharing suffix, footprint frontier and distinct layer keypairs each matched 0. (3) GitHub PR search: HypertreeShare.result, the slug, sharing threshold layers keypair suffix, batch keypair footprint distinct layers bound, two signatures share hypertree layer keypair and distinct keypairs signatures hypertree matched 0 or only the nearest neighbours #1295/#2194/#1422/#994/#1960/#2317/#2297 distinguished in prior_art. Exhaustive Python enumeration (16,108 checks over B in {2,3,4}, d in {1,2,3}, all index pairs and index batches up to size 6) confirms the unique threshold, attainability and footprint bounds with equality cases."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-keypair-sharing-suffix-footprint-frontier.json",
+    "reproduce": "Run the pinned verifier on HypertreeShare.result. Local Lean 4.36.0 compile with --trust=0 against pinned Mathlib and pinned EthLib@7e6e4b91 EthLib.Cryptography.Xmss.Types exits 0; #print axioms HypertreeShare.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Canonical statement size measured locally by mirroring the checker export rendering: 8,712 B. Independent exhaustive enumeration (16,108 checks over small B, d, index pairs and batches) verifies the unique sharing threshold, attainability of every threshold, and the footprint bounds with both equality classifications."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Layer keypairs are identified by the quotient x / B^i for a uniform hypertree (d layers, B = 2^h' leaves per tree); split-height hypertrees with unequal layer heights need the mixed-radix analogue, and the FORS layer below the bottom keypair is treated only through the t = 0 full-reuse dichotomy, not through FORS leaf sharing inside one FORS key. The footprint counts distinct keypairs touched by a batch, not hash evaluations, storage, or the probability that random indices realise a given threshold under a specific digest distribution."
+}

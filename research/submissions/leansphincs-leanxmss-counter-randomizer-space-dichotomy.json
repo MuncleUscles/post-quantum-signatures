@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS counter space equals signer search space; leanXMSS verifier randomizer space is 2^96x trial space (formal)",
+  "claim": "Proves CounterRandomizerSpace.result over the pinned leanVM@b813e679 statement definitions (imports Statement.LeanSphincs and Statement.LeanXmss, no dependencies), in the identity monad over an arbitrary Keccak-state permutation. Root theorem statement literally references the upstream declarations Sphincs.EncodingCounter, Sphincs.counterBits, Sphincs.encodingAttemptLimit, Sphincs.KeyGenerationAndSigning.otsSign, Sphincs.KeyGenerationAndSigning.ExpandedKey, LeanXmss.randomizerAttemptLimit, LeanXmss.KeyGenerationAndSigning.otsSignFrom, HashSig.Randomizer and HashSig.digestBits. Both pinned WOTS+C signers grind over exactly 2^32 trials, but they transmit the trial in opposite ways. leanSPHINCS transmits the 32-bit encoding counter itself: every Sphincs.EncodingCounter value is BitVec.ofNat Sphincs.counterBits k for some k < Sphincs.encodingAttemptLimit = 2^32, the counter space has exactly encodingAttemptLimit elements, and every counter a successful otsSign returns lies in that range, so the verifier's counter space and the signer's search space are the same set. leanXMSS transmits a 128-bit randomizer but the signer only tries offsets base + t for t < LeanXmss.randomizerAttemptLimit = 2^32 above a derived base: for every base that trial set has exactly randomizerAttemptLimit elements, the first offset past the window (base + 2^32) is outside it, its complement in the verifier's randomizer space has exactly 2^128 - 2^32 elements, the whole randomizer space is exactly 2^96 times the trial set, and every randomizer a successful otsSignFrom returns at the deployed attempt limit lies in the trial set. Significance: the two schemes' grinding acceptance layers differ exactly in what is transmitted - one transmits the trial index, so no verifier-accepted counter is signer-unreachable; the other transmits a full randomizer, so the verifier processes a randomizer space 2^96 times larger than the signer can reach, and a forger grinding randomizers searches that whole space while the honest signer is confined to a 2^32 window above its derived base. No new parameter set is proposed and no 5-tuple changes: this is about the pinned schemes' own counter and randomizer types and signer search functions. The root theorem packages the exact counts tuple, counter coverage, both signer-range laws and the outside witness as a single quantified tuple equality. (leanSPHINCS's FORS predicate is its pinned 24-tree height-10 construction, not a costs.sage plain/compressed predicate choice).",
+  "novelty": "Cross-scheme counter/randomizer space dichotomy for the pinned pair. Collision search 2026-12-15 over all 1,987 PR titles (open/closed/merged) plus full-text queries (EncodingCounter = 0 hits, randomizerAttemptLimit, encodingAttemptLimit, otsSignFrom randomizer, signer search space verifier, trial set randomizer, counter space randomizer) found no verifier-space-versus-signer-search-space comparison. Nearest neighbours read at statement level: the merged signing-retry lifecycle (least valid trial, failure iff, split law for both otsSignFrom; it characterizes signer outputs but never compares them with the verifier's counter/randomizer space, its cardinality or complement), open #1622 (Nat-constructor truncation fibers and trial-map injectivity on 2^32 attempts; distinctness of trials, no space dichotomy), open #1691 (leanXMSS signer opening recovery; the randomizer is base plus a trial below 2^32, no complement or ratio), and open #1640 (otsLeaf read-set and endpoint law; acceptance-side chain values, no counter/randomizer space). The new content is the exact joint dichotomy: leanSPHINCS counter space equals its signer search space as sets and in cardinality with signer-output containment, while leanXMSS trial set, explicit outside witness, exact complement 2^128 - 2^32, exact ratio 2^96 and signer-output containment show its verifier randomizer space strictly exceeds signer reach by that factor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS specification: Sphincs.EncodingCounter, counterBits, encodingAttemptLimit and KeyGenerationAndSigning.otsSign are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS specification: LeanXmss.randomizerAttemptLimit and KeyGenerationAndSigning.otsSignFrom are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Shared HashSig.Randomizer and digestBits definitions both schemes instantiate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "Merged signing-retry lifecycle: least valid trial and failure iff for both otsSignFrom. This bundle's new content is the verifier-space comparison: exact equality on the leanSPHINCS side and exact complement/ratio on the leanXMSS side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1622",
+      "relationship": "Open Nat-constructor truncation and trial-map injectivity work. Distinctness of the 2^32 trials is adjacent; the space dichotomy, outside witness, complement and 2^96 ratio are not stated there."
+    }
+  ],
+  "research_direction": "Counter/randomizer grinding-space geometry for pinned leanSPHINCS and leanXMSS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (leanSPHINCS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanSPHINCS encoding counter type, attempt limit and signer search whose space is measured here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (leanXMSS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanXMSS randomizer attempt limit and signer search whose trial window is measured here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "SLH-DSA WOTS+C counter grinding that leanSPHINCS adopts; the cross-scheme space dichotomy is not stated there.",
+        "priority_evidence": "Published August 2024, before this formalization."
+      }
+    ],
+    "discovery_basis": "Read the pinned Statement.LeanSphincs counter definitions (counterBits = 32, encodingAttemptLimit = 2^32, EncodingCounter = BitVec 32, otsSignFrom incrementing the counter from 0) beside Statement.LeanXmss (randomizerAttemptLimit = 2^32, otsSignFrom adding the trial to a 128-bit randomizer base) on 2026-12-15: the transmitted counter exhausts its search space while the transmitted randomizer does not. Collision search over all PR titles and full-text queries found no verifier-space comparison; nearest retry-lifecycle, trial-injectivity, signer-opening and otsLeaf records were read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-counter-randomizer-space-dichotomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-leanxmss-counter-randomizer-space-dichotomy.json --lean (imports Statement.LeanSphincs, Statement.LeanXmss; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The counter/randomizer space dichotomy, exact complement and ratio, outside witness and signer-output containment are new here. Upstream leanVM definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Space and containment statement only: it compares the pinned counter/randomizer types and the signer search windows, and says nothing about grinding probabilities, expected trial counts, codeword densities or SUF-CMA security; in particular it does not show that any particular signer-unreachable randomizer is accepted for a given key and message (that depends on the hash), only that the verifier's randomizer space contains exactly 2^128 - 2^32 values outside every trial window while leanSPHINCS has no such outside. Other counter widths, attempt limits and randomizer sizes are not treated."
+}

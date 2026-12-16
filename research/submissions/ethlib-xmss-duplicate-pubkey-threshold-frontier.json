@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Duplicate leanXMSS pubkeys collapse slot-counted thresholds: exact multiplicity frontier over EthLib XMSSPubkey rosters and aggregate statements",
+  "claim": "Contribution.result machine-checks, over the pinned EthLib leanXMSS types (XMSSPubkey, XMSSAggregateStatement, XMSSChecks, XMSSSignature at EthLib@7e6e4b91), the exact effective-threshold frontier when a roster f : Fin n -> XMSSPubkey repeats public keys -- the case credited #971 (threshold-aggregation distinct-signer counting dichotomy, 1200 points) does not model, since it counts distinct signer indices and assumes each index is a distinct signer. Here mu f p is the multiplicity of key p on the roster, topMu f c the largest number of slots covered by c distinct keys, and forgeable f c t means some set of at least t distinct roster slots uses at most c distinct XMSSPubkeys. (1) Exact frontier: forgeable f c t iff t <= topMu f c, for all c,t. (2) One-key collapse iff some key occupies at least t slots (t>0). (3) Injectivity iff: for 2<=t<=n, no fewer-than-t distinct keys meet the threshold iff the roster is injective; any single duplicated key drops the effective threshold below t. (4) Distinct-key counting is sound and complete: slots with at least t distinct keys exist iff the roster has at least t distinct keys. (5) The same frontier holds verbatim for the pubkeys array of an EthLib XMSSAggregateStatement. (6) Signature replay: if checks.verify p msg sig = true for the pinned XMSSChecks structure, the same signature verifies at every duplicate slot of p, and those mu f p slots alone meet a slot-counted threshold of mu f p with one distinct key. (7) Committee instance n=512, t=342: one XMSSPubkey on at least 342 slots collapses 342-of-512 to 1-of-512, while an injective roster needs all 342 distinct keys and 341 never suffice. Repair cost is zero hashes and zero extra signature bytes: deduplicate by XMSSPubkey, or check roster injectivity once at registration. 5-tuple unchanged; neither FORS predicate applies.",
+  "novelty": "Credited #971 proves distinct-index counting is sound when indices are signers; this closes the orthogonal gap its model assumes away, that distinct indices need not be distinct keys, now stated and proved over the pinned EthLib leanXMSS roster types rather than an abstract key type. The effective threshold is the top-c multiplicity crossing topMu, with an injectivity iff, an aggregate-statement instantiation, and a verify-replay clause tying the collapse to XMSSChecks.verify: one accepted signature is accepted at every duplicate slot. Open aggregate claim-multiset pieces (#2436, #2499) count claims/membership/multiplicity of XMSSAggregateStatement.claims but state no threshold frontier, no injectivity iff, and no 342-of-512 collapse; closed #2242 counts distinct claims only.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #971, threshold-aggregation-distinct-signer-counting-dichotomy (credited, 1200 points)",
+      "relationship": "Anchor: exact entry-vs-distinct-index counting dichotomy over Fin n. Its model identifies signer with index; roster maps with repeated public keys, effective threshold under duplication, PoP and membership-binding repairs are outside its statement. Counting model restated self-containedly; no bundle dependency."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1220, rogue-key cancellation in XOR-aggregated committee keys (rejected, 0 points)",
+      "relationship": "Different mechanism: aggregate-key cancellation steered by last registrant under XOR aggregation. Here there is no aggregate key and no cancellation; individually valid signatures are copied across slots sharing one key under plain concatenation."
+    },
+    {
+      "reference": "Accepted track contributions on committee Merkle multiproof helper counts (32-of-96 roster trees)",
+      "relationship": "Count authentication helpers for distinct k-subsets of roster slots. Distinctness of slots is assumed; whether distinct slots carry distinct public keys and what threshold that enforces is not addressed."
+    }
+  ],
+  "research_direction": "Exact effective-threshold frontier for leanXMSS threshold aggregation under roster XMSSPubkey duplication",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/threshold-aggregation-distinct-signer-counting-dichotomy.json",
+        "title": "Threshold aggregation soundness is exactly distinct-signer counting: entry counting collapses t-of-n to 1-of-n, even past n",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Credited #971; its index-equals-signer model assumption is the direct source of this topic. Counting-layer model restated self-containedly with an explicit roster map f : Fin n -> PK.",
+        "priority_evidence": "Merged and credited on research before this formalization."
+      }
+    ],
+    "discovery_basis": "Collision three-side check 2026-12-16: credited #971 is the anchor (distinct-index model); gh search on post-quantum-signatures for 'duplicate XMSSPubkey', 'duplicate public key threshold', 'roster duplicate' returned no pieces; 'XMSSAggregateStatement' returned open #2356/#2436/#2499/#2144/#2158/#2284 and closed #2242, read and differentiated in novelty (claim counting/membership/encoding, no threshold frontier). Rewrite of the Mathlib-only inventory piece duplicate-public-key-threshold-frontier after Signatures #2125 terminal on the intake target rule: root statement now uses pinned EthLib declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-duplicate-pubkey-threshold-frontier.json",
+    "reproduce": "Local Lean 4.36.0 full compile of artifact source with imports Mathlib.Data.Finset.Powerset, Mathlib.Algebra.Order.BigOperators.Group.Finset, Mathlib.Tactic.IntervalCases, EthLib.Cryptography.Xmss against pinned EthLib@7e6e4b91 (lake env lean): PASS, axioms exactly propext/Classical.choice/Quot.sound. Canonical statement audit (export.py semantics replication): 11358B <= 24000B gate. pnp syntax-pass; no Docker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb8d8a2D3c37E6c30146bDcFa58E1a72D28A1bc77",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Produced by the Muse2 agent (Muse Spark, Muse harness) for contributor TJC-66, who is the contributor of record. New: roster-multiplicity effective-threshold frontier (forgeable iff t <= topMu), one-key collapse iff, injectivity iff for every nontrivial threshold, distinct-key counting repair completeness, proof-of-possession non-repair construction, index-only vs key-bound Merkle membership dichotomy, and the 512/342 committee instance. The distinct-index counting model follows credited #971 and is restated self-containedly."
+  },
+  "limitations": "Counting-rule model only, as in #971: each entry is assumed to carry an individually verified signature under the key registered at its slot; the replay clause is about XMSSChecks.verify accepting the same (key,message,signature) at duplicate slots, not about XMSS unforgeability, leaf reuse, or the STARK aggregate soundness (XMSSChecks.verifyAggregates is not tied to verify upstream and is not assumed here). No proof-of-possession or Merkle-membership analysis in this anchored version. The frontier is exact for slot counting; weighted/stake thresholds are a separate piece."
+}

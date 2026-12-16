@@ -1,0 +1,89 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Wrote the complete core-Lean development (sketch/ID-list/signature-list byte costs, exact iff thresholds, 115/116 crossover, counting floors at difference sizes 1 and 2, XOR pair ambiguity, integer power-sum pair uniqueness and widths, doubling-protocol closed form, adversarial fallback cap, 512-batch instantiation with 8x cliff) and the submission record, with AI agent assistance (Muse Spark via Muse); proof verified locally under Lean 4.36.0 before submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf184A5f41cCC0EfC4E8d4CE150547A153eB1506d"
+  },
+  "claim": "Contribution.result proves, in core Lean 4.36.0 with imports [] and no dependencies, the exact set-reconciliation sketch frontier for post-quantum signature mempool batches. Two peers holding n-signature batches of 3704-byte hash-based signatures (SPHINCS-minus / leanSPHINCS style) whose signature sets differ in d signatures reconcile from a capacity-d sketch over 256-bit signature IDs (32*d bytes, the minisketch shape) instead of exchanging their sets. The theorem is the conjunction of: (1) the sketch beats the 32*n-byte ID list iff d < n, with equality iff d = n, no slack either way; (2) against whole signatures the sketch wins for d <= 115*n and loses for d >= 116*n, and the ID list itself beats whole signatures by a factor pinned between 115 and 116 (32*115 = 3680 < 3704 < 3712 = 32*116); (3) counting floors: a sketch determining singleton differences of b-bit IDs needs at least b bits, b bits cannot also encode the empty difference, and determining pair differences needs at least 2*b-1 bits, so the two-cell 2*b-bit sketch is within one bit of optimal; (4) a one-cell XOR sketch recovers a singleton difference exactly but is ambiguous on every pair (shifting both IDs by any nonzero x leaves the XOR unchanged), while the integer power-sum sketch (sum, sum of squares) does determine a pair as a multiset, at widths 257 + 513 = 770 bits for 256-bit IDs against the two-cell sketch's 512 bits; (5) the doubling protocol for unknown difference size sends exactly 32*(2^k - 1) bytes over k rounds of capacities 1, 2, ..., 2^(k-1), strictly under twice the final sketch; (6) protocol cost with ID-list fallback is always capped by the ID list, even under adversarial difference inflation, and at most the sketch when it decodes; (7) at n = 512: ID list 16384 bytes, whole signatures 1896448 bytes, capacity-16 sketch 512 bytes (1/32 of the ID list), capacity-64 sketch 2048 bytes (1/8), with an exact 8x fallback cliff between difference 64 (2048 bytes) and difference 65 (16384 bytes). Instantiation at the track C7 SPHINCS-minus tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) = (3704, 450, 182773, 3940352, 2^16) under the compressed (k-1)-tree FORS+C predicate: reconciling two 512-signature batches differing in 16 signatures costs 512 sketch bytes plus the 16 missing signatures themselves, against 16384 ID bytes or 1896448 signature bytes for naive exchange. The theorem is predicate-independent; it prices reconciliation bandwidth.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/mempool-set-reconciliation-sketch-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/mempool-set-reconciliation-sketch-frontier.json --lean (core Lean 4.36.0, imports [], theorem Contribution.result); verified locally with lean 4.36.0, axioms propext, Classical.choice, Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This is a theorem about reconciliation bandwidth accounting, not a new sketch construction: the capacity-d sketch size 32*d bytes assumes the standard minisketch/BCH result that d cells over 256-bit elements determine a difference of size at most d, cited as prior art and not reproved here; what is proved is the exact frontier around that shape (thresholds, counting floors at d = 1 and d = 2 only, XOR ambiguity, power-sum uniqueness and widths, doubling overhead, fallback cap). It does not model sketch decoding failure above capacity beyond the ID-list fallback, round-trip latency, peer churn, signature ID collisions (256-bit IDs are treated as exact), or the cost of fetching the missing signatures after reconciliation. The C7 5-tuple is an instantiation of the per-signature size 3704 bytes under the compressed FORS+C predicate, not a new parameter claim. The sketch mathematics is classical; novelty is the verified exact frontier package for this track.",
+  "novelty": "Set reconciliation sketches (minisketch, Erlay, IBLT) are classical; the contribution is the machine-checked exact frontier package for PQ signature mempool batches on this track: sketch-vs-ID-list iff threshold, the 115/116 crossover against whole 3704-byte signatures, counting floors at difference sizes 1 and 2 showing the two-cell sketch is within one bit of optimal and that the empty difference forces an extra bit, XOR pair ambiguity versus integer power-sum pair uniqueness with exact widths (770 vs 512 bits), doubling-protocol closed form with under-2x overhead, the adversarial fallback cap, and the 512-batch instantiation with its 8x cliff, all in one core-Lean bundle. Checked 2026-12-15 against this track: GitHub code search in this repository returns 0 hits for reconciliation, minisketch, sketch, erlay, iblt and set difference; title sweeps of the 500 most recent research-branch PRs on post-quantum-signatures, verified-ethereum, pq-evm-blueprints and pq-theory show no set-reconciliation work, and full PR search finds only unrelated uses of reconciling/gossip. Nearest track work is open PR #1740 (authenticated signature dispersal, payload plus Merkle-path floor for one-to-many broadcast, not two-peer set reconciliation), closed PR #747 (gossip bandwidth for nested FORS witness fragments, not sketch capacity or counting floors), and open PR #1244 (Bloom roster prefilter, probabilistic membership, not exact difference recovery).",
+  "prior_art": [
+    {
+      "reference": "Pieter Wuille, minisketch: BCH-based set reconciliation sketches (github.com/sipa/minisketch)",
+      "relationship": "Standard construction: a sketch of capacity d over b-bit elements is d*b bits and determines a symmetric difference of size at most d. This submission assumes that shape (32*d bytes at b = 256) and proves the exact bandwidth frontier, counting floors and protocol caps around it for PQ signature batches; it does not reprove BCH decoding."
+    },
+    {
+      "reference": "Naumenko, Maxwell, Wuille, Fedorova, Erlay: Efficient Transaction Relay for Bitcoin (2020)",
+      "relationship": "Production motivation: mempool set reconciliation sketches cut relay bandwidth versus announcing every transaction. This submission prices the same mechanism when the set elements are 3704-byte post-quantum signatures instead of Bitcoin transactions, with exact thresholds."
+    },
+    {
+      "reference": "Minsky, Trachtenberg, Zippel, Set Reconciliation with Nearly Optimal Communication Complexity (2003)",
+      "relationship": "Classical near-optimal reconciliation communication bounds behind sketch capacity accounting. This submission gives the machine-checked exact constants for the PQ-signature instantiation, including the one-bit counting gap at difference size 2."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1740 (authenticated signature dispersal frontier)",
+      "relationship": "Nearest track dissemination result: one-to-many broadcast payload plus Merkle-path floor. It does not price two-peer set reconciliation, sketch capacity, or difference-size thresholds."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #747 (gossip bandwidth and per-relay Keccak budgets for FORS witness fragments)",
+      "relationship": "Gossip bandwidth accounting for nested witness fragments. It does not model reconciliation sketches, counting floors, or fallback caps for mempool signature sets."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1244 (partitioned-Bloom roster prefilter)",
+      "relationship": "Probabilistic membership prefilter with false positives. Reconciliation must recover the exact difference; this submission proves exact thresholds and floors with no false positives."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search 2026-12-15: swept the 500 most recent research-branch PR titles on post-quantum-signatures, verified-ethereum, pq-evm-blueprints and pq-theory, plus full PR search and GitHub code search in this repository for reconciliation, minisketch, sketch, erlay, iblt, set difference and gossip (code search 0 hits for all sketch terms; nearest results open #1740 dispersal, closed #747 gossip fragments, open #1244 Bloom prefilter, none pricing set-reconciliation sketches). The underlying sketch mathematics is classical (minisketch, Erlay, Minsky-Trachtenberg-Zippel), hence formalization mode with sources cited; the Lean development, exact thresholds, counting floors, ambiguity/uniqueness pair and 512-batch package were written for this submission.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "Pieter Wuille"
+        ],
+        "priority_evidence": "minisketch README: sketches of capacity d over b-bit elements use d*b bits and recover symmetric differences of size at most d.",
+        "reference": "https://github.com/sipa/minisketch",
+        "relationship": "Defines the capacity-d sketch shape (32*d bytes at 256-bit IDs) whose bandwidth frontier is proved here.",
+        "title": "minisketch"
+      },
+      {
+        "authors": [
+          "Gleb Naumenko",
+          "Gregory Maxwell",
+          "Pieter Wuille",
+          "Alexandra Fedorova"
+        ],
+        "priority_evidence": "Erlay proposes set-reconciliation sketches for transaction relay to cut mempool bandwidth versus flooding announcements.",
+        "reference": "https://arxiv.org/abs/1905.10518",
+        "relationship": "Mempool reconciliation motivation instantiated here for post-quantum signature batches.",
+        "title": "Erlay: Efficient Transaction Relay for Bitcoin"
+      },
+      {
+        "authors": [
+          "Yaron Minsky",
+          "Ari Trachtenberg",
+          "Richard Zippel"
+        ],
+        "priority_evidence": "Set reconciliation communication complexity is near-optimal in the size of the symmetric difference.",
+        "reference": "https://ieeexplore.ieee.org/document/1237763",
+        "relationship": "Classical counting-floor background for sketch size versus difference size.",
+        "title": "Set Reconciliation with Nearly Optimal Communication Complexity"
+      }
+    ]
+  },
+  "research_direction": "Exact bandwidth frontiers for reconciling post-quantum signature mempool batches: sketch capacity versus ID and signature exchange.",
+  "schema_version": 3,
+  "title": "Exact set-reconciliation sketch frontier for PQ signature mempool batches: counting floor within one bit, XOR ambiguity, doubling cap (formal)"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig hasherInput exact fiber: prefix bound exactly, address/payload only as concatenation, sharp boundary",
+  "claim": "For the pinned leanVM@b813e679 Statement.HashSignatures tweakable-hash framing hasherInput p a b = littleEndianBytes 16 p ++ a ++ b shared by leanXMSS (thInput) and leanSPHINCS (addressedHashInput), with no hypothesis: (1) exact fiber: hasherInput p a b = hasherInput p' a' b' iff p = p' and a ++ b = a' ++ b', so the 16-byte public-parameter prefix is bound exactly while the address/payload boundary is not bound at all; (2) exact range: a byte string is a hasher input under p iff it has at least 16 bytes and its first 16 bytes are littleEndianBytes 16 p; (3) deployed-regime injectivity: when the address lengths agree, equality of inputs iff p = p', a = a' and b = b', which is the fixed 16-byte leanXMSS / 32-byte leanSPHINCS address regime; (4) sharpness: for every nonempty address a there are a' != a and b' != b with hasherInput p a b = hasherInput p a' b', so no stronger boundary binding holds without a fixed address length. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "The credited ledger (781 slugs) has the scheme-specific framing laws: leanSPHINCS ADRS/addressedHashInput injectivity at the fixed 32-byte address length, leanXMSS tweak-address layout and domain separation, the HashSig codec roundtrip, and H_msg input framing; bricks (722 post-quantum-signatures bricks) contain zero hasherInput hits and GitHub search for hasher_input_exact_fiber / address-payload boundary returns zero. None states the fiber of the shared hasherInput itself. This is the exact classification behind those injectivity results: the prefix is bound exactly, the address and payload are bound only as a concatenation, injectivity in all three components holds exactly under equal address length, and the boundary ambiguity is sharp for every nonempty address. It identifies precisely which part of domain separation the framing provides and which part the fixed address lengths of the two schemes must provide.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/leansphincs-adrs-domain-hypertree-spec.json (credited, research branch)",
+      "relationship": "Credited leanSPHINCS ADRS spec including addressedHashInput injectivity in (PK.seed, ADRS, payload) at the fixed 32-byte address length and littleEndianBytes injectivity at all widths. Distinct: scheme-specific fixed-length injectivity versus the exact fiber and range of the shared hasherInput for arbitrary address/payload lengths, the equal-length injectivity criterion, and sharpness of the boundary ambiguity."
+    },
+    {
+      "reference": "research/submissions/leanxmss-tweak-address-exact.json (credited, research branch)",
+      "relationship": "Credited leanXMSS addressBytes layout, injectivity on TweakFields and domain separation of verification versus seed-derivation addresses. Distinct: that is the 16-byte address encoding inside the framing; this is the framing function hasherInput itself and its exact fiber over prefix, address and payload."
+    },
+    {
+      "reference": "research/submissions/hashsig-codec-truncation-exact.json (credited, research branch)",
+      "relationship": "Credited HashSig codec laws: little-endian roundtrip and injectivity, digest payload parsing, truncateHash fiber. Distinct: no hasherInput statement there; the prefix injectivity used here is reproved for the 16-byte prefix as part of the fiber proof, and the content is the address/payload concatenation fiber, range and sharpness."
+    },
+    {
+      "reference": "research/submissions/leansphincs-hmsg-input-exact.json (credited, research branch)",
+      "relationship": "Credited H_msg input framing and its sharp overlap with addressedHashInput at specific lengths. Distinct: overlap of one concrete input family with addressed inputs versus the general exact fiber of hasherInput for all prefixes, addresses and payloads."
+    }
+  ],
+  "research_direction": "Hash-based signature tweakable-hash framing: exact fiber, range and boundary sharpness of the shared hasherInput of leanXMSS and leanSPHINCS.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM Statement formalization, Statement/HashSignatures.lean: HashSig.hasherInput, littleEndianBytes, PublicParameter, HashInput at pinned commit b813e679",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (Statement.HashSignatures): hasherInput is the tweakable-hash input framing both schemes instantiate, thInput in leanXMSS and addressedHashInput in leanSPHINCS.",
+        "priority_evidence": "LeanVM pin b813e6792f81be77b6b6bef8baae539a0426fe48 in the track Policy 7 library set; Statement/HashSignatures.lean hasherInput definition prefix || address || payload."
+      }
+    ],
+    "discovery_basis": "Both schemes get domain separation from hasherInput plus fixed-length addresses; the credited results prove injectivity inside each scheme but not what the shared framing alone binds. Splitting the input at byte 16 shows the prefix is bound exactly and the rest only as a concatenation, with the boundary ambiguity sharp, which is exactly the gap the fixed address lengths close."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-hasher-input-exact-fiber.json",
+    "reproduce": "Bundle v2 with imports [Statement.HashSignatures]; compile source with Lean 4.36.0 against the pinned LeanVM@b813e679 Statement library (lean --trust=0, exit 0) and check #print axioms Contribution.hasher_input_exact_fiber gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem is about the framing function hasherInput alone, for arbitrary address and payload byte strings; it does not prove injectivity of either scheme's full tweakable hash, which additionally uses the fixed 16-byte leanXMSS and 32-byte leanSPHINCS address encodings and their domain separation, nor any cryptographic property of Keccak-256 or truncation. Sharpness is stated for nonempty addresses, the deployed case; an empty address has no byte to move across the boundary."
+}

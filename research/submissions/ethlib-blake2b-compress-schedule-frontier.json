@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib BLAKE2b compression frontier: period-10 schedule, round composition, mix support, zero-round state erasure (formal)",
+  "claim": "Blake2Frontier.result proves, anchored to the pinned upstream EthLib declarations EthLib.Cryptography.Hash.Blake2b.round, roundsFrom, mix, compress and IV in the root statement (import EthLib.Cryptography.Hash.Blake2b, EthLib commit 7e6e4b91), the exact schedule and degeneracy frontier of the BLAKE2b compression function F of RFC 7693 section 3.2, the hash core of the BLAKE2 instantiations of hash-based signatures. (1) Round i+10 is round i for every message block and work vector: the SIGMA message schedule has exact period 10, so BLAKE2b rounds 10 and 11 reuse schedule rows 0 and 1 and no round ever reads a schedule row outside the ten. (2) Starting the round loop ten rounds later changes nothing: roundsFrom at start+10 equals roundsFrom at start for every count, so the loop depends on the start offset only modulo 10. (3) Rounds compose exactly: roundsFrom over a+b rounds splits at the intermediate vector with the second segment starting at start+a, with no extra or missing round, so a verifier may checkpoint or resume F at any round boundary. (4) One mix step G writes only its four named positions: every other work-vector entry is unchanged, for arbitrary indices. (5) Zero-round compression erases the state and the message exactly: compress 0 h m t0 t1 f is the IV with entry 4 xored by t0, entry 5 xored by t1 and entry 6 xored by all-ones exactly when the final flag f is set, independently of h and m; a caller that supplies zero rounds (as the BLAKE2F precompile interface permits) therefore gets a publicly known constant tweaked only by the counter and final flag, binding neither the chaining state nor the block. Together these pin the exact round budget a signature verifier must enforce: at least one round for any state binding, schedule rows repeating with period 10, and exact split points for checkpointed evaluation.",
+  "novelty": "Three-gate duplicate check 2026-12-16: (1) credited/research-branch submission slugs (811 refreshed) for blake2/blake2b return zero; (2) bricks index (1136 bricks) blake2/blake2b zero; (3) GitHub PR search in post-quantum-signatures for Blake2 and Blake2b returns zero PRs. The sibling-track BLAKE2F precompile dispatch and zero-round laws in pq-evm-blueprints concern the EIP-152 precompile wrapper (input length, gas, output encoding), not the pinned EthLib.Cryptography.Hash.Blake2b round/roundsFrom/mix/compress declarations, their period-10 schedule, round composition, mix support, or the exact IV-plus-tweaks closed form proved here. No local definitions occur in the root statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3488",
+      "relationship": "Open in sibling track: exact zero-round BLAKE2f precompile law at the EIP-152 wrapper level. This work is in the signature track over the Blake2b compression declarations themselves and additionally proves period-10 schedule, start-offset invariance, round composition and mix support, with the zero-round closed form as one part."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc7693",
+      "relationship": "RFC 7693 sections 2.7, 3.1, 3.2 define SIGMA, G and F; the period, composition, support and zero-round consequences are proved here, not stated there."
+    }
+  ],
+  "research_direction": "EthLib BLAKE2b compression: period-10 schedule, round composition, mix support, zero-round erasure",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned EthLib.Cryptography.Hash.Blake2b module (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c): round reads SIGMA[i % 10], roundsFrom recurses on the count, mix sets four positions, and compress xors the state with both halves of the work vector after the rounds. Three-gate duplicate check 2026-12-16 as in novelty: refreshed research slugs, bricks index, and GitHub PR search. Anchoring: the root statement directly uses upstream round, roundsFrom, mix, compress and IV (non-standard-library EthLib declarations) with no self-written definitions. Formalized from scratch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-blake2b-compress-schedule-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-blake2b-compress-schedule-frontier.json; locally the artifact source with its EthLib.Cryptography.Hash.Blake2b import compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 against the pinned EthLib Blake2b/Sha512/Padding modules, no sorry/native_decide/bv_decide, and #print axioms Blake2Frontier.result reports exactly propext, Classical.choice and Quot.sound. The theorem is Blake2Frontier.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: duplicate check against post-quantum-signatures records and EthLib-anchored formalization of the BLAKE2b compression schedule frontier."
+  },
+  "limitations": "The frontier is about the compression function F with a caller-chosen round count, not the full BLAKE2b hash (parameter block, keying, output length) and not a collision or preimage bound. The zero-round closed form shows state/message erasure at exactly zero rounds; it does not classify small positive round counts. Mix support is stated for the four named positions without assuming they are distinct."
+}

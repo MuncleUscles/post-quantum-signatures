@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS FORS_TREE input classification: 64B leaf / 80B node jointly injective iff, sharp truncation fiber, separated (formal)",
+  "claim": "Contribution.result classifies the two FORS_TREE hash inputs of pinned leanSPHINCS (Sphincs.Verification.forsLeafHash and the forsNode fold call inside forsTreeRecover, imported through EthLib.Cryptography.Proofs.LeanSphincs.Permutations at EthLib@7e6e4b91), with 0 hypotheses. The leaf input addressedHashInput PK.seed (hashDomainFields (.forsLeaf idx kappa s)) (LE16 secret) (48-byte seed/address prefix plus the 16-byte secret) has two inputs are equal iff seed, the 26-bit index idx, the FORS tree kappa, the leaf s and the secret are all equal: joint injectivity, no truncation loss. The node input addressedHashInput PK.seed (hashDomainFields (.forsNode idx kappa h node)) (nodePayload l r) (48-byte prefix plus two 16-byte children) has two inputs are equal iff seed and idx agree, the height words agree mod 2^32, the FORS address indices kappa*2^(10-h)+node agree mod 2^32, and both children l and r agree: the exact fiber, including the sharp 32-bit truncation boundary for unrestricted height/node. On the deployed range h<=10 and node<2^(10-h) the congruences collapse to kappa, h and node themselves. Leaf and node inputs never meet (64 vs 80 bytes) despite sharing the FORS_TREE address type, and neither equals any addressed hash input whose address type is not forsTree, for arbitrary seed, address and payload: the type word at bytes 16..20 is an exact discriminator. Finally, in EthLib's countedPermutation monad each of the leaf (forsLeafHash) and node addressed-hash calls costs exactly 1 Keccak-f[1600] permutation. This is the domain-separation boundary that keeps FORS leaf secrets, FORS internal nodes and every other leanSPHINCS hash domain from being confused at the hash-input level.",
+  "novelty": "First exact input-level classification of the FORS_TREE family over the pinned EthLib/leanSPHINCS definitions: joint injectivity of the leaf input in all five parameters, the exact congruence fiber of the node input at the 2^32 truncation boundary with its deployed-range collapse, leaf/node length separation under one address type, and separation from every non-forsTree addressed input for arbitrary payloads. Credited neighbours prove address-level separation and the forsTreeIndex bijection on the deployed range, but not the joint seed/address/payload input fibers; the in-flight input packages cover the FORS_ROOTS, WOTS+C encoding and H_msg families, not FORS_TREE. The proof is self-contained (base-256 digit injectivity for the little/big-endian codecs, address slice recovery, index reconstruction idx=256*(idx/256)+idx%256) and reuses no credited dependency.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #508 (credited): leanSPHINCS ADRS injectivity, hypertree coordinate bijection, 9-domain separation",
+      "relationship": "Proves serialized-address injectivity and domain separation at the address level. It does not classify the full hash inputs jointly in seed, index, tree, leaf/height/node and payload, nor the node input's 2^32 congruence fiber."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1608 (credited, pq-sphincs-fors-tree-index-address-bijection): forsTreeIndex bijection at every height",
+      "relationship": "Shows (kappa,node) is a bijection onto its range at fixed deployed height. The present result embeds that field in the 80-byte node input, proves joint input injectivity on the deployed range, and characterizes all collisions off that range as exact mod-2^32 congruences."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1245 (credited): leanSPHINCS hash-input framing (framedMessage, keyDerivationInput, PRF_msg input)",
+      "relationship": "Classifies the non-addressed framing inputs. The FORS_TREE addressed inputs classified here are a disjoint family, separated from every non-forsTree addressed input by the type word."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1268 (credited): HashSig codec exact (little-endian roundtrip, digest payload parsing, truncateHash fiber)",
+      "relationship": "Codec-level roundtrips for the shared encodings. This submission proves its own digit-injectivity lemmas and applies them to the concrete FORS leaf/node inputs and addresses; it does not restate the codec laws."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #2050 (FORS_ROOTS input), #2055 (WOTS+C encoding input), #1668 (H_msg inputs): exact input packages for sibling families",
+      "relationship": "Same input-classification programme for the FORS_ROOTS, type-7 encoding and H_msg families. None covers the FORS_TREE leaf/node inputs, their shared address type, or the node truncation fiber proved here."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #1871 and #1895: leanSPHINCS domain-address collision taxonomies",
+      "relationship": "Address-level aliasing of hash/keygen domains. The present theorem is input-level: it fixes seed and payload as well, gives iff fibers for both FORS_TREE inputs, and separates them from arbitrary non-forsTree addressed inputs."
+    }
+  ],
+  "research_direction": "leanSPHINCS FORS domain separation: exact hash-input fibers for the deployed FORS_TREE leaf and node calls.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "SLH-DSA/FORS addressing (ADRS types, FORS tree/leaf indices) that leanSPHINCS instantiates with Keccak-256 and WOTS+C; the pinned Lean definitions are the object classified here.",
+        "priority_evidence": "FIPS 205 (2024) standardizes the FORS/SPHINCS+ address layout whose leanSPHINCS variant is formalized and classified here; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Known scheme, formalization/integration provenance; no discovery claimed. Prior-art search 2026-12-15: credited research-branch slugs (764) contain no forsLeafHash/FORS_TREE-input slug (nearest pq-sphincs-fors-tree-index-address-bijection); live bricks index (691) symbol forsLeafHash matches 0, forsTreeRecover matches 1 (position binding, PR #994), query 'FORS tree hash input' matches 2 (PR #508 domain separation, PR #586 permutation count); GitHub PR titles base research (2085 total, 729 open, 768 merged) contain no forsLeafHash, FORS_TREE input or fors-leaf/fors-node input title; nearest in-flight input packages are #2050/#2055/#1668 for sibling families. All nearest records are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-fors-tree-input-exact-classification.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib@7e6e4b91 (lake env lean --trust=0 in the EthLib checkout after building EthLib.Cryptography.Proofs.LeanSphincs.Permutations; the bundle import is that module), or run the trusted open-agent check research/submissions/leansphincs-fors-tree-input-exact-classification.json. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide/decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact FORS_TREE hash-input classification in Lean: base-256 digit injectivity for the pinned little/big-endian codecs, serialized-address field recovery, seed/address/payload slice recovery for addressedHashInput, index reconstruction from tree/keyPair fields, the leaf joint-injectivity iff, the node mod-2^32 congruence fiber with deployed-range collapse, leaf/node and non-forsTree separation, and the EthLib countedPermutation cost clauses; verified locally including an axioms check. AI-assisted formalization of the pinned scheme definitions; no credited dependencies are reused."
+  },
+  "limitations": "Input-level domain separation only: this proves the FORS leaf/node hash inputs are exactly classified and cannot be confused with each other or with non-forsTree addressed inputs, but it is not an unforgeability reduction and says nothing about Keccak-256 collision resistance. The node fiber is stated for unrestricted height/node as exact mod-2^32 congruences; injectivity in (kappa,h,node) holds only on the deployed range h<=10, node<2^(10-h), as stated. Other hash families (FORS_ROOTS, WOTS+C encoding/chain/leaf, H_msg, PRF_msg) are covered by credited or in-flight neighbours and are not reclassified here; separation from them follows only through the non-forsTree type-word clause for addressed inputs."
+}

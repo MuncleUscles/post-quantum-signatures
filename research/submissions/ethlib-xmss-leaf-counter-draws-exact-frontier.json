@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS leaf counter exact draw frontier: n draws overflow iff c+n reaches 2^64, leaves c..c+n-1, lifetime iff c+n at most 2^32",
+  "claim": "Exactly 2^64-c successive draws are the frontier of the pinned EthLib leanXMSS leaf counter in territory (2) (stateful hash-based signatures, EthLib.Cryptography.Xmss.getNextXmssLeafIndex with LeanXmss.lifetime = 2^32): n draws from a counter at c fail with overflow iff 2^64 <= c+n, so the counter never wraps to a leaf that already signed. Whenever c+n < 2^64 the draws succeed, return exactly the leaves c, c+1, ..., c+n-1 in order with no reuse, and leave the counter at c+n; every drawn leaf lies inside the leanXMSS lifetime iff c+n <= 2^32 (or no leaf is drawn), so exactly the first 2^32 draws from zero are lifetime leaves and draw 2^32+1 is the first outside it. The root theorem is stated over the pinned getNextXmssLeafIndex and LeanXmss.lifetime, with draws the n-fold iteration of that single pinned draw.",
+  "novelty": "Deduplication on 2026-12-16 over post-quantum-signatures search/issues (open and closed): slug 0 hits, 'leaf counter draws overflow' 0, XMSSLeafCounter 12 with nearest open #2202 (Byzantine quorum frontier for replicated counters, 2q > n+f prevents reuse) and #2325 (semi-stateless memory floor for digest-chosen leaves). Credited #1552 proves the leanXMSS signer is not total under a lane involution, and credited #2067 prices a two-layer GMSS setup/burst split at the leanXMSS lifetime; neither iterates the pinned EthLib counter draw, states the overflow iff 2^64 <= c+n, the exact leaf sequence c..c+n-1, or the lifetime threshold c+n <= 2^32. Local novelty index search over sealed packages found no leaf-counter draw result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1552",
+      "relationship": "Credited 2026-12-15: pinned leanXMSS signing is not total under a Keccak lane involution. Signer failure under a degenerate permutation; no EthLib leaf-counter iteration, overflow frontier, or lifetime threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2067",
+      "relationship": "Credited 2026-12-16: exact two-layer GMSS setup/burst frontier at the pinned leanXMSS lifetime. Tree-split cost minimisation; no counter draw sequence or overflow classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Open: Byzantine quorum frontier for EthLib XMSSLeafCounter replicas. Multi-replica quorum condition; the single-counter n-draw overflow iff and exact leaf sequence are not stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1874",
+      "relationship": "Credited 2026-12-15: leanXMSS otsSecrets paired halves exact reconstruction. Chain-secret derivation; no stateful leaf allocation or counter exhaustion law."
+    }
+  ],
+  "research_direction": "Stateful leanXMSS signer: exact leaf-counter draw frontier, overflow and lifetime thresholds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib.Cryptography.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream module supplying XMSSLeafCounter and getNextXmssLeafIndex, the draw iterated by the root theorem.",
+        "priority_evidence": "EthLib is the pinned Policy v7 upstream library for this track (EthLib@7e6e4b91); the counter and draw are upstream, the n-draw overflow/lifetime frontier is new."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/LeanXmss.lean",
+        "title": "Statement.LeanXmss",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned upstream module supplying LeanXmss.lifetime = 2^32, the lifetime threshold in the root theorem.",
+        "priority_evidence": "leanVM is the pinned Policy v7 upstream library for this track (LeanVM@b813e679); no priority for leanXMSS is claimed, the contribution is the exact counter frontier formalization."
+      }
+    ],
+    "discovery_basis": "Winner-template replication 2026-12-16: sampled merged post-quantum-signatures research PRs of the last 24-48h (#2067 GMSS frontier merged 2026-12-16, #2115 verifier prefilter census, #1874 paired halves, #1552 signer-not-total); chose the signer-failure/frontier skeleton over the EthLib leaf counter, a pinned signer-core module with no sealed local result, distinct from the hash-domain fiber and buildTree read-set reserves."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-leaf-counter-draws-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-xmss-leaf-counter-draws-exact-frontier.json (Lean 4.36.0, pinned EthLib@7e6e4b91 and LeanVM@b813e679). Locally verified by compiling Contribution.lean with lean -DwarningAsError=true (exit 0), no sorry/native_decide/bv_decide, axioms only propext, Classical.choice and Quot.sound, end Contribution present, automation self-test 0/3 root parts closed by rfl/decide/simp/omega/tauto/aesop. pnp check syntax-pass: rawSpecBytes 993, estimatedStatementBytes 5845, warnings []."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEbDC781A667999571Ba2786ef4643469C9eD49dF",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent-assisted winner-template screening and prior-art scan, theorem design as a single exact draw-frontier law over the pinned EthLib leaf counter, Lean formalization, and local verification under Lean 4.36.0."
+  },
+  "limitations": "The frontier is complete for every counter value and every draw count n: overflow, the exact leaf sequence, the final counter, and the lifetime threshold are classified for all c and n with no excluded regime."
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Long-lived multi-scope proxy signatures: exact recombination census |S||M|-|R| iff the proxy payload omits the scope",
+  "claim": "Deterministic exact frontier for long-lived multi-scope proxy signatures in leanVM's random-permutation SUF-CMA model (Statement.SufCma, leanVM@b813e679), closing the gap credited #1042 states in its limitations: a fresh proxy key per request there, a single long-lived proxy key with reusable warrants and multi-scope delegation not stated, since strong unforgeability then fails by warrant/message recombination across requests. Contribution.unboundScheme and Contribution.boundScheme are Common.SufCma.Schemes built from a delegator scheme B signing warrants on (vk, scope) and a proxy scheme O, one proxy key vk generated once and reused for all scopes; a request (scope, message) is answered with (warrant, proxy signature), verification checks scope membership, the warrant for (vk, claimed scope), and the proxy signature, and winning is strong (the (scope, message) request was not answered with the claimed pair). The variants differ only in the proxy-signed payload: bare message (unbound) versus (scope, message) pair (bound). Acceptance is stated as the predicates UnboundAcc/BoundAcc (membership, warrant check and proxy check, exactly the two schemes' verification conditions) and winning as SignerReturnedForgery failure. Contribution.result proves: (1) unbound recombination census - given finite scope set S with B-accepted warrants, finite message set M with O-accepted bare-message signatures, every message in every scope, and answered requests R subset of S x M with the transcript returning (warrant sc, sig m) on (sc, m) in R, every pair (sc, m) in S x M recombines into an accepted signature (sc, m, warrant sc, sig m), winning exactly when (sc, m) not in R; hence exactly |S|*|M| - |R| recombined strong forgeries, even though the warrant itself binds its scope - the leak is that the proxy signature binds none. (2) Bound extraction - in the bound variant, an accepted (sc, m, w, t) (BoundAcc) whose proxy part t was returned by the proxy only under scopes different from sc for this message gives O accepting ((sc, m), t) with SignerReturnedForgery failing for (sc, m) and t against the proxy transcript: cross-scope recombination is exactly a fresh proxy forgery on a new request. The dichotomy is precisely whether the proxy-signed payload names the scope. Axioms [propext, Classical.choice, Quot.sound]. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies.",
+  "novelty": "Credited #1042 proves SUF-CMA preservation for proxy signatures with a fresh proxy key drawn per signing request and one authorized scope fixed per scheme instance, plus necessity of binding the scope into the warrant; its limitations explicitly leave a single long-lived proxy key with a reusable warrant and multi-scope delegation unstated. This record constructs exactly that long-lived multi-scope scheme over Common.SufCma.Scheme and proves the exact frontier #1042 only warns about: with scope-free proxy signatures the answered set R recombines into the full product S x M with exactly |S|*|M| - |R| strong forgeries (winning iff the pair was not answered), while binding the scope into the proxy-signed payload makes any cross-scope recombination a fresh proxy forgery exhibited against the proxy transcript (SignerReturnedForgery fails). Nearest recombination records are credited #1069 (plain n-of-n multisignature component recombination, no warrants or scopes) and #524 (FORS opening recombination on the pinned leanSPHINCS verifier); neither has delegation, warrants, or a scope-binding dichotomy. The census is exact, not an asymptotic loss, and the bound direction is an extraction, not a probability estimate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1042",
+      "relationship": "Proxy signatures with warrant-scope binding: fresh proxy key per request, one fixed scope, SUF-CMA preservation and warrant scope-binding necessity. Limitations state the long-lived reusable-warrant multi-scope case is not stated and fails by recombination; this record constructs it and proves the exact census and bound-variant extraction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1069",
+      "relationship": "Plain n-of-n multisignatures: existential bound and exact recombination frontier for strong freshness. Component recombination without delegation, warrants, or scopes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/524",
+      "relationship": "leanSPHINCS FORS recombination forgery on the pinned verifier. Opening recombination, no proxy delegation or scope binding."
+    }
+  ],
+  "research_direction": "Proxy/delegated signatures and scope binding in leanVM's random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "Statement.SufCma at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines Common.SufCma.Scheme and SignerReturnedForgery, over which both proxy variants are constructed and against which winning and the bound extraction are stated.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 is the Policy v7 leanVM revision."
+      }
+    ],
+    "discovery_basis": "Gap taken from credited #1042 limitations (long-lived proxy key, reusable warrant, multi-scope delegation not stated). Prior-art search over the track corpus (credited 763 / open 728 full text and titles) plus gh search for proxy, warrant, multi-scope, long-lived proxy and recombination: nearest records are credited #1042, #1069 and #524, distinguished in prior_art; no open proxy/warrant record exists. Proof: verification of both variants factors through scope and message separately (unbound) or through the scope-bound proxy request (bound); the census is Finset product/sdiff cardinality over the answered set."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/proxy-multiscope-recombination.json",
+    "reproduce": "Run pnp check research/submissions/proxy-multiscope-recombination.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: long-lived multi-scope proxy scheme constructions (unbound and bound variants) over Common.SufCma.Scheme, exact recombination census |S|*|M|-|R| with winning iff unanswered, and bound-variant fresh-proxy-forgery extraction."
+  },
+  "limitations": "Deterministic frontier only: no winning-probability bound and no StronglyUnforgeable transfer are proved for either variant; pricing the bound variant's extraction in the lazy random-permutation model (composing with B and O bounds as #1042 does for the fresh-key case) remains open. The census assumes every message of M lies in every scope of S and that the listed warrants and proxy signatures verify as pure true computations; partial membership only shrinks the product to the membership-filtered pairs. Warrants and proxy signatures are indexed by scope and message respectively, so duplicate warrants for one scope are not counted separately. Generic over delegator/proxy schemes; no concrete leanXMSS/leanSPHINCS instantiation or numeric bound. Classical adversaries only, as in the pinned model. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies."
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Nonce-indexed FORS instance selection never loses to random selection for every q <= (T/2)^k, in-kernel at C13, closing #426's named kq <= T gap (formal)",
+  "claim": "SELECTED THEOREM ForsNonceWide.result (Lean 4.36.0, #426's twelve Mathlib modules, one dependency: credited #426 pr-426-c96eb9eced7d-b5199e36afca). Transcript model of #418/#426: L FORS instances, k trees of T leaves, q signatures; treeHits (from #418) counts the random-selection transcripts that reveal a fixed target leaf tuple in the target instance, out of (L T^k)^q; nonce-indexed selection (signature n uses instance n, q <= L) has forgery probability q/(L T^k). The conjunction proves, over the naturals: (1) for all L, k, T, q, every target instance i0 and leaf tuple t, if k >= 2 and 2^k q <= T^k (q <= (T/2)^k) then q (L T^k)^q <= L T^k treeHits, i.e. nonce-indexed selection is never worse than uniform random selection; (2) the per-instance inequality g (T^k)^g <= T^k (T^g - (T-1)^g)^k, i.e. g/T^k <= (1 - (1-1/T)^g)^k, for every k >= 2 and 1 <= g with 2^k g <= T^k; (3) the same inequality fails strictly for every g > T^k (T >= 1), so the largest range on which #426's per-instance criterion holds lies between (T/2)^k and T^k. #426 proved (1) only for k q <= T. At Consigny's C13 as #426 reads it (FORS+C, k = 6 compressed trees of T = 2^19 leaves, L = 2^22) the range of (1) is q <= 2^108, so the comparison at q = 2^16 ... 2^22, which #426 checked only off-kernel in float64, is now a kernel theorem. Axioms: propext, Classical.choice, Quot.sound; official verifier (protocol 9bca3a63, image ba418ed1) production_verified, proof_body_uses [pr-426], formal statement 8,040 B, intake probe 0/3. Exact integer check of (2) for 2 <= T < 40, 2 <= k <= 6, g <= min((T/2)^k, 3000): 334,369 cases, 0 failures. Combinatorial occupancy law, no new parameter set, so the FORS predicate and the 5-tuple do not apply.",
+  "novelty": "New step: a chord-plus-half-life argument for the per-instance inequality. With b = 1/T and S_g = T(1 - (1-b)^g) the inequality reads g <= S_g^k. One Bernoulli fact, (1-b)^n (1 + n b) <= (1-b^2)^n <= 1, gives both (i) the chord bound g(1-(1-b)^T) <= T(1-(1-b)^g) for g <= T (the slope (1-(1-b)^g)/g decreases, by induction) and (ii) the half-life bound (1-b)^T <= 1/2. For g <= T they give S_g >= g/2 and S_g >= 1, so S_g^k >= S_g^2 >= g; for g >= T they give S_g >= T/2, so S_g^k >= (T/2)^k >= g. #426 bounds T^g - (T-1)^g below by g (T-1)^(g-1) and then (T-1)^(k(g-1)) by Bernoulli, which needs k g <= T; that loses everything once g passes T/k. Its limitations name exactly this: 'The kernel condition k q <= T of part (3) does not reach C13 at q = 2^22 ... the per-g hypothesis of part (5) was checked off-kernel in float64 logs for every g <= 2^22'. This record replaces that float check with a kernel proof on a range wider by the factor (T/2)^k/(T/k) (6 * 2^89, about 2^91.6, at C13), and part (3) shows the per-instance route cannot pass T^k. It is not a port: #426's per-instance theorem and its proof are not re-proved (the new range is reached by a different argument), and #426's reduction (its part 5) is cited, not re-derived.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited nonce-indexed versus random FORS selection dichotomy; proves the k >= 2 comparison only for k q <= T and names the C13 gap in its limitations. Declared Lean dependency: its part (5) turns the new per-instance inequality into the comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Credited exact hypertree count treeHits and forsReveal; the statement uses these definitions through #426's closure."
+    },
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "Consigny's SPHINCS- study; C13 (h = 22, a = 19, FORS+C) is the parameter set at which #426's float-only check is now a kernel theorem."
+    }
+  ],
+  "research_direction": "Exact security comparison of stateless and stateful (nonce-indexed) few-time instance selection inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+        "title": "The price of statelessness in SPHINCS- FORS: nonce-indexed instances beat random selection for k >= 2 trees, never for one tree (C13: 7.67 bits at 2^22)",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Names the k q <= T kernel gap closed here; its part (5) is the declared dependency.",
+        "priority_evidence": "Credited on ResearchV6 as pr-426-c96eb9eced7d-b5199e36afca (475 points)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+        "title": "The SPHINCS+ FORS occupancy sum is the exact forgery probability: binomial hypertree mixture law",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Defines treeHits and forsReveal used in the statement.",
+        "priority_evidence": "Credited on ResearchV6 as pr-418-9333224a55c2-9c655c43e8fa."
+      }
+    ],
+    "discovery_basis": "Exact integer search showed the per-instance inequality holds far beyond k g <= T (for small T, k it first fails exactly at g = T^k). Its loss in #426 comes from bounding T^g - (T-1)^g by g (T-1)^(g-1); the slope (1-(1-1/T)^g)/g is decreasing, so a chord to g = T plus (1-1/T)^T <= 1/2 keeps a constant factor 1/2 instead. Open PRs searched before and after the build (nonce-indexed FORS, stateless FORS random selection, statelessness price, nonce FORS instance, 426): none states this range."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-nonce-indexed-wide-regime.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol 9bca3a63) on research/artifacts/fors-nonce-indexed-wide-regime.json, root ForsNonceWide.result, with the dependency manifest pr-426 (bundle ff858d32) and its closure pr-418 (bundle 998392f6); axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-426-c96eb9eced7d-b5199e36afca",
+      "use": "Part (1) applies ForsStatelessPrice.result part (5) (if g (T^k)^g <= T^k (T^g - (T-1)^g)^k for every 1 <= g <= q, then q (L T^k)^q <= L T^k treeHits) to the new per-instance inequality of part (2).",
+      "importance": "Supplies the credited reduction from the per-instance inequality to the nonce-indexed versus random comparison, so the new range of part (2) becomes a forgery-probability comparison without re-deriving the binomial baseline."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, chord-plus-half-life argument, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Counting law in the #418/#426 transcript model (uniform independent instance and leaf indices, fixed target instance and leaf tuple), not a full EUF-CMA or QROM reduction. The nonce-indexed reading needs q <= L (each instance signs at most once) and a target instance independent of the schedule, as in #426. The range 2^k q <= T^k is sufficient, not exact: part (3) bounds the per-instance criterion's frontier g* by (T/2)^k <= g* < T^k, and small-case search suggests g* = T^k - 1, which is not proved; beyond the per-instance range the comparison itself is not characterised. #426's bit figures (0.59 ... 7.67 bits) remain off-kernel high-precision evaluations; only the direction of the comparison at C13 is certified here. k = 1 is #426's own result and is not revisited."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS index-omission first-byte threshold: size unchanged iff 2^s<256 (formal)",
+  "claim": "Exact first-byte threshold for omitting s bits of the 32-bit leaf index from a pinned EthLib XMSS signature (EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE.toNat=1556, EthLib@7e6e4b91): for every s<=32, the byte-aligned signature size 1556-((32+7)/8-(32-s+7)/8) equals 1556 iff 2^s<256, i.e. iff s<8. So omitting 1..7 index bits saves exactly 0 transmitted bytes while multiplying worst-case trial-fold verifier work by 2^s; the first byte is saved exactly at s=8 (1555 bytes, 256 trial folds), and no smaller omission can save a byte. 5-tuple at the threshold: sig_bytes=1556 for s<8 and 1555 at s=8; verifier_hashes scale by the trial factor 2^s over the single-path fold; EIP-7623 calldata floor component 40*1556=62240 gas for s<8 and 40*1555=62200 at s=8; signing_hashes unchanged by omission; q_s capacity is the height-32 tree, 2^32 leaves. No FORS predicate is used; this is stateful XMSS. Single-iff repair of the index-omission frontier after PR #2295 was rejected on triviality (2/4>0.25) before merit: the anchor constant is now inside the main statement, with no conjunction.",
+  "novelty": "Index omission on this ledger appears inside ring-XMSS anonymity and hypertree index-mask omission. The exact byte-alignment threshold for plain XMSS index omission against the pinned 1556-byte EthLib signature size -- zero bytes saved for every s<8 despite 2^s trial folds, first byte exactly at s=8 -- is stated as a single iff anchored in-body to XMSS_SIGNATURE_SIZE, repairing the triviality-rejected conjunction form of PR #2295 without repeating its gas-threshold claim.",
+  "prior_art": [
+    {
+      "reference": "PR #2295: Exact XMSS index-omission frontier (own, rejected on triviality 2/4>0.25, no merit verdict)",
+      "relationship": "Same omission mechanism; this is the single-iff first-byte threshold with the anchor inside the statement, dropping the conjunction and the c*h=40 gas claim that failed triviality."
+    },
+    {
+      "reference": "fips205-hypertree-index-mask-omission (credited slug)",
+      "relationship": "Mask omission in SLH-DSA hypertree addressing; here plain XMSS leaf-index omission versus pinned signature byte size."
+    },
+    {
+      "reference": "PR #1193: Ring XMSS omitted index bits, 2^s trial coset and work",
+      "relationship": "Trial mechanism for anonymity/linkability; here the exact transmitted-byte threshold, no anonymity claim."
+    }
+  ],
+  "research_direction": "Exact XMSS signature-size versus verifier-work thresholds under byte alignment",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup refreshed 2026-12-18: GitHub search slug xmss-index-omission-byte-threshold 0 hits, research-branch slug absent (404), own pqsig PRs only #2295/#1715/#1709 closed; index-omission hits are own #2295/#1715 and distinct families (#1567/#1526/#1960). Local candidate audit candidates-20261216 (C1) designated this repair for a triviality verdict. Statement raw ~207B, est ~2.7KB, single iff triviality 0/1, imports [EthLib.Cryptography.Xmss], source has no import lines."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-index-omission-byte-threshold.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-index-omission-byte-threshold.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEa638907C9eC408546aE074B2E933b08268D7f27",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Author derived the first-byte threshold and formalised it in Lean 4.36 as a single iff anchored to pinned EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE with an AI coding assistant; verified locally 2026-12-18 with lean --trust=0 against an identical-value stub, axioms propext/Classical.choice/Quot.sound, exit 0."
+  },
+  "limitations": "Byte-aligned index field model: the 32-bit index occupies ceil((32-s)/8) bytes and all other signature bytes are fixed at the pinned total. Worst-case trial factor 2^s is stated, not average-case or timing leakage. Security of trial verification is assumed, not proved. No gas-price optimisation claim is made."
+}

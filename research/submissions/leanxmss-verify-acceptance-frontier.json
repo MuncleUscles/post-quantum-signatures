@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact acceptance frontier for pinned leanXMSS verification: codeword gate precedence and root-equality dichotomy (formal)",
+  "claim": "AcceptFrontier.result is stated over the pinned leanVM@b813e679 leanXMSS objects (import Statement.LeanXmss), for every Keccak-state permutation pi in the Id monad, every public-key fields, message and signature fields, with 0 hypotheses and no custom definitions in the statement. It proves the exact acceptance frontier of verification in four clauses plus the deployed-verifier form: (1) the one-time leaf recovery returns none iff the message digest is not a codeword, i.e. its 64 Winternitz digits do not sum to the target 133 (Codeword.Valid fails); (2) verifyFields accepts iff some leaf is recovered and folding that leaf with the authentication path over the 32 levels yields exactly the public key root; (3) first-failure precedence of the codeword gate: when the digest is not a codeword, verification rejects for every choice of chain values, authentication path and root, so no chain opening or path can rescue a non-codeword digest; (4) root sensitivity once the gate passes: with a recovered leaf fixed, acceptance holds iff the claimed root equals the folded root, so the root is the unique accepting root. The same frontier is then stated for verifyWithKeccak, the deployed Keccak-256 verifier on serialized keys and signatures. Together these pin exactly what the verifier binds: acceptance is equivalent to a codeword digest plus the unique root determined by the recovered leaf and path, which is the acceptance boundary any forgery must cross.",
+  "novelty": "Credited leanXMSS records use acceptance as a hypothesis for forgery binding (ots-transcript-binding, different-randomizer-binding), prove payload injectivity (payload-exact), the wire-format bijection (leanxmss-leansphincs-wire-format), signer non-totality under a degenerate permutation (signer-not-total), and EthLib interface assumptions (checks-assumptions). None states the acceptance frontier itself: the exact iff for otsLeaf returning none, the codeword-gate first-failure precedence over all chain values, paths and roots, and the unique-accepting-root dichotomy, uniformly over every permutation pi and transferred to the deployed verifyWithKeccak. The open leaf-reuse forgery dichotomy (#2421) and the EthLib interface-assumptions PR (#2430) address different statements.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-ots-transcript-binding.json",
+      "relationship": "Credited strong-forgery binding: assumes one public key accepts two signatures and locates a chain, leaf or node collision. It takes acceptance as given; this theorem characterises acceptance itself (codeword gate iff and unique accepting root) for a single signature, which the binding argument presupposes but never states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-different-randomizer-binding.json",
+      "relationship": "Credited binding across different randomizers: same codeword, lowered-digit preimage or located collision. Again conditional on acceptance; it does not state when verification accepts or that a non-codeword digest rejects regardless of chain values, path and root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-payload-exact.json",
+      "relationship": "Credited injectivity and overlap laws for chain, node and message hash payloads. Payload layout exactness is complementary: it does not decide acceptance, the codeword gate, or root uniqueness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-leansphincs-wire-format.json",
+      "relationship": "Credited exact wire-format bijection for leanXMSS and leanSPHINCS keys and signatures at 1556 and 7740 bytes. Serialization exactness is used implicitly by the deployed-verifier clause here, but the bijection record states no acceptance condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-signer-not-total.json",
+      "relationship": "Credited non-totality of signing under a lane-involution permutation. That is a signer-side failure mode for one degenerate pi; this theorem is the verifier-side acceptance frontier for every pi."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-checks-assumptions-exact.json",
+      "relationship": "Credited exact assumptions of the EthLib XMSSChecks interface. Interface-level assumptions about an abstract check function; this theorem is about the pinned concrete verifyFields and verifyWithKeccak acceptance predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2402",
+      "relationship": "Open hash-domain fiber: classifies collisions of hashDomainFields tweak fields under level/index truncation. It states no acceptance condition; this theorem decides exactly when verifyFields and verifyWithKeccak accept, with codeword-gate precedence and the unique accepting root."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2441",
+      "relationship": "Open aggregate-invariance frontier over EthLib XMSSChecks/XMSSAggregateStatement: permutation and set factorization of aggregate acceptance. Different declarations and a different predicate; this theorem is the single-signature acceptance frontier of the pinned Statement.LeanXmss verifier."
+    }
+  ],
+  "research_direction": "Pin the exact acceptance boundary of pinned leanXMSS verification: codeword gate, leaf recovery and unique accepting root.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-ots-transcript-binding.json",
+        "title": "Credited leanXMSS strong-forgery binding",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Uses acceptance of two signatures as a hypothesis and locates collisions; leaves the acceptance predicate itself uncharacterised.",
+        "priority_evidence": "The credited record predates this proof."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/LeanXmss.lean",
+        "title": "Pinned leanXMSS scheme definitions (verifyFields, otsLeaf, Codeword.decode)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the pinned verification, leaf recovery and codeword gate whose exact acceptance frontier this theorem proves.",
+        "priority_evidence": "The pinned definitions predate this proof."
+      }
+    ],
+    "discovery_basis": "Read the pinned verifyFields and otsLeaf definitions and noticed their acceptance condition is never stated as an exact frontier in the credited ledger: binding records assume acceptance, wire and payload records state layout exactness, and signer records state signing failure modes. The codeword gate precedence and unique-accepting-root dichotomy were then proved directly from the definitions, uniformly over every permutation, and transferred to verifyWithKeccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-verify-acceptance-frontier.json",
+    "reproduce": "Run Policy v7 verification for research/submissions/leanxmss-verify-acceptance-frontier.json. The selected theorem is AcceptFrontier.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3D662d74Ffe9A4179C86431CD369C30740d88c22",
+    "contributions": "Proved the exact acceptance frontier of pinned leanXMSS verification: otsLeaf returns none iff the message digest is not a codeword (digit sum not 133), verifyFields accepts iff a leaf is recovered and its 32-level fold equals the public key root, the codeword gate rejects for all chain values, paths and roots when it fails (first-failure precedence), the folded root is the unique accepting root once the gate passes, and the same frontier for the deployed verifyWithKeccak. Uniform over every Keccak-state permutation, 0 hypotheses.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Acceptance-frontier result for the pinned leanXMSS verifier over an arbitrary permutation in the Id monad: it characterises exactly when verification accepts, but it is not a QROM unforgeability reduction, does not bound forgery probability, and does not reprove the wire-format bijection or payload injectivity it relies on only through the pinned definitions."
+}

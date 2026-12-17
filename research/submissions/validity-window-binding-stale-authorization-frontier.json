@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Validity-window binding frontier: unbound authorizations replay in exactly E-L stale epochs, bound in none (formal)",
+  "research_direction": "Signer authorization audit: exact stale-replay census and re-signing frontier for epoch validity-window binding.",
+  "claim": "ValidityWindowBinding.result proves, in Lean 4.36.0 importing Statement.LeanSphincs, the exact validity-window binding frontier for hash-based signer authorizations. An authorization intended valid only for epochs in [a, a+L) inside a horizon of E epochs is checked by a bound verifier (interval bound into the signed digest: accept at e iff a<=e<a+L) or an unbound verifier (interval neither bound nor checked: a signature that verifies once accepts at every epoch). The bundle proves: the bound census over the horizon is exactly min E (a+L) - min E a in general and exactly L when a+L<=E, so binding costs no in-interval acceptance; the unbound verifier accepts in all E epochs, exactly E-L of them stale (outside the interval), with stale acceptance positive iff L<E and zero iff L=E, so no interval shorter than the horizon is safe unbound. After key rotation at epoch r>=a+L the unbound verifier still accepts the old authorization in all E-r post-rotation epochs while the bound verifier accepts it in exactly none. Covering the horizon with length-L validity intervals needs exactly coverCount E L = E/L + (1 if L does not divide E) signatures, proved least with E<=s*L and (coverCount-1)*L<E; the stale-window tradeoff is sharp: stale window at most W with at most S signatures iff E<=S*(W+1), and the product coverCount*L equals E iff L divides E, otherwise re-signing necessarily overshoots. Fiber dichotomy: unbound acceptance determines nothing about the issuance epoch (all E issuance epochs give the identical pattern, exact fiber census E) while bound acceptance with L>0 determines the interval start a exactly. Instantiated at the upstream leanSPHINCS shape with horizon 2*Sphincs.forsTreeCount and interval length Sphincs.forsTreeCount: bound census Sphincs.forsTreeCount, unbound census 2*Sphincs.forsTreeCount, exactly Sphincs.forsTreeCount stale replay epochs, all post-rotation when the key rotates at the interval end. A kernel-checked witness (E=10, interval [3,5), censuses 2 and 8, cover counts 5 and 4) is included. No unverified computation is used as evidence.",
+  "novelty": "Swept 2026-12-17 same-hour before building: 827 submission records on the research branch (slug sweep), all 499 open PR titles against research, and GitHub PR search for validity window / stale authorization / expiry binding / validAfter / notAfter / authorization replay / stale signature / epoch binding / signature expiry -- no credited or open result treats validity-interval (epoch/expiry) binding of an authorization. Closest prior art is a different binding dimension each time: challenge-response signer freshness (credited #2333) is challenge reuse impersonation, with no validity interval, stale census or re-signing frontier; synchronized signatures SY-UF-CMA (open #2304/#2519) classify oracle epoch freshness and the SUF/EUF gap, not verifier validity-window acceptance or replay counts; the XMSS anti-replay window law (credited) is a leaf-index sliding-window filter, not epoch validity; SLH-DSA context domain separation (credited) is pure/pre-hash encoding injectivity with no time dimension; the validity-oracle result (credited) prices a screening oracle, not a validity interval; successor-key rotation fork dichotomy (closed #1656) is an anchored key cutoff with no interval census or tradeoff; macaroon caveat attenuation (open #2365) and proxy warrant scope binding (credited) are delegation scope, not time validity. New here as one package: exact bound/stale/post-rotation censuses with sharp iff, the least re-signing count with exact product-iff-divisibility, the stale-window tradeoff iff, the issuance-epoch fiber dichotomy, and the upstream-shape instance.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #2333 challenge-response signer freshness dichotomy",
+      "relationship": "Fresh challenge costs 0 bits, reused challenge impersonates in 1 query. Challenge freshness, not a validity interval: no stale-epoch census, post-rotation count, or re-signing frontier."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #2304/#2519 synchronized signatures SY-UF-CMA freshness and oracle budget",
+      "relationship": "Classify epoch-indexed signing-oracle freshness and the SUF/EUF gap. Not verifier validity-window acceptance: no bound-versus-unbound acceptance census or stale replay count."
+    },
+    {
+      "reference": "post-quantum-signatures credited xmss-verifier-anti-replay-window-law",
+      "relationship": "IPsec-style sliding-window replay filter over XMSS leaf indices with minimum window 2^H. Leaf-index state, not epoch validity-interval binding of an authorization."
+    },
+    {
+      "reference": "post-quantum-signatures credited slh-dsa-context-domain-separation",
+      "relationship": "FIPS 205 pure/pre-hash context encodings are jointly injective. Encoding domain separation with no time or epoch dimension and no acceptance census."
+    },
+    {
+      "reference": "post-quantum-signatures credited validity-oracle-suf-cma",
+      "relationship": "Prices validity (screening) oracle queries in the SUF-CMA game. Despite the name it is not about validity intervals, expiry, or stale acceptance."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1656 successor-key rotation fork dichotomy",
+      "relationship": "Unanchored successor-key forks verify, an anchored cutoff admits at most one branch. Key-rotation cutoff only: no interval census, stale count, or re-signing tradeoff."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2365 macaroon caveat attenuation frontier; credited proxy-signature-warrant-scope-binding-suf",
+      "relationship": "Delegation scope attenuation and warrant scope binding. Scope dimension, not time validity: no epoch census or stale-window frontier."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep performed 2026-12-17 as described in novelty: research-branch tree (827 submission records) slug sweep, all 499 open PR titles against research, and GitHub PR search for validity window/stale authorization/expiry binding/validAfter/notAfter/authorization replay/stale signature/epoch binding/signature expiry, plus adjacent binding dimensions (challenge, tenant, cache keying, log capacity, policy, context, leaf-index replay) to confirm the epoch-validity dimension was untouched. The frontier statement was derived from the bound/unbound verifier model and formalized from scratch; no external code or text was copied. Search limits: keyword-based; a result phrased without validity/epoch/expiry vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/validity-window-binding-stale-authorization-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/validity-window-binding-stale-authorization-frontier.json --lean. Locally verified 2026-12-17 with Lean 4.36.0: proof core compiles with the upstream constant stubbed at its deployed value (no sorry) and #print axioms ValidityWindowBinding.result reports only propext, Quot.sound; hosted worker compiles against Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Abstract verifier model only: signature verification itself is abstracted away (the unbound verifier accepts at an epoch iff the signature verifies, with no nonce, replay cache, or other freshness mechanism present -- adding one is exactly a form of binding and changes the census), epochs are discrete naturals, and no concrete hash function, probability, byte or gas floor is claimed. The clean census forms assume the interval lies inside the horizon (a+L<=E); the general bound census min E (a+L) - min E a is proved for all parameters. The re-signing count is the least s whose total interval length s*L covers the horizon, with intervals of length L tiling from epoch 0; it does not model signer state, leaf consumption, or scheduling constraints of a concrete stateful signer. The upstream-shape instance instantiates horizon and interval length at multiples of Sphincs.forsTreeCount as a deployed-shape scale; it is not a claim that leanSPHINCS itself omits validity binding."
+}

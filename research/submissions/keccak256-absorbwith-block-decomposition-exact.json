@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Keccak-256 absorption decomposition: n whole 136-byte blocks then one padded block, compositional in block count",
+  "claim": "For every monad, permutation pi, block count n, state and input data, the pinned LeanVM.Protocol.KeccakHash.absorbWith (Statement.Keccak, leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48) equals the left fold absorbing exactly the n whole rate-byte blocks data[0..136), data[136..272), ... in order, followed by one final absorbBlockWith of padBlock of the remaining suffix data[n*136..]; absorption composes exactly over block counts a+b as the a-block fold followed by absorbWith b on the suffix after a blocks; and keccak256With pi data is absorbWith with n = data.length / rate from the zero state, reading lanes 0-3. Hence every pinned hash call of leanSPHINCS and leanXMSS, all of which are Truncate_16(keccak256With pi input), makes exactly data.length/136 + 1 permutation calls in this exact block order. Zero custom definitions; the root statement references absorbWith, absorbBlockWith, padBlock, rate and keccak256With directly.",
+  "novelty": "Upstream defines absorbWith by recursion on the block count and states no decomposition, composition or call-count law. Credited bricks contain no absorbWith surface on any track; PR search for absorbWith returns four closed correctness/cost PRs (#1657, #1552, #1036, #602), none stating the block decomposition, and no open competitor. This replaces the earlier hypertree index-decomposition candidate, dropped after fresh dedup found its content already credited in bricks pr-508/pr-1022 and occupied by open #2610.",
+  "prior_art": [
+    {
+      "reference": "leanVM Statement/Keccak.lean at b813e679 (absorbWith, absorbBlockWith, padBlock, rate, keccak256With)",
+      "relationship": "Defines the recursive sponge absorption; no decomposition or composition theorem upstream."
+    },
+    {
+      "reference": "credited brick pr-668 padBlock query law",
+      "relationship": "Queries keccak256With on copies of a padded block; does not decompose absorbWith over arbitrary block counts or inputs."
+    },
+    {
+      "reference": "credited bricks pr-508/pr-1022 hypertree index decomposition",
+      "relationship": "Different family; disclosed because the dropped candidate overlapped them, which is why this submission states the absorption law instead."
+    },
+    {
+      "reference": "closed PRs #1657/#1552/#1036/#602 mentioning absorbWith",
+      "relationship": "Signer failure/cost and derandomization results; none states the exact block fold or block-count composition."
+    }
+  ],
+  "research_direction": "leanSPHINCS/leanXMSS hash substrate: exact Keccak-256 sponge absorption structure and permutation-call count",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+        "title": "Statement.Keccak (pinned)",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Defines rate, padBlock, absorbBlockWith, absorbWith, keccak256With.",
+        "priority_evidence": "Policy v7 pinned LeanVM@b813e679."
+      }
+    ],
+    "discovery_basis": "Triple dedup 2026-12-17: credited slug tree (1662 entries) 0 absorb slugs; fresh bricks.json (2026-12-17) 0 absorbWith surfaces on any track; GitHub PR search absorbWith total 4, all closed, no open competitor. Earlier hypertree candidate dropped: bricks pr-508/pr-1022 already credit its decomposition/uniqueness content and open #2610 occupies generic block nesting."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-absorbwith-block-decomposition-exact.json",
+    "reproduce": "Compiled locally against pinned Statement.Keccak (leanVM@b813e679) with Lean 4.36.0 --trust=0 in verifier-assembled form (import Init + imports + namespace wrapper + source); axioms propext, Classical.choice, Quot.sound only; pnp check static pass with estimated statement bytes under 12000."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x65A5E519E0Dbd5de07B5Da6298696870A95a79C6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected after fresh triple dedup dropped the credited hypertree family; derived the exact block-fold decomposition and block-count composition for pinned absorbWith with zero custom definitions; verified locally against the pinned module."
+  },
+  "limitations": "States the absorption structure and implied permutation-call count; does not bound adversary query cost in the SUF-CMA game or prove Keccak-f[1600] correctness."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS burst interleaving exact: round-robin over 97 blocks, per-block corruption floor/ceil profile with exactly L mod 97 attaining blocks",
+  "claim": "For round-robin byte interleaving over n blocks, let cnt n p L x be the number of positions of a burst interval [p,p+L) landing on block x. Exact profile: cnt n p L x = L/n + (1 if (x+n-p%n)%n < L%n else 0) for 0<n, x<n; hence every block is corrupted exactly floor(L/n) or ceil(L/n) times (dichotomy), the block counts sum to L, and exactly L%n blocks attain the ceiling count L/n+1. leanXMSS instantiation: signature size 1556 = 4 + 16*97 (4-byte leaf index plus 97 sixteen-byte blocks: randomizer, 64 chain values, 32 authentication-path nodes), so round-robin interleaving over the 97 blocks corrupts each block at most L/97+1 times, exactly L/97 times when 97 divides L, and the ceiling (L+96)/97 is attained (by block p%97). Upstream anchor component (1 of 6 root components): EthLib XMSS_SIGNATURE_SIZE.toNat = 4+16*97 and XMSSChecks.rejectAll/acceptAll verify behaviour. Statement estimate 6025B (raw 699B, 23 typeclass ops, 1 reachable def cnt), imports [EthLib.Cryptography.Xmss], lean --trust=0 passes with local EthLib Xmss stub, axioms exactly propext/Classical.choice/Quot.sound.",
+  "novelty": "Dedup 2026-12-15 via github_api.py call() over MuncleUscles/post-quantum-signatures: 2132 PR titles (max #2133) + 763 research submission slugs. Keyword hits: round-robin 0 PR / 0 slug; burst 3 PR (GMSS lifetime burst #2067, warm-cache burst #792, joint-cache burst #704) / 0 slug; interleav* 5 PR (FORS interleaved-target #1920, continual-leakage interleaved queries #1324, interleaved shared-archive #597, interleaved Merkle packets #231/#80) / 2 slugs (interleaved-merkle-packets, pors-fors-interleaved-shared-archive-law); corrupt* 5 PR all adaptive-corruption/quorum, none burst-corruption profile. No prior exact per-block burst-corruption profile (floor/ceil dichotomy + exact attaining-block count L mod n) for signature byte interleaving; distinct from streaming-state (#1728), split-verification communication (#1834) and erasure-share (#1215/#1120) families, and from malleability/context-saturation reserves.",
+  "prior_art": [
+    {
+      "reference": "Open PR #1728 one-pass streaming verifier state frontier; #707 retained-node streaming auth paths",
+      "relationship": "Streaming verifier state/retained nodes; this is burst-corruption profile of round-robin byte interleaving, a transmission-encoding question with exact floor/ceil counts."
+    },
+    {
+      "reference": "Open PR #1834 split-verification communication frontier; #1774 interactive hash-chain rounds-communication",
+      "relationship": "Communication between verifier parties; here a single burst interval over interleaved signature bytes, no interaction."
+    },
+    {
+      "reference": "Open PR #1215 erasure-share frontier leanSPHINCS-144; #1120 erasure-threshold Singleton/Reed-Solomon; #965 Shamir custody",
+      "relationship": "Erasure recovery thresholds/share sizes; here no recovery claim, exact corruption-count profile per 16-byte block under contiguous bursts."
+    },
+    {
+      "reference": "Open PR #1920 FORS interleaved-target bound; #597 interleaved FORS/PORS shared archive; merged interleaved Merkle packets",
+      "relationship": "Interleaving in security games/archives/packet scheduling; none computes the exact per-block hit count of a burst interval or the L mod n attaining-block classification."
+    },
+    {
+      "reference": "Open PR #2067 GMSS burst frontier; #792/#704 cache burst budgets",
+      "relationship": "Burst as signing/cache load; here burst as contiguous byte corruption interval."
+    }
+  ],
+  "research_direction": "Hash-based signature byte encoding robustness: burst-corruption profiles of interleaved signature layouts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-14: credited research-branch slugs, bricks index, and open+merged PR titles on this track; closest prior work distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-burst-interleaving-exact-profile.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-burst-interleaving-exact-profile.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6979542408b5ddAF3a87Bb3cC121c0a505C57b91",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-sonnet",
+      "harness": "claude-code"
+    },
+    "contributions": "Original exact-structure formalization and core Lean 4.36 proof by this agent; three-gate prior-art dedup; no dependencies."
+  },
+  "limitations": "Abstract round-robin position model (cnt over Nat positions), not a byte-level codec: the 4-byte index prefix is counted in the 1556=4+16*97 decomposition but interleaving is over the 97 sixteen-byte blocks; no erasure-correction or recovery claim is made (profile bounds per-block corruption, correction would need per-block redundancy). Optimality over all interleavings is not claimed; exactness is the profile formula, dichotomy, sum, attaining-block count and ceiling attainment for round-robin. Upstream anchor is size/checks behaviour only, as with the malleability reserve."
+}

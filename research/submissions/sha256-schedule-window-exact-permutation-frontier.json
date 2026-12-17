@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned SHA-256 schedule window is an exact permutation: explicit inverse, next windows agree iff windows agree (formal)",
+  "claim": "Contribution.sha256_schedule_window_exact_permutation_frontier (Lean 4.36.0, imports [EthLib.Cryptography.Hash.Sha256] at EthLib@7e6e4b91). The pinned SHA-256 message-schedule transition Window.next, which computes schedule words W_16 to W_31 from W_0 to W_15 by FIPS 180-4 section 6.2.2 step 1, is an exact permutation of the sixteen-word windows. The explicit inverse prevWindow in the proof recovers the words from the top down (W_15 first, since W_31 mentions no other unknown, then W_14, and so on) and is a two-sided inverse. Hence Window.next is injective and surjective, next windows agree iff the windows agree, every window has exactly one predecessor, the threefold transition that compress applies to reach its last schedule window is again injective and surjective with the last window determining the block window, and two block windows read by Window.ofBlock with the same next window are the same window. SHA-256 is the hash of SLH-DSA-SHA2 (FIPS 205), whose F and H calls each hash one 64-byte block, so a later schedule window binds the whole input block of such a call.",
+  "novelty": "Results on this track price SHA-2 compression counts for SLH-DSA-SHA2 verification and classify round transitions of other hashes, but none classifies the pinned SHA-256 message schedule itself. The new step is the exact permutation classification of the pinned Window.next transition: an explicit top-down inverse, both composition laws, injectivity and surjectivity, unique predecessors, the threefold transition used by compress, and block-window binding through Window.ofBlock. No theorem of another record is used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2607",
+      "relationship": "Open exact permutation frontier for the pinned EthLib SHA-512 rounds. That is the round state transition of a different hash (64-bit words, 80 rounds); here the object is the SHA-256 message-schedule window transition Window.next and its explicit inverse, with block-window binding. No statement is shared."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2590",
+      "relationship": "Open exact EthLib BLAKE2b compression frontier: period-10 schedule, round composition, mix support. BLAKE2b's schedule is a fixed word permutation of the block; the SHA-256 schedule here is the arithmetic expansion Window.next, proved bijective by a top-down inverse. Different construction, different frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+      "relationship": "Merged exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification: one block per F/H call and gas totals. That prices how many compressions verification runs; this classifies what one compression's schedule windows bind, namely that each later window determines the block window exactly. No cost statement is claimed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2038",
+      "relationship": "Closed exact Merkle-Damgard padding classification (zero count, whole blocks, periodicity). Padding shapes the padded message before the schedule starts; here the padded block is already read by Window.ofBlock and the classified transition is the schedule expansion inside one compression. No padding statement is shared."
+    }
+  ],
+  "research_direction": "Exact schedule-window permutation and block binding for pinned SHA-256 as used by SLH-DSA-SHA2 F/H calls.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Sha256.lean",
+        "title": "EthLib SHA-256 at the pinned commit: Window, Window.ofBlock, Window.next, compress",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The pinned construction classified here. EthLib defines the schedule window and its next transition but states no inverse, injectivity, or surjectivity result for it; the inverse, both composition laws, and the block-binding classification are new and use no result from it beyond the definitions.",
+        "priority_evidence": "PR title, slug, bricks and body searches on this track for Window.next, smallSigma0, Window.ofBlock, schedule window and SHA-256 schedule returned no schedule-window result (rescan 2026-12-17); nearest prior #2607/#2590/#1524/#2038 distinguished in prior_art."
+      }
+    ],
+    "discovery_basis": "Three-gate dedupe rescanned 2026-12-17: research-branch submission slugs 823 (slug and schedule-window terms 0); bricks index generated 2026-12-16T23:03:47Z, post-quantum-signatures 762 (theorem name and Window.next/smallSigma terms 0); GitHub pulls state=all 2608 titles (schedule window, Window.next, smallSigma, ofBlock, sha256 all 0) plus body searches 'Window.next', 'smallSigma0', 'Window.ofBlock', 'message schedule' sha all 0 on this track. Nearest prior #2607/#2590/#1524/#2038 distinguished in prior_art. The inverse and classification were derived for this submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha256-schedule-window-exact-permutation-frontier.json",
+    "reproduce": "Run the Policy v7 Lean 4.36.0 verifier on the artifact bundle (imports [EthLib.Cryptography.Hash.Sha256], EthLib@7e6e4b91) and audit Contribution.sha256_schedule_window_exact_permutation_frontier; local lean --trust=0 exit 0 against the pinned Sha256 olean, axioms propext and Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x424f1e9f681E35E3CaC06595013C16edCe6CD360",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization: explicit top-down inverse of the pinned SHA-256 Window.next schedule transition, both composition laws word by word, injectivity/surjectivity and unique-predecessor classification, threefold compress-window permutation, and Window.ofBlock block-window binding; no theorem of another record is used.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The classification is about the schedule windows of one compression: it does not claim injectivity of the SHA-256 compression or hash function, whose round transition and feed-forward are outside the theorem, and it does not price verifier work. Block binding is stated for the block window read by Window.ofBlock, not for bytes outside the 64-byte block. No signature parameter set is proposed, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple or FORS predicate applies: the frontier is a property of the pinned hash construction that SLH-DSA-SHA2 F/H calls instantiate at every parameter set."
+}

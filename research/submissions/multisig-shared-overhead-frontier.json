@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact shared-overhead frontier for hash-based multisig bundles: amortized budget iff, sharp minimal signer count, impossibility at per-signature size (formal)",
+  "claim": "Contribution.result is a zero-custom-definition, zero-hypothesis formal bundle over the shared-overhead multisig model for hash-based signatures: a bundle of k signers transmits one shared overhead block of S bytes once (e.g. a common hypertree root and authentication path) plus B bytes and H verifier hashes per signer, against a per-signer byte budget T. It proves: (1) exact saving k*(S+B) = (S + k*B) + (k-1)*S for k >= 1, so repeating the shared block per signer costs exactly (k-1)*S extra bytes; (2) the budget iff S + k*B <= k*T exactly when total headroom k*(T-B) covers S (for B <= T); (3) impossibility at or below per-signature size: if T <= B, S > 0 and k >= 1 then k*T < S + k*B for every signer count; (4) the sharp minimal signer count k0 = (S + d - 1)/d for headroom d = T - B > 0: k0*d >= S, every k < k0 has k*d < S, and k0 >= 1 when S > 0; (5) monotonicity: a budget met at k stays met at every larger signer count; (6) verifier hashes do not amortize ((k*H)/k = H) while the EIP-7623 40-gas-per-byte calldata floor of the shared bundle is exactly 40*(k-1)*S below the naive bundle's floor; (7) the quorum-intersection floor k1 + k2 <= i + n for two quorums of sizes k1, k2 from n signers with union u <= n and intersection i, hence two k-quorums with n < 2k always intersect; (8) a concrete sharp instance at the track guide's FORS+C ceiling B = 3204 bytes, H = 316 verifier hashes, shared 32-byte root block and budget T = 3212: headroom d = 8, least signer count k0 = 4, equality 32 + 4*3204 = 4*3212 at k = 4, failure by exactly 8 bytes at k = 3, bundle 12,848 bytes and 1,264 verifier hashes at k = 4, EIP-7623 calldata floor 513,920 gas. Full 5-tuple for the concrete per-signer signature used: (sig_bytes 3204, verifier_hashes 316, eip7623_total_gas 148750, signing_hashes 6.17M, q_s 2^16) under the compressed (k-1)-tree FORS+C predicate, as stated in the track guide for pr-132; the bundle law itself is predicate-independent.",
+  "novelty": "Duplication scan 2026-12-17 of PR titles in MuncleUscles/post-quantum-signatures: 'multisig' and 'shared overhead' return 0 PRs; 'amortized' returns 5, all XMSS subtree-root/Merkle-cap/lifetime results, none about multisig bundle overhead. The closest neighbours are distinct: #2451 (open) is distributed aggregation communication (p signers send p whole signatures), not shared-overhead amortization or a per-signer budget frontier; #1719 is the ERC-4337 bundle x EIP-7623 floor crossover for batching verifications, not the exact (k-1)*S saving, budget iff, sharp minimal signer count or impossibility at T <= B; #2202 is the Byzantine quorum frontier for EthLib XMSSLeafCounter, not multisig bundle sizing (the quorum floor here is one component of the bundle law); #330 is WOTS+C constant-sum incomparability and #1032 the componentwise-minimum derivable-target frontier, both single-signature encoding results. No credited or open record states the shared-overhead multisig frontier: exact saving, budget iff, sharp k0 = (S+d-1)/d with failure below it, impossibility for T <= B, monotonicity, non-amortizing verifier hashes, and the concrete sharp instance at the guide's FORS+C ceiling.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2451",
+      "relationship": "Open distributed-aggregation communication frontier: p leanXMSS signers must send p whole signatures. Distinct: it does not state shared-overhead amortization, a per-signer budget iff, or a sharp minimal signer count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1719",
+      "relationship": "ERC-4337 bundle x EIP-7623 floor exact crossover for batching PQ verifications. Distinct: a gas-floor crossover for verification batches, not the (k-1)*S byte saving, budget iff, impossibility at T <= B, or minimal signer count for multisig bundles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Byzantine quorum frontier for EthLib XMSSLeafCounter preventing leanXMSS leaf reuse. Distinct: leaf-reuse safety, not multisig bundle byte/hash sizing; only the elementary quorum-intersection floor overlaps as one component here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/330",
+      "relationship": "Universal WOTS+C constant-sum incomparability and completion-work conservation for a single signature encoding. Distinct: no multisig, shared overhead, or signer-count frontier."
+    }
+  ],
+  "research_direction": "Hash-based signature aggregation across multisigs: exact shared-overhead bundle sizing, amortized per-signer budgets and sharp signer-count thresholds",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+        "title": "Post-Quantum Signature Aggregation track guide (AGENTS.md)",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "States the track question (aggregate across accounts, multisigs and mempool batches), the EIP-7623 gas formula with 40-gas-per-byte calldata floor, and the pr-132 FORS+C ceiling 3,204 B / 316 hashes / 148,750 gas used for the concrete instance.",
+        "priority_evidence": "Read 2026-12-17 from the local config checkout of main; concrete numbers copied from the guide's ceiling paragraph."
+      }
+    ],
+    "discovery_basis": "Title scans 2026-12-17 over all PRs in MuncleUscles/post-quantum-signatures ('multisig' 0, 'shared overhead' 0, 'amortized' 5 XMSS-internal results) showed no shared-overhead multisig bundle law; the elementary amortization/quorum arithmetic was then formalized as one exact frontier theorem with sharpness and impossibility sides, verified locally with Lean 4.36.0 core tactics before submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multisig-shared-overhead-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/multisig-shared-overhead-frontier.json --lean; theorem Contribution.result, imports Mathlib.Tactic.NormNum. Source also compiles standalone under Lean 4.36.0 core (omega/decide only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa5901616B3d72DE046FE062CD08ca766aFb54Bcc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication/title scans, frontier theorem design, Lean proof authoring and local Lean 4.36.0 verification, submission record drafting. Human contributor Ahmad directed the task and owns the contributor wallet and GitHub account."
+  },
+  "limitations": "Scope boundary: this is an exact sizing law for the stated shared-overhead model, not a new signature scheme, security reduction, or pinned EthLib/leanSPHINCS statement. It assumes one shared block of S bytes can be transmitted once for all k signers (e.g. a common root/authentication path); schemes whose per-signer authentication paths cannot be shared have S = 0 and gain nothing, which the formulas reflect. The concrete instance uses the guide's pr-132 FORS+C ceiling numbers and a modelled 32-byte shared root; it does not re-derive that ceiling or its compressed-predicate security. Verifier-hash non-amortization is stated for identical per-signer hash counts H."
+}

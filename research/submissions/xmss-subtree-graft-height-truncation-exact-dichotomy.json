@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS subtree-graft dichotomy: split auth path verifies under subtree root, shorter iff depth at least 1, pinned fit iff l+q at most 97",
+  "claim": "Exact grafting frontier for XMSS authentication paths, proved for every node hash H, leaf value, split of an authentication path into a lower part p of length d and an upper part q with q.length+d=h, and every chain count l, in Lean 4.36.0 with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. Folding a leaf up the full path p++q equals folding it up p to the subtree root and then up q, so one and the same leaf signature verifies under the full height-h root with the whole path and under the depth-d subtree root with only the upper path q: the root value alone does not bind the tree height or the graft depth. The grafted path is strictly shorter than h if and only if the graft depth d is at least 1, with equality only for the ungrafted full tree. A grafted signature of l 16-byte chain nodes, q.length 16-byte authentication nodes and a 4-byte leaf index fits the pinned 1556-byte XMSS_SIGNATURE_SIZE if and only if l+q.length is at most 97. Height, graft depth and subtree-root identity must therefore be bound outside the root value, for example in the public-key encoding or parameter set, or a signature can be replayed across tree heights at a strictly smaller size.",
+  "novelty": "New family for this track: the exact subtree-graft / height-truncation replay dichotomy for XMSS authentication paths. Prior XMSS work here proves leaf-reuse exposure, keygen lifecycle hash floors, leaf-counter non-repetition, checks assumptions, L-tree compression and ADRS domain separation; none classifies when a signature for one tree height verifies under a subtree root of a smaller height. The split identity up x (p++q) = up (up x p) q holds for every node hash and every split point, the grafted path is strictly shorter if and only if graft depth is at least 1, the pinned 1556-byte fit is an exact iff in l+q.length. This is a root-binding security boundary: without height or graft-depth binding outside the root, cross-height replay is always available and always size-reducing for positive depth.",
+  "prior_art": [
+    {
+      "reference": "XMSS leaf-reuse forgery dichotomy for constant-sum WOTS (credited on this track)",
+      "relationship": "That classifies what reusing one leaf for two messages exposes. This result reuses no leaf and signs no second message; it classifies replay of one signature under a subtree root of a different tree height."
+    },
+    {
+      "reference": "XMSS keygen lifecycle hash floor dichotomy (in adjudication on this track)",
+      "relationship": "That accounts key-generation hashes and lifetime sign-verify work. This result counts no hashes; it is the authentication-path split identity and the exact height and byte dichotomy for grafted verification."
+    },
+    {
+      "reference": "SLH-DSA ADRS domain-separation and address-encoding families",
+      "relationship": "Those separate hash domains by address fields inside one parameter set. This result is about the tree root itself: even with perfect domain separation, the split identity makes the same leaf verify under full and subtree roots unless height is bound outside the root."
+    },
+    {
+      "reference": "XMSS treehash signer-state and authentication-path sibling-change families",
+      "relationship": "Those optimize signer state and path updates during signing. This result is a verifier-side acceptance classification across tree heights, with a pinned-size fit iff."
+    },
+    {
+      "reference": "Truncated root fingerprint key-substitution frontier",
+      "relationship": "That caps key substitution when only a truncated root fingerprint is compared. Here the full root is compared exactly, and substitution still succeeds across heights by grafting; the dichotomy is in graft depth, not fingerprint length."
+    },
+    {
+      "reference": "Fixed-layout PQ signature parser and exactBytes codec dichotomies",
+      "relationship": "Those classify acceptance by encoded length and trailing bytes. This grafted signature is a well-formed shorter encoding that a correct parser accepts; the issue is height binding, not parse laxity."
+    },
+    {
+      "reference": "FIPS 205 SLH-DSA / XMSS signature size accounting",
+      "relationship": "Standard size formulas give bytes for fixed parameter sets. Here the byte statement is an iff against the pinned EthLib 1556-byte size for the grafted path length, coupled to the split identity and height dichotomy in one root theorem."
+    },
+    {
+      "reference": "Exact Merkle-cap truncation frontier: soundness iff, subtree isolation, optimal cap depth (credited brick pr-1349)",
+      "relationship": "That truncates authentication paths against a trusted set of stored subtree caps to save verifier work. This result has no trusted cap set: it classifies replay under a single subtree root presented as a standalone smaller-height public key, with the shorter-iff-positive-depth dichotomy and pinned byte fit."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures: exact authentication-path, tree-height binding and signature-size frontiers anchored to pinned EthLib XMSS.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Searched 2026-12-19: credited ledger slugs, bricks index, and open+merged PR titles for grafting/subtree substitution/size commitment/truncation tree returned no same-statement occupation (GitHub title search grafting and size-commitment queries 0 hits); adjacent occupied XMSS families (leaf-reuse credited, keygen lifecycle in adjudication, leaf counter, checks, L-tree, ADRS domain separation, treehash, parser codec, truncated fingerprint) were checked and avoided, with closest prior cards distinguished in prior_art. The root statement is anchored to the pinned EthLib XMSS_SIGNATURE_SIZE declaration with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (EthLib@7e6e4b91 in the track Policy v7) whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib; EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556 for one tree of height 32."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature background for XMSS Merkle authentication paths and subtree roots.",
+        "priority_evidence": "FIPS 205 XMSS-style tree constructions and authentication paths."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-subtree-graft-height-truncation-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types (lean --trust=0 -DwarningAsError=true); exit code 0 and #print axioms Graft.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the anchored subtree-graft target avoiding credited and in-flight families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Abstract node-hash model: node values are natural numbers and H is an arbitrary binary hash, so no collision resistance, second-preimage resistance or WOTS chain security is claimed; the graft identity is exactly the part that holds for every H. Byte accounting assumes 16-byte chain and authentication nodes and a 4-byte leaf index against the pinned 1556-byte signature size. The replay conclusion assumes a verifier that accepts the subtree root as a public key for the smaller height without binding height or graft depth outside the root value."
+}

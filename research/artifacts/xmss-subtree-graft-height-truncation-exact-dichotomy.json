@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss.Types"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace Graft\n\ndef up (H : Nat → Nat → Nat) : Nat → List (Nat × Bool) → Nat\n  | x, [] => x\n  | x, (s, false) :: r => up H (H x s) r\n  | x, (s, true) :: r => up H (H s x) r\n\ntheorem graft (H : Nat → Nat → Nat) (x : Nat) (p q : List (Nat × Bool)) :\n    up H x (p ++ q) = up H (up H x p) q := by\n  induction p generalizing x with\n  | nil => rfl\n  | cons a p ih =>\n    obtain ⟨s, b⟩ := a\n    cases b <;> simp only [List.cons_append, up] <;> exact ih _\n\ntheorem result (H : Nat → Nat → Nat) (x : Nat) (p q : List (Nat × Bool))\n    (l h d : Nat) (hp : p.length = d) (hq : q.length + d = h) :\n    up H x (p ++ q) = up H (up H x p) q ∧\n    (q.length < h ↔ 1 ≤ d) ∧\n    (16 * (l + q.length) + 4 ≤ XMSS_SIGNATURE_SIZE.toNat ↔\n      l + q.length ≤ 97) := by\n  refine ⟨graft H x p q, by omega, ?_⟩\n  have hsize : XMSS_SIGNATURE_SIZE.toNat = 1556 := by decide\n  rw [hsize]\n  omega\n\nend Graft\n",
+  "theorem": "Graft.result",
+  "dependencies": []
+}

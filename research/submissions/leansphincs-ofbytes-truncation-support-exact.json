@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "Chose the anchored family after credited/bricks/open collision scans, wrote the masking, reconstruction and sharpness proof and packaged the submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2"
+  },
+  "claim": "Lean 4.36 formalization over the pinned leanSPHINCS byte parsers (Statement.LeanSphincs, leanVM b813e679): HashSig.digestsOfPayload, Sphincs.ForsTreeOpening.ofBytes and Sphincs.LayerSignature.ofBytes, with HashSig.digestsPayload and the toBytes serializers. For arbitrary byte lists, one theorem proves the exact truncation support of all three parsers: (1) masking: each parser factors through its window, digestsOfPayload n through the first 16*n bytes, ForsTreeOpening.ofBytes through the first forsTreeOpeningByteCount (176) bytes, and LayerSignature.ofBytes layer through the first layerSignatureByteCount layer bytes, so every byte past the window is inert on overlong untrusted input; (2) reconstruction: on inputs at least the window long, serializing the parsed value (digestsPayload, ForsTreeOpening.toBytes, LayerSignature.toBytes) returns exactly the first window bytes, so nothing inside the window is lost or aliased; (3) sharpness: every byte position inside each window can matter, witnessed by two window-length inputs differing only there that parse differently. Each parser's exact support is therefore its initial window segment, no more and no fewer bytes.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-ofbytes-truncation-support-exact.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/leansphincs-ofbytes-truncation-support-exact.json; local lean --trust=0 on the artifact source against Statement.LeanSphincs (axioms propext/Classical.choice/Quot.sound)"
+  },
+  "kind": "lemma",
+  "limitations": "Reconstruction is stated for inputs at least the window long; on shorter inputs the parsers zero-pad or right-align fields by their pinned definitions and no reconstruction is claimed. The result is about the parsers' byte dependence only: no claim about signature validity, hash collisions, proof size or verifier gas, and masking past the window does not make overlong encodings canonical at the signature level, where the byte length is fixed by the Signature type.",
+  "novelty": "Credited wire-format work proves parse/serialize are inverse at exact length (7740/1556 bytes) and the HashSig codec roundtrips at exact width; neither classifies dependence on overlong inputs. No credited, brick or open item states which bytes the pinned parsers read: GitHub search 2026-12-16 returns 0 for the slug, for ofBytes truncation support and for ForsTreeOpening.ofBytes exact (its only hit is the closed codec bijection), bricks queries for digestsOfPayload / ForsTreeOpening.ofBytes / LayerSignature.ofBytes / truncation support return 0, and the credited ledger mentions digestsOfPayload in 2 of 710 records, both exact-length codec statements. The new step is the two-sided frontier for all three parsers at once: masking past the window, reconstruction of exactly the window on long inputs, and a sharpness witness at every window byte, including the big-endian counter field of a layer signature.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/782",
+      "relationship": "Closed/credited leanSPHINCS signature codec bijection: fields and bytes are inverse at exactly 7740 bytes. It does not state dependence on overlong inputs: no masking past forsTreeOpeningByteCount or layerSignatureByteCount, no reconstruction of a window inside a longer list, and no per-byte sharpness for the sub-parsers."
+    },
+    {
+      "reference": "hashsig-codec-truncation-exact (credited, pqsig research ledger)",
+      "relationship": "Credited HashSig codec exact laws: little-endian roundtrip at exact width, digestsPayload/digestsOfPayload inverse at exactly 16*n bytes, truncateHash fiber. Exact-length inverses only; it does not prove digestsOfPayload ignores bytes past 16*n, reconstructs the window of a longer list, or that every window byte is sharp, and it does not cover the FORS/layer ofBytes parsers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2337",
+      "relationship": "Open big-endian codec frontier: toByte/toInt bijection, cross-width gate and last-n-bytes fiber of ofBigEndianBytes itself. Different object: the raw big-endian decoder on arbitrary input, whose support is the last n bytes; here the layer parser first takes its 4-byte counter window, and the frontier is for the composite ForsTreeOpening/LayerSignature/digestsOfPayload parsers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2362",
+      "relationship": "Own in-judging leanSPHINCS Merkle levels truncation support: which leaves the level builder reads. Same masking-plus-sharpness genre but a different pinned declaration family (merkleLevels tree building, not byte parsing) and a different quantity (leaf support vs byte-window support)."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Reserve refill for post-quantum-signatures after the OptimalOTS candidate was held for local-clone execution risk: screened pinned Statement.LeanSphincs/HashSignatures declarations against the credited ledger (710 records), bricks and repo-scoped GitHub PR search on 2026-12-16. Occupied faces avoided (forward/inverseLookup #2018, ofBigEndianBytes last-n fiber open #2337, sequenceFin #1550, messageDigestCall open #2424, layerSignatures in open #2159). digestsOfPayload search returned only the closed correctness PR #434; ForsTreeOpening.ofBytes and LayerSignature.ofBytes only the closed codec bijection #782; slug and truncation-support searches 0; bricks 0 for all three parser names. Small cases checked by hand (n=1 window 16, FORS window 176, layer windows 1156/1156/1188) before the general proof.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM Statement code predates this submission; no prior credited or open item states the parsers' truncation-support classification (search evidence in discovery_basis).",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "Pinned Statement.LeanSphincs declarations imported and proved over directly; the support-frontier theorem and proof are original to this record.",
+        "title": "Pinned leanSPHINCS ForsTreeOpening.ofBytes/LayerSignature.ofBytes and HashSig digestsOfPayload declarations (Policy v7 LeanVM pin)"
+      }
+    ]
+  },
+  "research_direction": "leanSPHINCS signature parsing: exact byte-window dependence of the pinned FORS, layer and digest-payload parsers.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS parsers exact truncation support: ofBytes reads first window bytes, every one sharp (formal)"
+}

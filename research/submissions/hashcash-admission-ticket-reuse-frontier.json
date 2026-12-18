@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact hashcash admission-ticket reuse frontier for leanXMSS claim entries: double counting, ticket-budget byte bound, averaging reuse",
+  "claim": "Mempool admission for hash-based signatures: a node that verifies before admitting pays one leanXMSS verification for every invalid submission an attacker gets admitted, while the attacker pays only the hashcash grinding for the tickets it presents. We formalize the exact reuse frontier of that exchange over the pinned EthLib claim-entry model. An entry is a claim-set entry (XMSSClaim x XMSSSignature: a 32-byte key, a 32-byte message and a 1556-byte leanXMSS signature, claimEntrySize = 1620 bytes); it is invalid when the pinned XMSSChecks.verify rejects it. A ticket is a nonce whose truncated hash H(entry, nonce) in Fin (m+1) is zero (the g-bit case is m+1 = 2^g), binding the ticket to that entry; in the random-oracle reading, grinding one ticket for a chosen entry costs an expected m+1 hashes. For every finite set S of entries, every finite ticket set T, every m and every such H, one theorem proves three exact statements with no hypotheses on the checks. First, a double-counting identity: summing over entries the number of tickets valid for that invalid entry equals summing over tickets the number of invalid entries that ticket covers, so total admitted-invalid work is exactly total ticket coverage. Second, a ticket-budget bound: if every ticket covers at most k invalid entries of S, then the invalid entries admitted by T number at most |T| * k, and their total size is at most |T| * k * claimEntrySize bytes; amplification per ticket is therefore capped exactly by the fiber coverage k, and no ticket set beats its coverage budget. Third, an averaging reuse dichotomy: if every invalid entry of S has a valid ticket in the nonempty set T, then some single ticket covers at least the average share, in the exact form |invalid entries of S| <= |T| * (coverage of that ticket); so reuse is unavoidable at exactly the averaging rate, and a bound-ticket policy that wants amplification below k must keep every fiber below k. Signature 5-tuple for the admitted object: sig_bytes = 1556 (entry 1620 with key and message), verifier work = 1 XMSSChecks.verify call per admitted invalid entry (hash count of that call not claimed here), EIP-7623 calldata floor for one entry = 40 * 1620 = 64800 gas if it were put on chain, signing_hashes and q_s not applicable to the admission exchange.",
+  "novelty": "Hashcash admission tickets are unclaimed on this track: body-level search found hashcash at zero hits and admission-ticket only in our own earlier closed reserve PR #1795, whose abstract Nat model (unbound ticket, expected work 2^g, EIP-7623 floor decomposition for credited SPHINCS- tuples) is not reused here. The new step is the exact fiber-counting frontier over the pinned entry and verifier objects: the counted set is precisely the entries the pinned XMSSChecks.verify rejects, ticket validity is the binding relation H(entry, nonce) = 0, and the three conclusions are the double-counting identity, the |T| * k admitted-count and byte bound under a per-ticket coverage cap k, and the averaging existence of a ticket covering at least the average share. This is not priority-admission scheduling, verifier prefiltering, mempool set reconciliation, token-bucket throttling of an honest signer, or conditional sampling under ticket deletion; none of those bounds how many invalid entries one admission ticket can be reused for.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1795, hash-based mempool admission frontier (own earlier reserve, closed by the open-submission cap, not credited)",
+      "relationship": "Abstract Nat amplification model with an unbound reusable ticket and credited SPHINCS- hash counts. This submission replaces that model with exact fiber counting over pinned leanXMSS claim entries and the pinned verifier's invalid set; no statement or proof is reused."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #742, simultaneous priority admission and tight deadline cuts for leanSPHINCS",
+      "relationship": "Schedules deferred FORS Keccak work under release times and deadlines. It does not model admission tickets, invalid-entry amplification, or ticket reuse coverage."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2115, leanSPHINCS verifier prefilter census",
+      "relationship": "Bounds expected verifier work on random invalid signatures with a staged prefilter. This submission bounds admitted invalid entries per hashcash ticket deterministically, for every hash function and entry set, with no randomness assumption."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2168, set-reconciliation sketch frontier for PQ signature mempool batches",
+      "relationship": "Compares sketch and ID-list sizes for reconciling mempool batches between peers. No admission policy, ticket, or verifier-work amplification is analyzed there."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1519, XMSS token-bucket throttle frontier",
+      "relationship": "Rate-limits an honest signer's leaf consumption. This submission is about an attacker's invalid submissions and the tickets that admit them, not signer throttling."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #607, WOTS+C conditional sampling bias under ticket deletion",
+      "relationship": "Sampling tickets assigned to WOTS+C codewords, deleted by an adversary. Unrelated to hashcash admission tickets bound to claim entries by a truncated hash."
+    }
+  ],
+  "research_direction": "Admission economics for hash-based signatures: exact unpaid verifier work per hashcash ticket for leanXMSS claim entries.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "EthLib Proofs.Xmss.ClaimSet at pinned commit 7e6e4b91",
+        "relationship": "Pinned claim-entry model: XMSSClaim, claimEntrySize = 32 + 32 + XMSS_SIGNATURE_SIZE.toNat, and the claim-set checks whose entries this admission frontier counts.",
+        "priority_evidence": "File read at the Policy v7 pinned commit; claimEntrySize and XMSSClaim definitions used in the theorem statement.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Checks.lean",
+        "title": "EthLib Xmss.Checks at pinned commit 7e6e4b91",
+        "relationship": "Pinned leanXMSS verifier interface XMSSChecks.verify; an entry is invalid exactly when this check returns false, which defines the counted set.",
+        "priority_evidence": "File read at the Policy v7 pinned commit; XMSSChecks structure and verify field used in the theorem statement.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+        "title": "EthLib Xmss.Types at pinned commit 7e6e4b91",
+        "relationship": "Pinned leanXMSS signature size XMSS_SIGNATURE_SIZE = 1556 and XMSSPubkey/XMSSSignature types behind the 1620-byte entry.",
+        "priority_evidence": "File read at the Policy v7 pinned commit; XMSS_SIGNATURE_SIZE definition.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate search on 2026-12-16. Credited ledger: research-branch tree at 1b9203e1 lists 780 submission slugs; hashcash, admission, ticket and spam occur in zero slugs (mempool also zero). Bricks index (717 indexed): hashcash, admission and amplification match zero; ticket matches only the two WOTS+C sampling results #607/#570. GitHub open and merged PR text: hashcash zero hits, admission-ticket and unpaid-verification only our own closed reserve #1795, mempool five hits headed by set reconciliation #2168; all 475 open PR titles contain admission, ticket and spam zero times. Closest neighbours #742, #2115, #2168, #1519 and #607 were read and are distinguished in prior_art. Limits: search indexes PR text and slugs, not external literature; hashcash itself is classical and only its exact reuse frontier over the pinned entry/verifier model is claimed as new here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashcash-admission-ticket-reuse-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hashcash-admission-ticket-reuse-frontier.json --lean; locally the same source with the listed imports compiles under Lean 4.36.0 (--trust=0) with axioms exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the hashcash admission-ticket reuse frontier over the pinned claim-entry model, searched prior art at slug, brick and body level, wrote and locally verified the Lean proof, and assembled the submission with AI agent assistance."
+  },
+  "limitations": "The ticket hash H is modeled as an arbitrary function into Fin (m+1): the expected m+1 grinding cost of one ticket is the random-oracle reading of that model and is not proved, and no concrete hashcash construction, nonce encoding, ticket byte size, or node implementation is formalized. The frontier is deterministic and worst-case over H: it bounds amplification by the actual fiber coverage k, which a concrete hash only keeps small probabilistically. Verifier work is counted in XMSSChecks.verify calls, not hashes or gas; the EIP-7623 figure is the calldata floor of one entry, not a claim that entries go on chain. No unforgeability, signature-size, or signing-cost improvement is claimed."
+}

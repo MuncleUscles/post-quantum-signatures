@@ -1,0 +1,78 @@
+{
+  "attribution": {
+    "contributions": "Defined the revocation-list deployment game in the pinned SUF-CMA model: trustGame at list version listVer against a revocation issued at revVer (fresh list revVer <= listVer trusts only the current key and is definitionally the pinned forgery game; stale list listVer < revVer still trusts the revoked key pkRev), the exact zero-bit bound for a fresh list with both budgets transported, and the zero-query sure-forgery collapse of a stale list from one genuine revoked-key response, with exact budgets. Written with AI assistance (Muse) under the contributor's direction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves RevokeFresh.bound, RevokeFresh.collapse, RevokeFresh.collapse_costs and RevokeFresh.result in Lean 4.36.0 (import Statement.HashSignatures; no dependencies) over leanVM@b813e679's random-permutation SUF-CMA game. A compromised or retired key pkRev is revoked at list version revVer; each verifier holds its own cached revocation list at version listVer. Key generation, signing oracle, transcript and winning condition are exactly pinned; only the verifier's trust set varies with the list version. (1) Fresh list (revVer <= listVer): the revoked key is out of the trust set, the game is definitionally the pinned forgeryGame, and if A is strongly unforgeable up to Qs signings at bits security bits, every adversary with q permutation calls and at most Qs signing requests wins with probability at most (q+slack)*2^-bits -- a fresh revocation list costs 0 security bits; a 127-bit credit with 2^10 signings is unchanged. (2) Stale list (listVer < revVer): the revoked key is still trusted, and presenting one genuine revoked-key response on a fresh request (produced offline by whoever holds the compromised key) wins surely, win probability exactly 1, 0 signing queries, 0 permutation calls, budgets proved in collapse_costs, under pair freshness against the empty transcript and correctness of the revoked response, at any security level. The list version, not the revocation event, is the security boundary: soft-fail revocation checking is the stale branch, and a list stale by one version accepts the revoked key at probability 1.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/revocation-list-freshness.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/revocation-list-freshness.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The collapse needs one genuine revoked-key response on a fresh request, exactly what a compromised key produces offline; a verifier that pins the current key directly and never consults a list has no stale branch and is not modeled. The list is modeled by a single version comparison (revVer <= listVer); list distribution, stapling and fetch failure are represented only through the resulting version. Classical adversaries only, as in the pinned model; no concrete leanXMSS/leanSPHINCS instantiation and no concrete CRL/OCSP encoding is formalized. The 0-bit price is exact for this pipeline; no black-box lower bound against all reductions is proved.",
+  "novelty": "First revocation-list freshness result in the track: the verifier's list version priced exactly, 0 bits by exact game equality when fresh (revVer <= listVer) versus a probability-1 zero-query forgery from the revoked key when stale by one version (listVer < revVer). Collision searches 2026-12-18 over open+closed+merged PRs for revocation list, certificate revocation, stale list verifier, revocation freshness, list version revocation, revoked signature accepted, trust list stale, key lifecycle verifier, soft fail, hard fail verifier, revoked key, stale revocation, CRL, OCSP returned 0 for every freshness phrase; nearest neighbours are revocation-cover laws (which leaves/subtrees to name), a successor-key rotation fork dichotomy (anchoring a replacement key) and validity-window replay, none of which prices the verifier's list version. No prior merit rejection of this family found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1061",
+      "relationship": "Revocation-cover results (exact XMSS subtree/dyadic revocation cover laws, also #1093 and #1401) price which leaves or subtrees must be named to revoke a compromised set; here the cover is fixed, one key is already revoked, and only the verifier's list version varies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1656",
+      "relationship": "Successor-key rotation results price anchoring a replacement key to its predecessor; here the successor is the pinned current key and acceptance on the stale side comes from the trust set still containing pkRev."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2665",
+      "relationship": "Validity-window results price replay inside an authorization's lifetime; here the presented pair is fresh and the revoked key is outside its lifetime entirely. Algorithm-dispatch, canonicalization, verification-cache and policy-oracle results likewise never vary the verifier's revocation-list version."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Prior-art search before writing on 2026-12-18: anonymous GitHub search over open+closed+merged PRs for revocation list, certificate revocation, stale list verifier, revocation freshness, list version revocation, revoked signature accepted, trust list stale, key lifecycle verifier, soft fail, hard fail verifier, revoked key, stale revocation, CRL, OCSP, key rotation, expired signature. Every freshness phrase returned 0; nearest neighbours (revocation cover, successor-key rotation, validity window) read at title level and distinguished by mechanism. No revocation-list freshness result and no prior merit rejection of this family found.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Pinned Statement/SufCma.lean at leanVM@b813e679, as used by credited SUF-CMA records on the research branch.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Pinned game extended by the revocation-list trust game; no dependency artifact used.",
+        "title": "SUF-CMA game in the random-permutation model (Statement/SufCma.lean)"
+      },
+      {
+        "authors": [
+          "D. Cooper",
+          "S. Santesson",
+          "S. Farrell",
+          "S. Boeyen",
+          "R. Housley",
+          "W. Polk"
+        ],
+        "priority_evidence": "RFC 5280 defines certificate revocation lists (CRLs) with versioned, periodically reissued lists that verifiers cache.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc5280",
+        "relationship": "Deployed revocation-list mechanism whose cached version listVer the trust game models.",
+        "title": "Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile, RFC 5280"
+      },
+      {
+        "authors": [
+          "S. Santesson",
+          "M. Myers",
+          "R. Ankney",
+          "A. Malpani",
+          "S. Galperin",
+          "C. Adams"
+        ],
+        "priority_evidence": "RFC 6960 defines OCSP revocation-status checking, whose fetch failure and stapling motivate soft-fail versus hard-fail verifier behaviour.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc6960",
+        "relationship": "Deployed revocation-status checking whose stale/soft-fail branch the collapse prices.",
+        "title": "X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP, RFC 6960"
+      }
+    ]
+  },
+  "research_direction": "Revocation-list freshness in the pinned random-permutation SUF-CMA game",
+  "schema_version": 3,
+  "title": "Revocation-list freshness: fresh list costs 0 bits, stale accepts revoked key in 0 queries (formal)"
+}

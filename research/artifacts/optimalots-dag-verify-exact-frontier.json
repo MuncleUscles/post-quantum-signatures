@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.Dag",
+    "Mathlib.Tactic"
+  ],
+  "source": "/-!\nExact first-failure frontier for the pinned OptimalOTS DAG verifier\n(`OptimalOTS.Dag.Scheme.verify`): once the disclosure index query\nreturns `i`, verification rejects before anything else when `i` is not\na valid cut index (`numCuts ≤ i`); for a valid index it rejects\nbefore reconstructing when the payload length is not exactly the\ndisclosure set's `revealBits`; and otherwise it reconstructs the root\nfrom the decoded payload and accepts exactly when the reconstructed\npublic key equals `pk`. Zero hypotheses.\n-/\n\nopen OptimalOTS OptimalOTS.Dag\n\nnamespace Contribution\n\ntheorem result :\n    ∀ (S : Scheme) (pk : PublicKey) (m : Message) (σ : Signature)\n      (i : Nat), index m σ.1 = pure i →\n      (numCuts ≤ i → S.verify pk m σ = pure false) ∧\n      (∀ hi : i < numCuts,\n        σ.2.length ≠ S.graph.revealBits (S.sets ⟨i, hi⟩) →\n        S.verify pk m σ = pure false) ∧\n      (∀ hi : i < numCuts,\n        σ.2.length = S.graph.revealBits (S.sets ⟨i, hi⟩) →\n        S.verify pk m σ = do\n          let y ← S.graph.reconstruct (S.sets ⟨i, hi⟩)\n            (S.graph.decode (S.sets ⟨i, hi⟩) σ.2)\n          return decide (S.publicKey y = pk)) := by\n  intro S pk m σ i h\n  refine ⟨?_, ?_, ?_⟩\n  · intro hi\n    have hnot : ¬ i < numCuts := by omega\n    simp only [Scheme.verify, h]\n    exact dite_eq_right hnot\n  · intro hi hlen\n    simp only [Scheme.verify, h]\n    exact (dite_eq_left hi).trans (ite_eq_right hlen)\n  · intro hi hlen\n    simp only [Scheme.verify, h]\n    exact (dite_eq_left hi).trans (ite_eq_left hlen)\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

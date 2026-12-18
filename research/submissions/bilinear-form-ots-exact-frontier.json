@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib-anchored bilinear-form OTS: exact forgeable count 1 if equal, 2 if distinct, no complete break",
+  "claim": "Messages are bilinear forms over ZMod 2: matrices p : Fin n -> Fin n -> ZMod 2, evaluated at a pair (x, y) by ev p x y = sum_i sum_j x_i * p_i_j * y_j. There are 2^(n^2) such codewords. In the graph-token model a signature on p reveals the tokens (x, y, ev p x y) for all pairs (x, y), and a codeword r is forgeable from signatures p, q when at every pair (x, y) its value ev r x y equals ev p x y or ev q x y. The theorem proves one exact formula at every n and every pair p, q: the forgeable count is 1 if q = p (one signature forges only itself) and is exactly 2 for every distinct pair q != p (two distinct signatures forge only the two signed codewords; no third bilinear form is pointwise covered by two others, and no pair of distinct signatures gives a complete break at any n). The proof slices a covered form at each x to a covered linear form in y, classifies those, and compares slices at x1, x2 and x1 + x2. The root statement is anchored upstream in EthLib (pinned 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c): its final conjunct is the exact success/failure frontier of EthLib.Cryptography.Xmss.getNextXmssLeafIndex - a draw succeeds, releasing the counter leaf and moving the XMSSLeafCounter exactly one leaf past it, iff nextLeafIndex.toNat + 1 < 2^64 (at the last 64-bit leaf no successful draw exists; it errors instead of wrapping). That leaf discipline is what keeps a one-time key to the single safe signature above.",
+  "novelty": "Searched 2026-12-19: the live research-branch tree (1710 paths, not truncated), the bricks index, and GitHub PR search (open+closed) for bilinear, quadratic form, symplectic, matrix code and tensor. Bilinear-form codeword-revelation OTS has zero hits in the credited tree and bricks (bricks bilinear hits are only the Mathlib BilinearForm import name); PR hits are the closed UOV signing laws (#1347, #1433, quadratic systems, not codeword revelation), the closed tensor-grid chain OTS (#1800) and the closed product-code digit matrices (#1731). New here: the bilinear-form graph-token revelation model and its exact forgeable frontier - 2^(n^2) codewords, one-signature forgeable count exactly 1, and exactly 2 forgeable from every distinct pair with no complete-break pair at any n, via the slice classification (a covered bilinear form is one of the two covering forms). This differs from the credited first-order Reed-Muller affine frontier (#2370), where a complementary pair collapses completely (2^(n+1) forgeable): bilinear forms vanish on the axes, so no complementary pair exists and the distinct-pair count is uniformly 2. The EthLib leaf-counter anchor conjunct states the exact getNextXmssLeafIndex success iff; leaf-counter security models do not state it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2370",
+      "relationship": "Credited first-order Reed-Muller affine OTS frontier: forgeable count 1 / 2^(n+1) / 2, with a complementary pair giving complete break. Here codewords are bilinear forms (matrices, 2^(n^2) codewords, pair tokens (x,y,ev p x y)), no complementary pair exists, and every distinct pair forges exactly 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1347",
+      "relationship": "Closed UOV oil-and-vinegar signing law for quadratic systems. A multivariate signing obstruction/census, not graph-token revelation of bilinear codewords; no forgeable-count frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1800",
+      "relationship": "Closed tensor-grid chain one-time signatures: chain positions on a grid. Different codebook and revelation (chain coordinates, not bilinear-form values on pairs); no slice classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1731",
+      "relationship": "Closed product-code WOTS+C digit matrices with fixed row/column sums. Digit-matrix encoding taxonomy, not bilinear forms over ZMod 2 or pair-token revelation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/23",
+      "relationship": "Credited few-time limit for hash-chain encodings: r-cover-free families in the chain cube. Codewords are chain positions and forgery is coordinatewise below a join; no bilinear codewords or pointwise-cover classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1770",
+      "relationship": "Credited matching one-time signatures: perfect matchings revealed as edge subsets, alternating-cycle splice law. Different codebook (matchings) and token type (edges); here codewords are bilinear forms and distinct pairs never splice into new codewords."
+    }
+  ],
+  "research_direction": "Exact forgeable-count and complete-break frontier for bilinear-form codeword-revelation one-time signature encodings.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2370",
+        "title": "EthLib-anchored Reed-Muller affine OTS: exact forgeable count 1 / 2^(n+1) / 2 by pair type",
+        "authors": [
+          "Track contributors"
+        ],
+        "relationship": "Closest credited codeword-revelation frontier; the bilinear-form model, its uniform distinct-pair count 2 and absence of a complete-break pair are not in it.",
+        "priority_evidence": "Merged credited contribution predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched post-quantum-signatures on 2026-12-19: live research-branch tree (1710 paths, not truncated: bilinear 0, symplectic 0, tensor 0, matrix only the leanXMSS digit-matrix frontier), bricks index (bilinear only as Mathlib import name), and GitHub open+closed PR search (bilinear 1 closed UOV #1347; quadratic form 2 closed; symplectic 0; matrix code 2 closed; tensor 2 closed). Nearest families (#2370 Reed-Muller affine, #1347 UOV, #1800 tensor-grid chain, #1731 product-code matrices, #23 cover-free, #1770 matching) are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bilinear-form-ots-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib plus pinned EthLib.Cryptography.Xmss.Leaves), lean --trust=0 exit 0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact bilinear-form OTS forgeable-count formula in Lean: 1 if q = p, exactly 2 for every distinct pair (no complete-break pair at any n) via the slice classification, and the EthLib XMSS leaf-counter success frontier as root anchor."
+  },
+  "limitations": "Model is graph-token revelation for bilinear forms over ZMod 2: one secret per (pair, value) token, signature reveals the tokens on the form's graph over all pairs (x, y). Only the forgeable-count formula stated in the claim is proved (1 if q = p, exactly 2 otherwise); no revealed-token exposure count is claimed. It prices this encoding family's forgery frontier exactly and does not propose it as a practical scheme; it does not bound arbitrary hash-chain encodings, which the cover-free line already prices."
+}

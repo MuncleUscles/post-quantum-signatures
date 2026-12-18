@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.CommitmentScheme"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace PerfectHidingReopen\n\nopen OracleComp\n\n/-- A perfectly correct, perfectly hiding pinned commitment scheme is\nnever binding at any honestly generated parameter: every honest\ncommitment-opening pair for one message can be re-opened to every other\nmessage, with both openings verifying. Perfect hiding identifies the\ncommitment distributions, so the same commitment value is reachable\nunder the second message, and perfect correctness makes that second\nopening verify. -/\ntheorem result :\n    ∀ {PP M C D : Type} (cs : CommitmentScheme PP M C D),\n      cs.PerfectlyCorrect → cs.PerfectlyHiding →\n      ∀ (pp : PP), pp ∈ support cs.setup →\n      ∀ (m₁ m₂ : M) (cd : C × D), cd ∈ support (cs.commit pp m₁) →\n        ∃ d₂ : D, cs.verify pp m₁ cd.1 cd.2 = true ∧\n          cs.verify pp m₂ cd.1 d₂ = true := by\n  intro PP M C D cs hcorr hhide pp hpp m₁ m₂ cd hcd\n  have hdist := hhide pp hpp m₁ m₂\n  have hmem₁ : cd.1 ∈ support (Prod.fst <$> cs.commit pp m₁) := by\n    rw [support_map]\n    exact ⟨cd, hcd, rfl⟩\n  letI : MeasurableSpace C := ⊤\n  have hpos : 0 < 𝒟[Prod.fst <$> cs.commit pp m₁] {cd.1} :=\n    (OracleComp.mem_support_iff_evalDist_singleton_pos _ _).mp hmem₁\n  rw [hdist] at hpos\n  have hmem₂ : cd.1 ∈ support (Prod.fst <$> cs.commit pp m₂) :=\n    (OracleComp.mem_support_iff_evalDist_singleton_pos _ _).mpr hpos\n  obtain ⟨cd₂, hcd₂, hfst⟩ :=\n    OracleComp.mem_support_map_peel Prod.fst (cs.commit pp m₂) hmem₂\n  refine ⟨cd₂.2, hcorr pp hpp m₁ cd hcd, ?_⟩\n  have hverify₂ := hcorr pp hpp m₂ cd₂ hcd₂\n  rw [hfst]\n  exact hverify₂\n\nend PerfectHidingReopen\n",
+  "theorem": "PerfectHidingReopen.result",
+  "dependencies": []
+}

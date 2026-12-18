@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanXMSS otsSignFrom exact first-hit frontier: failure iff whole trial window fails, least hit wins, sharp attempts budget",
+  "claim": "Over the pinned upstream declarations LeanXmss.KeyGenerationAndSigning.otsSignFrom and otsSecrets, LeanXmss.Verification.messageDigest and chainWalk, and LeanXmss.Codeword.decode (leanVM@b813e679 formal/Statement/LeanXmss.lean), for every permutation pi (Id monad), public parameter, leaf key, seed, message, randomizer base, attempts budget and starting trial, with zero hypotheses and no custom definitions in the statement: (1) failure exact -- otsSignFrom returns none if and only if every trial i in the window [trial, trial+attempts) has Codeword.decode of the message digest at randomizer base+i equal to none, so no trial inside the window is skipped and none outside it is consulted; (2) success exact -- otsSignFrom returns some (r, v) if and only if there is a least successful trial offset i < attempts (all earlier trials fail to decode, trial+i decodes to some encoding), r is exactly base+(trial+i), and every opened chain value v c is exactly the verifier's chainWalk from position 0 to the encoding digit of chain c applied to the pinned otsSecrets start of that chain. In particular the attempts budget is sharp: a first hit at offset i succeeds with attempts = i+1 and provably fails with attempts = i.",
+  "novelty": "First exact first-hit classification of the pinned leanXMSS otsSignFrom search itself. Frontier connection: this is the signer's WOTS+C codeword grinding loop at the top-level signing entry -- the least admissible randomizer trial is what otsSign feeds into SignatureFields, and the verifier's acceptance boundary is exactly the Codeword.decode test each trial runs, so the failure/success dichotomy over the attempts window is the deterministic retry-budget law behind signer retry/grinding distributions and the randomizerAttemptLimit cap. Credited and open work around it proves top-level sign success/failure and fields roundtrip, counter-space size comparisons, signing non-totality under special permutations, and retry quantiles; none states the trial-window iff in both directions with least-trial minimality, the exact winning randomizer, and the per-chain opened values through the pinned chainWalk/otsSecrets. The sharpness direction is exact: attempts = i+1 is necessary and sufficient for a first hit at offset i, so the budget threshold is neither conservative nor optimistic.",
+  "prior_art": [
+    {
+      "reference": "open pr-2225 leanxmss-sign-fields: XMSS top-level sign success/failure iff and SignatureFields roundtrip",
+      "relationship": "Top-level signFields success/failure and serialization roundtrip; does not classify the otsSignFrom trial window, least successful trial, or sharp attempts threshold."
+    },
+    {
+      "reference": "open pr-2014 Pinned leanSPHINCS counter space equals signer search space; leanXMSS verifier randomizer space is 2^96x trial space",
+      "relationship": "Counts counter/randomizer spaces; no first-hit semantics of the pinned search or exact winning trial and values."
+    },
+    {
+      "reference": "leanxmss-leansphincs-signing-retry (credited) and leansig-wotsc-retry-quantiles (credited)",
+      "relationship": "Retry distributions/quantiles for the signing search; probabilistic laws, not the deterministic window iff with least-trial minimality over the pinned otsSignFrom."
+    },
+    {
+      "reference": "pr-1552/pr-2222 pinned signing is not total under a Keccak lane involution (closed)",
+      "relationship": "Existence of permutations making every encoding fail; not the exact failure/success classification for every permutation, budget and starting trial."
+    },
+    {
+      "reference": "pr-434 leanXmss_correct: any returned signature verifies under keygen and preserves leaf index (closed)",
+      "relationship": "Correctness of returned signatures; does not say when the search returns, which trial wins, or the sharp attempts budget."
+    }
+  ],
+  "research_direction": "Exact signer-entry semantics of pinned leanXMSS WOTS+C grinding: first-hit trial, sharp retry budget, opened chain values.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-16: credited ledger slug scan, bricks, open+merged PR title/theorem search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-ots-sign-from-exact-first-hit-frontier.json",
+    "reproduce": "Bundle imports Statement.LeanXmss (pinned leanVM@b813e679); theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0 against verbatim mirror of pinned declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection after three-gate dedup (782 credited slugs, bricks index, open+merged PR titles); exact first-hit classification design for the pinned leanXMSS grinding search (failure iff over the whole attempts window, least successful trial, exact randomizer and per-chain opened values); full Lean proof over the pinned otsSignFrom/messageDigest/decode declarations with zero hypotheses."
+  },
+  "limitations": "Stated for the pure (Id) instantiation and every permutation pi; it classifies the grinding search semantics and its sharp attempts threshold, not the success probability, hash-call counts, or unforgeability. The opened values are characterized per chain through the pinned chainWalk and otsSecrets, without reproving signer/verifier correctness or the codeword acceptance rate. Trial randomizers are base+trial in BitVec arithmetic exactly as pinned, including wraparound."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Freivalds random-linear XMSS batch verification exact frontier: nonzero error detected by exactly half of all coefficients",
+  "claim": "Contribution.result proves, in Lean 4.36.0 over pinned EthLib@7e6e4b91 (imports [EthLib.Cryptography.Xmss]), the exact frontier for random-linear (Freivalds-style) batch verification of leanXMSS aggregate statements. batchDot n e r is the parity (XOR) of e i && r i over i < n, where e marks invalid positions and r is the verifier coefficient vector; batchCnt n e p counts coefficient assignments to the first n positions whose accumulated parity, started at p, ends true. (1) Total: batchCnt n e p + batchCnt n e (!p) = 2^n. (2) Soundness dichotomy: if every e i = false for i < n then batchCnt n e false = 0 and batchCnt n e true = 2^n; if instead n >= 1 and some e i = true for i < n then batchCnt n e p = 2^(n-1) for both p, so exactly half of all coefficient assignments detect the error, however many positions are invalid. (3) Sharpness: flipping one coefficient at an invalid position flips batchDot, the all-zero coefficient vector always evades (batchDot = false), and the unit coefficient at an invalid position always detects (batchDot = true), so no deterministic single coefficient choice is sound and the one-half rate is exact, not an upper bound artifact. (4) Rounds: (batchCnt n e false)^k * 2^k = (2^n)^k, i.e. k independent rounds detect with exact fraction 1 - 2^(-k) of assignment tuples. (5) Anchored to pinned EthLib XMSSChecks/XMSSAggregateStatement: with e i = !(chk.verify (stmt.pubkeys.getD i default) stmt.message (sigs i)), one invalid signature among n >= 1 positions gives batchCnt n e false = batchCnt n e true = 2^(n-1) and the k-round law, at XMSS_SIGNATURE_SIZE = 1556 bytes per signature.",
+  "novelty": "New verification family on this track: GitHub search over open+merged post-quantum-signatures PRs returns zero hits for Freivalds, batchCnt and batchDot (rechecked 2026-12-19), and the local slug ledger has no Freivalds entry. Closest batch work differs: perfect group testing (#1211) pools signatures with a fixed test design, aggregate verification soundness (#985) and LtHash roster transfer (#2356) treat the aggregate statement itself, and homomorphic-signature combination (#1449) classifies span forgery; none states the exact one-half detection count for a random linear parity check over the invalid-position vector, its coefficient-flip sharpness, or the exact k-round fraction. New here as one bundle: total assignment count, zero-error vs nonzero-error dichotomy with exact half detection, evasion/detection witnesses showing sharpness, and the exact rounds law, anchored to the pinned XMSSChecks verify function over XMSSAggregateStatement pubkeys.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1007/3-540-45614-9_36",
+      "relationship": "Freivalds' randomized verification idea (checking a claimed product by a random linear test). The contribution is the exact half-detection frontier for parity batch checks over pinned EthLib XMSS aggregate verification, formalized from scratch; no priority claimed for randomized linear checking."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1211",
+      "relationship": "Perfect group testing for batch signature verification with a fixed pooling design. Different mechanism: deterministic pools vs random linear coefficients, and no exact half-detection count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1449",
+      "relationship": "Homomorphic signature combination forgery classified by span. Algebraic combination of signatures, not a verifier-side random parity check over invalid positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2938",
+      "relationship": "Open leanXMSS first-invalid bisection frontier: deterministic prefix aggregate checks localize the first invalid signature. Different mechanism: adaptive bisection/localization vs a single random-linear parity check with exact one-half detection count; no coefficient-assignment count is stated there."
+    }
+  ],
+  "research_direction": "Exact soundness frontier for random-linear batch verification of XMSS aggregates",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "title": "Fast probabilistic algorithms for verification of polynomial identities and multidimensional matrices",
+        "authors": [
+          "R. Freivalds"
+        ],
+        "reference": "https://doi.org/10.1007/3-540-45614-9_36",
+        "relationship": "Classical source of randomized linear verification; the exact assignment-count dichotomy and sharpness witnesses for XMSS aggregate batch checks are formalized here.",
+        "priority_evidence": "Freivalds' algorithm dates to 1979; no priority is claimed for randomized linear checking, only for the exact frontier formalization on this ledger."
+      }
+    ],
+    "discovery_basis": "Dedup 2026-12-16: GitHub search (open+merged, title/body) for Freivalds, batchCnt, batchDot each returned 0 hits; local pqsig slug ledger grep for freivalds/batchcnt/batchdot returned no entry; batch verification (161 hits) and aggregate verification (49 hits) closest items #1211/#985/#2356/#1449 disclosed as prior art. Classical algorithm, hence formalization provenance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/freivalds-random-linear-xmss-batch-verification-exact-frontier.json",
+    "reproduce": "Run pnp check on this submission, then compile the artifact source with Lean 4.36.0 --trust=0 and imports [EthLib.Cryptography.Xmss] (EthLib@7e6e4b91); Contribution.result holds with axioms only propext, Classical.choice, Quot.sound (or a subset)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeaf2A8479d54E0B7FC33593E598527b443983142",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Freivalds random-linear family after dedup returned zero hits; formalized the assignment-count dichotomy, exact half detection, flip/unit/zero sharpness witnesses and the k-round law from scratch in Lean over pinned EthLib XMSSChecks/XMSSAggregateStatement, with Freivalds credited as prior art."
+  },
+  "limitations": "Counting frontier for the parity check only: batchCnt counts coefficient assignments abstractly and the result assumes coefficients are uniform independent bits; it does not construct a batched XMSS verifier, does not bound hash-collision or grinding attacks on coefficient generation, and the anchored clause reads invalidity through the pinned XMSSChecks.verify predicate as given."
+}

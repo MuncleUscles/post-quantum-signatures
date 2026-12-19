@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio's SM-rTCR (leanSig's randomized encodings) in the ROM: Adv <= (qh+1)/|Y| + qh*K*acc/|R|, no factor p; an attack attains 1-(1-1/|Y|)^(qh+1) (formal)",
+  "claim": "Proves `Rtc.result` (no dependency) against the pinned VCVio de1c84d6, importing TweakableHash/SMDTRTCR.lean unchanged.\n\nGame (upstream's, DKKW25 Def. 6). The challenge oracle takes a tweak and a message, draws randomness rho until the digest satisfies prop (at most K draws), records the target and reveals digest and rho; at most p targets, on distinct tweaks. The adversary wins with a different (message, randomness) pair colliding with a recorded target under its tweak. SM_DT_RTCR_Advantage is upstream's.\n\nInstance. roProb prop p K: the seed is a uniform function f : Tw x M x R -> Y and th f t (m, rho) = f (t, m, rho). An adversary A is an oracle computation over coins, the challenge oracle and the hash; inst prop p K A runs A with hash queries answered by the seed.\n\nStatement (24,750 bytes), for all finite Tw, M, R, Y, every prop, p, K and qh:\n(1) every A with at most qh hash queries (IsQueryBoundP on the hash summand; challenge queries are free) has SM_DT_RTCR_Advantage (inst prop p K A) <= (qh + 1)/|Y| + qh K |prop^-1(true)| / (|Y| |R|);\n(2) if 1 <= p, 1 <= K, Tw is nonempty and qh + 1 <= (|M| - 1)|R|, some A with qh hash queries has advantage exactly 1 - (1 - 1/|Y|)^(qh+1) against inst (fun _ => true) p K A.\nSince 1 - (1 - x)^(qh+1) >= (qh+1)x - (qh+1)qh x^2/2, the first term is attained to second order, for every number of targets.\n\nDKKW25 (ePrint 2025/055) Table 1, classical: (q'+1)/|Y| + q' p K/|R| with q' = q + pK. Here: no factor p (one target per tweak, so each hash query is charged once), the challenge oracle's own evaluations are not charged, and the randomness term carries the acceptance rate acc = |prop^-1(true)|/|Y| <= 1. For p = 2^32 targets the randomness term is at least 2^32 times smaller.\n\nProof. (1) The eager game equals a cache-based program run against VCVio's lazy random oracle (evalDist_simulateQ_romImpl_run'_eq_completeTable). (2) The resampling loop collides with a cached point under its tweak with probability at most |S|/|prop^-1(true)| + k |A|/|R| (S: cached prop-digest points under the tweak; A: cached randomness values at (t, m)). (3) A potential [Bad] + n w0 + |Pt| w1, with Pt the cached prop-digest points at tweaks without a target, does not grow in expectation along the run. (4) Outside Bad the final check succeeds with probability at most 1/|Y|. (5) The attack challenges (t0, m0), hashes qh fresh points with other messages under t0 and claims the first matching the target digest, else one more fresh point; in the lazy run it loses with probability exactly (1 - 1/|Y|)^(qh+1).\n\nAlso proved: result_le (drops acc), result_paper (DKKW25's form for p >= 1), result_eTCR (nM-eTCR, prop true and K = 1: (qh+1)/|Y| + qh/|R|), no_hash.",
+  "novelty": "The pinned upstream names the gap. SMDTRTCR.lean says the adversary's hash count q belongs to the heuristic random-oracle analysis and is not a parameter of the game, that the bounds there are stated in q' = q + pK, and points to Supplementary Material C of DKKW25 for the random-oracle bound; no such bound is in VCVio. SM-rTCR is the assumption behind the randomized and target-sum Winternitz encodings of leanSig (the module's own special cases). This record proves the random-oracle bound for VCVio's game, for every adversary, and it is sharper than the paper's: no factor p, and the randomness term scaled by the acceptance rate. A machine-checked attack with the same query count attains the first term to second order, so the factor p cannot come back.\n\nCredited #536 extracts a located hash or encoding break from a leanSig forgery, in leanSig's own model, with no probability bound for the encoding break. Credited #1070 computes quantum message-binding query thresholds numerically. Credited #496 bounds WOTS+C chain binding in the QROM. None is about SM-rTCR, target collisions under randomized resampling, or VCVio's game. This wallet's open, unclaimed #1948 is the upper bound alone; this record supersedes it.\n\nSearched 2026-12-14 20:28 UTC: the 731 merged records and the record files of the PR heads #900 to #1951 for RTCR, rTCR, eTCR, SM_DT_RTCR, Supplementary Material C and encoding collision: none bounds this game. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+      "relationship": "Upstream, imported unchanged: the game, the resampling loop, the advantage; its query-bounds section defers the random-oracle bound to DKKW25 Supplementary Material C."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/DependentTable.lean",
+      "relationship": "Upstream: the lazy random oracle and its equality with a uniform function (evalDist_simulateQ_romImpl_run'_eq_completeTable), used for the eager-to-lazy step."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "DKKW25: Definition 6 and the Table 1 random-oracle bound (q'+1)/|H| + q'pK/|R|, which the bound here improves; no proof text is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1361",
+      "relationship": "GHHM20: nM-eTCR, the special case of result_eTCR (prop true, K = 1); their QROM analysis is not formalized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Credited: leanSig forgery extraction to a located hash or encoding break, in leanSig's own model; no probability bound for the encoding break."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1070",
+      "relationship": "Credited: numeric quantum message-binding query thresholds; not this game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1948",
+      "relationship": "Open, same wallet, unclaimed: the upper bound of this record alone. Superseded by this record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1932",
+      "relationship": "Open, same wallet, unclaimed: query-bounded ITSR in the ROM. Same lazy-oracle potential method, different game; no import."
+    }
+  ],
+  "research_direction": "Random-oracle bounds for VCVio's tweakable-hash games behind leanSig's randomized encodings (SM-rTCR)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+        "title": "VCVio's SM-rTCR game (HardnessAssumptions/TweakableHash/SMDTRTCR.lean)",
+        "authors": [
+          "Matthias Meijers"
+        ],
+        "relationship": "Imported unchanged. Extended: the random-oracle bound its documentation defers to the paper's supplementary material.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/DependentTable.lean",
+        "title": "VCVio's lazy random oracle and the complete table",
+        "authors": [
+          "Oleksandr Vovkotrub",
+          "Quang Dao"
+        ],
+        "relationship": "Imported: the eager-to-lazy equality.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Definition 6 and its random-oracle bound, improved here; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2025/055."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1361",
+        "title": "Tight Adaptive Reprogramming in the QROM",
+        "authors": [
+          "Alex B. Grilo",
+          "Kathrin Hoevelmanns",
+          "Andreas Huelsing",
+          "Christian Majenz"
+        ],
+        "relationship": "The nM-eTCR notion of the special case result_eTCR.",
+        "priority_evidence": "IACR ePrint 2020/1361, ASIACRYPT 2021."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the track's pinned upstreams for gaps they name: the query-bounds section of SMDTRTCR.lean. A search of the merged records and of the PR heads found no other record about it. The search is dated (2026-12-14 20:28 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sm-rtcr-random-oracle-bound-and-matching-attack.json",
+    "reproduce": "pnp check research/submissions/sm-rtcr-random-oracle-bound-and-matching-attack.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Rtc.result; imports VCVio's TweakableHash.SMDTRTCR, RandomOracle.DependentTable, QueryBound.Basic, EvalDist.Sum and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp 89ed6956) on the exact artifact bytes (sha256 889e126f734d955e97f3fbce5ff7b8a2d97f73b6d3fc7fdde874e255c49c8c21, 74282 bytes) passed all six checkers in about 3.5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 24750 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The game is VCVio's; the gap is named by VCVio's documentation."
+  },
+  "limitations": "Classical random-oracle model only; DKKW25's quantum bound is not addressed. The hash is ideal on the whole domain Tw x M x R -> Y and the four types are finite (sampling a uniform function needs it). The matching attack is for prop constantly true (the nM-eTCR case) and needs qh + 1 <= (|M| - 1)|R|; it matches the first term only, and the randomness term qh K acc/|R| is not shown tight (for prop true it is loose by the factor K). No reduction from leanSig's encodings to SM-rTCR is in the pinned VCVio, and none is added here."
+}

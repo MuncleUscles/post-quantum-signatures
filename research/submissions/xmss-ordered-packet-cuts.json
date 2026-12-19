@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact cut intervals for ordered EthLib XMSS packets with byte, distinct-claim and eligibility constraints",
+  "claim": "Fix the first N indexed EthLib (XMSSClaim, XMSSSignature) pairs. Each slot accepts a contiguous, possibly empty packet subject to its own payload byte limit, distinct-claim limit and allowed-position predicate. At a boundary with slots L before it and R after it, every attainable cut lies in one closed integer interval and every point of that interval works. Its upper endpoint is reached by taking the longest feasible prefix at each slot of L. Its lower endpoint is obtained from the longest feasible suffixes of R in reverse order. Crossed endpoints mean no solution. More precisely, a designated extra slot between L and R can be forced to take exactly [a,b) for 0 ≤ a ≤ b ≤ N iff a is at most the forward endpoint, b is at least the backward endpoint and that slot accepts [a,b). The theorem characterizes the concatenation of the emitted bytes at the same time. It equals the original flatMap of encodeClaimEntry without reordering or dropping duplicates, and the designated packet has exactly 1620(b−a) bytes.",
+  "novelty": "The endpoints answer every forced-boundary and forced-packet query, even with repeated claims and unrelated per-slot eligibility masks. The proof uses closure under taking subintervals, so a packet need not have an additive charge for each occurrence. The distinct-claim cap counts a repeated claim once per packet while the wire bound counts every occurrence. The new result is the complete set of feasible cuts with byte equality for this model. Greedy interval scans and the 1620-byte entry size themselves are not claimed as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Supplies the pinned claim type and encoder used in the statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/cd60566e12660b91810a605a3bd829e55901ab70/research/submissions/ethlib-xmss-aggregate-statement-capacity-split-exact.json",
+      "relationship": "Splits message groups under one key cap. Here the occurrence order is fixed across heterogeneous slots, and the theorem characterizes every possible cut."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+      "relationship": "Establishes the payload size per occurrence. Here the size is one of three simultaneous interval constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+      "relationship": "Addresses acceptance across arbitrary byte boundaries. This model admits cuts only between whole entries and proves exact reconstruction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1967",
+      "relationship": "Our earlier work schedules binary merges of already formed proofs. This theorem determines how an ordered entry stream may be packetized before any merge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1975",
+      "relationship": "Our streaming result concerns verifier memory. Here distinct claims are counted separately for each packet."
+    }
+  ],
+  "research_direction": "Order-preserving packetization of leanXMSS claim-set proof streams",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "relationship": "Supplies the pinned claim type and encoder used in the statement.",
+        "title": "EthLib XMSS ClaimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/cd60566e12660b91810a605a3bd829e55901ab70/research/submissions/ethlib-xmss-aggregate-statement-capacity-split-exact.json",
+        "relationship": "Splits message groups under one key cap. Here the occurrence order is fixed across heterogeneous slots, and the theorem characterizes every possible cut.",
+        "title": "Exact capacity frontier for splitting leanXMSS aggregate statements: per-message ceilings sum to the optimum, chunking attains it (formal)",
+        "authors": [
+          "fengyuming33"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+        "relationship": "Establishes the payload size per occurrence. Here the size is one of three simultaneous interval constraints.",
+        "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+        "authors": [
+          "ujfbeohmtahl"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+        "relationship": "Addresses acceptance across arbitrary byte boundaries. This model admits cuts only between whole entries and proves exact reconstruction.",
+        "title": "EthLib leanXMSS claim-set merge boundary exact: part boundaries invisible, split entry accepted, per-part acceptance not necessary",
+        "authors": [
+          "tahiyamabmud-creator"
+        ],
+        "priority_evidence": "Published before this submission."
+      }
+    ],
+    "discovery_basis": "Compared the research tree, public ledger and recent PR titles for XMSS claim-set splitting, ordered aggregation and packet limits. Derived the reachability and byte-stream equivalences directly. No claim of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-ordered-packet-cuts.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-ordered-packet-cuts.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa developed the ordered packet model, proved both reachability directions and the forced-packet byte theorem in Lean, and checked a separate exhaustive model."
+  },
+  "limitations": "The input stream, slot order and limits are fixed. Empty packets are allowed. The model requires whole entries and charges only the claim-entry payload. It excludes per-packet overhead, arbitrary reordering, minimum-fill constraints and shared budgets across slots. No claim about per-packet acceptance, security, running time, signing budgets or gas. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). No FORS predicate or signing budget at 2^16 or 2^20 is assumed."
+}

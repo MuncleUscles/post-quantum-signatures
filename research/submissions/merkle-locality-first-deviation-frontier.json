@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle tree construction locality and fold first-deviation exact frontier (formal)",
+  "claim": "For the pinned HashSig Merkle constructions (Statement.HashSignatures buildTree and foldPath, leanVM@b813e679), with no hypotheses and for every leaf function, node oracle, leaf index, sibling readers and leaf value: (1) buildTree locality: the node at level l, index i depends only on the leaves in the window [i * 2^l, (i+1) * 2^l) -- two leaf functions agreeing on the window give the same node value; (2) window sharpness: for every leaf position p inside the window there is a leaf function differing from the given one only at p (and at p itself) whose parent payload at p already differs, so no smaller window suffices; (3) foldPath prefix agreement: two sibling readers agreeing below level l give identical fold prefixes through level l; (4) first-deviation law: at the first level l where two sibling readers differ, the nodePayloads hashed at that level already differ, with the sibling placed by bit l of the leaf index; (5) pinned leanXMSS instantiation: LeanXmss treeNode at level l, index i is unchanged when the scheme seed is replaced by another seed whose one-time leaf hashes agree on the window; (6) pinned leanXMSS treeFold first-deviation: two authentication paths agreeing below level l < 32 and differing at l hash different payloads at level l; (7) pinned leanSPHINCS FORS first-deviation: two FORS openings with equal secrets whose paths agree below level l < 10 and differ at l hash different payloads at level l of forsTreeRecover's fold. The nodePayload injectivity used in (2), (4), (6), (7) is proved from the little-endian codec roundtrip of the pinned HashSignatures definitions.",
+  "novelty": "No credited or open result states the leaf-window dependence of buildTree or the first-deviation locus of foldPath. Credited leansphincs-merkle-levels-exact-shape gives the shape, padding, buildTree identity and fold bridge of the signer's level lists (levelNode equals buildTree; folding level-extracted siblings reaches the root) -- a construction-agreement statement, not a dependence or deviation statement: it does not say which leaves a node depends on, nor where two folds with different sibling readers first diverge. Credited xmss-auth-path-multi-flip-alias-count characterizes when flipped paths reach the same root (root-level iff via degenerate levels); the first-deviation law here is input-level and unconditional: the hashed payloads differ at the first differing level regardless of later collisions, which the alias law does not state. Open #3029 (HashSig foldPath exact failure spec) characterizes Option-monad success/failure of a possibly-failing node oracle via intermediate chains and first failing levels; here the node oracle is total and the subject is dependence on leaves and siblings, a different mechanism. Open #3061 (hypertree index-block locality) bounds how many bottom trees a run of indices touches -- index geometry, not leaf dependence of tree nodes. The sharpness conjunct (every in-window leaf is already visible in its parent payload) makes the window exact, not merely sufficient, and the pinned instantiations tie the generic laws to LeanXmss.treeNode/treeFold and Sphincs.forsTreeRecover, which no prior card does. Open #2952 (buildTree parameter fiber: (level,index) pairs separated universally over leaf functions by a tracing probe) states parameter injectivity, not leaf-window dependence, sharpness, or fold first-deviation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-merkle-levels-exact-shape.json",
+      "relationship": "Proves merkleLevels shape/padding, levelNode = buildTree identity, folding level-extracted siblings to the root, and the FORS/treeLevels fold bridges. It does not state leaf-window dependence of buildTree nodes, window sharpness, fold prefix agreement, or the first-deviation payload law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-auth-path-multi-flip-alias-count.json",
+      "relationship": "Characterizes same-root flips: two paths reach the same root iff every flipped level is degenerate, with alias count 2^d. Root-level collision characterization; it does not state that payloads already differ at the first deviation level, nor any leaf-window dependence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-foldpath-overshoot-defect.json",
+      "relationship": "foldPath past the tree height hashes a zero sibling (overshoot boundary at heights 32 and 8/8/10). Boundary behavior of the fold length, not dependence on leaves or sibling deviation loci."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/hashsig-codec-truncation-exact.json",
+      "relationship": "Little-endian roundtrip, digest payload parsing and truncateHash fiber for the primitive codec. The nodePayload injectivity here is derived as a step toward the deviation laws; the credited card states no tree locality or deviation result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3029",
+      "relationship": "Option-monad success/failure spec for a possibly-failing node oracle: success iff an intermediate chain exists, failure iff a first level fails. Total-oracle dependence and deviation laws here are a different statement family."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3061",
+      "relationship": "Bounds the number of bottom hypertree trees touched by runs of signing indices. Index-block geometry, not leaf-window dependence of Merkle node values or fold deviation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2929",
+      "relationship": "EthLib Merkle leaf-recovery kernel and overshoot frontier in a different Merkle module (EthLib.Cryptography.Merkle). The laws here concern Statement.HashSignatures buildTree/foldPath dependence and deviation, with leanXMSS/leanSPHINCS instantiations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2952",
+      "relationship": "Open: exact parameter fiber of buildTree -- (level,index) pairs giving the same tree computation for every monad, leaf function and node hash are equal, via a tracing-monad call probe. Different statement and mechanism: it separates parameter pairs universally over leaf functions, while this submission fixes the pinned constructions and proves leaf-window dependence (agreement on the window gives equal node values), single-leaf sharpness at the parent payload, and the foldPath first-deviation payload law."
+    }
+  ],
+  "research_direction": "Exact locality and first-deviation frontier of the pinned HashSig Merkle constructions buildTree and foldPath, with leanXMSS and leanSPHINCS instantiations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "leanVM Statement.HashSignatures, Statement.LeanXmss and Statement.LeanSphincs (pinned commit b813e679)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines HashSig.OverPermutation.buildTree, foldPath and nodePayload, LeanXmss.treeNode/treeFold and Sphincs.forsTreeRecover, the pinned Merkle constructions whose leaf-window locality, window sharpness, fold prefix agreement and first-deviation payload laws are proved here. The locality, sharpness and deviation laws and the pinned instantiations are proved in this submission, not taken from the source.",
+        "priority_evidence": "Pinned leanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48 in the track Policy v7 toolchain."
+      }
+    ],
+    "discovery_basis": "Scouted the pinned Statement.HashSignatures, Statement.LeanXmss and Statement.LeanSphincs declaration surfaces against the credited ledger and the local novelty index (3,213 merged records): the signature codec bijection (leanxmss-leansphincs-wire-format), walkChain additivity inside pinned-leanxmss-walkchain-overshoot-collapse-3-4, merkleLevels shape/identity/fold bridge (leansphincs-merkle-levels-exact-shape), paired-halves secret derivation (leanxmss-otssecrets-paired-halves-exact), decodeDigest characterization (sphincs-wots-target-sum-code), signing-retry least-trial lifecycle (leanxmss-leansphincs-signing-retry) and verifyFields first-failure taxonomy (open #3008) were each found already covered and discarded. buildTree leaf-window dependence and foldPath first-deviation payload divergence had no credited or open counterpart (open #3029 is an Option-monad failure spec; open #3061 is index-block geometry). Proved by induction on tree level with window arithmetic for locality, induction on fold length for prefix agreement, and nodePayload injectivity from the little-endian roundtrip for sharpness and deviation; pinned instantiations follow by unfolding LeanXmss.treeNode/treeFold and Sphincs.forsTreeRecover to buildTree/foldPath. Verified locally: lean --trust=0 exit 0, axioms exactly propext/Classical.choice/Quot.sound, canonical render 20,545B, triviality battery 0 of 7 parts closable (42 tactic attempts: 40 sorry-fallbacks, 2 whnf timeouts at 2M heartbeats on the treeNode locality part)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-locality-first-deviation-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-locality-first-deviation-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Merkle construction locality and first-deviation frontier after four-gate dedup against the credited ledger, the novelty index, open PRs and closed merit-rejected cores (credited leansphincs-merkle-levels-exact-shape construction agreement, xmss-auth-path-multi-flip-alias-count root-alias iff, leanxmss-foldpath-overshoot-defect overshoot boundary, hashsig-codec-truncation-exact primitive codec, open #3029 Option-monad foldPath failure spec, open #3061 hypertree index-block locality and judging #2929 EthLib Merkle siblings kernel are distinguished by mechanism in prior_art; the family is disjoint from judging leanxmss winning-domain #2907, lazy-permutation #2957/#3033 and wotsc forgery-surface #3070); proved buildTree window locality and sharpness, foldPath prefix agreement and first-deviation payload law, and the pinned LeanXmss.treeNode/treeFold and Sphincs.forsTreeRecover instantiations in Lean 4.36.0 over the pinned Statement definitions via level induction with window arithmetic and nodePayload injectivity from the little-endian roundtrip; verified locally with lean --trust=0 (exit 0, axioms exactly propext/Classical.choice/Quot.sound, stderr 0B), canonical-render measurement (TOTAL 20,545B, no bundle constants in the root type), a basic-tactic triviality battery (0 of 7 statement parts closable, 42 attempts: 40 sorry-fallbacks and 2 whnf timeouts at 2M heartbeats), and bundle reconstruction, closure audit and pnp 6789 syntax checks in the reserve report."
+  },
+  "limitations": "Deterministic dependence laws for the pinned total Merkle constructions in the identity monad: buildTree and foldPath with a total node oracle. Locality states equality of node values under leaf agreement on the window; sharpness is stated at the parent payload of the changed leaf (hash collisions at or above the parent are outside the statement, since the node oracle is abstract). The first-deviation law states that the hashed payloads differ at the first differing sibling level; it does not claim the roots differ, which would require injectivity of the node oracle. The pinned instantiations are stated for LeanXmss.treeNode/treeFold (height 32) and Sphincs.forsTreeRecover (height 10) with an arbitrary Keccak permutation in the identity monad; no statement is made about hypertree layer composition, FORS public-key recovery beyond the per-tree fold, verifier acceptance, or hash-call counts."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS leaf counter hands out all past-tree leaves up to the UInt64 top",
+  "claim": "At the pinned EthLib revision, Types.lean fixes leanXMSS to one height-32 tree (valid leaves 0..2^32-1), but getNextXmssLeafIndex only fails on UInt64 overflow. The theorem proves the exact frontier: a draw succeeds iff the counter is below 2^64-1; every successful draw returns the counter leaf and advances by one; the entire fictitious interval [2^32, 2^64-1) is handed out leaf by leaf (2^64-1-2^32 past-tree leaves); draws are strictly monotone in the counter; and failure occurs only at the UInt64 top. So a signer that exhausts the tree is not stopped: it is silently issued leaves that do not exist in the tree its public key commits to.",
+  "novelty": "Merged #1297 characterized the 2^64 bound as exact without confronting the height-32 tree bound in Types.lean; closed #2273 stated the boundary counterexample but failed the isolated checker triviality rule (2/3 parts closed) before merit review and was never merged. This record rebuilds that defect as a substantive exact frontier (success iff, full fictitious interval, monotonicity, exact count) that the fixed triviality tactics do not close, verified on the pinned checker before claiming.",
+  "limitations": "The defect is in the EthLib counter entrypoint as pinned; whether downstream signers independently reject leaves at or above 2^32 is outside the pinned EthLib surface proved here. No claim about leanVM internals or serialized signature validity for fictitious leaves.",
+  "research_direction": "Exact signer-state frontiers for hash-based signature schemes",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2273",
+      "relationship": "Same boundary defect, closed after isolated-checker triviality failure (2/3) with no merit review; this work is the substantive exact-frontier rebuild the tracker instructed (fix and open a new PR)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1297",
+      "relationship": "Merged exact draw characterization at the 2^64 bound; it does not state the height-32 tree bound or the fictitious interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2437",
+      "relationship": "Merged iterated-lifetime frontier for the counter; lifetime counting, not the past-tree defect."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Differential witness at the pinned entrypoint: counter at exact tree exhaustion 2^32 returns .ok with a fictitious leaf; execution checked on both sides of the boundary (2^32-1 valid, 2^32 fictitious, 2^64-1 the only failure)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-leaf-counter-past-height32-tree.json",
+    "reproduce": "Run pnp check research/submissions/xmss-leaf-counter-past-height32-tree.json --lean on the pinned verifier (6789310b). Selected theorem: XmssLeafPastTree.leaf_counter_past_height32_tree."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x49b84407d6a9a2434cc02b19811e5e8f16f93cad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Rebuilt the checker-failed #2273 defect as an exact frontier theorem, verified the differential witness by execution at the boundary, and formalized it in Lean. Work done by an AI coding agent (Muse) operated by the account holder."
+  }
+}

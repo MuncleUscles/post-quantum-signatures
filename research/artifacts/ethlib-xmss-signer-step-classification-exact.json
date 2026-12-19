@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Xmss.Leaves"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace PqsSignerStepClassification\n\ntheorem result (signer next : XmssSigner) (released : List UInt64) :\n    XmssSignerStep signer released next ↔\n      (∃ record, signer.record.nextLeafIndex ≤ record.nextLeafIndex ∧\n        released = [] ∧ next = { signer with record }) ∨\n      (∃ counter, signer.memory = some counter ∧\n        counter.nextLeafIndex < signer.record.nextLeafIndex ∧\n        released = [counter.nextLeafIndex] ∧\n        next = { signer with\n          memory := some { nextLeafIndex := counter.nextLeafIndex + 1 } }) ∨\n      (released = [] ∧ next = { signer with memory := none }) ∨\n      (released = [] ∧\n        next = { signer with memory := some signer.record }) := by\n  constructor\n  · intro step\n    cases step with\n    | persist forward => exact Or.inl ⟨_, forward, rfl, rfl⟩\n    | @sign counter nextCounter leaf running drawn covered =>\n      obtain ⟨-, rfl, -⟩ := getNextXmssLeafIndex_ok_iff.mp drawn\n      have room : counter.nextLeafIndex.toNat + 1 < 2 ^ 64 := by\n        have lt := UInt64.lt_iff_toNat_lt.mp covered\n        have bound := signer.record.nextLeafIndex.toNat_lt\n        omega\n      have exactDraw := getNextXmssLeafIndex_ok_of_lt room\n      rw [exactDraw] at drawn\n      cases drawn\n      exact Or.inr (Or.inl ⟨counter, running, covered, rfl, rfl⟩)\n    | crash => exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))\n    | restart => exact Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))\n  · rintro (⟨record, forward, rfl, rfl⟩ |\n      ⟨counter, running, covered, rfl, rfl⟩ |\n      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)\n    · exact .persist forward\n    · exact XmssSignerStep.sign_of_lt running covered\n    · exact .crash signer\n    · exact .restart signer\n\nend PqsSignerStepClassification\n",
+  "theorem": "PqsSignerStepClassification.result",
+  "dependencies": []
+}

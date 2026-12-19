@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS keygen makespan for every lane count p: T*(p)=b+ceil((2*lifetime-2^b)/p), b=ceil(log2 p), attaining schedule (formal)",
+  "claim": "XmssKeygenEveryP.result proves, for every lane count p>=1 and over the pinned leanXMSS key-generation DAG of credited pr-2331 (schedule predicate SchedX p on LeanXmss.KeyGenerationAndSigning.treeNode, height LeanXmss.logLifetime+1, children strictly before parents, cumulative lane capacity), the exact parallel makespan. (1) Lower bound, from pr-2331's subtree family: every p-lane schedule has root completion at least a+ceil((2*lifetime-2^a)/p) for every a<=logLifetime. (2) Attainment, new: an explicit p-lane schedule (descendant envelope) completes the root exactly at one of these values, so it is optimal among all p-lane schedules and T*(p)=max_{a<=logLifetime}(a+ceil((2*lifetime-2^a)/p)). (3) Closed form, new: for b=ceil(log2 p)<=logLifetime (p<=2^b<2p) the family is unimodal in a with its peak at a=b, so T*(p)=b+ceil((2*lifetime-2^b)/p). The schedule: rank nodes deepest level first (rank(d,j)=2^H-2^(d+1)+j in depth coordinates, H=logLifetime+1) and complete node (d,j) at max_{k<H-d}(k+1+floor(rank(d+k,(j+1)2^k-1)/p)), the latest packed slot of its depth-(d+k) descendants plus the k levels above them. Precedence holds because a parent's envelope dominates its last child's shifted by one; capacity holds because every node completes no earlier than its packed slot floor(rank/p)+1, and the packed order puts at most p ranks in each slot; the root's envelope is the max of the pr-2331 family. At p=2^a this recovers pr-2331's pinch a+2^(logLifetime+1-a)-1. Example at the pinned height (33 levels): p=3 gives T*=2,863,311,532, 15 rounds below the layered schedule's 2,863,311,547.",
+  "novelty": "New step: an attaining schedule for non-power-of-two lane counts. Credited pr-2331 proves the subtree lower-bound family for every p but exactness only at p=2^a, and its limitations name the general case open ('for general p the subtree lower-bound family and layered upper bound sum ceil(2^i/p) hold, layered not optimal for every p'). This record closes that gap with a new construction, the descendant-envelope schedule (each node waits for the packed deepest-first slot of its last descendant at every depth), proves it meets the best bound of the pr-2331 family for every p, and adds the closed form T*(p)=b+ceil((2*lifetime-2^b)/p) at b=ceil(log2 p) via unimodality of the family. It does not re-prove pr-2331's lower bound (cited as a declared dependency, used in conjunct 1) or its layered schedule; at the pinned height the new schedule beats layered by up to 20 rounds at small p (e.g. 15 at p=3, 20 at p=7). The optimum for in-trees is classically attained by Hu's level algorithm (1961); the contribution here is an explicit closed-form schedule (no list-scheduling simulation) and the exact closed-form value over the pinned leanXMSS tree, machine-checked on top of pr-2331.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-keygen-parallel-makespan-frontier-ethlib.json",
+      "relationship": "Credited pr-2331 (475): pinned leanXMSS keygen makespan, subtree lower bound for every p, layered upper bound, exact only at p=2^a; names general p open. Declared dependency: its result theorem gives conjunct 1 (lower bound) and its SchedX predicate and schedX_iff bridge are reused. This record adds the attaining schedule for every p and the closed form."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1901",
+      "relationship": "Closed without a merit verdict (verification failed, 2026-12-16), not credited: abstract core-Lean hash-tree statement of the same max formula over a self-contained model. The present record is over the pinned leanXMSS tree and pr-2331's credited schedule predicate, with a different attaining schedule and the closed form at b=ceil(log2 p)."
+    },
+    {
+      "reference": "T. C. Hu, Parallel sequencing and assembly line problems, Operations Research 9(6):841-848, 1961",
+      "relationship": "Classical result that highest-level-first list scheduling is optimal for unit-time in-tree precedence on p processors. Background only: the record gives an explicit closed-form schedule for the perfect binary in-tree (no greedy simulation) and the exact closed-form makespan over the pinned leanXMSS key-generation DAG."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/723",
+      "relationship": "Closed unmerged, never claimed: fixed height-32 leanXMSS construction DAG with chains and leaf compression at fixed lane counts. Different DAG and no general-p closed form."
+    }
+  ],
+  "research_direction": "leanXMSS key generation: exact parallel makespan of the pinned treeNode DAG for every lane count p",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pr-2331's limitations (general p open). Brute-force checked that the descendant-envelope schedule is precedence- and capacity-feasible (also per-slot) and meets max_a(a+ceil((2^H-2^a)/p)) for all H<=10, p<70, and that the maximising a is ceil(log2 p) for H<=33, p<300 and p next to powers of two; then formalized over pr-2331's SchedX predicate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-keygen-makespan-every-p.json",
+    "reproduce": "pnp check research/submissions/leanxmss-keygen-makespan-every-p.json --lean under Policy v7 (imports Statement.LeanXmss and Mathlib.Tactic, the dependency's own list; dependency pr-2331). Locally: official verify_full_lean.py at protocol 6789310b passes, axioms propext/Classical.choice/Quot.sound, proof_body_uses pr-2331."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2331-1d88869b42e4-4ed793d83b9d",
+      "use": "XmssKeygenMakespanEthLib.result conjunct 4 (subtree bound 2*lifetime-2^a <= p*(makespan-a) for every p) gives the lower bound of conjunct 1; its SchedX predicate, schedX_iff level-reversal bridge and sched_congr carry the new depth-coordinate schedule to the pinned treeNode DAG.",
+      "importance": "Essential: supplies the pinned schedule model and the lower-bound family. The new attaining schedule, its precedence and capacity proofs, and the closed-form unimodality are new and do not reuse its layered-schedule proof."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "AI-assisted: descendant-envelope schedule for the perfect binary in-tree, precedence and inherited cumulative-capacity proofs, root-envelope evaluation, unimodality and closed form at ceil(log2 p), Lean formalization over pr-2331's pinned SchedX predicate."
+  },
+  "limitations": "Same model as pr-2331: unit-cost node tasks on the pinned treeNode join tree only (chain generation, seed expansion and leaf compression excluded), cumulative lane capacity (completions by time t at most p*t). The per-slot form (at most p completions in each slot) of the new schedule was checked by brute force for H<=10, p<70 but is not proved. The closed form is stated for ceil(log2 p)<=logLifetime; for p>2^logLifetime the max formula gives logLifetime+1. The set of p where the layered schedule is strictly worse is not characterised: it is number-theoretic (at the pinned height layered is already optimal at p=2^20+1, but 15 rounds worse at p=3). No memory, communication or heterogeneous lanes."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic"
+  ],
+  "source": "open Finset\nnamespace WotsConstSumGap\n\ndef constSumWords (w l s : ℕ) :=\n  Fintype.card {x : Fin l → Fin w // ∑ i, (x i).val = s}\n\ndef wotsVerifyHashes (w l : ℕ) (x : Fin l → Fin w) : ℕ :=\n  ∑ i, (w - 1 - (x i).val)\n\n/-- Every valid `WOTS+C` message vector `x` with fixed digit sum `s` has\n    exact verification hash count `(w - 1) * l - s`, independent of `x`. -/\ntheorem wots_const_sum_verify_hashes (w l s : ℕ) (x : Fin l → Fin w)\n    (hx : ∑ i, (x i).val = s) :\n    wotsVerifyHashes w l x = (w - 1) * l - s := by\n  unfold wotsVerifyHashes\n  have hsum : (∑ i : Fin l, (w - 1 - (x i).val)) + ∑ i : Fin l, (x i).val = (w - 1) * l := by\n    rw [← Finset.sum_add_distrib]\n    calc ∑ i : Fin l, (w - 1 - (x i).val + (x i).val)\n        = ∑ _i : Fin l, (w - 1) := Finset.sum_congr rfl fun i _ ↦ by have := (x i).isLt; omega\n      _ = (w - 1) * l := by simp [mul_comm]\n  omega\n\n/-- Concrete `w = 16` (`l = 32, s = 240`) `WOTS+C` vs standard `WOTS+` (`l₁ = 32, l₂ = 3`):\n    `WOTS+C` saves `3` chains (`48` bytes at `16` bytes/chain) and has constant verification\n    hash count `240` for every valid vector. -/\ntheorem wots16_concrete_gap :\n    (∀ x : Fin 32 → Fin 16, ∑ i, (x i).val = 240 → wotsVerifyHashes 16 32 x = 240) ∧\n    (32 + 3) * 16 - 32 * 16 = 48 := by\n  refine ⟨fun x hx ↦ ?_, by norm_num⟩\n  rw [wots_const_sum_verify_hashes 16 32 240 x hx]\n\ntheorem result :\n    (∀ w l s : ℕ, ∀ x : Fin l → Fin w, ∑ i, (x i).val = s →\n      wotsVerifyHashes w l x = (w - 1) * l - s) ∧\n    ((∀ x : Fin 32 → Fin 16, ∑ i, (x i).val = 240 → wotsVerifyHashes 16 32 x = 240) ∧\n      (32 + 3) * 16 - 32 * 16 = 48) :=\n  ⟨wots_const_sum_verify_hashes, wots16_concrete_gap⟩\n\nend WotsConstSumGap\n",
+  "theorem": "WotsConstSumGap.result",
+  "dependencies": []
+}

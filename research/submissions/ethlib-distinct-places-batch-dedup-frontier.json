@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib distinctPlaces batch-dedup frontier: places reconstruct the batch, place equality iff same leaf, distinct count sharp (formal)",
+  "claim": "For a batch of leanXMSS leaf indices recorded as a list l of UInt64, the pinned EthLib.Base.distinctPlaces one-pass dedup (distinct array d, places array p) is exactly lossless and sharp: p has one place per batch entry and d[p[i]] = l[i] for every entry, so the batch is reconstructed from one shared copy of each distinct leaf plus its places; d is duplicate-free and contains exactly the leaves occurring in l; two entries share a place iff they are the same leaf; and the distinct count satisfies d.size <= l.length with equality iff l is already duplicate-free, so sharing saves space exactly when a leaf repeats and never otherwise.",
+  "novelty": "First exact classification of the pinned EthLib.Base.distinctPlaces (zero merged artifacts or submissions and zero open or closed PRs in this track mention distinctPlaces): lossless reconstruction of an arbitrary UInt64 batch from distinct values plus places, duplicate-free exact membership of the distinct array, place-equality iff same leaf, and the sharp distinct-count frontier (size <= length, equality iff Nodup). The anchor function distinctPlaces computes in every root component over arbitrary leaf batches. Disclosed in prior_art: pinned EthLib.Base.Proofs.List proves distinctPlaces_eq_foldl (the TreeMap pass equals an idxOf? search fold), which states none of the reconstruction, membership, place-equality, or count laws proved here; firstRepeatIndex audits the first reuse position, a different object from batch sharing.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib.Base.Proofs.List theorem distinctPlaces_eq_foldl (EthLib 7e6e4b91)",
+      "relationship": "The pinned library equates the TreeMap one-pass distinctPlaces with an idxOf?-search fold. It does not state reconstruction d[p[i]] = l[i], duplicate-free exact membership, place-equality iff same leaf, or the sharp distinct-count frontier. This candidate imports that module and proves those four laws from the fold form; the fold equation is used only as the proof bridge, not restated as a root component."
+    },
+    {
+      "reference": "In-flight PR #2900 ethlib-first-repeat-leaf-reuse-audit-frontier (own pipeline)",
+      "relationship": "Classifies EthLib.Base.firstRepeatIndex, the first position at which a leaf repeats. This candidate instead classifies EthLib.Base.distinctPlaces, the batch-sharing pair (distinct leaves, place of each entry) used so batch checks keep one copy of each distinct leaf; no component restates a first-reuse position, minimal prefix, or append-stability law, and no core declaration is shared."
+    },
+    {
+      "reference": "In-flight PR #2698 ethlib-checked-bigendian-acceptance-frontier (own pipeline)",
+      "relationship": "Classifies the EthLib.Base.ByteOrder checked decoder ofBE?. This candidate classifies EthLib.Base.distinctPlaces over UInt64 leaf batches; no decoder acceptance law is restated and no core declaration is shared, so it is not a split of the in-flight result."
+    }
+  ],
+  "research_direction": "Hash-based signature batch verification dedup exact frontier over pinned EthLib (distinct leaf sharing and place reconstruction)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'distinctPlaces', 'BatchDedup', 'distinct places', 'batch-dedup': 0 hits each. No slug matches batch dedup frontier. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr): 'distinctPlaces' 0. No open PR occupies this family. Own in-flight #2698 (ofBE?) and #2900 (firstRepeatIndex) disclosed in prior_art; different core declarations. Same GitHub API search returns 0 closed PRs for distinctPlaces, so no same-core merit rejection. Avoided families verified occupied/rejected this round: HKDF expand acceptance (closed #2217 merit 0), HMAC blockKey key-equivalence (closed #1674), xorByteArray (closed #2512), powBits fuel (closed #2681), hexBytes? case-aliasing (open #2685), paddingZeros (closed #2038), readBytes/exactBytes (open #2507/#2751), BIP39 (closed #1490), Base64 canonical (closed #2452); byteLength/mulChecked/index-coding/roster per task brief."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-distinct-places-batch-dedup-frontier.json",
+    "reproduce": "Fetch EthLib/Base/List.lean and EthLib/Base/Proofs/List.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile both with lean --root=lib to oleans, assemble Cand.lean = import Init + import EthLib.Base.Proofs.List + namespace B_test + source + end B_test + #print axioms B_test.BatchDedup.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected after credited-ledger, bricks, open/merged PR deduplication; wrote and locally verified Lean 4.36 proof, checked axioms, prepared submission with AI assistance."
+  },
+  "limitations": "Batch-sharing layer result: it classifies the pinned EthLib distinctPlaces dedup over arbitrary UInt64 leaf-index batches and pins when sharing saves copies exactly; it does not reprove leanXMSS signing, leaf-counter issuance, or scheme security, and it assumes the batch lists leaf indices in signing order. The fold-form equation distinctPlaces_eq_foldl already exists in pinned EthLib.Base.Proofs.List and is disclosed, not claimed. Hosted check must resolve import EthLib.Base.Proofs.List exactly as locally compiled."
+}

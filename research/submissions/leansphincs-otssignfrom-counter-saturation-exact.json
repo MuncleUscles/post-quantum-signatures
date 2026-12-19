@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "Chose the anchored family after credited/bricks/open collision scans, wrote the saturation, failure-frontier and sharp-coverage proof and packaged the submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2"
+  },
+  "claim": "Lean 4.36 formalization over the pinned leanSPHINCS WOTS+C counter search (Statement.LeanSphincs, leanVM b813e679): KeyGenerationAndSigning.otsSignFrom and otsSign, Verification.encode, EncodingCounter. In the identity monad over an arbitrary permutation, for every expanded key, layer, tree, leaf, message digest, attempt budget and starting counter, one theorem proves the exact saturation frontier of the search: (1) saturation: searching `attempts` counters from any start returns exactly the same result as searching `min attempts (2^32)` counters, so a budget past one full 32-bit counter period can never change the outcome, success or failure; (2) failure frontier: at any budget of at least 2^32, the search returns none if and only if every one of the first 2^32 trials fails to encode; (3) sharp coverage: one full period from any start hits every EncodingCounter value, and every shorter budget misses some counter value, so 2^32 is the exact period, not an upper bound; (4) the deployed otsSign searches exactly one full period from counter 0 (encodingAttemptLimit = 2^32), i.e. it sits exactly at the saturation point and no larger budget would change any signature it returns or any failure.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-otssignfrom-counter-saturation-exact.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/leansphincs-otssignfrom-counter-saturation-exact.json; local lean --trust=0 on the artifact source with its imports (Statement.LeanSphincs, Statement.HashSignatures, Statement.Keccak), axioms propext/Classical.choice/Quot.sound"
+  },
+  "kind": "lemma",
+  "limitations": "Stated in the identity monad: in a general monad a budget past the period repeats the encoding calls, so effect counts differ and no outcome equality is claimed there. Sharpness is coverage sharpness (a shorter budget misses a counter value); no specific key or message is exhibited whose first success sits at a prescribed offset, and no success probability, signature validity or gas claim is made.",
+  "novelty": "The credited signing-retry lifecycle (leanxmss-leansphincs-signing-retry) proves failure iff the whole window is invalid, least-witness success, the split law, sharpness at k+1 and monotonicity of success, for both schemes; it does not state that the window itself is periodic, that failure persists past any budget, or that the deployed 2^32 budget is a saturation point. The canonical-signer record fixes the least counter per one-time key but never compares budgets. No credited record (710 scanned; otsSignFrom in 8, none mentioning saturation or periodicity), no brick (288 pqsig bricks; otsSignFrom, saturation and encodingAttemptLimit all 0) and no open or merged PR title found on 2026-12-19 states the budget-saturation equality, the full-period failure frontier or the sharp coverage of the counter period for otsSignFrom. The new step is combining the failure characterization and success monotonicity with the 32-bit counter periodicity to cap every budget at exactly one period, with coverage sharpness from both sides.",
+  "prior_art": [
+    {
+      "reference": "leanxmss-leansphincs-signing-retry (credited, pqsig research ledger)",
+      "relationship": "Credited exact signing-retry lifecycle for both schemes: failure iff window invalid, least-witness success, split law, budget k+1 sharpness, success monotonicity. It does not state counter periodicity, budget saturation at 2^32, failure persistence past the period, or sharp coverage of the full counter period; those are the new frontier here."
+    },
+    {
+      "reference": "leansphincs-canonical-ots-signer (credited, pqsig research ledger)",
+      "relationship": "Credited stateless signer: each one-time key signs with its least admissible counter and reveals one codeword. It fixes the counter per key but never compares attempt budgets or states that a larger budget cannot change the outcome."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2014",
+      "relationship": "Closed unmerged counter-space/search-space cardinality comparison. It counts counter values against the search space; it does not prove the otsSignFrom budget-saturation equality, the full-period failure iff, or coverage sharpness from an arbitrary starting counter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1855",
+      "relationship": "Closed leanXMSS trial-randomizer period frontier (mod-2^128 fiber of base plus trial). Different scheme, function and period: it says nothing about the leanSPHINCS 32-bit encoding counter or otsSignFrom budgets."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "pqsig reserve refill candidate B (leanSPHINCS/leanXMSS/EthLib Sphincs-Xmss face) on 2026-12-19 after truncation-support and execute fuel-cycle families closed: screened pinned Statement.LeanSphincs/LeanXmss/HashSignatures and EthLib Xmss declarations against the credited ledger (710 records), bricks (288 pqsig) and repo-scoped GitHub PR title search. Occupied faces avoided include codeword disjointness #1990, signLayer top-cache open #2779, forsTreeOpen #2540, messageDigestCall #2424, sequenceFin #2723, leafOfNat/forsLeafOfNat fibers open #2853/#2958, claim-set codec open #2655, AddressType.word #2789, digestValue fiber open #2965, expandKey open #2916, prfMessage open #2838. otsSignFrom saturation/period/wrap title searches returned no saturation statement; credited otsSignFrom records (8) mention neither saturation nor periodicity; bricks 0 for otsSignFrom/saturation/encodingAttemptLimit.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM Statement code predates this submission; no prior credited, brick or open item states the otsSignFrom budget-saturation frontier (search evidence in discovery_basis).",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "Pinned Statement.LeanSphincs otsSignFrom/otsSign/encode declarations imported and proved over directly; the saturation theorem and proof are original to this record.",
+        "title": "Pinned leanSPHINCS otsSignFrom/otsSign counter search declarations (Policy v7 LeanVM pin)"
+      }
+    ]
+  },
+  "research_direction": "leanSPHINCS WOTS+C signer retry: exact attempt-budget saturation at one full 32-bit counter period.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS otsSignFrom exact counter saturation: budget past 2^32 never changes outcome, full period sharp (formal)"
+}

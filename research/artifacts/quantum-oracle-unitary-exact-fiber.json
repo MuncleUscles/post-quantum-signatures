@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "QuantumFoundations.Oracle.Unitary"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The quantum oracle unitary determines the oracle function exactly\n\nOver pinned `lean-crypto-foundations/QuantumFoundations@5ecbeec2`,\nmodule `QuantumFoundations.Oracle.Unitary`, a quantum algorithm\nqueries `H : X -> Y` into a finite additive group `Y` through the\npermutation matrix `Quantum.oracleUnitary H`, sending the basis\nvector `|x, y>` to `|x, y + H x>`. This is the QROM query unitary\nfor hash-based signature security: two oracle functions that a\nquantum signer or forger could query.\n\nThe theorem below proves the exact fiber of that assignment, with\nno finiteness or nonemptiness hypothesis: the unitaries of `H`\nand `H'` are equal if and only if `H = H'`. Distinct oracle\nfunctions never induce the same query unitary, and the entry at\nrow `(x, H x)`, column `(x, 0)` reads off `H x` exactly. The\npinned library proves the unitary laws (zero, addition,\nadjoint) but not this injectivity frontier.\n-/\n\nnamespace Contribution\n\ntheorem result : ∀ {X Y : Type} [AddCommGroup Y] [DecidableEq X] [DecidableEq Y]\n    (H H' : X → Y), Quantum.oracleUnitary H = Quantum.oracleUnitary H' ↔ H = H' := by\n  intro X Y _ _ _ H H'\n  constructor\n  · intro h\n    funext x\n    have hentry := congrFun (congrFun h (x, H x)) (x, 0)\n    rw [Quantum.oracleUnitary_apply, Quantum.oracleUnitary_apply] at hentry\n    simp only [zero_add, Prod.mk.injEq, true_and, ↓reduceIte] at hentry\n    by_contra hne\n    rw [if_neg hne] at hentry\n    simp at hentry\n  · intro h\n    rw [h]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

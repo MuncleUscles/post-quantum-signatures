@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS verifier: exact index-selection and acceptance frontier of Scheme.verify (formal)",
+  "claim": "VerifyIndexExact.verify_index_exact classifies every possible verdict of the pinned OptimalOTS DAG verifier (OptimalOTS@8b140a99, Policy v7) in OracleComp.support terms. For every scheme S, public key pk, message m, signature σ and nonce η: (1) the disclosure index ranges over exactly [0, 2^idxBits): n ∈ (index m η).support iff n < 2^128, so no index at or above 2^128 can occur; (2) the index frontier is two-sided: some possible index is valid (< numCuts = 2^115) and some possible index is invalid (≥ numCuts); (3) acceptance is exact: true ∈ (S.verify pk m σ).support iff there is a possible index i < numCuts for (m, σ.1) with σ.2.length = revealBits (sets i) and a possible reconstruction y of the decoded disclosure with publicKey y = pk; (4) rejection is certain off the length frontier: if σ.2.length differs from revealBits (sets i) for every i, then (S.verify pk m σ).support = {false}. This is the verifier-side contract dual to the signer frontier: exactly which signatures can ever verify, and which are rejected under every oracle answer.",
+  "novelty": "No credited record classifies the possible verdicts of OptimalOTS.Dag.Scheme.verify or the support of Dag.index. The support classifications on this track cover the other three programs: keygen (#2845, credited 225 pts 2026-12-19), reconstruct (#2859, merit-rejected 0 pts 2026-12-19) and the signer signLoop; the codec record (#2760) covers encode/decode. The merged shadowed-disclosure record (#615) constructs specific accepted forgeries from unchecked shadowed payload bits, and the merged public-key truncation record (#2318) characterizes which root bits pk binds; neither states the general acceptance iff, the index support [0, 2^128), or certain rejection off the length frontier. The credited modulo-bias index law treats generic digest-mod-m selection, while the pinned index truncates the oracle answer to its low 128 bits. The new step is the exact support-level frontier of the verifier program itself: index range iff, two-sided valid/invalid frontier, acceptance iff through possible reconstructions, and support = {false} when no disclosure length matches. Open PR #3074 (one-pass disclosure scan proved equivalent to Scheme.verify, undecided at push) constructs a different algorithm equal to the verifier; it does not classify the verifier's possible verdicts, the index support, or the certain-rejection frontier claimed here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2845",
+      "relationship": "Credited (225 pts, merged 2026-12-19) OptimalOTS DAG keygen support exact: reachable assignments iff deterministic-node consistent. It characterizes Graph.keygen support and states no verifier acceptance or index-selection frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2859",
+      "relationship": "Merit-rejected (0 pts, 2026-12-19) OptimalOTS DAG reconstruct support exact: reachable iff disclosed, zero-padded and det-consistent. Clause (3) here quantifies over possible reconstructions as one acceptance condition; the reconstruct record states no acceptance iff for Scheme.verify and no index support."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/615",
+      "relationship": "Merged shadowed-disclosure record: payload bits of shadowed nodes are unchecked, giving zero-query strong forgeries. It constructs specific accepted signatures; the present result proves the general acceptance classification, the index range, and certain rejection off the length frontier, none of which the forgery constructions state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2318",
+      "relationship": "Merged public-key truncation frontier: pk binds exactly the low 128 root bits. Clause (3) uses publicKey equality as an acceptance condition and does not reprove the truncation binding; the truncation record states no verdict classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2760",
+      "relationship": "Our credited optimalots-dag-codec-exact: encode/decode bit codec over arbitrary Dag graphs. The present clauses use revealBits and decode only as verifier inputs; the codec record states nothing about which signatures verify or which indices occur."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/modulo-bias-index-law.json",
+      "relationship": "Credited exact modulo-bias law for digest-to-index selection modulo m: fibers, total variation, uniformity iff. The pinned OptimalOTS index truncates the 256-bit oracle answer to its low 128 bits rather than reducing modulo a cut count; clause (1) is the exact support of that truncation, a different selection map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2107",
+      "relationship": "Closed unmerged signer failure frontier (isolated proof/bundle check failed 2026-12-16, merit review never started, not credited). Its headline is a probabilistic signing threshold; the present result is the verifier-side support frontier and does not reprove any signing probability."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/tree/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS",
+      "relationship": "Pinned upstream source of OptimalOTS.Dag (index, Scheme.verify, Scheme.sets, Scheme.publicKey, Graph.revealBits, Graph.reconstruct, Graph.decode, numCuts, idxBits) at OptimalOTS@8b140a99, Policy v7. The root statement essentially uses these declarations."
+    }
+  ],
+  "research_direction": "OptimalOTS DAG verifier semantics: exact index-selection range and acceptance/rejection frontier of Scheme.verify",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Selected in the 2026-12-19 pqsig wave-8 scan after three-gate dedup (state/pqsig-wave8-1219.md): novelty_index.db checks for Scheme.verify/publicKey/verify-frontier (0 collisions), ledger fetches for index-bound-hybrid-pair-suf and modulo-bias-index-law, GitHub open+merged searches for OptimalOTS verify support, index support, verify frontier and publicKey accept (nearest #2845/#2859 open support records, #615/#2318 merged, #2107 closed unmerged). The verifier is the fourth OptimalOTS Dag program; keygen, reconstruct and signLoop support frontiers were already claimed, leaving the verifier acceptance frontier and the index range as the unclaimed exact classification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-verify-index-frontier.json",
+    "reproduce": "pnp check research/submissions/optimalots-verify-index-frontier.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 importing OptimalOTS.Dag and VCVio.OracleComp.Support, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: index support iff via support_map and BitVec setWidth bounds, verifier bind-support peeling into the acceptance iff, and the certain-rejection support computation off the length frontier."
+  },
+  "limitations": "Support-level (possible-verdict) classification only: no acceptance probability, verification cost bound, or security claim is made. Clause (3) characterizes acceptance through possible reconstructions and does not reprove the reconstruct support classification (#2859) or the public-key truncation binding (#2318); composing those records with this frontier is left to downstream work."
+}

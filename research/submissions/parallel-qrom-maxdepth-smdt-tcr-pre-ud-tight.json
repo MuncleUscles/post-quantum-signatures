@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight parallel-QROM (MAXDEPTH) adaptive s-stage SM-DT-TCR, SM-DT-PRE, and SM-DT-UD trinity with hidden PkSeed and collection oracle (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 0 self-definitions in the canonical exported statement, Policy v7 `semantics()` 29,762 B <= 32,768 B across 1 line, `IntakeProbe` 19 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`, all 6/6 independent kernels PASS in 235.5s) against pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`, importing `VCVio.Quantum.Comp.Hybrid`, `TotalQueryBound`, `Oracle.Model`, `TweakableHash.SMDTTCR`, and `TweakableHash.SMDTPRE` unchanged.\n\nParallel-QROM (`MAXDEPTH`) adaptive `s`-stage model with hidden public seed `PkSeed` and collection oracle: port `w : ℕ` executes `w` parallel XOR-oracle queries `U_H^{⊗ w}` on `(Fin w → (PkSeed × Tweak × M)) × (Fin w → Y)`. Each adversary stage `sg i uH` satisfies both adaptive depth `≤ d_s i` (`IsTotalQueryBound`) and total parallel width `≤ Q_s i` (`IFreeM.IsChargeBound`), and the final stage `fn pk uH` (which receives `pk : PkSeed`) satisfies `(d_f, Q_f)`. During the `s` adaptive stages while `pk` is hidden, the adversary may adaptively interleave challenge queries (capped at `cap` and gated by pinned `TweakFresh`) and collection-oracle queries `(t, m) ↦ H (pk, t, m)` (gated by pinned `TweakReserved`).\n\nExported security trinity (`P.result`, all three bounds simultaneously `s`-free, `cap`-free, and collection-query-free):\nLet `ds = ∑ i, d_s i`, `Qs = ∑ i, Q_s i`, `ePk = (4 * ds * Qs / |PkSeed|)^(1/2)`, `cF = 1 + 2 * (d_f * Q_f)^(1/2)`, `eY = cF * (1 / |Y|)^(1/2)`.\n1. **SM-DT-TCR** (DKKW25 §3.1 Def. 3 / HK22 Def. 2): `pWin^(1/2) ≤ eY + ePk`.\n2. **SM-DT-PRE** (DKKW25 §3.1 Def. 4 / HK22 Def. 3, over any injective subspace `emb : M' → M`): `pWin^(1/2) ≤ eY + cF * (1 / |M'|)^(1/2) + ePk`.\n3. **SM-DT-UD** (DKKW25 §3.1 Def. 5 / HK22 Def. 4 & 7, over any injective `emb : M' → M`): two-sided indistinguishability `max (√pReal - √pIdeal) (√pIdeal - √pReal) ≤ ε` and `max (pReal - pIdeal) (pIdeal - pReal) ≤ 2 * ε`, where `ε = (4 * d_f * Q_f / |M'|)^(1/2) + 2 * ePk`.\n\nProof architecture: (a) universal hidden-`PkSeed` parallel-QROM decoupling (`PkDecouple`) using Cauchy–Schwarz across stages shows replacing `H` on the `PkSeed`-slice during stages `0..s-1` perturbs the final state by at most `ePk`, decoupling the entire `s`-stage challenge/collection transcript from `H(pk, ·)` with zero dependence on `s`, `cap`, or collection queries; (b) per-`(H, pk)` tweak-partitioned final-stage parallel-QROM reductions yield the `s`-free `eY` (TCR), `eY + cF / √|M'|` (PRE), and `√(4 d_f Q_f / |M'|)` (UD, via two-sided involution/O2H coupling over `emb : M' → M`) bounds.",
+  "novelty": "First machine-checked Parallel-QROM (`MAXDEPTH`) unified security proof for the `SM-DT-TCR` / `SM-DT-PRE` / `SM-DT-UD` tweakable-hash trinity with hidden `PkSeed` and adaptive collection oracle (DKKW25 §3.1 Defs 3–5 / HK22 Defs 2–4 & 7) over pinned `VCVio@de1c84d6` (`TweakableHash.SMDTTCR`, `TweakableHash.SMDTPRE`, `VCVio.Quantum`) and `QuantumFoundations@5ecbeec2`, with zero self-definitions in the exported canonical statement.\n\nChecked on 2026-12-19 against all merged records in `research/submissions/` and open PRs on `MuncleUscles/post-quantum-signatures`:\n- Merged `qrom-hidden-seed-reprogramming.json` (#497) and `qrom-hidden-seed-bound-tight-grover.json` work in a sequential pure-state amplitude model (`QromSearch`), without `VCVio.Quantum`, without parallel `MAXDEPTH` `(d, Q)` separation, without an adaptive `s`-stage challenge/collection oracle, and without `SM-DT-TCR` / `SM-DT-PRE` / `SM-DT-UD`.\n- Merged `sm-dt-openpre-le-dspr-plus-3tcr-coupling.json` proves a classical game-hopping reduction (`SM-DT-OpenPRE <= DSPR + 3 TCR`), not a QROM/parallel-QROM bound.\n- Open PR #2843 (`smdt-rtcr-rom-dual-regime-security`) is classical ROM for `SM-DT-rTCR`, and open PR #2890 (`parallel-qrom-maxdepth-fors-itsr-tight`) proves FORS `ITSR` over `KeyedHash.Covering`.\n\nKnown mathematics: `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` with hidden public seed and collection oracle are defined in Hülsing–Kudinov (ePrint 2022/1723, Defs 2–4 & 7) and Drake–Khovratovich–Kudinov–Wagner (ePrint 2025/055, §3.1 Defs 3–5). New here: a single self-contained Lean 4 formalization over pinned `VCVio@de1c84d6` proving all three theorems together in the mixed-state parallel QROM (`MAXDEPTH`) with unified hidden-`PkSeed` decoupling (`ePk`), full adaptive challenge/collection state tracking via pinned `TweakFresh`/`TweakReserved`, and strictly `s`-free, `cap`-free, collection-query-free bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTTCR.lean",
+      "relationship": "Upstream, imported unchanged: defines `TweakFresh`, `TweakReserved`, and `SM_DT_TCR_State` without QROM proofs. Extended here with the tight parallel-QROM (`MAXDEPTH`) `SM-DT-TCR` bound."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTPRE.lean",
+      "relationship": "Upstream, imported unchanged: defines `SM_DT_PRE_State` and `SM-DT-PRE` without QROM proofs. Extended here with tight parallel-QROM (`MAXDEPTH`) `SM-DT-PRE` and `SM-DT-UD` bounds over any injective subspace `emb : M' → M`."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum",
+      "relationship": "Upstream, imported unchanged (`Comp.Hybrid`, `Comp.TotalQueryBound`, `Oracle.Model`): provides mixed-state `QuantumComp₂`, `QuantumRuntime`, and `TotalQueryBound` over `QuantumFoundations@5ecbeec2`."
+    },
+    {
+      "reference": "research/submissions/qrom-hidden-seed-reprogramming.json",
+      "relationship": "Merged sequential pure-state QROM hidden-seed bound (`4q / √|S|`). Generalized here to mixed-state parallel-QROM (`MAXDEPTH`) depth-times-width `√(4 (∑ d_s)(∑ Q_s) / |PkSeed|)` coupled with adaptive `s`-stage challenge/collection oracles for `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` over pinned `VCVio@de1c84d6`."
+    },
+    {
+      "reference": "research/submissions/sm-dt-openpre-le-dspr-plus-3tcr-coupling.json",
+      "relationship": "Merged classical reduction `SM-DT-OpenPRE <= DSPR + 3 TCR` over `VCVio@de1c84d6`. Orthogonal classical game-hop; this submission proves concrete parallel-QROM (`MAXDEPTH`) bounds for `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD`."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake–Khovratovich–Kudinov–Wagner, Hash-Based Multi-Signatures for Post-Quantum Ethereum (§3.1 Defs 3–5): defines `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` with hidden `PkSeed` and collection oracle."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/1723",
+      "relationship": "Hülsing–Kudinov, Recovering the Tight Security Proof of SPHINCS+ (Defs 2–4 & 7): introduces `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` in the QROM."
+    }
+  ],
+  "research_direction": "Parallel-QROM (MAXDEPTH) security for Ethereum hash-based signatures: tight adaptive s-stage SM-DT-TCR, SM-DT-PRE, and SM-DT-UD trinity over VCVio",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTTCR.lean",
+        "title": "VCVio SM-DT-TCR hardness assumption (TweakableHash/SMDTTCR.lean)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged (`TweakFresh`, `TweakReserved`, `SM_DT_TCR_State`); proved secure in the adaptive parallel QROM (`MAXDEPTH`) with hidden `PkSeed` and collection oracle.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTPRE.lean",
+        "title": "VCVio SM-DT-PRE hardness assumption (TweakableHash/SMDTPRE.lean)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged (`SM_DT_PRE_State`); proved secure for both `SM-DT-PRE` and `SM-DT-UD` in the adaptive parallel QROM (`MAXDEPTH`) with hidden `PkSeed` and collection oracle.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Defines the `SM-DT-TCR` / `SM-DT-PRE` / `SM-DT-UD` tweakable-hash security trinity with hidden `PkSeed` and collection oracle (§3.1 Defs 3–5).",
+        "priority_evidence": "IACR ePrint 2025/055."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/1723",
+        "title": "Recovering the Tight Security Proof of SPHINCS+",
+        "authors": [
+          "Andreas Hülsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "Source of `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` security definitions (Defs 2–4 & 7) proved here in the mixed-state parallel QROM (`MAXDEPTH`).",
+        "priority_evidence": "IACR ePrint 2022/1723."
+      }
+    ],
+    "discovery_basis": "Auditing pinned `VCVio@de1c84d6` and all merged/open submissions on `MuncleUscles/post-quantum-signatures` showed that `TweakableHash.SMDTTCR` and `TweakableHash.SMDTPRE` lacked QROM or parallel-QROM (`MAXDEPTH`) security proofs, especially with hidden `PkSeed` and adaptive collection oracles. We constructed a unified hidden-`PkSeed` parallel-QROM decoupling theorem (`PkDecouple`) and combined it with per-`(H, pk)` tweak-partitioned search and two-sided involution reductions to prove all three bounds simultaneously in one self-contained Lean 4 bundle with zero self-definitions in the exported statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-maxdepth-smdt-tcr-pre-ud-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-maxdepth-smdt-tcr-pre-ud-tight.json --lean` on Policy v7 (`lean4:4.36.0`, pinned `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`). Locally verified: `lean --trust=0 -DwarningAsError=true` (10.8s, axioms `[Classical.choice, Quot.sound, propext]`), `leanexport` 254.43 MB / 4,977,092 lines, `audit_driver` `semantics()` 29,762 B <= 32,768 B (1 line, 0 self-defs, `bundle_hash` `ba6d530225fea632fb2dedeb52841b7c48815bcc979c1bcf78e4a18887ef939d`, `statement_hash` `493cf4cbac006844fbd07678f6c85dff9f31291e6aa3be543e9a98c8696eb30c`), `IntakeProbe` (19 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`), and all 6/6 independent kernels PASS in 235.5s total (`leanchecker` 42.74s, `leanchecker-paranoid` 50.73s, `lean4lean` 51.80s, `nanoda_bin` 13.34s, `con-leche` 34.00s, `con-ron` 42.86s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the unified parallel-QROM (`MAXDEPTH`) hidden-`PkSeed` decoupling theorem and adaptive `s`-stage `SM-DT-TCR`, `SM-DT-PRE`, and `SM-DT-UD` security reductions over pinned `VCVio@de1c84d6`, proved `P.result` with zero self-definitions in Lean 4, and verified Policy v7 export, IntakeProbe, and all 6/6 independent proof kernels."
+  },
+  "limitations": "Proves the three underlying tweakable-hash security assumptions (`SM-DT-TCR`, `SM-DT-PRE`, `SM-DT-UD`) with hidden `PkSeed` and adaptive collection oracle in the parallel Quantum Random Oracle Model (`MAXDEPTH`), rather than composing them into a full end-to-end `SLH-DSA` / `SPHINCS+` / `XMSS` EUF-CMA signature reduction (which is outside this bundle). Models the hash family as a uniform random oracle `H : PkSeed × Tweak × M → Y` in `VCVio.Quantum` (`QuantumComp₂` over `QuantumFoundations@5ecbeec2`), with each adaptive stage `i : Fin s` making one classical challenge or collection query and bounded quantum depth `d_s i` / parallel width `Q_s i`, followed by a final stage `(d_f, Q_f)` after `pk` is revealed. The hidden-`PkSeed` decoupling term `ePk = √(4 (∑ d_s)(∑ Q_s) / |PkSeed|)` assumes `pk` is uniform over a nonempty finite `PkSeed` and hidden during stages `0..s-1`; if `pk` is revealed before challenge/collection queries, `|PkSeed|` decoupling does not apply (the `s`-free final-stage bounds still hold when `ds = 0`)."
+}

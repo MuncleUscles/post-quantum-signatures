@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS claim-set prover length-mismatch frontier: surplus rows, statements and signatures are byte-for-byte inert, a missing row is rejected",
+  "claim": "One theorem, Contribution.xmss_claimset_surplus_invariance_frontier, anchored to the pinned EthLib claim-set prover and checks (XMSSProver.claimSet proveAggregates, claimSetEntries, XMSSChecks.claimSet at EthLib@7e6e4b91), gives the exact length-mismatch frontier of the prover input. Surplus input is inert byte for byte at both zip levels: for every signer, statement array and signature-row array, once every statement is paired with a row (statements no longer than signature rows), appending any further signature rows leaves the prover output unchanged; once every row is paired with a statement, appending any further statements leaves it unchanged; and for a single statement whose signature row already covers all its keys, appending any further signatures to that row leaves the output unchanged. Extra signatures from retries or batching can therefore neither perturb, pad, nor invalidate the proof. The boundary is sharp in the other direction: a single key with no signature row at all makes the prover output empty and the claim-set checks reject it for every single-signature check, so a missing paired position is never silently absorbed. Hence surplus beyond the paired length is exactly the inert region of the aggregator input, which is the mismatch behaviour every leanXMSS aggregator implementation relies on when signature matrices arrive short, long, or retried.",
+  "novelty": "Upstream EthLib proves completeness only for length-matched accepted matrices (claimSet_proveCompleteOn) and merge soundness; it never states what appending surplus rows, statements, or signatures does to the prover output. Credited xmss-claimset-prover-acceptance-frontier (#2284) characterizes when the prover output is accepted under mismatched matrices, not that surplus input is byte-for-byte inert. Credited pq-xmss-claimset-prover-merge-accounting counts zip-min truncation sizes, not output equality under appends. Credited xmss-claimset-proof-exact characterizes accepted proof sizes and padding. Own local xmss-claimset-empty-proof-frontier reserve characterizes accepted proofs of claim-free statements, not prover-input surplus. Open #2567 is claim-set merge. The append-invariance dichotomy at both zip levels with missing-row sharpness is not stated in any of these.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Defines XMSSProver.claimSet, claimSetEntries, XMSSChecks.claimSet at the pinned commit; proves matched-matrix completeness and merge soundness. No surplus-append output invariance."
+    },
+    {
+      "reference": "xmss-claimset-prover-acceptance-frontier (own credited PR #2284)",
+      "relationship": "Acceptance iff for the honest prover output under arbitrary signature matrices, plus claim-set invariant. Does not state byte-for-byte invariance under appending surplus rows, statements, or signatures."
+    },
+    {
+      "reference": "pq-xmss-claimset-prover-merge-accounting (credited slug, PR #1456)",
+      "relationship": "Exact byte accounting: zip-min truncation counts, 1620 bytes per entry, merge size sums. Counting family; no output-equality law under appends."
+    },
+    {
+      "reference": "xmss-claimset-proof-exact (credited slug, post-quantum-signatures research branch)",
+      "relationship": "Accepted proof sizes 1620*n with duplicate padding. Does not characterize prover output under surplus input."
+    },
+    {
+      "reference": "xmss-claimset-empty-proof-frontier (own local reserve, not submitted)",
+      "relationship": "Claim-free statements accept uniquely the empty proof; claim-bearing statements reject it. Zero-claim acceptance family, not prover-input length mismatch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2567",
+      "relationship": "Open claim-set merge frontier: part boundaries invisible, split entry accepted. Merge family, not surplus-input invariance of proveAggregates."
+    }
+  ],
+  "research_direction": "Exact length-mismatch behaviour of the pinned leanXMSS claim-set prover input at both zip levels.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gate1 credited slugs: research/submissions tree on research branch via GitHub API 2026-12-18, 846 slugs, not truncated; claimset hits exactly pq-xmss-claimset-prover-merge-accounting, xmss-claimset-proof-exact, xmss-claimset-prover-acceptance-frontier (own credited #2284), all disclosed distinct; surplus 0, mismatch 0, zip 0, append 0, prover 2 (the two claimset prover slugs above). Gate2 bricks: local pnp-tools-6789310 bricks.json claimSet 0, claimSetEntries 0, proveAggregates 0, surplus 0, 'zip truncat' 0, 'length mismatch' 0, 'extra signature' 0. Gate3 GitHub PR search open+merged 2026-12-18: 'claimSetEntries surplus' 1 (#2284 closed, own credited, disclosed), 'proveAggregates surplus signatures' 0, 'claimSet zip truncation' 2 (#2284, #1456 closed accounting, disclosed), 'xmss_claimset_surplus' 0, 'claim-set prover extra signatures ignored' 0, 'proveAggregates append' 1 (#2567 open merge, disclosed). No competing PR states surplus-append output invariance. Re-run gate3 before topping. Gate3 rerun 2026-12-19: surplus invariance / theorem name / claimSetEntries append / surplus rows searches 0, length mismatch only own credited #2284 disclosed distinct."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-claimset-surplus-invariance-frontier.json",
+    "reproduce": "Lean 4.36.0 with EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: compile bundle source with imports [EthLib.Cryptography.Proofs.Xmss.ClaimSet], lean --trust=0 exit 0 (rechecked 2026-12-19), #print axioms Contribution.xmss_claimset_surplus_invariance_frontier gives [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE7FB1E6E8904941EB1A1F626a2AEFbFb29ad3279",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored claim-set surplus-invariance frontier proof anchored to pinned EthLib decls, three-gate collision check, local Lean trust=0 compile and axiom check."
+  },
+  "limitations": "Concrete pinned claim-set model only: surplus invariance is for the pinned prover input zip levels, with no concrete leanXMSS signature scheme, hash function or STARK modeled. Novelty search covered credited slugs, bricks index and open/merged PR title and theorem-name searches; not every PR body was read."
+}

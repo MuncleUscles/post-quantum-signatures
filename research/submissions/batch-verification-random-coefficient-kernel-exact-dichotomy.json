@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact batch-verification dichotomy: bad batch accepts exactly |F|^(n-1) coefficient vectors, pinned fit iff n at most 24",
+  "claim": "Exact soundness frontier for random-coefficient batch verification, proved for every finite field F, batch size n and error vector e in Lean 4.36.0 with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. A batch of n signature verification equations over F has error vector e, where e i is the residual of the i-th equation, and the batch verifier draws a coefficient vector c and accepts when the weighted residual sum over i of c i times e i is zero. First, if any equation actually fails, so e is nonzero, exactly |F|^(n-1) of the |F|^n coefficient vectors accept: the accepting set is a hyperplane of codimension exactly one, so uniform coefficients accept a bad batch with probability exactly 1/|F|, never more and never less. Second, the dichotomy is sharp: a rejecting coefficient vector exists if and only if e is nonzero, so a batch with all equations satisfied accepts under every coefficient vector and every bad batch is caught by some coefficients. Finally, n 64-byte batch records fit the pinned 1556-byte XMSS_SIGNATURE_SIZE envelope if and only if n is at most 24. Random-coefficient batching therefore loses exactly one field element of soundness, with no hidden dependence on which or how many equations fail.",
+  "novelty": "New family for this track: random-coefficient batch verification, where the object is the error vector of n verification equations and the accepting coefficient set is characterized as an exact hyperplane, rather than WOTS digit codewords, FORS subset reveals, XMSS leaf or subtree structure, Merkle batch signing of many messages under one leaf, or seed sharing. Prior work here proves leaf-reuse exposure, keygen lifecycle floors, subtree grafting, leaf-index modulo bias, composition-OTS antichains and Shamir threshold backup; none states the exact |F|^(n-1) accepting-coefficient count together with the rejecting-coefficient iff. The count is sharp for every finite field, batch size and nonzero error vector, and the pinned byte-fit iff ties the batch record size to the 1556-byte signature envelope in one root theorem.",
+  "prior_art": [
+    {
+      "reference": "Merkle batch signing and indexed Merkle batch signing families on this track",
+      "relationship": "Those sign many messages with one XMSS leaf and a Merkle tree over messages. Here many already-issued signatures are verified together by one random linear combination of their equation residuals; no message tree is built."
+    },
+    {
+      "reference": "XMSS leaf-reuse forgery dichotomy (credited) and composition-OTS antichain-meet dichotomy",
+      "relationship": "Those classify revealed WOTS chain digit vectors under one leaf. Batch verification never reveals chain positions; it classifies verifier coefficient vectors against an error vector."
+    },
+    {
+      "reference": "Threshold-multisig adaptive-corruption soundness and n-of-n multisignature recombination families on this track",
+      "relationship": "Those classify how many independent signing keys must cooperate or be corrupted. Here one verifier checks n equations at once and the boundary is whether the error vector is zero."
+    },
+    {
+      "reference": "XMSS keygen lifecycle, subtree-graft and leaf-index modulo-bias dichotomies",
+      "relationship": "Those classify key generation cost, cross-height replay and digest index selection inside one tree. Batch verification sits at the verifier, after signatures exist, and is independent of tree structure."
+    },
+    {
+      "reference": "XMSS seed Shamir threshold-backup dichotomy",
+      "relationship": "That splits one seed among custodians by polynomial shares. Here nothing is shared; the linear form over the error vector is what loses exactly one field element of soundness."
+    },
+    {
+      "reference": "FIPS 205 SLH-DSA / XMSS signature size accounting",
+      "relationship": "Standard size formulas give bytes for fixed parameter sets. Here the byte statement is an iff against the pinned EthLib 1556-byte size for n 64-byte batch records."
+    },
+    {
+      "reference": "Exact multilinear Lagrange interpolation and one-step table folding family on this track",
+      "relationship": "That folds multilinear polynomial evaluation tables for proving systems. Here the linear form is over signature equation residuals and the exact object is its kernel of accepting verifier coefficients; no interpolation or table folding is claimed."
+    }
+  ],
+  "research_direction": "Post-quantum signature verification: exact random-coefficient batch-verification soundness frontiers anchored to pinned EthLib XMSS.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Searched 2026-12-19: local bricks index for this track (628 post-quantum-signatures bricks) returned 0 hits for batch verification, random coefficient and linear combination, and the merged submission slug list (969 slugs) contains no batch-verification, chameleon or blind-signature family; adjacent occupied families (leaf-reuse credited; keygen lifecycle, subtree graft, leaf-index modulo bias, composition-OTS antichain and Shamir threshold backup in adjudication or credited; Merkle batch signing, threshold multisig, FORS/HORS subsets, checksum/constant-sum) were checked and avoided, with closest prior cards distinguished in prior_art. An initially drafted Lamport few-time subcube piece was discarded after the ledger check surfaced the merged lamport-two-signature-forgeable-count. The root statement is anchored to the pinned EthLib XMSS_SIGNATURE_SIZE declaration with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (EthLib@7e6e4b91 in the track Policy v7) whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib; EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556 for one tree of height 32."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature background for signature verification and size accounting.",
+        "priority_evidence": "FIPS 205 hash-based signature verification procedures and XMSS signature sizes."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/batch-verification-random-coefficient-kernel-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types, Mathlib.Data.Fintype.Card, Mathlib.Data.Fintype.BigOperators, Mathlib.Algebra.BigOperators.Group.Finset.Basic and Mathlib.Algebra.Field.Basic (lean --trust=0 -DwarningAsError=true); exit code 0 and #print axioms BatchVerify.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the anchored batch-verification random-coefficient target avoiding credited and in-flight families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Algebraic model: each signature verification equation contributes one field residual e i and the batch check is the single weighted sum of residuals; how residuals are derived from concrete hash-based or lattice signature equations, coefficient sampling bias, side channels, and any ROM/QROM unforgeability reduction are not claimed. Byte accounting assumes one 64-byte record per batched signature against the pinned 1556-byte signature size."
+}

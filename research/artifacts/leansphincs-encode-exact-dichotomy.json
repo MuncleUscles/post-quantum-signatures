@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Statement.LeanSphincs"
+  ],
+  "source": "\n\nnamespace Contribution\n\nopen Sphincs Sphincs.Verification\n\ntheorem result : ∀ π ps l t leaf msg c,\n    let d := tweakableHash π ps (.encoding l t leaf)\n      (littleEndianBytes 16 msg ++ bigEndianBytes 4 c)\n    (encode π ps l t leaf msg c = none ↔\n      ¬ TargetSum.Valid (TargetSum.base2bDigits d)) ∧\n    (∀ e, encode π ps l t leaf msg c = some e ↔\n      TargetSum.Valid (TargetSum.base2bDigits d) ∧\n        e = TargetSum.base2bDigits d) := by\n  intro π ps l t leaf msg c\n  simp only []\n  unfold encode TargetSum.decodeDigest\n  by_cases h : TargetSum.Valid\n      (TargetSum.base2bDigits (tweakableHash π ps (.encoding l t leaf)\n      (littleEndianBytes 16 msg ++ bigEndianBytes 4 c)))\n  · rw [ite_eq_left h]\n    constructor\n    · simp [h]\n    · intro e\n      constructor\n      · intro he; exact ⟨h, (Option.some.inj he).symm⟩\n      · rintro ⟨-, rfl⟩; rfl\n  · rw [ite_eq_right h]\n    constructor\n    · simp [h]\n    · intro e; simp [h]\n\n#print axioms result\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

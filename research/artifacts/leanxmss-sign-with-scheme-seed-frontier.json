@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "Statement.LeanXmss"
+  ],
+  "source": "\n\nnamespace Contribution\n\nopen LeanXmss.KeyGenerationAndSigning\n\ntheorem result : ∀ π seed parameter leafIndex message,\n    (signWithSchemeSeed π seed parameter leafIndex message = none ↔\n      otsSign π parameter leafIndex seed message = none) ∧\n    (∀ fields,\n      signWithSchemeSeed π seed parameter leafIndex message =\n          some fields ↔\n        ∃ randomizer values,\n          otsSign π parameter leafIndex seed message =\n            some (randomizer, values) ∧\n          fields = ⟨leafIndex, randomizer, values,\n            treePath π parameter seed leafIndex⟩) := by\n  intro π seed parameter leafIndex message\n  unfold signWithSchemeSeed\n  cases h : otsSign π parameter leafIndex seed message with\n  | none =>\n    constructor\n    · exact ⟨fun _ => rfl, fun _ => rfl⟩\n    · intro fields\n      simp\n  | some pair =>\n    obtain ⟨randomizer, values⟩ := pair\n    constructor\n    · simp\n    · intro fields\n      constructor\n      · intro hfields\n        exact ⟨randomizer, values, rfl,\n          (Option.some.inj hfields).symm⟩\n      · rintro ⟨r, v, hr, rfl⟩\n        cases Option.some.inj hr with\n        | refl => rfl\n\n#print axioms result\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

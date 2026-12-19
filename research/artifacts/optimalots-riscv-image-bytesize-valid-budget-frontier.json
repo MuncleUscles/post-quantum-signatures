@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.RiscvMachine"
+  ],
+  "theorem": "Contribution.result",
+  "source": "/-!\n# Exact byte-size budget frontier of pinned OptimalOTS RV64IM images\n\nOver the pinned `OptimalOTS.Riscv.Image.byteSize` and `Image.Valid`\n(`formal/OptimalOTS/RiscvMachine.lean`, OptimalOTS@8b140a99): a valid\nimage (at most 262144 instructions and 1048576 data bytes, admitted\ninstructions only) serializes to at most 2097152 bytes, attaining that\nbound exactly when both caps are saturated; an image under the\n1048576-byte milestone cap has strictly fewer than 262144 instructions\nand strictly fewer than 1048576 data bytes; and the byte size is\ncongruent to the data length modulo the 4-byte instruction width and\ndominates both the data length and four times the code length. This is\nthe exact budget frontier behind the enrolled RV64IM certificate\ncondition `image.byteSize < 1048576`: validity alone permits twice the\nmilestone cap, so the cap is a real extra constraint, not a corollary\nof validity.\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen OptimalOTS.Riscv\n\n/-- Exact valid-image byte-size bound, saturation classification,\nmilestone-cap consequences and width congruence for pinned OptimalOTS\nRV64IM `Image.byteSize` / `Image.Valid`. -/\ntheorem result : ∀ image : Image,\n    (image.Valid → image.byteSize ≤ 2097152 ∧\n      (image.byteSize = 2097152 ↔\n        image.code.length = 262144 ∧ image.data.length = 1048576)) ∧\n    (image.byteSize < 1048576 →\n      image.code.length < 262144 ∧ image.data.length < 1048576) ∧\n    image.byteSize % 4 = image.data.length % 4 ∧\n    image.data.length ≤ image.byteSize ∧\n    4 * image.code.length ≤ image.byteSize := by\n  intro image\n  unfold Image.byteSize Image.Valid\n  refine ⟨fun h => by omega, fun h => by omega, by omega, by omega, by omega⟩\n\nend Contribution\n",
+  "dependencies": []
+}

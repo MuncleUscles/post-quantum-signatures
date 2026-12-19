@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+ checksum encodings are incomparable, with exact worst-case verifier work 510 / 750 / 990 at the SLH-DSA radix-16 lengths",
+  "claim": "WotsPlus.result is a core-Lean theorem about the RFC 8391 / FIPS 205 WOTS+ checksum encoding, the named prior art that constant-sum WOTS+C replaces. (1) For every radix w, checksum length len2 and message length len1 with len1*(w-1) < w^len2, the encoding m -> m ++ base_w(csum m), csum m = sum (w-1-m_i), is an antichain under coordinatewise domination: if encode m is dominated by encode m' and m' has digits below w, then m = m' (injectivity follows). This is the one-time incomparability condition that pr-7 and later records assume for hash-chain encodings, now proved for the checksum family. (2) FIPS 205 Alg. 7's byte-level path at lg_w = 4 (shift csum left by (8 - (len2*lg_w) % 8) % 8 = 4 bits, toByte into 2 bytes, base_2b into 3 digits) yields exactly the same codeword as encode 16 3 for every len1 <= 64 (checked on every attainable checksum value 0..960). (3) In pr-7's verifier model (sum of w-1-x_i forward steps) the exact worst case at the three SLH-DSA radix-16 lengths is 510 steps for len1 = 32 (n = 16, len = 35), 750 for len1 = 48 (n = 24, len = 51) and 990 for len1 = 64 (n = 32, len = 67), each attained only by the all-zero message. These are the WOTS+ baseline figures that the merged research note equal-chain-threshold-table computed but did not prove (510 vs 211 at n = 128; 990 vs 442 at n = 256).",
+  "novelty": "No formal record on this ledger treats the WOTS+ checksum encoding: pr-7, pr-14, pr-16 and the constant-sum records (pr-97 onwards) cover equal-cost layers and WOTS+C, and mixed-length-layer-encoder handles a different checksum-first layer code. The merged note equal-chain-threshold-table states the WOTS+ worst cases 510 and 990 only as script output. This record gives a kernel-checked general antichain theorem for the checksum family, ties FIPS 205's byte-level checksum serialization to it, and certifies the worst-case verifier work with its unique maximizer at all three SLH-DSA lengths, so the baseline used in comparisons against constant-sum encodings is now proved. The underlying fact that the Winternitz checksum prevents domination is classical; the new work is the formalization and the exact certified figures.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391.html#section-3.1",
+      "relationship": "Defines WOTS+ (len1, len2, base_w and the checksum C = sum (w-1-m_i)); the encode function here transcribes it. The incomparability property is the reason the checksum exists; this record formalizes it."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 (SLH-DSA) Algorithm 7 wots_sign: checksum shift, toByte and base_2b at lg_w = 4, len2 = 3; formalized as fipsCsumDigits and proved equal to encode 16 3 for len1 <= 64."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/equal-chain-threshold-table.md",
+      "relationship": "Merged research note that computed the WOTS+ worst cases 510 (n = 128, w = 16) and 990 (n = 256, w = 16) by script; this record proves them in Lean and adds 750 for n = 192."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "Credited pr-7 fixes the verifier model (forward steps w-1-x) and the 442-step optimum for 66 chains at n = 256; the 990 figure here is the WOTS+ side of that comparison. No proof is imported."
+    }
+  ],
+  "research_direction": "Exact verification-cost baselines for hash-chain encodings against named prior art (WOTS+ checksum vs constant-sum WOTS+C).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391.html#section-3.1",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme, Section 3.1 (WOTS+)",
+        "authors": [
+          "A. Huelsing",
+          "D. Butin",
+          "S. Gazdag",
+          "J. Rijneveld",
+          "A. Mohaisen"
+        ],
+        "relationship": "Source of the WOTS+ checksum encoding and its incomparability rationale, formalized here.",
+        "priority_evidence": "Published as RFC 8391 by the IRTF in May 2018."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Source of the byte-level checksum path (Algorithm 7) and the SLH-DSA parameter lengths len1 = 32, 48, 64 with lg_w = 4, len2 = 3.",
+        "priority_evidence": "Published by NIST as FIPS 205 on 13 August 2024."
+      }
+    ],
+    "discovery_basis": "Searched the merged research branch and every open PR head of this repository for formal artifacts mentioning the WOTS+ checksum, csum, base_2b or RFC 8391; only research notes do. The worst-case values were cross-checked by exhaustive evaluation over all checksum values before writing the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-plus-checksum-antichain.json",
+    "reproduce": "Run pnp check research/submissions/wots-plus-checksum-antichain.json --lean; the selected theorem is WotsPlus.result (core Lean, no imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Formalization of the WOTS+ checksum encoding and FIPS 205 checksum path in core Lean, the general antichain proof, and the certified worst-case verifier figures with their unique maximizers."
+  },
+  "limitations": "Combinatorial statements about the encoding only: no hash-function, multi-target or QROM security reduction, no signing-time model, and no claim about message hashing or tree authentication paths. The verifier cost is pr-7's forward-step count, not EVM gas. The antichain theorem assumes the checksum fits its len2 digits (len1*(w-1) < w^len2), which RFC 8391's len2 formula guarantees; the FIPS 205 byte-path equivalence is proved only for lg_w = 4, len2 = 3, len1 <= 64. Worst cases are certified for the three radix-16 SLH-DSA lengths only; other radices (RFC 8391 w = 4) are not instantiated. Mean verifier work (505.923 at n = 256 in the note) is not proved here."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact block-coordinate edge boundary of constant-sum WOTS+C one-swap graph: k(v-k)M*_k(t)M*_{v-k}(S-t-1)",
+  "claim": "WotsCBlockCut.result proves, in core Lean 4.36.0 with imports [], the exact edge boundary of every block-coordinate threshold cut of the constant-sum WOTS+C one-swap graph. Words are length-v lists of digits in [0,c] with digit sum S; adjacency is a unit transfer from a positive coordinate to a distinct unsaturated coordinate. blockBoundary c v k S t counts, by lower endpoints, the one-swap edges crossing from first-k-block digit sum <= t to block sum > t: a crossing swap must move one unit from a positive digit outside the block to an unsaturated digit inside it, raising the block sum by exactly one, so each crossing edge has a unique lower endpoint w with block sum exactly t and contributes countUnsat (take k w) * countPos (drop k w). With mixedCount c n u denoting the number of length-n words with one digit capped at c-1, the rest capped at c, and digit sum u, the theorem states for all c>=1, 1<=k<v and t<S: blockBoundary c v k S t = k*(v-k)*mixedCount c k t*mixedCount c (v-k) (S-t-1). It also proves the boundary is positive exactly when t+1<=k*c, t<S and S-t<=(v-k)*c, so no feasible block-coordinate threshold disconnects the layer; and the single-coordinate case blockBoundary c v 1 S t = (v-1)*mixedCount c (v-1) (S-t-1) for t+1<=c. Instances: leanXMSS (c,v,S)=(3,58,106) at the half-block k=29,t=53 gives 29*29*mixedCount 3 29 53*mixedCount 3 29 52 > 0, and SPHINCS- C13 (c,v,S)=(7,43,151) at k=21,t=75 gives 21*22*mixedCount 7 21 75*mixedCount 7 22 75 > 0. Proof: fixing the block sum factorizes the layer sum over the two blocks; the total unsaturated-digit count over a length-n layer of sum u is n*mixedCount c n u and the total positive-digit count over a layer of sum u+1 is n*mixedCount c n u, both by induction using cap-swap symmetry of word counts.",
+  "novelty": "Checked 2026-12-12 against all 823 post-quantum-signatures PR titles (all states) and the research-branch tree: no block-coordinate, edge-boundary, cut, expansion, matching or Hamiltonian result for the one-swap graph (the word 'cut' appears only in unrelated Keccak scheduling and OptimalOTS DAG titles). Credited pr-621 proves distance/connectivity, pr-669 diameter, pr-712 the pointwise swap-count formula, pr-271 total/mean swap count, pr-730 triangle count and pr-778 chromatic number; none counts edges across a coordinate-block threshold or gives a cut/expansion law, and the total-degree and distance results do not imply this factorized boundary formula. Open pr-818 (degree-bound defect), pr-819 (covering radius), pr-820 (common neighbours), pr-822 (Wiener index) and pr-824 (4-cycle count) are likewise different invariants. This is not a parameter sweep: the identity holds for every cap c>=1, length v, block size 1<=k<v, layer sum S and threshold t<S, with an exact positivity characterization.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #621: Exact one-swap graph distance and connectivity of constant-sum WOTS+C layers",
+      "relationship": "Defines the one-swap adjacency and proves connectivity qualitatively. It does not count crossing edges for any cut; this record gives the exact boundary size for every block-coordinate threshold and its exact positivity range."
+    },
+    {
+      "reference": "post-quantum-signatures PR #712: WOTS+C one-swap pair exact pointwise formula swap = P*U - M",
+      "relationship": "Pointwise degree formula for a single codeword. Summing degrees does not give the block-threshold boundary; the factorization over the two blocks and the mixed-count moment laws here are new."
+    },
+    {
+      "reference": "post-quantum-signatures PR #271: Formal lemma: exact total and mean one-swap count over every constant-sum WOTS+C layer",
+      "relationship": "Total degree over the whole layer. A global total does not determine how many edges cross a specified coordinate-block threshold; this is the exact cut-resolved refinement for block thresholds."
+    },
+    {
+      "reference": "post-quantum-signatures PR #778: Exact chromatic number of the constant-sum WOTS+C one-swap graph is v on every interior layer with cap c>=2",
+      "relationship": "Chromatic number of the same graph via weighted-sum coloring and a v-clique. Coloring/clique results do not count cut edges or give expansion information for block thresholds."
+    }
+  ],
+  "research_direction": "Exact cut and expansion laws for constant-sum WOTS+C one-swap graphs",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "A crossing edge for a first-k-block threshold must transfer one unit from outside the block to inside it, so counting by lower endpoints gives a sum over block-sum-t codewords of (unsaturated digits inside)*(positive digits outside). Fixing the block sum makes the two blocks independent, so the sum factorizes into an unsaturated-digit total times a positive-digit total; each total is the block length times a mixed count with one digit capped at c-1, by symmetry among coordinates. Brute-force verified in Python for c=1..4, v=2..6, every layer sum S, block size k and threshold t, comparing the formula against explicit crossing-edge enumeration. Formalized in core Lean via a recursive layer-sum operator, cap-swap symmetry of word counts, the two digit-count moment laws, and a block factorization lemma.",
+    "sources": [
+      {
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM",
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "relationship": "Defines the SPHINCS- parameter sets including C13 (43 WOTS+C chains, target sum 151) and the leanXMSS-style constant-sum encoding instantiated in the claim; the block-cut boundary law itself is new combinatorics on the constant-sum layer.",
+        "priority_evidence": "The C13 tuple (c,v,S)=(7,43,151) and leanXMSS tuple (3,58,106) are taken from the track record of this study; no edge-boundary, cut or expansion law for the layer appears there."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-c-block-coordinate-cut-boundary.json",
+    "reproduce": "pnp check research/submissions/wots-c-block-coordinate-cut-boundary.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 in about 4s, zero sorry, axioms exactly propext/Classical.choice/Quot.sound, imports []. Python brute force for c=1..4, v=2..6, all S,k,t confirms the boundary formula against explicit crossing-edge enumeration."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x42D6ED225D3259e7F4d358D96F5B4F96F8dD133d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: block-threshold crossing-edge counting by lower endpoints, block factorization and mixed-count moment laws, Python brute-force verification over small parameters, core-Lean formalization, and duplicate check against all 823 track PR titles and the research tree."
+  },
+  "limitations": "Combinatorial encoding law only: it does not prove unforgeability, a QROM bound, or any gas/byte floor, and claims no new signature parameters or 5-tuple. The formal statement treats the initial segment of k coordinates; the same formula for an arbitrary k-subset follows by coordinate permutation symmetry, which is not formalized here. It gives exact boundaries for block-coordinate thresholds and their positivity, not a Cheeger/expansion lower bound over arbitrary vertex subsets, vertex/edge connectivity, or a matching/Hamiltonian result. Words are digit lists with digits in [0,c] and fixed digit sum, without hash-chain, tweak, counter-grinding, or Merkle structure."
+}

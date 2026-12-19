@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle multiproof soundness: accepted root binds every unshadowed entry or a collision; shadowing sharp",
+  "research_direction": "leanXMSS/SPHINCS authentication-path and multiproof verification over the pinned EthLib Merkle tree: what an accepted multiproof root actually binds.",
+  "claim": "MerkleMultiproofSoundness.result, over the pinned EthLib Merkle multiproof definitions (EthLib.Cryptography.Merkle.Tree/Multiproof and Proofs.Merkle.Multiproof.Basic, EthLib@7e6e4b91), with Collision (two different child pairs at one position with equal hash) and Shadowed (a supplied entry the rebuild never reads: a supplied strict ancestor is taken as it is, or an earlier entry at the same position wins the lookup) defined in the bundle. (1) Entry-level soundness: for every hash, leaves, height and supplied node list, if rebuild returns the honest root then every unshadowed supplied entry inside the tree carries its honest node value, or the hash has a collision. (2) The same law for the pinned verify: every unshadowed opened or helper entry inside the tree is honest or a collision exists. (3) Antichain form: distinct supplied positions with no supplied ancestor of another supplied node shadow nothing, so every supplied entry inside the tree is honest or a collision exists. (4) No-collision form: a node hash injective at every position makes every unshadowed supplied entry honest. (5) Sharpness: a wrong entry below a supplied root is accepted against the honest root (ancestor shadowing). (6) Sharpness: a wrong second entry at a supplied position is accepted even with no supplied strict ancestor (duplicate shadowing, first entry wins). (7) Sharpness: every collision at the root position of a height-1 tree is an accepted rebuild carrying an unshadowed wrong entry, so the collision alternative cannot be dropped.",
+  "novelty": "Upstream Proofs.Merkle.Multiproof.Basic proves completeness and agreement (verify_complete, rebuild_go_agrees): supplied values that already agree with a consistent tree rebuild to its root. It does not prove the converse binding direction. Credited ethlib-merkle-covers-helper-order-climb-root proves covers is the ancestor order, helperBefore is a total preorder, and single-path climb reconstructs the root; it says nothing about what an accepted multiproof binds. Open PR #2157 proves hash-call conservation and helper necessity for antichain openings, and open PR #2110 characterizes helpers for opened nodes at/above the root; neither extracts a collision from a wrong accepted entry nor characterizes the entries a rebuild never reads. The entry-level soundness law, the exact ancestor/duplicate shadowing frontier, and the height-1 collision-forgery converse are not stated in any of these. No theorem of another record is used; only pinned upstream EthLib definitions and lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-covers-helper-order-climb-root.json",
+      "relationship": "Credited covers/ancestor order, helperBefore preorder and single-path climb reconstruction over the same pinned EthLib Merkle modules; no multiproof binding or shadowing law. No theorem of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2157",
+      "relationship": "Open PR: multiproof hash-call conservation and every-helper-necessary for antichain openings; verifier work budget, not entry-level soundness or collision extraction. No theorem of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2110",
+      "relationship": "Open PR: helpers ignore opened nodes at/above the root; helper generation, not what an accepted root binds. No theorem of it is used."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b915/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib Merkle multiproofs: helpers, rebuild, verify",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream rebuild/verify/helpers declarations the root statement quantifies over.",
+        "priority_evidence": "Policy v7 pin EthLib@7e6e4b91 in the track AGENTS.md."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b915/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+        "title": "EthLib Merkle multiproof completeness and agreement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream completeness/agreement direction (verify_complete, rebuild_go_agrees) whose converse binding law is proved here; upstream position/lookup lemmas are used.",
+        "priority_evidence": "Same Policy v7 pinned commit EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Audited upstream Proofs.Merkle.Multiproof.Basic (completeness/agreement only, no collision extraction), credited ethlib-merkle-covers-helper-order-climb-root, and open PRs #2157/#2110/#2085 on multiproof work/helpers/built trees; searched slug and multiproof-soundness terms with 0 hits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-multiproof-soundness-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Proofs.Merkle.Multiproof.Basic (EthLib@7e6e4b91) and audit MerkleMultiproofSoundness.result (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE9ee9c94E6dbd5b1ad4fbA8D00c611658a3cED79",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the EthLib Merkle multiproof soundness and shadowing frontier over the pinned EthLib interface for Jodians; no theorem of another record is used."
+  },
+  "limitations": "Interface-level law over the pinned EthLib Merkle rebuild/verify with an abstract node hash and leaves in Id: no concrete hash function, byte encoding, or probability bound is modeled, and collision means an exact equal-output pair at one position, not a computational hardness assumption. Entries outside the tree and shadowed entries are explicitly not bound, and parts (5)-(6) show both shadowing modes are accepted, so the unshadowed hypothesis cannot be dropped. The FORS predicate / 5-tuple signature-parameter apparatus does not apply: this is a Merkle multiproof binding law with no signature parameters in scope."
+}

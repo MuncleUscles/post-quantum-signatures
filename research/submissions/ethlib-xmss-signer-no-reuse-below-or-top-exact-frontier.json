@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS signer no-reuse frontier: used leaves safe iff below signer or top leaf",
+  "claim": "Over the pinned EthLib leanXMSS signer model (ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, EthLib.Cryptography.Proofs.Xmss.Leaves: XmssSigner, XmssSigner.Below, XmssSignerStep, XmssSignerRun), characterize exactly which lists of already-used leaves can never repeat against any future run. For every signer and used list: (every run, in any order of persist/sign/crash/restart steps, releases leaves keeping used ++ released duplicate-free) iff used is duplicate-free and every used leaf either lies below the signer (below the persisted record and below the counter in memory, if any) or is the top 64-bit leaf 2^64-1. Necessity is constructive: a used leaf that is neither below nor top is released by an explicit run -- consecutive signing from the counter in memory when it is below the record, and persist-to-leaf, restart, persist-one-past, sign when it is at or above the record. Sufficiency sharpens the upstream one-way nodup_append invariant by the top-leaf exception, which no run can release because signing it would need a record above it. This is the exact key-import/resume safety condition for the EIP-8530 leaf-reuse risk: a record above every used leaf is sufficient but not necessary. Structural signer-state result; no signature parameter tuple or FORS predicate is claimed.",
+  "novelty": "First exact iff for the pinned XmssSigner.Below predicate as a no-reuse condition over all runs. Upstream EthLib proves only the one-way invariant (Below used leaves stay duplicate-free). Nearest neighbours: open PR #3210 characterizes Below as zero-start history membership on both counters, open PR #3203 classifies single signer steps, closed PR #1390 proves run composition/record monotonicity/signability/capacity, and closed PRs #2498/#1297 treat the bare leaf counter. None states the universal no-reuse iff, none has the top-leaf exception, and none constructs the releasing run for every non-below non-top leaf. Duplicate sweep 2026-12-19 over 3,135 post-quantum-signatures PR titles (open and closed, base research) plus incremental rescan to #3258: signer/below/reuse hits are the neighbours above; slug absent from research submissions/artifacts (404).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #3210: EthLib leanXMSS signer-below history bridge exact",
+      "relationship": "Below iff drawn in a zero-start history on both counters, steps preserve below-ness and release fresh leaves. Here Below-or-top is characterized as the exact condition for no repetition against every run; history membership is not reclaimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #3203: EthLib leanXMSS signer-step classification exact",
+      "relationship": "Single-step four-form classification with exact released lists. Here the object is whole runs quantified universally and the used-list safety iff; step forms are not reclaimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #1390: leanXMSS signer-run laws",
+      "relationship": "Run composition, persisted-counter monotonicity, exact signability and released-leaf capacity. It does not characterize which used lists are safe against all runs, nor the top-leaf exception."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #2498 and #1297: pinned leanXMSS leaf counter no-reuse exact",
+      "relationship": "Bare counter draw success iff below the last leaf, histories increase, resumed history never repeats. Here the full signer state (record plus optional memory counter, crash/restart/persist) and arbitrary used lists are characterized."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Proofs/Xmss/Leaves.lean: XmssSigner.Below, XmssSignerRun.nodup_append",
+      "relationship": "Pinned upstream Below predicate and one-way no-reuse invariant used as statement anchor; upstream does not state necessity or the top-leaf exception."
+    }
+  ],
+  "research_direction": "leanXMSS signer state: exact leaf no-reuse frontier for key import, resume and crash recovery",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Derived from the pinned EthLib XmssSigner/Below/Step/Run definitions and the one-way nodup_append invariant at ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, read as text; necessity constructions and top-leaf exception found by gap analysis; duplicate sweep of 3,135 PR titles plus incremental rescan to #3258 and research slug absence on 2026-12-19; proof formalized from scratch, no external proof text reused.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "title": "Proofs/Xmss/Leaves.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib source defining XmssSigner, Below, XmssSignerStep, XmssSignerRun and proving the one-way nodup_append invariant anchored on here.",
+        "priority_evidence": "Pinned commit URL in reference; duplicate sweep 2026-12-19 found no universal no-reuse iff for Below."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "Xmss/Leaves.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib source defining XMSSLeafCounter and getNextXmssLeafIndex, the counter draw the signer steps use.",
+        "priority_evidence": "Pinned commit URL in reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#leaf-reuse",
+        "title": "EIP-8530 leaf reuse",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "States the leaf-reuse risk the pinned signer model formalizes; cited by the pinned EthLib Leaves module header.",
+        "priority_evidence": "Pinned commit URL in reference, as cited upstream."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-signer-no-reuse-below-or-top-exact-frontier.json",
+    "reproduce": "Assemble import Init plus EthLib.Cryptography.Proofs.Xmss.Leaves plus the artifact source; run Lean 4.36.0 lean --trust=0; exit 0 and #print axioms within propext, Classical.choice, Quot.sound. Real-compiled locally against the pinned EthLib@7e6e4b91 Leaves module (1027-job build) before submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf629cb7926Bd50B4cfbb4CAF24171B39B65f45E9",
+    "contributions": "Statement design, duplicate sweep, Lean formalization and proof are original to this submission; pinned EthLib declarations are cited and nearest prior work is distinguished in prior_art.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Signer-state model only: one signer, its persisted record and optional counter in memory; multi-instance sharding, concrete key material, signature bytes/gas and QROM security are not claimed. The top-leaf exception is a property of the pinned 64-bit counter model (signing needs a record above the leaf); it is not a recommendation to use the top leaf of a real key. No signature parameter tuple or FORS predicate is stated because the result is structural."
+}

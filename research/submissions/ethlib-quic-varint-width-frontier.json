@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib QUIC varint frontier: every width holding a value decodes to it, acceptance iff tail present, minWidth least (formal)",
+  "claim": "For the pinned EthLib.Networking.Quic.Varint RFC 9000 variable-length integer encoding, the width frontier is exact. At every width w whose capacity holds a value v, decoding the width-w encoding returns exactly v with no bytes left over, and that encoding has length 2^w.val (1, 2, 4 or 8 bytes), so longer non-minimal forms are accepted aliases of the same value, never a different one. Conversely the decoder accepts a head byte with a tail iff the tail holds at least tailLength (selector head) bytes; with fewer it fails with exactly truncated (tailLength (selector head) + 1) (rest.length + 1), so truncation is the only rejection and its counts are sharp. Finally minWidth is the exact least width: (minWidth v).val ≤ w.val iff v.val < capacity w, so no narrower width holds v and every wider width does.",
+  "novelty": "First exact classification of the pinned EthLib QUIC varint in this track (zero merged artifacts or submissions mention Quic.Varint, minWidth or encodeWith, and no open or closed PR mentions QUIC): any-width round-trip with exact length 2^w, acceptance iff the selected tail is present with the exact truncated error otherwise, and minWidth as the least holding width by an iff against capacity. The anchor declarations encodeWithList, decodeList, selector, tailLength, capacity and minWidth all compute in the root statement at arbitrary widths, values and inputs. This is not the LEB128 varint of closed PR #1064: RFC 9000 uses a two-bit selector over widths 1/2/4/8 and deliberately accepts longer forms, so the aliasing classification is the opposite of minimal-encoding uniqueness.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1064 Exact varint encoding frontier for PQ signature wire lengths: prefix-free LEB128, length intervals",
+      "relationship": "Classifies LEB128/protobuf-style varints with minimal-encoding uniqueness; this candidate classifies the pinned RFC 9000 QUIC selector-width encoding instead, where longer forms are accepted aliases, with exact truncation counts and the minWidth least-width iff. No LEB128 content."
+    },
+    {
+      "reference": "Closed PR #2685 Pinned EthLib hexBytes? exact case-aliasing fiber: acceptance iff even hex digits",
+      "relationship": "Occupies the pinned hex codec family checked and avoided; different module (Base.Hex vs Networking.Quic.Varint) and different aliasing mechanism (letter case vs width selector)."
+    },
+    {
+      "reference": "Local reserve ethlib-u256-signed-encoding-exact-frontier (EthLib.Base.U256)",
+      "relationship": "Classifies U256 two's-complement signed encoding; different module and object, disclosed as the parallel reserve for the neighbouring slot."
+    }
+  ],
+  "research_direction": "Hash-based signature wire length-prefix exact frontier over pinned EthLib QUIC varint (width aliases, truncation dichotomy, least width)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'QUIC'/'Quic.Varint'/'minWidth'/'encodeWith': 0 hits in both (single 'Quic' artifact hit is the substring in denseForcingQuick). Uvarint/Varint, hexBytes, exactBytes, xorByteArray, Hash.Padding, HKDF, PBKDF2, Merkle covers/helpers and Uint64 checked arithmetic were checked first and abandoned as occupied by closed/open PRs. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr): 'QUIC' total 0 open+closed, 'Quic.Varint' 0, 'minWidth' 0, 'encodeWith' 0. No open PR occupies the QUIC varint family. No closed PR mentions QUIC, so no same-core merit rejection. Nearest closed #1064 is LEB128 varint frontier (different encoding, minimal uniqueness vs QUIC longer-form aliases) and is disclosed in prior_art; checked-first families hexBytes (#2685), exactBytes (#2751/#2401), xorByteArray (#2512), paddingZeros (#2038), hkdf (#2217), pbkdf2 (#2495), Merkle covers/helperBefore (#1531/#1506) and open checked-UInt64 (#3065) were abandoned per checklist 17."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-varint-width-frontier.json",
+    "reproduce": "Fetch EthLib/Base/ByteOrder.lean and EthLib/Networking/Quic/Varint.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib to oleans, assemble Cand.lean = import Init + import EthLib.Networking.Quic.Varint + namespace B_test + source + end B_test + #print axioms B_test.QuicVarintFrontier.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Encoding-layer result: it classifies the pinned EthLib QUIC varint encode/decode/minWidth exactly (any-width aliases, acceptance/truncation dichotomy, least width) for length-prefix framing of signature wire data, and does not reprove any signature scheme, hash, or transport statement. Empty input is the head-absent case of the same truncation law and is not a separate root component. Hosted check must resolve import EthLib.Networking.Quic.Varint at the EthLib pin exactly as locally compiled. Re-run dedup immediately before any submission."
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib replaceKey signer-registry frontier: leanXMSS leaf-counter update grows iff signer absent, no stale counter survives (formal)",
+  "claim": "SignerRegistry.result proves, in Lean 4.36.0 importing EthLib.Base.Proofs.List and the pinned leanXMSS types, the exact update frontier for a signer registry table mapping signer public-key bytes to pinned XMSSLeafCounter values, updated at one signer by the pinned EthLib.Base.replaceKey. For every table t, signer key pk, counters c and c', with k the byte list of pk and u the updated table: u has exactly one more entry than t if the signer was absent and the same length otherwise; the key sequence of u is that of t with the signer appended at the end exactly in the absent case, and unchanged otherwise; every entry for the signer in u carries the new counter c, so no stale counter for that signer survives even among duplicate entries, and the pair (k, c) is present; entries of other signers are exactly those of t; the number of entries for the signer in u is exactly the old number, or one when the signer was absent; a lookup at the signer reads c; and updating twice at the same signer keeps only the last counter c'.",
+  "novelty": "New exact law for the pinned table-update mechanism EthLib.Base.replaceKey applied to a leanXMSS signer registry of leaf counters: the grow-or-replace dichotomy with exact length and key order, all duplicate entries for the signer replaced so no stale leaf counter can survive an update, other signers untouched, the exact entry count max(old,1), and last-update-wins. Credited and open leaf-counter work prices draws, lifetimes, histories and signer runs of a single counter; none states how a registry table of many signers' counters updates, whether duplicate entries keep a stale counter, or when registration grows the table. Upstream EthLib proves only the two lookup laws for replaceKey. Collision check 2026-12-19: 936 credited slugs, 434 open and 2494 closed PR titles scanned; replaceKey, signer registry, counter registry and registry update searches empty; bricks index (865 indexed) queries replaceKey, leaf counter table, registry update and counter registry all returned 0 matches.",
+  "prior_art": [
+    {
+      "reference": "credited pqsig-xmss-leaf-counter-lifetime-frontier",
+      "relationship": "Iterated draws of one pinned leaf counter: success iff start+k<=2^64-1, drawn leaves and remaining lifetime exact. Ours is the registry table holding many signers' counters and its replaceKey update law; no draw, overflow or lifetime is stated."
+    },
+    {
+      "reference": "credited leanxmss-signer-run-laws",
+      "relationship": "Signer-run composition, persisted-counter monotonicity, exact signability and capacity for one signer. Ours characterizes updating a table of counters by signer key, including duplicate-entry replacement and the grow-iff-absent dichotomy, which run laws do not state."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2415, pinned EthLib PQ registration exact",
+      "relationship": "Consensus validator/builder PQ registration state transition: guard no-op, overflow iff position>=2^64, dedup on first 32 of 64 key bytes. Ours is the Base.replaceKey table mechanism over leanXMSS signer leaf counters, a different pinned function and object; no consensus registration, position or dedup byte window is stated."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2372, exact classification of pinned EthLib leanXMSS leaf histories",
+      "relationship": "Drawable leaf histories of one counter are exactly the strictly increasing lists inside [c,last). Ours is about the registry update that stores counters per signer, not about which leaf lists one counter can draw."
+    }
+  ],
+  "research_direction": "leanXMSS signer state: exact registry-table update frontier for leaf counters over pinned EthLib replaceKey",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision check 2026-12-19 over credited research-branch slugs (936), open (434) and closed (2494) PR titles, and the bricks index (865 indexed, five queries, only one unrelated binary-registry packet-split match); nearest credited and open neighbours read in full and disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-signer-registry-replacekey-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-signer-registry-replacekey-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD6783d378d60228Bc3f7BcBAa0F52E1867754eC2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the pinned EthLib.Base.replaceKey table update as the uncharacterized mechanism for a leanXMSS signer leaf-counter registry, anchored the root statement to XMSSPubkey, XMSSLeafCounter and replaceKey, and proved the exact grow/replace, no-stale-counter, count and last-wins frontier."
+  },
+  "limitations": "The registry model only: signers are keyed by their 32 public-key bytes as a byte list and values are pinned XMSSLeafCounter records; the theorem characterizes the table update, not leaf drawing, signing, persistence across restarts, or signature validity. Duplicate entries for a signer are permitted in the table and are all replaced, which is the point of the no-stale-counter clause; no claim is made that a registry should contain duplicates. Lookup at other keys is upstream (lookup_replaceKey_of_ne) and not restated."
+}

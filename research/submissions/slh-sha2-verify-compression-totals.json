@@ -1,0 +1,84 @@
+{
+  "attribution": {
+    "contributions": "Derived the FIPS 205 SHA-2 verification cost model from the NIST standard (§11.2, Table 2, Algorithms 5/7/8/11/13/17/20) and verified every count by exact integer computation before writing Lean. Wrote the self-contained core-Lean proof SlhSha2VerifyCost.lean (no imports, no dependencies): per-WOTS+ checksum range lemmas, the six-set compression totals, the four single-block frontier iff-statements, the two SHA-256-precompile gas identities, and the six H_msg compression formulas. Locally kernel-checked with Lean 4.36.0; axioms are only propext and Quot.sound. No content was taken from any earlier PR on this object; the proof was written from the standard alone.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xB3fD26dB18Dc2fCeF0bE006eC1c1EAC4dbCC91f5"
+  },
+  "claim": "For the FIPS 205 §11.2 SHA-2 instantiation of SLH-DSA verification, every tweakable call hashes PK.seed ‖ toByte(0, B−n) ‖ ADRSc ‖ payload with a 22-byte ADRSc, so after one per-key midstate a call costs b(22+|payload|) compressions, where b256(L)=⌈(L+9)/64⌉ and b512(L)=⌈(L+17)/128⌉. F and H each cost exactly one compression in every parameter set. The WOTS+ chain steps per layer range over [45, 510] (n=16), [45, 750] (n=24), [45, 990] (n=32), both ends attained, so the verification compression totals excluding H_msg and midstates are exactly: 128s SHA-256 [634, 3889], SHA-512 0; 128f [1516, 11746], 0; 192s SHA-256 [332, 5267], SHA-512 375; 192f [1023, 16533], 557; 256s [382, 7942], 522; 256f [800, 16865], 699. Single-block frontiers: F/PRF one SHA-256 compression iff n≤33, with uncompressed 32-byte ADRS iff n≤23; H one SHA-256 compression iff n≤16, one SHA-512 compression iff n≤44 — so ADRSc keeps categories 3/5 single-block. EVM SHA-256-precompile gas (60+12·words, full padded inputs, CALL overhead excluded) for 128s is [62844, 414384] and for 128f [146160, 1251000]. H_msg compressions are (|M|+120)/64+2 (128s), +4 (128f), (|M|+216)/128+2 (192s/f), (|M|+240)/128+2 (256s/f).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/slh-sha2-verify-compression-totals.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp format` on both JSON files, then `pnp check research/submissions/slh-sha2-verify-compression-totals.json`; the hosted preflight on the PR runs the isolated 6-checker against research. Self-contained bundle: no imports, no dependencies, theorem Sha2VerifyCost.result. Local check: Lean 4.36.0 kernel compile, axioms propext and Quot.sound only, no sorry/admit/native_decide. All counts were independently verified by exact integer computation against FIPS 205 Table 2 and Algorithms 5/7/8/11/13/17/20 before the Lean proof was written."
+  },
+  "kind": "lemma",
+  "limitations": "Verification cost only, for the FIPS 205 §11.2 SHA-2 instantiation (not SHAKE). The six-set table excludes H_msg and the per-key midstates; H_msg is given as a separate formula. The EVM gas ranges cover the SHA-256 precompile only (60+12·words on full padded inputs, CALL overhead excluded); categories 3/5 need SHA-512 for H/T_l, for which no precompile exists, so no gas range is stated for them. The checksum-digit model encodes the FIPS 205 byte-exact checksum (csum≪4, two bytes, low 4 bits zero) as a base-16 digit triple; message digits range over all hex digits and csum over [0, 15·len1]. No signing cost, no unforgeability or QROM claim, and no statement about the open signing-cost sibling PR #2203 by the same author as PR #1524.",
+  "novelty": "No credited or open claim in the live evidence index gives the exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification: the six-set totals, the four single-block frontier iff-statements, the SHA-256-precompile gas ranges, and the six H_msg formulas, proved in one self-contained core-Lean bundle. The closest item is PR #1524, which stated the same table but was never credited: the jury provisionally accepted it, the challenge window closed with no challenges, and the claim then died purely on GitHub 403 finalize failures (four attempts, Dec 15) before the PR closed unmerged on Dec 16; its index entry is expired with 0 points and the slot is released. This submission is a fully independent re-derivation from FIPS 205 with its own definitions, lemma decomposition and proof; no content was taken from PR #1524. The per-layer WOTS+ range is re-proved here as a lemma (PR #185 states the same worst-case numbers) and the table, frontiers, gas and H_msg formulas are new.",
+  "prior_art": [
+    {
+      "reference": "PR #1524 (expired, 0 points, never credited): Exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification",
+      "relationship": "The same six-set table was provisionally accepted by the Studio jury, the challenge window closed with no challenges, and the claim then expired purely on GitHub 403 finalize failures; the PR closed unmerged 2026-12-16 and the slot was released. This submission is an independent re-derivation from FIPS 205 with its own definitions, lemmas and proof; no content was taken from that PR."
+    },
+    {
+      "reference": "PR #185: WOTS+ checksum encodings are incomparable, with exact worst-case verifier work 510/750/990",
+      "relationship": "States the per-WOTS+ worst-case verifier work (510/750/990) and the [45, ...] range used as this proof's WOTS term. The per-layer range is re-proved here as a lemma; the full six-set compression table, the frontiers, the gas ranges and the H_msg formulas are not in #185."
+    },
+    {
+      "reference": "PR #370 (credited): SPHINCS-'s Lean model of its SLH-DSA-SHA2-128-24 verifier hashes R‖seed‖root‖M",
+      "relationship": "Models the SLH-DSA-SHA2 H_msg hash shape for one parameter set. This submission proves the H_msg compression-count formulas for all six sets, a different object, and does not reuse its model."
+    },
+    {
+      "reference": "PR #606 (credited): Stream the whole leanXMSS verifier — sharp 128-byte leaf carry, single-block path hashes",
+      "relationship": "The analogous single-block path-hash analysis for leanXMSS under Keccak. This submission is the SHA-2 analogue for FIPS 205 SLH-DSA verification, with different hash functions, parameters and counting."
+    },
+    {
+      "reference": "PR #1208 (rejected): SLH-DSA ADRS canonicality frontier — exact padding fibers",
+      "relationship": "ADRSc injectivity/canonicality work. This submission uses only the 22-byte ADRSc length from FIPS 205 Fig. 18 for the compression counting and does not re-prove or depend on ADRS canonicality."
+    },
+    {
+      "reference": "PR #1504 (credited): Exact SLH-DSA hash-input classification law — five tweakable families pairwise disjoint",
+      "relationship": "Classifies the five tweakable hash-input families of SLH-DSA. This submission counts compressions within those families for verification and does not re-prove the classification."
+    },
+    {
+      "reference": "NIST FIPS 205 (Digital Signature Standard: SLH-DSA), §11.2, Table 2, Algorithms 5/7/8/11/13/17/20, Fig. 18",
+      "relationship": "The standard itself: parameter sets, the SHA-2 instantiation, the ADRSc construction, and the verification algorithms. All counts in this submission are derived from the standard and verified by exact integer computation."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Delta scout of the live evidence index on 2026-12-17 (~10:28 WIB) against the 2026-12-16 baselines: pr-1524 was the only new expired entry in any track, with no rejected or credited head — the jury provisionally accepted the content, the challenge window closed unchallenged, and the claim died on GitHub 403 finalize failures. The object was never credited and the slot was released. All numbers were re-derived from FIPS 205 (official NIST PDF) and verified by exact integer computation (six totals, both gas ranges, all four frontier thresholds for n=1..199, all six H_msg formulas for |M|=0..10000) before the Lean proof was written.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "NIST FIPS 205, published standard; §11.2, Table 2, Algorithms 5/7/8/11/13/17/20, Fig. 18.",
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "relationship": "The standard itself: parameter sets, the SHA-2 instantiation, the ADRSc construction and the verification algorithms. All counts in this submission are derived from the standard and verified by exact integer computation.",
+        "title": "FIPS 205: Digital Signature Standard — SLH-DSA"
+      },
+      {
+        "authors": [
+          "cruzlxyz"
+        ],
+        "priority_evidence": "Index entry pr-1524-20d293c6e1c7-ea945772d246 status expired, 0 points; PR closed unmerged 2026-12-16T23:48:27Z; challenge window closed 2026-12-15 00:26 UTC with no challenges; four finalize attempts failed with GitHub 403.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+        "relationship": "The same six-set table was provisionally accepted by the Studio jury, then expired purely on GitHub 403 finalize failures and was never credited; the slot was released. This submission is an independent re-derivation from FIPS 205 with its own definitions, lemmas and proof; no content was taken from that PR.",
+        "title": "Exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification"
+      },
+      {
+        "authors": [
+          "Lizhii"
+        ],
+        "priority_evidence": "Index pull 2026-12-17 ~10:28 WIB, 1,663 pqs entries, diffed against 2026-12-16 baselines.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/evidence",
+        "relationship": "Delta scout 2026-12-17 vs 2026-12-16 baselines: pr-1524 was the only new expired entry in any track; no credited or open claim for the SHA-2 verification compression table.",
+        "title": "Live evidence index, post-quantum-signatures"
+      }
+    ]
+  },
+  "research_direction": "Exact verification-cost laws for hash-based signatures: FIPS 205 cost accounting and EVM gas floors.",
+  "schema_version": 3,
+  "title": "Exact SHA-2 compression cost of FIPS 205 SLH-DSA-SHA2 verification: one block per F/H call, six-set totals, SHA-256-precompile gas"
+}

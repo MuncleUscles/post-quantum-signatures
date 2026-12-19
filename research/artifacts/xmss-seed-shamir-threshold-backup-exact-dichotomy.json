@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss.Types",
+    "Mathlib.Algebra.Polynomial.Roots",
+    "Mathlib.Algebra.Polynomial.BigOperators"
+  ],
+  "source": "open Polynomial EthLib.Cryptography.Xmss\n\nnamespace ShamirSeed\n\ntheorem result (F : Type) [Field F] [DecidableEq F] (t : Nat) (S : Finset F) :\n    ((∀ p q : Polynomial F, p.natDegree < t → q.natDegree < t →\n        (∀ x ∈ S, p.eval x = q.eval x) → p = q) ↔ t ≤ S.card) ∧\n    (S.card < t → ∀ a : F, a ∉ S → ∃ p : Polynomial F,\n        p.natDegree < t ∧ (∀ x ∈ S, p.eval x = 0) ∧ p.eval a ≠ 0) ∧\n    (32 * t ≤ XMSS_SIGNATURE_SIZE.toNat ↔ t ≤ 48) := by\n  set r : Polynomial F := ∏ x ∈ S, (X - C x) with hr_def\n  have hr_deg : r.natDegree = S.card := natDegree_finsetProd_X_sub_C_eq_card S id\n  have hr_zero : ∀ x ∈ S, r.eval x = 0 := by\n    intro x hx\n    rw [hr_def, eval_prod]\n    exact Finset.prod_eq_zero hx (by simp)\n  have hr_ne : r ≠ 0 := by\n    have hmonic : r.Monic := by\n      rw [hr_def]\n      exact monic_prod_of_monic S _ (fun x _ => monic_X_sub_C x)\n    exact hmonic.ne_zero\n  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩\n  · intro huniq\n    by_contra hlt\n    have hlt : S.card < t := Nat.lt_of_not_le hlt\n    have h0 : (0 : Polynomial F).natDegree < t := by\n      simp only [natDegree_zero]\n      omega\n    have heq := huniq 0 r h0 (by rw [hr_deg]; exact hlt)\n      (fun x hx => by rw [hr_zero x hx]; simp)\n    exact hr_ne heq.symm\n  · intro hcard p q hp hq hagree\n    by_contra hne\n    have hsub_ne : p - q ≠ 0 := sub_ne_zero.mpr hne\n    have hroots : S.val ⊆ (p - q).roots := by\n      intro x hx\n      rw [Finset.mem_val] at hx\n      rw [mem_roots hsub_ne]\n      simp only [IsRoot, eval_sub, sub_eq_zero]\n      exact hagree x hx\n    have hle := card_le_degree_of_subset_roots hroots\n    have hdeg : (p - q).natDegree < t :=\n      lt_of_le_of_lt (natDegree_sub_le p q) (max_lt hp hq)\n    omega\n  · intro hcard a ha\n    refine ⟨r, by rw [hr_deg]; exact hcard, hr_zero, ?_⟩\n    rw [hr_def, eval_prod]\n    exact Finset.prod_ne_zero_iff.mpr (fun x hx => by\n      simp only [eval_sub, eval_X, eval_C, sub_ne_zero]\n      exact fun h => ha (h ▸ hx))\n  · have hsize : XMSS_SIGNATURE_SIZE.toNat = 1556 := by decide\n    rw [hsize]\n    omega\n\n\nend ShamirSeed\n",
+  "theorem": "ShamirSeed.result",
+  "dependencies": []
+}

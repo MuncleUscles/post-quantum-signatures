@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.HashSig.SLHDSA.Position"
+  ],
+  "source": "namespace Contribution\n\nopen SLHDSA\n\ntheorem result :\n    ∀ (p : ValidatedParams) (parts : DigestParts p.params)\n      (j : Fin p.params.d),\n      (LayerPosition.atLayer p parts j).tree.val =\n        parts.idxTree.val / 2 ^ (j.val * p.params.hp) := by\n  intro p parts\n  suffices h : ∀ j (hj : j < p.params.d),\n      (LayerPosition.atLayer p parts ⟨j, hj⟩).tree.val =\n        parts.idxTree.val / 2 ^ (j * p.params.hp) by\n    intro j\n    exact h j.val j.isLt\n  intro j\n  induction j with\n  | zero =>\n      intro _\n      simp [LayerPosition.atLayer, LayerPosition.atWithLayer,\n        LayerPosition.initial]\n  | succ j ih =>\n      intro hj\n      have hj' : j < p.params.d := by omega\n      rw [LayerPosition.atLayer_succ_eq_next p parts ⟨j, hj'⟩ hj]\n      show (LayerPosition.atLayer p parts ⟨j, hj'⟩).tree.val /\n          2 ^ p.params.hp = _\n      rw [ih hj', Nat.div_div_eq_div_mul, ← Nat.pow_add]\n      congr 2\n      exact (Nat.succ_mul j p.params.hp).symm\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

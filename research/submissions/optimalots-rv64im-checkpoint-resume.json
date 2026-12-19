@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Exact checkpoint resumption for the OptimalOTS RV64IM runner",
+  "claim": "For every submission to the pinned unhinted OptimalOTS RV64IM Lean runner, splitting the supplied fuel into two chunks preserves the entire native oracle computation after projecting the checkpoint to the native outcome. This preserves ordered oracle calls and their payloads, the halt decision, and the charged cycles on halt. A companion theorem composes arbitrary fuel chunks on every checkpoint.",
+  "novelty": "Adds an executable continuation that retains the complete native machine state and prior charged cycles when a chunk runs out of fuel, and proves exact consistency with the pinned submission runner.",
+  "limitations": "Checkpoints are in-process Lean values. The proof uses the native instruction and scoring model, the same oracle computation across chunks, and a split whose sum equals the supplied fuel for native equivalence. The native projection maps suspension and trap to none. We have no demonstrated adoption in a practical certificate workflow or measured production performance or security result.",
+  "research_direction": "Functional correctness of resumable RV64IM certificate execution",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2786",
+      "relationship": "Studies persistence of completed results and fuel bounds. It does not return a live continuation."
+    },
+    {
+      "reference": "https://compcert.org/doc/html/compcert.common.Smallstep.html",
+      "relationship": "Establishes standard composition of event traces in small-step semantics."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+        "title": "Pinned OptimalOTS RV64IM interpreter",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "Provides the native instruction dispatch, oracle call and scoring rules.",
+        "priority_evidence": "The Signatures worker pins this exact OptimalOTS revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Riscv.lean",
+        "title": "Pinned OptimalOTS submission entry point",
+        "authors": [
+          "OptimalOTS contributors",
+          "RiscvZkvm contributors"
+        ],
+        "relationship": "Supplies the native submission type, initial state and oracle computation used as the reference.",
+        "priority_evidence": "The protected Signatures Policy v7 pins the exact native libraries used by the theorem."
+      }
+    ],
+    "discovery_basis": "Preserving the native continuation at a fuel boundary enables a proof of equality before projecting to the legacy outcome."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-rv64im-checkpoint-resume.json",
+    "reproduce": "Verify C70.Resume.submission_resume in the pinned Signatures Policy v7 bundle. The same source includes C70.Resume.run_append, verified separately as a companion root."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original C70 continuation and Lean proof developed with Codex. Native machine, oracle and scoring rules are credited to the OptimalOTS and RiscvZkvm contributors, including native design attribution to Derek Sorensen."
+  }
+}

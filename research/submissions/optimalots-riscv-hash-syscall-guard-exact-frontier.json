@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned OptimalOTS RISC-V HASH-syscall guard exact frontier: empty input at any pointer, 16 MiB input cap, output words overflow both memory-zone tops",
+  "claim": "Exact frontier of the pinned OptimalOTS RISC-V HASH-syscall memory guard: hashArgumentsValid (OptimalOTS@8b140a99 formal/OptimalOTS/RiscvMachine.lean) conjoins isValidOutputRange on the input pointer and byte count with isValidDwordAccess at the four output doubleword starts a2, a2+8, a2+16, a2+24, under a comment requiring the hash input and all four output words to fit valid machine memory. Theorem: (1) isValidOutputRange accepts a pointer and byte count n if and only if n is at most 16777216 and either n = 0 or both endpoint addresses ptr and ptr+n-1 are valid memory addresses; hence an empty hash input is accepted at every pointer, valid or not, and every input over 16777216 bytes is rejected at every pointer. (2) The four output checks accept an output base o if and only if o is 8-aligned and each of the four output doubleword start addresses o, o+8, o+16, o+24 is a valid memory address: no extent condition is checked. (3) Consequently the last aligned legacy-zone base 2013265896 and the last aligned RAM-zone base 3221225448 pass all four output checks although the final output doubleword starts exactly at the zone top and its last seven bytes lie outside every valid zone (2013265927 and 3221225479 are invalid addresses), while the next aligned base in each case, 2013265904 and 3221225456, fails. The guard therefore does not establish its stated fit-in-valid-memory property at either zone top, and the accepted/rejected boundary is exact.",
+  "novelty": "First exact classification of the pinned HASH-syscall argument guard on this track: dedup index (12202 entries after refresh 2026-12-19) returns 0 hits for hashArgumentsValid, isValidOutputRange, MAX_OUTPUT_BYTES, hash syscall guard and zone top output; GitHub full-text issue/PR search on this repository returns 0 for hashArgumentsValid, isValidOutputRange, MAX_OUTPUT_BYTES, HASH syscall and zone top. Unlike loader-truncation and execute fuel/cycle frontiers, this classifies the syscall memory guard itself and exhibits the exact zone-top bases where its stated fit property fails.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1238 Exact hinted-loader boundary: OptimalOTS loadView agrees with initialState at signature length, length registers exact with sentinel collision at 5505 bits",
+      "relationship": "Loader view/signature truncation and length-register sentinel. Here the loader is untouched; the object is the HASH syscall's memory guard during execution, its input-range frontier and its output-extent gap at the zone tops."
+    },
+    {
+      "reference": "Closed PR #2786 Pinned OptimalOTS RV64IM execute exact fuel-cycle frontier",
+      "relationship": "Fuel versus cycle accounting of execute. Here no fuel or cycle claim is made; the result is the exact acceptance frontier of hashArgumentsValid and the two zone-top overflow witnesses."
+    },
+    {
+      "reference": "Merged optimalots-public-key-truncation-exact-frontier on this ledger",
+      "relationship": "Public-key truncation in the DAG model. Here the truncation-like gap is in the RISC-V machine's syscall guard: output doubleword starts are checked, their extent is not."
+    }
+  ],
+  "research_direction": "Pinned-code bug hunt on the OptimalOTS RV64IM verifier machine: exact syscall guard frontiers where stated memory-fit properties fail at zone boundaries.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned OptimalOTS@8b140a99 formal/OptimalOTS/RiscvMachine.lean and RiscvZkvm@b878729f Rv64/Word.lean, Rv64/Basic.lean, Rv64/Execution.lean verbatim via GitHub contents API 2026-12-19; hashArgumentsValid checks isValidDwordAccess (start address only) at a2, a2+8, a2+16, a2+24 while its comment requires all four output words to fit valid memory, and isValidOutputRange caps bytes at MAX_OUTPUT_BYTES with an empty range vacuous at any pointer. Dedup refresh 12202 entries, keyword searches 0 hits; GitHub full-text searches 0 hits; slug contents API 404 for both research files."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-riscv-hash-syscall-guard-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and imports=[RiscvZkvm.Rv64.Execution, RiscvZkvm.Rv64.Word]; exit code 0, zero output, and #print axioms Contribution.result lists only propext, Classical.choice and Quot.sound. Or run pnp check research/submissions/optimalots-riscv-hash-syscall-guard-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5865a35F12D555d6C9857d8dA097FECE2384bE6E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed target from the credited ledger, dedup index and open/closed PR scan, verified the pinned guard text verbatim, stated the exact frontier, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "The guard components are classified as pinned; the theorem states the input-range check and the four output-doubleword checks hashArgumentsValid conjoins, rather than quantifying over machine states. No claim is made that a conforming OTS verifier image ever places its hash output at a zone top, nor about host-side memory safety outside the Lean machine model."
+}

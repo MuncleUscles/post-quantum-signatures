@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss.Types",
+    "Mathlib.Algebra.Field.Basic",
+    "Mathlib.Tactic.LinearCombination",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace Chameleon\n\ntheorem result (F : Type) [Field F] (x : F) (n : Nat) :\n    ((∀ m m' r : F, ∃! r', m' + x * r' = m + x * r) ↔ x ≠ 0) ∧\n    ((∀ m m' r : F, (∃ r', m' + x * r' = m + x * r) ↔ m' = m) ↔\n      x = 0) ∧\n    (48 * n ≤ XMSS_SIGNATURE_SIZE.toNat ↔ n ≤ 32) := by\n  refine ⟨?_, ?_, ?_⟩\n  · constructor\n    · intro h hx\n      obtain ⟨r', hr', -⟩ := h 0 1 0\n      rw [hx] at hr'\n      simp only [zero_mul, add_zero] at hr'\n      exact one_ne_zero hr'\n    · intro hx m m' r\n      refine ⟨(m + x * r - m') / x, ?_, ?_⟩\n      · show m' + x * ((m + x * r - m') / x) = m + x * r\n        rw [mul_div_cancel₀ _ hx]\n        ring\n      · intro y hy\n        have hxy : x * y = m + x * r - m' := by\n          linear_combination hy\n        rw [eq_div_iff hx]\n        linear_combination hxy\n  · constructor\n    · intro h\n      by_contra hx\n      have hex : ∃ r', (1 : F) + x * r' = 0 + x * 0 :=\n        ⟨-1 / x, by field_simp; ring⟩\n      have h10 : (1 : F) = 0 := (h 0 1 0).mp hex\n      exact one_ne_zero h10\n    · intro hx m m' r\n      constructor\n      · rintro ⟨r', hr'⟩\n        rw [hx] at hr'\n        simpa only [zero_mul, add_zero] using hr'\n      · intro hm\n        refine ⟨r, ?_⟩\n        rw [hx, hm]\n  · have hsize : XMSS_SIGNATURE_SIZE.toNat = 1556 := by decide\n    rw [hsize]\n    omega\n\nend Chameleon\n",
+  "theorem": "Chameleon.result",
+  "dependencies": []
+}

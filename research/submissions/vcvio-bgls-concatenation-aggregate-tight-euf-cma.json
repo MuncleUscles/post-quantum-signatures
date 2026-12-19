@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Concatenation aggregation is BGLS chosen-key secure with no loss in N: VCVio's aggregate game reduces to EUF-CMA by a named reduction, and back (formal)",
+  "claim": "AggCat.result (VCVio at the commit the track pins, de1c84d6, imported unchanged; no dependency): in VCVio's BGLS chosen-key aggregate game, concatenation aggregation reduces to the base scheme's EUF-CMA with no loss of advantage in the number N of claimed pairs, and back. For any VCVio SignatureAlg σ over the random-oracle oracles unifSpec + hs, agg σ signs with [s] and aggregates by concatenation; aggregate verification checks that the lengths match and verifies the pairs in order. The game is AggregateSignatureAlg.unforgeableAdvantage (CryptoFoundations/AggregateSignatureAlg.lean, lines 62-76): the forger gets one honest key and its signing oracle, chooses every other key and message, and wins with a valid aggregate holding a message under the honest key that it never had signed.\n(1) For every aggregate forger adv with budget RomQueryBound qH qS N (hash queries, signing queries, claimed pairs), if verification makes at most hV hash queries, the named EUF-CMA forger red σ adv has budget (qH + N hV, qS) and, in every stateful-oracle runtime ProbCompRuntime.withStateOracle impl s (ProbCompRuntime.rom hs cache is one, by definition), at least adv's advantage.\n(2) For every EUF-CMA forger with budget (qH, qS) some aggregate forger with budget (qH, qS, 1) has exactly its advantage, in every runtime.\nred runs adv, logging its signing queries, and outputs the first claimed honest-key pair with an unsigned message, after replaying in order the verifications before it (they change the shared oracle state). Message and signature types must be inhabited.",
+  "novelty": "New:\n1. The first result on this ledger in VCVio's aggregate-signature game, whose only instance upstream is BLS; no credited record here uses VCVio's SignatureAlg or AggregateSignatureAlg games.\n2. The rogue-key case that the credited plain multisignature record #1069 leaves out. Its limitations read 'loses a factor (n+1) from the multi-key bound' and 'no rogue-key or key-registration modelling beyond independent key generation'. Here the forger chooses every other key and message, and the bound loses nothing in N (for concatenation, in VCVio's random-oracle game rather than leanVM's random-permutation game).\n3. The ordered replay of the earlier verifications (walk, walk_le), which keeps the reduction exact when verification shares the oracle state.\n4. The converse (2): together with (1), the best advantages are equal, up to N hV extra hash queries, in stateful-oracle runtimes.\nHash-based signatures have no algebraic aggregate, so concatenation is their baseline aggregate; the theorem's form is the one VCVio uses for SLH-DSA.\nReused: VCVio's games, simulation and query-bound lemmas, unchanged. The reduction is the textbook one for the trivial aggregate; the chosen-key game, the shared state and the budgets are what is new.",
+  "limitations": "(1) Concatenation only: the aggregate is as long as its parts, so nothing is compressed. VCVio states FIPS 205 SLH-DSA (HashSig, slhdsaAlg) and Falcon (LatticeCrypto) as SignatureAlg values of exactly this random-oracle form, but those libraries are outside the track's allowed imports, so no post-quantum instance is proved here. (2) Part (1) is proved for stateful-oracle runtimes (withStateOracle), not for an arbitrary ProbCompRuntime; part (2) holds in every runtime. (3) VCVio counts oracle queries, not running time; red makes N hV more hash queries than the forger. (4) Classical adversaries in the random-oracle model; no quantum adversaries, and no key registration (concatenation needs none). (5) The message and signature types must be inhabited (for default outputs only).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/AggregateSignatureAlg.lean",
+      "relationship": "The BGLS chosen-key game and its budget RomQueryBound, used unchanged. Upstream instantiates it only with BLS (Schemes/BLS/Aggregate, a co-CDH reduction)."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg.lean",
+      "relationship": "The EUF-CMA game, the signing oracle and (SignatureAlg/RomQueryCount.lean) the budget RomQueryBound, used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1069",
+      "relationship": "gqzy999, credited: plain n-of-n multisignatures over leanVM's SufCma game with honest keys and a factor N loss. Its two named limitations (the loss, no rogue keys) have a counterpart here: concatenation in VCVio's random-oracle game, not #1069's leanVM game. Nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1220",
+      "relationship": "Closed, not credited: a rogue-key attack on XOR-aggregated keys; part (1) covers adversarial keys."
+    }
+  ],
+  "research_direction": "Security reductions for signature aggregation: aggregate unforgeability of post-quantum signatures in VCVio's chosen-key game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/AggregateSignatureAlg.lean",
+        "title": "VCVio aggregate signatures and chosen-key unforgeability (de1c84d6)",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "The BGLS chosen-key game the result is stated in, used unchanged.",
+        "priority_evidence": "Track policy pin Verified-zkEVM/VCVio@de1c84d6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1069",
+        "title": "Plain n-of-n multisignatures: existential security bound and exact recombination frontier for strong freshness (formal)",
+        "authors": [
+          "gqzy999"
+        ],
+        "relationship": "Its limitations name the loss in N and the missing rogue-key model.",
+        "priority_evidence": "Merged on research as multisig-euf-recombination-frontier."
+      }
+    ],
+    "discovery_basis": "No record or PR used VCVio's AggregateSignatureAlg; #1069's limitations name the loss in N and the missing rogue-key model. All 2,928 PRs up to #2938 (all states) were searched on 2026-12-19 by title for aggregate, BGLS, chosen-key, rogue, concatenation and multisignature, and by body for AggregateSignatureAlg, BGLS, chosen-key and rogue-key."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-bgls-concatenation-aggregate-tight-euf-cma.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-bgls-concatenation-aggregate-tight-euf-cma.json --lean on the pinned Policy v7 verifier. The selected theorem is AggCat.result; its parts are exp_red, walk_le, pr_bind_mono, bound_red, exp_lift and bound_lift."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement, reduction and Lean proof made with Claude (Anthropic). The games are VCVio's (Quang Dao, Alexander Hicks and contributors)."
+  }
+}

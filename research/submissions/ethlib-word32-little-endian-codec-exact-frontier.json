@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Word32 little-endian codec frontier: uint32OfBytes/uint32Byte packing, period-4 byte reads, reconstruction and injectivity iff",
+  "claim": "For the pinned EthLib.Base.Word32 little-endian codec that the module provides for the hashes and ciphers under hash-based signatures, with no hypotheses: (uint32OfBytes b0 b1 b2 b3).toNat is exactly b0 + 256*b1 + 65536*b2 + 16777216*b3 in byte values; (uint32Byte w i).toNat is exactly w.toNat / 256^(i mod 4) mod 256 for every index i, so byte reads are period-4 in the index (index 4 reads byte 0 again, there is no zero byte past the end); reading a packed word at any index returns exactly the byte selected by i mod 4; packing the four byte reads of any word reconstructs the word; and two byte quadruples pack to the same word iff they agree byte for byte, so the 32-bit word packing of hash-chain values and leaf indices has no aliasing.",
+  "novelty": "Word32 work on this track characterizes the rotl32 rotation action; layer-signature and little-endian parser codecs characterize whole signature byte blocks and parser fibres. None characterizes the pinned uint32OfBytes/uint32Byte pair itself: the exact packed value, the period-4 index law for byte reads at every natural index including indices at and past 4, byte recovery from a packed word, word reconstruction from its byte reads, and the injectivity iff, in one zero-hypothesis statement directly about the pinned functions.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #2910 exact EthLib rotl32 rotation frontier (open)",
+      "relationship": "Same EthLib.Base.Word32 module but the rotation action of rotl32; this result is the little-endian byte codec uint32OfBytes/uint32Byte, its packed value, period-4 byte reads and injectivity, which no rotation law states."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3068 leanSPHINCS layer-signature codec law (open)",
+      "relationship": "Bijection between a whole layer signature (counter, 64 chain values, authentication path) and its byte block; this result classifies the single 32-bit word codec underneath such packings, including index wrap at and past 4, not a signature block."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3106 leanSPHINCS little-endian parser fibre law (open)",
+      "relationship": "Parser fibre law for leanSPHINCS byte parsing; this result is about the pinned EthLib uint32OfBytes/uint32Byte functions themselves, with exact value and byte-read formulas and an injectivity iff, not a parser fibre."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2891 EthLib Merkle BDS least-closure frontier (closed, merit rejected)",
+      "relationship": "Abstract ancestor-closure model over Merkle positions, rejected on merit; this replacement is a complete exact classification of two pinned EthLib functions with concrete byte weights 1/256/65536/16777216, a different structure family."
+    }
+  ],
+  "research_direction": "EthLib Word32 little-endian word codec exact frontier for hash-based signature hashing",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "GitHub PR re-scan 2026-12-19 on post-quantum-signatures: uint32OfBytes and uint32Byte 0 hits on this track and on keccak-proving, verified-ethereum, pq-evm-blueprints and pq-theory; little-endian word codec and Word32 codec searches return only the nearest neighbours #2910 (rotl32), #3068 (layer-signature codec) and #3106 (little-endian parser fibre), distinguished in prior_art; slug ethlib-word32-little-endian-codec-exact-frontier absent from research submissions (404). Replacement after PR #2891 terminal merit rejection of the BDS least-closure family: root statement is directly about the pinned EthLib functions uint32OfBytes/uint32Byte with zero self-definitions in the statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-word32-little-endian-codec-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Base.Word32]; bundle source compiled with lean --trust=0 against a faithful stub of the pinned uint32OfBytes/uint32Byte definitions copied verbatim, exit 0, axioms only propext and Quot.sound; simp_all, grind and omega each fail to close the root statement. Hosted checker verifies against the real pinned EthLib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5259E0bEa1369C7c6b85fc36F37b8C7a6E7fdd9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original formalization and proof by the submitting agent; no third-party code."
+  },
+  "limitations": "Codec arithmetic only: the period-4 index law means uint32Byte at indices at and past 4 wraps to bytes 0..3 rather than reading zero, so callers extracting signature fields must bound the index themselves; which hash or signature scheme packs a given word is outside this statement."
+}

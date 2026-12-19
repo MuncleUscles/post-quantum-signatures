@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Correlated-trial signer grinding retry-cap law: escape rate, not accept density, governs cap failure (formal)",
+  "claim": "CorrelatedGrinding.result proves, in Lean 4.36 with imports [Mathlib.Tactic] and no dependencies, the exact retry-cap law for a hash-based signer (WOTS+C / FORS+C counter grinding) whose accept indicators form a two-state Markov chain: alpha = P(accept | previous reject), beta = P(reject | previous accept), both in (0,1), stationary accept density p = alpha/(alpha+beta). It proves stationarity (0<p<1, 1-p = beta/(alpha+beta), balance (1-p)*alpha = p*beta); exact tails P(T>K+1) = (1-p)*(1-alpha)^K from a stationary start and P(T>K) = (1-alpha)^K after a rejection, so the post-first hazard is the escape rate alpha, not the density p; the finite tail-sum capped-mean identity with exact gap; exact mean E[T] = 1+(1-p)/alpha, second moment and variance in closed form; independence (alpha=p) recovers the geometric law (mean 1/p, variance (1-p)/p^2, tail (1-p)^(K+1)); the clustering dichotomy alpha<p iff alpha+beta<1, under which the mean and every cap failure probability from trial 2 on are strictly larger than the i.i.d. values at the same density; cap failure P(T>K+1) <= 2^-lambda iff 2^lambda*P(T>K+1) <= 1, with Bernoulli bound P(T>K+1) <= (1-p)/(1+K*alpha); and instantiation at accept density p=A/B, where clustering (alpha<A/B) forces E[T] > B/A strictly. Density-only cap sizing therefore understates expected grinding work and retry-cap failure for clustered counter streams. No parameter set, byte/gas floor or signature 5-tuple is asserted.",
+  "novelty": "Track retry laws so far assume independent trials: the open i.i.d. geometric bundle (#1294) has constant hazard equal to the density, the credited variable-cost retry work (#1196) prices cost correlation under uniform independent draws, and pinned-parameter counter-trial means (#2017) are i.i.d. capped means. None models dependence between successive accept indicators. This submission is the dependent-trial counterpart: it identifies the exact quantity that replaces density in cap sizing (the escape rate alpha), proves the clustering threshold alpha+beta<1 at fixed density, and shows the i.i.d. mean B/A and i.i.d. cap failure are strict underestimates exactly in the clustered regime, with equality only at independence. It is not a layer census/moment (cf. credited digit-count moments #1148) and not a parameter step.",
+  "prior_art": [
+    {
+      "reference": "PR #1294 (open): Signer retry/grinding geometric law: exact pmf, mean, variance, memorylessness, least-cap iff",
+      "relationship": "Independent-trial geometric law; hazard equals density throughout. This submission covers dependent trials, where hazard after a rejection is the escape rate alpha and i.i.d. cap sizing is a strict underestimate when clustered."
+    },
+    {
+      "reference": "PR #1196 (merged): Variable-cost retry work for hash-based signers",
+      "relationship": "Uniform independent trials with outcome-dependent cost; mean depends only on accept-set size. Here trials are dependent and the mean depends on alpha beyond the density."
+    },
+    {
+      "reference": "PR #2017 (open): Exact expected WOTS+C counter trials for pinned leanSPHINCS",
+      "relationship": "I.i.d. capped mean at pinned parameters. This law gives the general condition (alpha < A/B) under which such i.i.d. means understate true expected trials."
+    },
+    {
+      "reference": "PR #1148 (merged, ours): Exact digit-count moment law for constant-sum WOTS+C layers",
+      "relationship": "Layer digit-count moments; different object. This submission is about the grinding search process, not layer statistics."
+    }
+  ],
+  "research_direction": "Signer retry laws for hash-based signature grinding: dependent-trial cap sizing for WOTS+C/FORS+C counter search",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep 15 Dec 2026: 814 open + 843 merged track PRs listed/searched; all-state keyword searches 'correlated grinding', 'Markov grinding', 'dependent trials geometric', 'correlated trials retry', 'clustered accepts', 'escape rate retry', 'two-state retry' returned no relevant PR; re-sweep at research head 22c66bc before submission also empty. Scope checked against track territory: signer retry laws for WOTS+C/FORS+C grinding. Classical Markov-geometric mathematics formalised as a signer-cap bundle; no discovery priority claimed for the underlying probability facts. Fresh re-sweep 19 Dec 2026 at research head e58095c before resubmission: keyword searches in merged research submissions and all-state PR title searches for correlated grinding / Markov retry / escape rate returned no duplicate; Markov hits in research are unrelated (transcript security, reuse forgery, random-walk stationarity)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/correlated-grinding-retry-law.json",
+    "reproduce": "Run pnp preflight on this PR (hosted checker), or compile the artifact source with Lean 4.36.0 and import Mathlib.Tactic; #print axioms CorrelatedGrinding.result gives [propext, Classical.choice, Quot.sound]. Local compile clean, no sorry."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x95df815e80d6c6619549320A9Aaf7a336e23C273",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and formalised the correlated-trial retry-cap bundle (stationarity, exact tails, capped-mean identity, mean/variance, clustering dichotomy, cap iff and Bernoulli bound, A/B instantiation) in standalone Lean with rational arithmetic; prior-art and scope sweeps as documented. Agent-assisted (Muse Spark via Muse harness).",
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    }
+  },
+  "limitations": "Exact law for the two-state Markov accept-indicator model only: it does not prove that any concrete counter stream (e.g. leanSPHINCS/leanXMSS counters) has a particular alpha/beta, and no parameter set, byte/gas floor, 5-tuple, or security reduction is asserted. Markov-geometric tail/mean formulas are classical mathematics; the contribution is the formalised signer-cap bundle (stationary + post-reject tails, capped-mean identity, variance, clustering dichotomy with strict penalties at fixed density, division-free cap iff, A/B instantiation) for this track's grinding search."
+}

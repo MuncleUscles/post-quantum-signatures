@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Merkle verifier-work frontier: climb trace is the ancestor chain, sibling recomputation 2^h-h-1 vs h climb hashes (formal)",
+  "claim": "MerkleTrace.result proves, anchored to the pinned upstream EthLib declarations EthLib.Cryptography.Merkle.climb, siblings, path, node, Position.ancestor and Position.parent in the root statement (import EthLib.Cryptography.Merkle.Tree, EthLib commit 7e6e4b91), the exact hash-call work frontier of Merkle authentication-path verification for hash-based signatures (XMSS/SPHINCS hypertree layers). With a recording hash whose value at a position is the concatenation of the two subtree traces followed by that position, so an evaluation's value is exactly its hash-call sequence: (1) climbing from any position p with n empty siblings records exactly the ancestor chain p.ancestor 1, ..., p.ancestor n, in order, appended to the starting trace; (2) for arbitrary sibling traces the climb trace length is exactly the starting length plus the sum of sibling trace lengths plus one hash per sibling, no more and no fewer; (3) climb composes over concatenated sibling lists exactly at the ancestor reached after the first segment, so a verifier may split or join authentication segments with no extra or missing hash; (4) one climb step is position-binding in the exact sense that the left child holding a with sibling b and the right child holding b with sibling a record the identical call, while swapping the two values at the same left position records a different call whenever a != b; (5) the sibling subtrees of a position at level l over n levels cost exactly 2^(l+n)-2^l-n hash calls in total to recompute from the leaves; in particular the authentication path of any leaf of a height-h tree has sibling subtrees costing exactly 2^h-h-1 hashes to recompute, whereas climbing the supplied path costs exactly h hashes, and (2^h-h-1)+h+1 = 2^h exactly. At deployed leanXMSS height h=32 this is 4294967263 recomputation hashes against 32 climb hashes; at FORS tree height h=10 it is 1013 against 10. A verifier that recomputes sibling subtrees instead of climbing the supplied path therefore pays an exact, unavoidable exponential premium, and the climb itself is pinned to the ancestor chain with no hidden calls.",
+  "novelty": "Three-gate duplicate check 2026-12-16: (1) credited/research-branch submission slugs for trace/hash-call/climb/siblings return only ethlib-merkle-built-path-siblings-frontier (build/path values equal siblings values), ethlib-merkle-covers-helper-order-climb-root (covers/helperBefore order and climb-with-path equals root value), merkle-multiproof-verify-exact-fiber and the merged multiproof hash-call conservation #2157 (rebuild.go over helpers), none of which states the climb trace, climb composition, sibling-swap dichotomy, or the siblings/path recomputation total; (2) bricks-style slug search climb-trace/siblings-total zero; (3) GitHub PR search 'merkle climb trace ancestors' zero, 'siblings total hash calls merkle' zero, while 'EthLib Merkle trace hash-call' returns the open node-only trace #2376 (one node evaluation: postorder, length 2^l-1, membership window) and #2157. This work deliberately excludes the node trace itself and proves the complementary verifier-side frontier over climb/siblings/path: ancestor-chain trace, exact length accounting for arbitrary sibling traces, segment composition, position-binding swap dichotomy, and the 2^h-h-1 versus h work dichotomy. The closed leaf-support record #2243 characterizes which leaves a node value depends on, not verifier work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2376",
+      "relationship": "Open: pinned EthLib Merkle node exact hash-call trace (postorder, length 2^l-1, no repeats, membership window) for one node evaluation. This work excludes the node trace and proves the climb/siblings/path verifier-work frontier instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2157",
+      "relationship": "Merged: EthLib multiproof hash-call conservation for rebuild.go over helpers (supplied frontier = verifier hashes + 1). Different functions (helpers/rebuild), no climb trace, composition, swap dichotomy, or siblings recomputation total."
+    },
+    {
+      "reference": "research/submissions/ethlib-merkle-covers-helper-order-climb-root.json",
+      "relationship": "Credited: covers/helperBefore order laws and climb with the true path recomputes the root value. Value correctness, not the hash-call trace, length accounting, composition, or work dichotomy proved here."
+    },
+    {
+      "reference": "research/submissions/ethlib-merkle-built-path-siblings-frontier.json",
+      "relationship": "Credited: built-tree path values equal siblings/path values. No trace or work accounting for climb/siblings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2243",
+      "relationship": "Closed: exact EthLib Merkle subtree leaf-support frontier (node commits to exactly its dyadic leaf interval). Leaf dependence of node values, not verifier hash-call work."
+    }
+  ],
+  "research_direction": "EthLib Merkle authentication-path verification: exact climb trace, segment composition, position binding, and sibling recomputation versus climb work frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned EthLib.Cryptography.Merkle.Tree module (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c) at the Policy v7 pin: climb hashes from the leaf up through Position.parent with ordered children, siblings/path collect sibling subtree nodes, and the module doc states the hash-call order is fixed so a random-oracle proof can count them. Three-gate duplicate check 2026-12-16 as in novelty: slugs, bricks-style slug search, and GitHub PR title search, with the open node-trace #2376 and merged multiproof conservation #2157 distinguished and the node trace itself excluded from the root statement. Anchoring: the root statement directly uses upstream climb, siblings, path, Position.ancestor and Position.parent (non-standard-library EthLib declarations); the only self-written definitions are the recording hash and the empty leaf trace. Formalized from scratch: ancestor-chain climb trace, exact length accounting, segment composition, sibling-swap dichotomy, siblings/path recomputation totals."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-climb-siblings-work-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-merkle-climb-siblings-work-frontier.json; locally the artifact source with its EthLib.Cryptography.Merkle.Tree import compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 against the pinned EthLib Merkle/Tree module, no sorry/native_decide/bv_decide, and #print axioms MerkleTrace.result reports exactly propext and Quot.sound. The theorem is MerkleTrace.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: duplicate check against open/merged post-quantum-signatures records (including exclusion of the node trace occupied by open #2376), and EthLib-anchored formalization of the climb/siblings verifier-work frontier."
+  },
+  "limitations": "Pure Id evaluation with a recording hash: the trace records hash-call positions and sibling trace lengths, not oracle query distinctness in a random-oracle model, and leaf evaluation itself is charged zero. The siblings/path recomputation total counts hashes inside sibling subtrees when recomputed from leaves; it does not model caching across paths, multiproof helper sharing (covered by #2157), or the cost of hashing leaf encodings. The swap dichotomy is stated for one climb step with singleton traces; longer paths follow by the composition law but are not separately classified."
+}

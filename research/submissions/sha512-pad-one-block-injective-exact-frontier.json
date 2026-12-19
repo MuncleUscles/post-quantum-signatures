@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact SHA-512 padding frontier over pinned EthLib: one block iff at most 111 bytes, padding injective, 0 hypotheses (formal)",
+  "claim": "For every message m, over the pinned EthLib SHA-512 (EthLib@7e6e4b91, FIPS 180-4 section 5.1.2; the hash under FIPS 205 SLH-DSA-SHA2 categories 3 and 5, where H_msg is MGF1-SHA-512 and PRF_msg is HMAC-SHA-512), with 0 extra hypotheses: (1) the padded size is exactly 128 * ((m.size + 144) / 128) bytes; (2) it lies in [m.size + 17, m.size + 145), so padding adds between 17 and 144 bytes; (3) the block count (padded size / 128, the number of compressions the pinned hash runs) is exactly (m.size + 144) / 128; (4) one block iff m.size <= 111, so 111 bytes is the sharp one-compression threshold and byte 112 forces a second block; (5) two blocks iff 112 <= m.size <= 239; (6) the first m.size bytes of the padding are m itself and the last 16 bytes are exactly lengthBytes m.size, the big-endian bit length; (7) padding is injective with no size hypothesis: pad a = pad b iff a = b. Equal padded sizes pin the two message sizes into one 128-byte window while the length suffix, decoded as a big-endian fold, pins them modulo 2^125, so the 128-bit length field's wrap past 2^125 bytes creates no aliasing between padded blocks: distinct SLH-DSA-SHA2 hash inputs always pad to distinct block strings.",
+  "novelty": "GitHub issue search on MuncleUscles/post-quantum-signatures (2026-12-19, all states) returns 1 PR mentioning Sha512.pad (open #2203, SLH-DSA-SHA2 signing-cost accounting, no padding-size formula, threshold, or injectivity statement) and 3 for SHA-512 padding (open #2836 big-Sigma permutation, #2203, closed #1983 H_msg MGF1 block count for parameter sets). Novelty index queries Sha512 pad, SHA-512 pad, pad injective, lengthBytes all return 0. Nearest neighbours: open #2899 (lengthBytes equality iff sizes agree modulo 2^125: the length field alone, which does alias; this result shows the full padding does not, and adds the exact size/block-count formula and the 111/112 and 239/240 thresholds), closed #2038 (Merkle-Damgard paddingZeros count for the generic padding, not the SHA-512 size formula, block thresholds, or injectivity), merged #2607 (SHA-512 rounds permutation) and open #2836 (big-Sigma permutation): compression internals, not padding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2899",
+      "relationship": "Open: SHA-512 lengthBytes equality iff byte lengths agree mod 2^125. The length field alone aliases past the wrap; this proves the full pad map is injective with no size hypothesis, plus exact padded-size and block-count formulas and the 111/239 thresholds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2203",
+      "relationship": "Open: FIPS 205 SLH-DSA-SHA2 signing cost, WOTS+ F-work conservation. Cost accounting over parameter sets; no Sha512.pad size formula, one-block threshold, or injectivity theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2038",
+      "relationship": "Closed: Merkle-Damgard paddingZeros exact count for generic padding. Zero count only; not the SHA-512 padded-size formula, block thresholds, prefix/suffix extraction, or injectivity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1983",
+      "relationship": "Closed: SLH-DSA-SHA2 H_msg MGF1 frontier, only 128f needs two blocks. Parameter-set block count; not a for-all-messages padding formula or injectivity statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2607",
+      "relationship": "Merged: SHA-512 rounds exact state permutation. Compression-round internals; nothing about padding size, thresholds, or pad injectivity."
+    }
+  ],
+  "research_direction": "post-quantum-signatures: SLH-DSA/SPHINCS hash-based signature exact frontiers over pinned EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-19 before submission: local novelty index Sha512 pad/lengthBytes 0 plus GitHub issue search Sha512 pad (open #2203 SLH-DSA signing cost, distinguished in prior_art; no same pad size/injectivity frontier). Pinned source: https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Sha512.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha512-pad-one-block-injective-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/sha512-pad-one-block-injective-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Sha512', 'Mathlib.Tactic.Ring']) compiles with lean --trust=0 and #print axioms Sha512Pad.result shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved for every message over pinned EthLib Sha512.pad: exact padded size 128 * ((size + 144) / 128) and block count, padding overhead in [17, 144), one block iff at most 111 bytes, two blocks iff 112..239 bytes, prefix and length-suffix extraction, and injectivity of pad with 0 hypotheses via a big-endian decode of lengthBytes (fold equals bit length mod 256^16) combined with the 128-byte size window. Swept open/closed/merged PRs and the local novelty index for Sha512.pad / padding / lengthBytes prior art."
+  },
+  "limitations": "Padding-level result only: injectivity of pad does not by itself give collision resistance of the SHA-512 compression chain, and no QROM or PRF claim is made. The 111-byte threshold counts 128-byte blocks of the pinned pad; SLH-DSA-SHA2 input layouts (ADRS, seeds) are cited as the frontier connection, not modeled. Messages are whole bytes, matching the pinned definition."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Merkle tweak frontier: position-only hash assigns every internal node, climb erases leaf and siblings, child dependence binds (formal)",
+  "claim": "For the pinned EthLib.Cryptography.Merkle.Tree perfect binary tree (the XMSS/SPHINCS authentication tree), position tweaking alone is exactly assignment-complete and binding-free. Any assignment f of values to positions is realized at every internal node by the child-blind tweaked hash (fun q _ _ => pure (f q)): node of that hash at any position of positive level equals f there, whatever the leaves. Climbing with that hash erases everything below the first step: with no siblings it returns the current value, and with any nonempty sibling list it returns exactly f at the ancestor reached after that many levels, independent of the leaf value and of every sibling. In particular an authentication path of height h from leaf j climbs to f at <h, j / 2^h>, and to f at the root position <h, 0> exactly in range j < 2^h, so the path binds neither leaf nor siblings. Binding comes exactly from child dependence instead: the position-blind sum hash makes one climb step injective in the sibling given the current value and injective in the current value given the sibling. So domain separation by position tweak assigns node values but authenticates nothing; child input is the binding ingredient.",
+  "novelty": "First exact domain-separation frontier for the pinned EthLib Merkle node hash in this track: arbitrary internal-node assignment by position tweak alone, exact climb erasure (empty list keeps current, nonempty list lands at f of the ancestor, leaf and siblings irrelevant), the authentication-path consequence landing at <h, j / 2^h> with root exactly in range, and restoration of one-step binding by a child-dependent position-blind hash. The anchor declarations node, climb, path, Position.ancestor and Position.level all compute in the root statement at arbitrary types, assignments, leaves, positions and sibling lists. Zero merged artifacts or submissions import EthLib.Cryptography.Merkle.Tree or mention child-blind hashes; no open or closed PR mentions child-blind or climb erasure.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #964 Merkle root binding is exactly domain separation: leaf/node disjointness is necessary and sufficient, untagged digest leaves",
+      "relationship": "Classifies leaf/node tag disjointness for root binding of untagged hashes; this candidate classifies the pinned position-tweak argument itself: tweak alone assigns every internal node and climb erases leaf and siblings, with child dependence as the exact binding ingredient. No leaf/node tagging content."
+    },
+    {
+      "reference": "Closed PR #989 Sorted-pair Merkle hashing loses leaf-position binding at every level, and binds exactly the unordered pair",
+      "relationship": "Studies commutative sorted-pair hashing losing position binding; here the hash is the pinned position-tweaked node hash made child-blind, showing assignment completeness plus total climb erasure, and a child-dependent hash restoring injectivity. Different mechanism and direction."
+    },
+    {
+      "reference": "Closed PR #2762 Exact EthLib Merkle consistent-tree frontier: leaves determine the inside tree, outside positions free, height weakening",
+      "relationship": "Fixes leaves and a child-dependent hash and varies positions outside the tree; this candidate fixes arbitrary leaves and varies the hash to child-blind tweak, assigning every internal position and erasing authentication paths. Disclosed as nearest consistent-tree neighbour."
+    },
+    {
+      "reference": "Closed PR #2738 Exact EthLib Merkle authentication completeness: climb of the pinned path reaches node <h, j/2^h>, the root in range",
+      "relationship": "Proves honest-path completeness for the pinned path; this candidate proves the dual sharpness: under a child-blind tweaked hash the same climb reaches an assigned value independent of leaf and siblings, so completeness alone does not bind. No completeness restatement."
+    },
+    {
+      "reference": "Open PR #3142 Merkle tree construction locality and fold first-deviation exact frontier; open PR #3154 EthLib Merkle sibling frontier",
+      "relationship": "Occupy leaf-dependence locality and sibling/ancestor commutation, checked and avoided; this candidate is about hash-argument dependence (position vs children), not leaf locality or sibling relations."
+    }
+  ],
+  "research_direction": "XMSS/SPHINCS Merkle authentication-tree domain-separation exact frontier over pinned EthLib Merkle.Tree (position tweak vs child dependence)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'Cryptography.Merkle.Tree' and 'child-blind': 0 hits in both; 'Merkle.climb' 1 artifact + 2 submissions (LeanVM MerkleBatch SUF-CMA, different module). XMSSChecks/verifyAggregates, Merkle climb completeness, locality, siblings kernel/segmentation, multiproof helpers/covers, leaf-counter draws and hypertree locality were checked first and abandoned as occupied by open/closed PRs. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr): 'Merkle child-blind' total 0 open+closed, 'climb erasure' 0; nearest open #3142 Merkle locality, #3154 sibling frontier, #3129 multiproof soundness, #2471 verifier-work. No open PR occupies the child-blind tweak assignment/erasure family. Nearest closed: #964 leaf/node domain separation, #989 sorted-pair position binding, #2762 consistent-tree outside positions free, #2738 authentication completeness; all disclosed in prior_art with the exact distinction. No same-core merit rejection found for child-blind tweak assignment/erasure."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-tweak-domain-separation-frontier.json",
+    "reproduce": "Fetch EthLib/Cryptography/Merkle/Tree.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring the module path (the module has no imports), compile it with lean --root=lib to an olean, assemble Draft.lean = import Init + import EthLib.Cryptography.Merkle.Tree + namespace B_test + source + end B_test + #print axioms B_test.MerkleTweakFrontier.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Draft.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Interface-level result about the pinned EthLib Merkle.Tree node/climb/path definitions in Id: it classifies exactly what the position tweak argument can and cannot do (assign internal values, erase authentication binding) and that child dependence restores one-step injectivity, for the XMSS/SPHINCS authentication tree. It does not prove collision resistance or security of any concrete hash, scheme, or parameter set, and the sum hash is an injectivity witness, not a proposed hash. Hosted check must resolve import EthLib.Cryptography.Merkle.Tree at the EthLib pin exactly as locally compiled. Re-run dedup immediately before any submission."
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS Codeword.decode accepts exactly 2431602111493789746437827710854208 digests: inclusion-exclusion count and exact randomizer retry failure",
+  "claim": "For the pinned leanXMSS scheme (Statement.LeanXmss at leanVM b813e679), this proves the exact acceptance count of LeanXmss.Codeword.decode: a digest decodes iff the sum of its 64 base-4 digits (HashSig.digestDigits) equals targetSum 133; the number of decoding digests, as an integer, equals the inclusion-exclusion sum over j<34 of (-1)^j * C(64,j) * C(196-4j,63) (64 digits capped at 3 summing to 133); that count is exactly 2431602111493789746437827710854208, between 2^110 and 2^111; and for every k, k uniform independent randomizer trials all fail to decode with exact rational probability (1 - count/2^128)^k = (1 - 2431602111493789746437827710854208/2^128)^k. The proof exhibits the digest/digit-word bijection (a digest is all of its 128 bits, packed base 4) and enumerates the 64-digit constant-sum layer by an independent dynamic-programming recurrence, kernel-checked at (v,T)=(64,133).",
+  "novelty": "No credited brick or open PR states the decode-anchored count: pnp bricks --symbol Codeword.decode on post-quantum-signatures returns only pr-645 (forgery extraction, which assumes a decoding digest), Codeword.Valid returns pr-692/pr-568/pr-558/pr-1017, and open-PR search for Codeword.decode and targetSum returns 0 (2026-12-13). The credited pr-136 counts abstract constant-sum layers (layer w v T card = wotsCnt w v T) without anchoring to LeanXmss.Codeword.decode, the Digest type, or the inclusion-exclusion closed form; pr-568/pr-558 and open PR #1070 use the numeral 2431602111493789746437827710854208 as a defined constant without proving it counts decoding digests. This result adds the digest/digit bijection, the exact inclusion-exclusion formula and numeral for decode itself, and the exact retry-failure expression, The constant-sum enumeration is proved independently by a dynamic-programming recurrence over digit sums (wordCount_eq_dp, kernel-checked at 64 digits, sum 133), not by depending on pr-136: an earlier version of this submission declared pr-136 as a dependency and was proof-invalid on 2026-12-19 because pr-136's zeroSize simp hits maximum recursion depth when re-elaborated monolithically under the Statement.LeanXmss import that anchoring to Codeword.decode requires. No general layer-count novelty is claimed over pr-136; the new content is the decode-anchored count, inclusion-exclusion formula, numeral and retry law.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#136 constant-sum-count-and-sharp-completion (pr-136-6601394d311c-3a29554878c7)",
+      "relationship": "Credited exact constant-sum layer count (layer w v T).card = wotsCnt w v T for all w,v,T. It does not mention LeanXmss.Codeword.decode or Digest. An earlier version of this submission used it as a declared dependency; that route is proof-invalid because its zeroSize simp exceeds maximum recursion depth under the Statement.LeanXmss import, so the (4,64,133) enumeration is re-proved here by an independent dynamic-programming recurrence and no layer-count novelty over pr-136 is claimed."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#568 leanXMSS message-binding and #558 key-substitution; open PR #1070 qrom-message-binding-query-thresholds",
+      "relationship": "These use the codeword-digest numeral 2431602111493789746437827710854208 as a constant in density bounds; none proves that it equals the number of digests accepted by Codeword.decode, which is proved here."
+    },
+    {
+      "reference": "leanEthereum/leanVM b813e679 formal/Statement/LeanXmss.lean (Codeword.decode, Codeword.Valid, targetSum) and formal/Statement/HashSignatures.lean (Digest, digestDigits, digitSum)",
+      "relationship": "Pinned upstream definitions the theorem is stated over, imported unchanged via Statement.LeanXmss. The base-4 digit packing lemmas are adapted from formal/common/Common/Codeword.lean and formal/lean_xmss/LeanXmss/Code.lean at the same commit, credited in the source comments."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#498 WOTS+C counter grinding (pr-498-e9429b3fa624-c87f4c3bc04c)",
+      "relationship": "Credited generic capped-grinding failure probability (1 - |layer|/w^l)^K over an abstract layer in ENNReal; here the layer size is evaluated exactly for pinned leanXMSS decode and the failure expression is given in exact rational form."
+    }
+  ],
+  "research_direction": "leanXMSS WOTS+C encoding: exact decode acceptance density and signer randomizer retry law for the pinned parameters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (pinned b813e679)",
+        "relationship": "Defines chainCount 64, targetSum 133, Encoding, Codeword.Valid and Codeword.decode that this theorem counts; imported unchanged.",
+        "priority_evidence": "pnp bricks --symbol Codeword.decode returned only pr-645 and open-PR search for Codeword.decode/targetSum returned 0 on 2026-12-13; no credited or open result counts decoding digests.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/Codeword.lean",
+        "title": "leanVM Common.Codeword (pinned b813e679)",
+        "relationship": "Base-B digit packing lemmas (digit_of_sum, sum_digits_eq, sum_digits_lt) adapted with credit for the digest/digit-word bijection; the layer enumeration is proved independently by dynamic programming (see novelty for why the credited pr-136 dependency route is proof-invalid under the Statement.LeanXmss import).",
+        "priority_evidence": "Upstream codeCount_target counts abstract digit words in the lean_xmss proof project, which is not a credited track brick and is not stated over Codeword.decode.",
+        "authors": [
+          "leanEthereum contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched credited bricks by symbol (Codeword.decode: only pr-645; Codeword.Valid: pr-692/568/558/1017; targetSum: 16 bricks including layer count pr-136, none decode-anchored) and open PRs by keyword (Codeword.decode 0, targetSum 0, the count numeral only open #1070 defining it as a constant) on 2026-12-13 before proving; adjacent layer-count brick pr-136 identified; originally declared as dependency, replaced by an independent dynamic-programming enumeration after the 2026-12-19 proof-invalid verdict (dependency simp maximum recursion depth under Statement.LeanXmss)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-decode-accept-count.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-decode-accept-count.json --lean, or comment Open-Mathematics-Check on the PR for the hosted 6-checker preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x06db93BD4f9aBc4cEDfC0C67A037B70Bc0A0768D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Agent (Muse Spark via Muse) selected the target after brick/PR competition checks, stated the exact decode acceptance count over the pinned upstream definitions, proved the digest/digit-word bijection (adapting credited upstream digit-packing lemmas), enumerated the constant-sum layer by an independent dynamic-programming recurrence, and evaluated the inclusion-exclusion sum. Locally verified in verifier-assembled form with Lean 4.36.0 --trust=0 against leanVM formal Statement at b813e679; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "limitations": "This counts digests accepted by the pinned Codeword.decode and gives the exact rational all-fail expression for k uniform independent digest trials; it does not model the actual signer randomizer derivation (least counter below randomizerAttemptLimit over the tweakable hash), prove a PMF/ENNReal grinding law for the concrete signer, or address forgery, collision, or QROM bounds that consume this density. The general constant-sum layer count is credited to pr-136; here only the base-4 enumeration needed for the pinned parameters is re-proved, by dynamic programming, because the pr-136 dependency does not re-elaborate under the Statement.LeanXmss import."
+}

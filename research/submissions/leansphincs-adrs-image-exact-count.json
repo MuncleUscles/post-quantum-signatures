@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact image of pinned leanSPHINCS ADRS serialization: zero padding word, type word at most 7, exactly 2^195 addresses (formal)",
+  "claim": "Contribution.result, anchored to pinned leanSPHINCS (imports [\"Statement.LeanSphincs\"]): the exact image of the address serialization Sphincs.Address.toBytes, which writes the 32-byte ADRS as big-endian words layer, zero padding, 64-bit tree, type word (Sphincs.AddressType.word), keyPair, chainOrTreeHeight, hashOrTreeIndex via Sphincs.bigEndianBytes. (1) Necessity: every serialized address has length 32, padding word bytes 4-7 equal to [0,0,0,0], type word bytes 16-19 decoding (Sphincs.ofBigEndianBytes) to exactly addressType.word, and addressType.word at most 7. (2) Sufficiency: every 32-byte string with zero padding word and decoded type word at most 7 is Address.toBytes of some address, constructed field by field from its slices, so the two constraints are jointly sufficient and each is sharp. (3) Attainment: every type word 0 to 7 occurs. (4) Injectivity: Address.toBytes is injective, each field recovered from its byte slice. (5) Exact count: the image has exactly 2^195 elements, and 2^61 times the image count equals 256^32, so exactly one in 2^61 of all 32-byte strings is a serialized leanSPHINCS address.",
+  "novelty": "Domain separation for leanSPHINCS addresses was known at the level of injectivity and pairwise domain separation, but the range of the serialization itself was not classified: which 32-byte strings are ADRS encodings at all, and how many there are. This proves the range is cut out by exactly two constraints (zero padding word, type word at most 7), that both are sharp, that every type word occurs, and that the image has exactly 2^195 elements, a 2^61-fold thinning of the 256^32 byte strings. Three-gate sweep 2026-12-19: 907 research-branch submission slugs, open and merged PR title search for Address.toBytes, ADRS image, address image, makeAddress and hypertree index; nearest neighbours are the credited ADRS injectivity and 9-domain separation (leansphincs-adrs-domain-hypertree-spec), credited makeAddress truncation fibers (#1622), the credited big-endian codec roundtrip (pinned-leansphincs-bigendian-codec-truncation-threshold), merged ADRS type-word partition (#2741, merged 2026-12-19) and open type-7 encoding-address image (#2055), none of which classifies the full Address.toBytes image or counts it.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures research submission leansphincs-adrs-domain-hypertree-spec, 32-byte ADRS injectivity, hypertree coordinate bijection, 9-domain separation",
+      "relationship": "Proves Address.toBytes injective and domain separation. It does not characterize the image of Address.toBytes, prove the zero-padding and type-word constraints sufficient, or count the image."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #1622, pinned Nat constructors truncate exactly: makeAddress fibers mod 2^32/2^64",
+      "relationship": "Classifies fibers of the Nat constructor makeAddress. It does not describe which byte strings lie in the image of the serialization or count them."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures research submission pinned-leansphincs-bigendian-codec-truncation-threshold, big-endian word codec roundtrip at every width",
+      "relationship": "Codec-level roundtrip for single words. It does not assemble the seven ADRS words into an image classification or an exact address count."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #2741 (2026-12-19), ADRS type-word exact partition of hash and PRF domains; open PR #2055, type-7 encoding address image classified",
+      "relationship": "#2741 partitions type words by domain family and #2055 classifies the type-7 encoding-input image; neither gives the full Address.toBytes range over all eight types or its cardinality 2^195."
+    }
+  ],
+  "research_direction": "Hash-based signature address encoding: exact image and cardinality of the leanSPHINCS ADRS serialization",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baa/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement (Statement.LeanSphincs)",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Pinned upstream definitions anchored to pointwise: Sphincs.Address, Sphincs.Address.toBytes, Sphincs.AddressType.word, Sphincs.bigEndianBytes and Sphincs.ofBigEndianBytes define the deployed ADRS serialization whose image is classified and counted here.",
+        "priority_evidence": "Three-gate sweep 2026-12-19: 907 research-branch submission slugs and open/merged PR search for Address.toBytes, ADRS image, address image, makeAddress, hypertree index; no full-image classification or 2^195 count occurs, nearest neighbours credited adrs-domain-hypertree-spec, #1622, big-endian codec, open #2741 and #2055."
+      }
+    ],
+    "discovery_basis": "The ADRS layout wastes a full zero word and restricts the type word to eight values; proving those are the only two constraints on the serialization range and counting the image exactly gives the address-space size 2^195 against 256^32 byte strings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-adrs-image-exact-count.json",
+    "reproduce": "Lean 4.36.0 with bundle imports [\"Statement.LeanSphincs\"] (imports in the bundle JSON, not in source): prepend that import to the artifact source and run lean --trust=0 in the pinned EthLib/LeanVM environment; exit 0, #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA4Eb7bebD057b0a39Ea075C05Bd9F9e4472cC198",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Chose the ADRS image frontier after a three-gate sweep, designed the necessity/sufficiency/attainment/injectivity/exact-count package anchored to Sphincs.Address.toBytes, proved all statements, and verified locally with exact axioms."
+  },
+  "limitations": "Image classification of the address serialization layer only: it counts serialized addresses over all field values, not addresses reachable from a given key or domain family, and says nothing about hash-output collisions between distinct addresses."
+}

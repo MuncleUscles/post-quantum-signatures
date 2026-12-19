@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib SHA-512 digest state-encoding exact frontier: digest is a bijection onto 64-byte strings, pushWord fibers classified (formal)",
+  "claim": "Over the pinned EthLib SHA-512 output encoding (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Sha512: State, digest, pushWord, big64; FIPS 180-4 sections 3.1 and 6.4.2, the F/H hash of the FIPS 205 SLH-DSA-SHA2 parameter sets whose node values truncate this output), the encoding layer is classified exactly in two blocks: (1) for all chaining states H, H', digest H = digest H' iff H = H', (digest H).size = 64, and every 64-byte string b is digest G for some state G, so digest is a bijection from the eight-word state onto 64-byte strings with singleton fibers and no unreachable output; (2) for every prefix out and word w, (pushWord out w).size = out.size + 8, at any fixed prefix length pushWord out w = pushWord out' w' iff out = out' and w = w', and every byte string eight bytes longer than out is pushWord o v for some o of the same length as out and some word v. So the SHA-512 digest encoding itself identifies no two distinct chaining states and misses no output string: any collision or truncation loss in SLH-DSA-SHA2 comes from compression or truncation, never from this encoding.",
+  "novelty": "No prior result states this frontier: slug and theorem name are absent from the 709 research-branch slugs (digest-encoding grep 0), novelty_index.sqlite returns no pushWord or sha512-digest-encoding entry, and GitHub search in MuncleUscles/post-quantum-signatures returns 0 PRs for pushWord, Sha512.digest, the slug, the theorem name and digest-encoding sha512 (2026-12-19). Upstream EthLib.Cryptography.Proofs.Hash.Sha512 proves only IV/K-from-primes and padding size lemmas; it does not prove digest injectivity, surjectivity onto 64-byte strings, or the pushWord fiber classification. The word-recovery step (big64 of the eight pushed bytes is the word, and the pushed bytes of big64 are the original bytes, both by bit-interval classification) is the new content.",
+  "prior_art": [
+    {
+      "reference": "Own in-judging PR #2836 sha512-bigsigma-permutation-exact: SHA-512 big-Sigma bijectivity, linearity, rotation equivariance",
+      "relationship": "Different object and statement: the compression linear layer Sigma_0/Sigma_1 as word permutations. This reserve classifies the output encoding digest/pushWord/big64 (state-to-64-byte bijection and append fibers); neither statement implies the other, and no Sigma, round, schedule or compression claim is made."
+    },
+    {
+      "reference": "Open PR #2899 EthLib SHA-512 length-field wrap frontier: lengthBytes equality iff byte lengths agree mod 2^125",
+      "relationship": "Input-side length field of the padding. This reserve is the output-side digest encoding of the final state; disjoint definitions (lengthBytes/pad versus digest/pushWord) and disjoint fibers."
+    },
+    {
+      "reference": "Closed PR #2607 ethlib-sha512-rounds-exact-permutation-frontier and open #2902 SHA-256 Ch/Maj fiber frontier",
+      "relationship": "Round iteration and nonlinear Ch/Maj layers of the compression function. This reserve makes no round, Ch/Maj, schedule-window or feed-forward claim; it classifies only how the final state is written as bytes."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Hash.Sha512 at the same pin: IV_from_primes, K_from_primes, pad_size_mod, pad_size",
+      "relationship": "Upstream proof module (not in bundle imports). Constant provenance and padding sizes only; no digest/pushWord injectivity, surjectivity or fiber statement is restated here."
+    }
+  ],
+  "research_direction": "Pinned EthLib SHA-512 (FIPS 180-4) digest output encoding for SLH-DSA-SHA2: exact state-encoding bijection and pushWord fiber frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-19 before writing: research-branch slugs (709; sha512-digest-encoding/digest-encoding 0 hits), novelty_index.sqlite (pushWord no entry; sha512 digest and digest encoding return only unrelated hash-chain/leanVM bricks), GitHub search API in MuncleUscles/post-quantum-signatures (pushWord 0, Sha512.digest 0, slug 0, theorem 0, digest encoding sha512 0; sha512 hits are own #2836 big-Sigma, open #2899 lengthBytes, open #2590 BLAKE2b, closed #2607 rounds, SLH-DSA cost PRs - distinguished in prior_art). Families checked and rejected as occupied: SHA-256 Ch/Maj (open #2902), HMAC blockKey (open #2905), SHA-512 lengthBytes (open #2899), SHA-256 big-Sigma (open #2945), BLAKE2b mix/compression (open #2871/#2590), ConcatKdf (open #2489), Merkle/XMSS leaf-counter/checks (saturated), ByteOrder toLE/toBE (closed #2629/#783), xorByteArray mask (closed #2512), hexBytes (closed #2685), base64 (closed #2452). Upstream Proofs.Hash.Sha512 theorem list inspected. Search is limited to track records and keyword variants, not proof of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha512-digest-encoding-exact.json",
+    "reproduce": "Fetch ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/{Padding,Sha512}.lean, build their oleans in that order with Lean 4.36.0, then ELAN_HOME=~/workspace/ethpq/.elan LEAN_PATH=<olean-dir> flock ~/workspace/ethpq/state/lean.lock ~/workspace/ethpq/.elan/bin/lean --trust=0 ~/workspace/ethpq/proofs/pqsig-sha512-digest-encoding-exact.lean (exit 0). For submission strip the module/public-import header and put EthLib.Cryptography.Hash.Sha512 in bundle imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact classification of the pinned SHA-512 digest encoding: digest is a bijection from the eight-word chaining state onto 64-byte strings (injectivity iff, exact size 64, surjectivity), and pushWord at fixed prefix length is injective in (prefix, word) with exact +8 size and surjectivity onto the length class, via bit-interval word recovery (big64 of pushed bytes, pushed bytes of big64) over the pinned digest/pushWord/big64/State declarations."
+  },
+  "limitations": "Encoding-layer frontier only: no claim about SHA-512 collision resistance, compression, rounds, schedule, padding, length extension, or SLH-DSA security. Digest-encoding bijectivity does not imply hash injectivity (the state-to-state compression map is many-to-one in general) and truncation of the 64-byte output to n bytes still loses information exactly as the truncation length dictates."
+}

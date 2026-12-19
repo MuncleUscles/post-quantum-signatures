@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "OptimalOTS RV64IM 338-cycle candidate: remove the triple-dispatch mask load",
+  "claim": "Target theorem upper_riscv_338: there exists an OptimalOTS.Riscv.Submission S with S.Certificate 338 and S.image.byteSize < 1048576. The candidate changes playfaculty's credited 339-cycle machine (#518), not its signature scheme: replace both triple-dispatch AND instructions with REMU by the preserved x3=dataBase=2^21, then delete the now-unused x18 mask load. Packed dispatch lanes have bit 20 zero, so the remainder selects the same address as the former low-20-bit mask. The fixed image remains 259,072 instructions plus 40 data bytes (1,036,328 bytes). The proposed certificate covers every public key, message, raw signature and oracle-answer path, including rejecting executions, with query-for-query refinement and the same scheme admissibility/security. Current verification is finite emulator agreement plus kernel-checked core arithmetic; complete candidate compilation and hosted verification remain pending.",
+  "novelty": "One concrete machine optimization: reuse the already-live dataBase register as a power-of-two remainder divisor rather than loading a dedicated mask. REMU and AND each cost one cycle in the pinned competition semantics, so the deleted prologue load lowers the all-path target from 339 to 338 without changing the scheme, tables, image size, hash inputs or security argument. The port changes the x3 preservation invariant and prologue/phase accounting. This is not a weakening or relabeling of #518's theorem. The earlier 340-cycle milestone is already claimed by #518; no new milestone jackpot is asserted. Novelty is bounded to the refreshed root/upstream inventories and canonical records, not a universal claim of arithmetic priority.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/518",
+      "relationship": "playfaculty's credited 339-cycle machine supplies the entire 16-stripe layout, reference verifier, machine-proof framework and public specification bridge. Private machine helpers are adapted locally with their license and attribution retained. Only the mask-load elimination, revised register invariant and 338-cycle accounting are proposed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/516",
+      "relationship": "The credited scheme-existence theorem supplies the unchanged 33-chain hybrid scheme, admissibility, security and exact verifier identity. No new cryptographic security reduction is claimed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/tree/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c",
+      "relationship": "The accepted policy pin defines the RV64IM instruction/HASH cycle model, raw-input loader, image-size accounting and Submission.Certificate interface used by the target theorem."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-submissions/pull/26",
+      "relationship": "Earlier REMU-based checksum dispatch is acknowledged as arithmetic prior art. That construction uses a different divisor and does not establish this dataBase reuse, removed mask load or 338-cycle certificate."
+    }
+  ],
+  "research_direction": "OptimalOTS exact RV64IM cycle certificates over the pinned unhinted machine",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/518",
+        "title": "OptimalOTS 339-cycle unhinted RV64IM verifier certificate",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Directly reused public specification bridge and attributed local adaptation of the private machine proof; supplies the baseline layout and cycle certificate.",
+        "priority_evidence": "Credited record pr-518-2658d1e66a31-2c13d6061c9b, exact artifact hash 1f531fcb1f584f11e79b1a6f77c1053b7a2b87721503977a172ea439b1095b9c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/516",
+        "title": "OptimalOTS 33-chain hybrid scheme existence and security",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Direct proof-body reuse of ots_riscv_340_scheme_exists for the unchanged admissible and secure scheme.",
+        "priority_evidence": "Credited record pr-516-a5cbdf6166f3-75ea0ff43e08, exact artifact hash c59db311f76a2b40313131a81ffeb6bd32f756c5c399ee5f457b09fc7c7c2268."
+      }
+    ],
+    "discovery_basis": "Read the live six-track frontier, exact #516/#518 artifacts and upstream OTS submissions. A bounded independent emulator reproduced the credited baseline and tested the mask-load deletion before porting its Lean machine proof. The baseline fails the <=338 metric control while the candidate saves one cycle in all 2,016 paired executions. Core modulo/mask arithmetic was subsequently checked with Lean 4.36.0; complete candidate verification is still pending."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ots-upper-riscv-338-remu.json",
+    "reproduce": "Run pnp check research/submissions/ots-upper-riscv-338-remu.json on the policy-pinned configuration. Full verification requires the isolated Lean 4.36.0 six-checker pipeline (--lean or exact-head hosted preflight). Local emulator cases and core arithmetic alone do not verify the submitted certificate."
+  },
+  "dependencies": [
+    {
+      "id": "pr-518-2658d1e66a31-2c13d6061c9b",
+      "use": "Use its public OtsSpec340Bridge.verify340_rv_eq_spec in the endpoint proof. Open its unchanged OtsRiscv340 reference definitions; adapt its private machine proof locally with explicit attribution, replacing the dispatch mask register invariant and tightening cycle accounting.",
+      "importance": "Provides the exact reference verifier and its public equivalence to the secure scheme specification; it is also the credited 339-cycle baseline and source of the machine framework."
+    },
+    {
+      "id": "pr-516-a5cbdf6166f3-75ea0ff43e08",
+      "use": "Eliminate the public ots_riscv_340_scheme_exists theorem in the proof body to obtain the original admissible and secure OracleAlgorithm.Scheme and verifier identity. This record is also a transitive dependency through #518.",
+      "importance": "The candidate changes only the machine, so retaining the exact credited scheme/security theorem avoids altering or weakening the cryptographic contract."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xf2569e8f80315e3b13d74203a3994af1a4f88c88",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.1-sol",
+      "harness": "Hermes Agent",
+      "workflow": "feasibility gate, attributed Lean port, review, exact-head preflight"
+    },
+    "contributions": "Proposed and tested dataBase REMU dispatch with one prologue load removed; authored the corresponding x3 invariant and 338-cycle proof port. The scheme, security proof, reference verifier, table layout and original machine-proof framework belong to the credited #516/#518 work by playfaculty."
+  },
+  "limitations": "Uncompiled candidate at preparation time, not an accepted certificate. Finite evidence consists of 8,192 dispatch projections and 2,016 paired emulator runs; four tested cases accept and observed maxima are 339 versus 338. Core arithmetic lemmas compile with only the three permitted standard axioms, but the full machine invariant/accounting proof, normalized statement, axiom closure and hosted six-checker verdict remain pending. No official ots.golf submission or new jackpot is claimed. The one-cycle improvement is under the competition's unit-cost REMU model, not a hardware latency benchmark; cryptographic scheme/security are unchanged."
+}

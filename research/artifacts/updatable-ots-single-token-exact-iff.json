@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.Dag",
+    "Mathlib.Data.Fintype.Pigeonhole",
+    "Mathlib.Data.FinEnum",
+    "Mathlib.Data.BitVec"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\nset_option autoImplicit false\n\nopen OptimalOTS OptimalOTS.Dag\n\nnamespace Contribution\n\nprivate theorem card_bv (n : ℕ) : Fintype.card (BitVec n) = 2 ^ n := by\n  rw [Fintype.card_congr BitVec.equivFin.toEquiv, Fintype.card_fin]\n\n/-- Updatable one-time signatures, single-token exact classification.\nEpoch `i` has a signature assignment `v i m` for each pinned\n`msgBits`-bit message `m`, of pinned width `maxSignatureBits`.\nA message-independent update token is a single function `U` on\nsignature words. Suppose `T` epoch assignments are pairwise distinct and\neach is realised from epoch `0` by some `b`-bit token in a family `F`.\nThen one token `U` updates every epoch to the next iff the epoch\nsignature assignments are exactly its iterates `v i m = U^[i] (v 0 m)`\nand the token width obeys the floor `T ≤ 2 ^ b`. -/\ntheorem result :\n    ∀ (v : ℕ → BitVec msgBits → BitVec maxSignatureBits),\n      ∀ (U : BitVec maxSignatureBits → BitVec maxSignatureBits)\n        (b T : ℕ)\n        (F : BitVec b → BitVec maxSignatureBits → BitVec maxSignatureBits),\n        (∀ j k, j < T → k < T → j ≠ k → ∃ m, v j m ≠ v k m) →\n        (∀ j, j < T → ∃ t, ∀ m, F t (v 0 m) = v j m) →\n        ((∀ i m, U (v i m) = v (i + 1) m) ↔\n          (∀ i m, v i m = U^[i] (v 0 m)) ∧ T ≤ 2 ^ b) := by\n  intro v U b T F hdist hreal\n  have hwidth : T ≤ 2 ^ b := by\n    choose t ht using fun j (hj : j < T) => hreal j hj\n    have hinj : Function.Injective (fun j : Fin T => t j.val j.isLt) := by\n      intro a c hac\n      by_contra hne\n      have hval : a.val ≠ c.val := fun h => hne (Fin.ext h)\n      obtain ⟨m, hm⟩ := hdist a.val c.val a.isLt c.isLt hval\n      apply hm\n      rw [← ht a.val a.isLt m, ← ht c.val c.isLt m,\n        show t a.val a.isLt = t c.val c.isLt from hac]\n    have hcard := Fintype.card_le_of_injective _ hinj\n    rwa [Fintype.card_fin, card_bv] at hcard\n  constructor\n  · intro hU\n    refine ⟨?_, hwidth⟩\n    intro i m\n    induction i with\n    | zero => simp\n    | succ i ih =>\n      rw [← hU i m, ih, Function.iterate_succ_apply']\n  · rintro ⟨hiter, _hwidth⟩ i m\n    rw [hiter i m, hiter (i + 1) m, Function.iterate_succ_apply']\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

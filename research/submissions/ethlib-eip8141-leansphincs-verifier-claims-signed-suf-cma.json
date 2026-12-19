@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib's EIP-8141 leanSPHINCS verifier: k claims hold an accepted, unsigned one w.p. <= N (q + k V + N K + Qs S + 2^19) / 2^127, with no loss in k (formal)",
+  "claim": "Proves `Pv.result` (imports EthLib.Execution.Proofs.Evm.ProtocolVerifiers, Statement.LeanSphincs, Common.QueryCost, Mathlib.Tactic; dependency pr-532-d943fbe24b94-22d4e1c1d832) over the pinned EthLib and leanVM b813e679.\n\nEIP-8141's proof frames prove a claim (key, message) through a protocol verifier. EthLib's post-quantum one, proveWithProtocolVerifier verifiers LEANSPHINCS_VERIFIER key msg proof gas, takes its check from the block environment; ProofVerifiers.leanVM is that check with leanVM's leanSPHINCS verification. Credited records prove what it computes and leave unforgeability out. This record bounds the probability that it accepts a claim that was not signed.\n\nDefinitions. verifiersAt pi: EthLib's checks with a function pi in place of Keccak-f[1600]. Signed pks log claim: the claim's key bytes are no honest key's, or an honest key with these bytes was asked to sign the claim's message and answered with exactly the proof's bytes. ClaimsSound verifiers claims signed: every claim that the leanSPHINCS verifier proves is signed. failGame sigma A: against a fixed permutation sigma, N leanSPHINCS keys are generated (#532's multiScheme); A gets the public keys, calls sigma, sigma^-1 and the signing oracle, and names k claims (key, message, proof, gas); the output is whether ClaimsSound fails for verifiersAt sigma with Signed. failProb A: the average of Pr[failGame sigma A = true] over all sigma. Budget A q Qs: at most q permutation calls and Qs signing requests on any path. bound N q Qs K S = N (q + N K + Qs S + 2^19) / 2^127.\n\n(1) verifiersAt keccakF1600 = ProofVerifiers.leanVM.\n(2) Reduction, no hypothesis: for N >= 1 and every A naming k claims there is ONE forger B of #532's N-key game for leanSPHINCS (leanVM's random-permutation model) with failProb A <= Pr[B wins]. If A has Budget q, Qs and a verification makes at most V permutation calls, B has Budget q + k V, Qs.\n(3) If LeanSphincsStronglyUnforgeable, and key generation, signing and verification make at most K, S, V permutation calls on every path, then for every A with Budget q, Qs <= 1,182,000,000 naming k claims: failProb A <= bound N (q + k V) Qs K S.\n\nleanVM proves the four hypotheses of (3) (Sphincs.leanSphincsStronglyUnforgeable; Common.SphincsCost with K = 2187266, S = 103090329613, V = 7018); then for N <= 2^32, k <= 2^40 the bound is at most N (q + 2^67) / 2^127. They stay hypotheses: this bundle cannot import those modules (see limitations).\n\nProof of (2). B runs A behind a recorder that keeps the signing requests and answers, checks each named claim with leanVM's verifier over its own oracle, and outputs a claim that is accepted and not in its record, as a forgery on an honest key with the claim's key bytes. In the game the recorder's log is the game's log. Against a fixed sigma the verifier over the oracle is the verifier over the function sigma, which is EthLib's function with verifiersAt sigma. So where the claims are not sound, B wins at sigma; then #532's lemma eager.",
+  "novelty": "No record bounds the chance that an EIP-8141 leanSPHINCS claim is accepted without a signature. Searched on 2026-12-14 08:51 UTC for protocol verifier, 8141, proof frame, ProofVerifiers, HASCLAIM, and for forgery and unforgeability next to them: the 678 merged records here, the heads of all PRs to #1516, and the merged records of verified-ethereum (574), pq-evm-blueprints (550) and pq-theory (329). Dated, not exhaustive. Nearest:\n- verified-ethereum #352, #369 and pq-evm-blueprints #544, #695, #712, #736 (other wallets, credited): what EthLib's proof frame and HASCLAIM compute with the leanVM check, e.g. \"every answer 1 comes from a proof frame with a verifying signature\" (#369). Each leaves the cryptography out; #352: \"The result does not establish cryptographic soundness.\" This record is that step: a verifying signature is, up to the bound, one the key's signer returned.\n- #532 (the dependency): N-key SUF-CMA from the one-key game for every scheme, with the costs and the one-key statement as hypotheses. Nothing about EthLib. Part 3 composes part 2 with it.\n- leanVM's Sphincs.leanSphincsStronglyUnforgeable: one key, leanVM's types, one forgery. Nothing about EthLib, many keys or sets of claims.\n- #692: the exact Keccak-f work of the pinned verifiers. A cost, not a security statement.\n- My open PR #1468 asks the same of EthLib's consensus-side leanXMSS check, with a union bound over the k calls (a factor k).\n\nNew: (a) the statement: soundness of the claims of EthLib's own execution-layer function, with a byte-exact `Signed` (an accepted proof for an honest key is one its signer returned); (b) a reduction with no loss in the number of claims: one forger that records its signing transcript and checks the claims itself; (c) the transfer between leanVM's oracle verifier and EthLib's pure function for the whole leanSPHINCS verifier, by naturality in the monad.\n\nNot claimed: leanVM's statement, proof and cost bounds, #532's reduction and lemmas, EthLib's definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited (1200, 0x1C906659), imported as the dependency: the N-key scheme and game (the target of part 2), the reduction to the one-key game with the costs as hypotheses (applied in part 3), its lemma that the lazily sampled permutation is the average over all permutations, and its lifting lemmas. Nothing about EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/352",
+      "relationship": "verified-ethereum, credited (2850, 0x4903792a): an EthLib proof frame at LEANSPHINCS_VERIFIER succeeds iff the gas covers it and the signature verifies. It says: \"The result does not establish cryptographic soundness.\" Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/369",
+      "relationship": "verified-ethereum, credited (475, 0x283094Ca): in an accepted frame transaction every HASCLAIM answer 1 comes from a proof frame with a verifying signature. This record bounds the chance that a verifying signature was not signed. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/544",
+      "relationship": "pq-evm-blueprints, credited (475, 0x1C906659): in a processed frame transaction HASCLAIM(0x81a3, key, msg) = 1 means the leanSPHINCS check accepted a proof. It says: \"unforgeability of leanSPHINCS is not part of this result\". Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/736",
+      "relationship": "pq-evm-blueprints, credited (262, 0x8562799a): a native PQ multisig at block inclusion has k distinct signed proof frames under ProofVerifiers.leanVM; it names cryptographic unforgeability as not shown (so do #695 and #712). Not imported."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/Sphincs/Security.lean",
+      "relationship": "Upstream, not imported: leanSphincsStronglyUnforgeable proves LeanSphincsStronglyUnforgeable, the one-key SUF-CMA bound (q + 2^19) / 2^127 up to 1,182,000,000 signatures; formal/common/Common/SphincsCost.lean proves the costs K = 2187266, S = 103090329613, V = 7018. This record takes these four facts as hypotheses and carries the bound to N keys and to EthLib's verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/692",
+      "relationship": "Credited (475, 0x7DEDE15F): the exact Keccak-f work of the pinned leanXMSS and leanSPHINCS verifiers on every input (at most 515 for leanSPHINCS). A cost of the same verifier; no security statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1468",
+      "relationship": "Open, same wallet: EthLib's consensus-side assumption VerifySoundOn for the leanXMSS check, reduced to #532's game with a union bound over the k calls. This record is for the execution-side leanSPHINCS verifier and has no factor k."
+    }
+  ],
+  "research_direction": "Reduce the soundness of EthLib's post-quantum signature checks to leanVM's security games, with explicit and tight bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game: N keys lose at most a factor N in the random-permutation model, for every SufCma.Scheme (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #532"
+        ],
+        "relationship": "Extended and imported as a dependency. Its selected theorem MultiKey.result is applied in part 3; its definitions multiScheme and keyLog appear in the statement; its lemmas eager, lift_run, hW1_inl, hW1_inr and qca_liftL are used in the proof of part 2.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-532-d943fbe24b94-22d4e1c1d832."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS (Statement.LeanSphincs) and its proof Sphincs.leanSphincsStronglyUnforgeable",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The scheme, its verifier and the one-key statement LeanSphincsStronglyUnforgeable, which part 3 takes as a hypothesis. The statement module is imported unchanged; the proof is not imported and no proof text is taken.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib (pinned by the track's Policy v7): Execution/Evm/ProtocolVerifiers.lean, Execution/Evm/Environment.lean, Execution/Proofs/Evm/ProtocolVerifiers.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The source of proveWithProtocolVerifier, ProofVerifiers and ProofVerifiers.leanVM. The definitions are imported unchanged.",
+        "priority_evidence": "Present in ethereum/EthLib at the commit 7e6e4b91 that the track's verifier image (ba418ed1) pins."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the pinned EthLib for uses of leanVM's signature schemes: the leanSPHINCS protocol verifier of EIP-8141 is defined and its function is characterized; credited records on verified-ethereum and pq-evm-blueprints build on it, and several say that cryptographic soundness or unforgeability is outside their claim, while leanVM proves SUF-CMA for leanSPHINCS and #532 lifts any such bound to N keys. The missing piece was a reduction from a set of claims to one forgery; here the forger checks the claims itself, which avoids a union bound. A search of the merged records of four tracks and of all PR heads here found no such bound. The search is dated (2026-12-14 08:51 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8141-leansphincs-verifier-claims-signed-suf-cma.json",
+    "reproduce": "pnp check research/submissions/ethlib-eip8141-leansphincs-verifier-claims-signed-suf-cma.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-532-d943fbe24b94-22d4e1c1d832. Selected theorem Pv.result; imports EthLib.Execution.Proofs.Evm.ProtocolVerifiers, Statement.LeanSphincs, Common.QueryCost and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 15c04e98fb31a464f86e089f853442a8a970a678a52d88b6140c7d7871689bb8, 53,242 bytes), with #532's accepted artifact passed as --dependencies, passed all six checkers in about 5 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 29626 bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "Its selected theorem MultiKey.result is applied to leanSPHINCS's scheme with the costs K and S of part 3: its part 1 gives, for the forger of part 2, N one-key forgers, to which the hypothesis LeanSphincsStronglyUnforgeable is applied. Its definitions multiScheme and keyLog are the N-key scheme and the per-key log of the statement. Its lemma eager turns the average over all permutations into the lazily sampled permutation; lift_run, hW1_inl, hW1_inr and qca_liftL are used for the forger's run and budget.",
+      "importance": "Without it this record would need its own N-key game, hybrid argument and lazy-to-uniform permutation lemma. With it the record adds only what is specific to EthLib's verifier: the claims, the recording forger and leanSPHINCS's numbers."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The N-key reduction is #532's; the security statement, the cost bounds and the pinned definitions are by leanEthereum and EthLib contributors."
+  },
+  "limitations": "Part 3 is conditional on four facts that leanVM proves and this bundle cannot import: LeanSphincsStronglyUnforgeable (Sphincs.Security) and the costs K, S, V (Common.SphincsCost). With either module one auxiliary proof of #532 gets another name, and the verifier rejects a dependency that compiles differently. That leanVM's theorems give the four hypotheses for the numbers above, and the value 2^67, were checked in Lean locally, not in this bundle.\nA bound for a uniformly random permutation in place of Keccak-f[1600]. Nothing is proved about Keccak-f itself: part 1 only says which check the bound is about.\nClassical adversaries only.\nKeys are independent, each from a fresh seed. A claim whose key bytes are no honest key's counts as signed: the statement is about honest keys.\nIn part 3, Qs counts the signing requests to all keys together and must be at most leanVM's signature limit 1,182,000,000.\nThe factor N is #532's loss; tightness in N is not claimed. leanVM's costs are crude (its specification signer rebuilds the top tree at each signature and the counter search is charged in full), so the additive term is near 2^67: with N = 2^20 keys and q <= 2^67 the bound is 2^-39. V = 7018 is leanVM's bound; EthLib proves at most 515 Keccak-f calls per verification.\nPart 2 needs N >= 1 and states that the forger exists; the source defines it (forger).\nThe claims are those the adversary names at the end of its run. That the proof frames of the transactions of a block are such claims, and what a frame transaction does with an accepted claim (HASCLAIM, approval), is not done here; verified-ethereum #369 has the step from HASCLAIM to a verifying signature, on another track, and is not imported.\nThe secp256k1 and P-256 verifiers are not post-quantum and are not covered.\nThe static check reports statement-bloat-warn (an estimate); the rendered statement is 29,626 of 32,768 bytes."
+}

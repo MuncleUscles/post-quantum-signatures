@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact synchronized-signature EUF/SUF gap frontier: SUF-only wins are same-message first requests with non-candidate answer (formal)",
+  "claim": "SyncGap.result proves in Lean 4.36.0 over the pinned VCVio SyncSignatureAlg unforgeability games (import VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability; dependencies []) the exact gap between synchronized-signature EUF-CMA (valid) and SUF-CMA (strongValid), the two security notions for epoch-indexed hash-based signers (XMSS-style one leaf per epoch, as in hash-based multi-signatures for post-quantum Ethereum), where the signing oracle answers only the first request at each epoch and records it in the history. (1) Exact gap classification: for every ambient oracle spec, message/key/signature/epoch types with decidable equality, every synchronized scheme and every experiment outcome, strongValid holds while valid fails if and only if the forgery verifies and the history at its epoch records a first request for the same message whose answer is not the candidate signature: either that first request failed (answer none, the epoch is burned yet no signature was returned) or it returned a different signature. No other outcome separates the notions: an unused epoch, a first request for a different message, or a replay of the exact returned pair never gives a SUF-only win. (2) Both gap cases are realized with probability one in support: there are explicit Bool schemes and one explicit one-query adversary (query epoch true on message true, then forge (true,true,false)) such that when signing returns some true, and also when signing returns none (failed first request), the strong-unforgeability experiment support is exactly {true} while the unforgeability experiment support is exactly {false}. Hence the upstream inequality EUF advantage at most SUF advantage is strict in the strongest support sense already for a one-query adversary, and the entire strictness is accounted for by same-message first requests with a non-candidate answer, including failed requests: a synchronized signer that burns an epoch on failure still leaves that epoch SUF-forgeable by any verifying signature for the requested message, so epoch-failure handling must be specified against SUF-CMA, not only EUF-CMA.",
+  "novelty": "No credited or open submission was found on the pinned VCVio SyncSignatureAlg EUF/SUF gap (searched 2026-12-19: local research submissions/artifacts grep for SyncSignatureAlg 0 hits; GitHub PR search SyncSignatureAlg total 3, of which the only same-interface neighbour is our own open #3214 epoch-schedule frontier, which classifies which epochs get recorded by a signing schedule and that recorded entries are preserved, a state-consumption law with no forgery-validity content; here the object is the forgery predicates valid/strongValid themselves). The new step is the exact iff classification of SUF-only wins (verifying forgery whose epoch history holds a same-message first request with a non-candidate answer, failed none included) plus support-exact one-query separations realizing both the returned-different-signature and the failed-first-request cases, showing precisely where and why SUF-CMA is strictly stronger than EUF-CMA for synchronized hash-based signers.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #3214 exact epoch-schedule frontier for pinned VCVio synchronized signatures (open, same author)",
+      "relationship": "Classifies recorded epochs of a sequential signing schedule (recorded iff initially recorded or requested, entries preserved). Here the classification is of forgery outcomes: exactly which outcomes are SUF-valid but EUF-invalid, with explicit separating schemes and adversary; no schedule-consumption law is claimed."
+    },
+    {
+      "reference": "VCVio SyncSignatureAlg.Unforgeability upstream theorem unforgeableAdvantage_le_strongUnforgeableAdvantage",
+      "relationship": "Upstream proves EUF advantage is at most SUF advantage for the same adversary. Here the gap is classified exactly at outcome level and shown strict in support ({true} versus {false}) already for a one-query adversary, in both the returned-signature and failed-request cases."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2963 aggregate-signature chosen-key length frontier (open, same author) and #2912 SUF/EUF support partition for plain SignatureAlg (open)",
+      "relationship": "Those concern the aggregate chosen-key game list-length frontier and the plain (non-epoch) SignatureAlg strong-forgery support partition. Here the game is the epoch-indexed synchronized game with first-request history; the separating mechanism is epoch burning by a same-message first request, including a failed one, which has no analogue in the plain or aggregate games."
+    },
+    {
+      "reference": "Drake, Khovratovich, Kudinov and Wagner, Hash-Based Multi-Signatures for Post-Quantum Ethereum, ePrint 2025/055, Definition 8 (SY-UF-CMA), cited by the pinned SyncSignatureAlg module",
+      "relationship": "Defines synchronized unforgeability. The contribution is not the definition but the machine-checked exact EUF/SUF gap classification and its support-exact realization, isolating failed-first-request epoch burning as a SUF-only forgery surface."
+    }
+  ],
+  "research_direction": "Exact security-definition frontiers for synchronized hash-based signatures: where SUF-CMA separates from EUF-CMA under first-request epoch discipline.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-19: local pq-signatures research/submissions+artifacts grep SyncSignatureAlg/synchronized (0 relevant hits); GitHub API PR search SyncSignatureAlg total 3 including own open #3214 epoch-schedule frontier (different mechanism: schedule consumption vs forgery-validity gap); open PR titles on base research (no sync/epoch EUF-SUF gap); upstream SyncSignatureAlg.Unforgeability read at pinned VCVio@de1c84d6 (only EUF<=SUF inequality, no gap classification or separation). Adjacent dead/occupied families avoided: aggregate chosen-key (#2963 own), plain SUF/EUF partition (#2912), designated-verifier/deniable merit-rejected, encoding/retry families occupied."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-signature-euf-suf-gap-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sync-signature-euf-suf-gap-frontier.json --lean; locally the source compiles under Lean 4.36.0 with --trust=0 against pinned VCVio@de1c84d6 and #print axioms SyncGap.result gives only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe0c9fE1885867762E2B6DEdba9Da634B27e45F8c",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the pinned VCVio SyncSignatureAlg EUF/SUF gap as unclassified (upstream only proves the advantage inequality), formulated the exact outcome-level iff (verifying forgery plus same-message first request with non-candidate answer, failed none included), constructed explicit Bool schemes for the returned-signature and failed-request cases with a one-query adversary whose SUF support is {true} and EUF support is {false}, and proved both parts in Lean."
+  },
+  "limitations": "Definition-level frontier over the pinned abstract SyncSignatureAlg interface: no concrete hash-based scheme (WOTS+C/FORS+C/SPHINCS-/leanXMSS), byte or gas floor, or 5-tuple is claimed, and the separating schemes are deliberately degenerate Bool schemes (always-verify) showing the definitional gap, not attacks on any deployed synchronized signer. The classification is at experiment-outcome level for the pinned valid/strongValid predicates; advantage-level quantification of the gap for concrete schemes and multi-epoch adversary strategies are not claimed."
+}

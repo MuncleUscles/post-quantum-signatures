@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS signature 32-byte word-packing law: batch of q signatures saves exactly q/8 words, FORS opening word-exact, layer signatures save 7q/8",
+  "claim": "Contribution.result, anchored on Statement.LeanSphincs (leanVM@b813e679: Sphincs.signatureByteCount=7740, Sphincs.forsOpeningByteCount=4224, Sphincs.forsTreeOpeningByteCount=176, Sphincs.layerSignatureByteCount, Sphincs.digestByteCount, Sphincs.digestCallCount), defines internally words w b = (b+(w-1))/w and padding w b = w*words w b - b and proves, as 15 separate quantified conjuncts with no ground census conjunct and a baseline-only root (candidate definitions inlined in Contribution.result, only pinned Sphincs declarations and core Nat operations): for every word size w>0 and byte counts b,c, words w b is the exact word minimum (b <= w*words w b < b+w and words w b <= W iff b <= w*W), words is monotone, subadditive up to one word (words w (b+c) <= words w b + words w c <= words w (b+c)+1), aligned blocks shift it exactly (words w (b+w*t) = words w b + t), batch packing never costs more than per-item alignment (words w (q*b) <= q*words w b), and padding w b < w. Pinned instantiations are themselves quantified over the batch size q (and layer) and stated directly with the pinned declarations: packing q pinned signatures back-to-back in 32-byte EVM words saves exactly q/8 words over per-signature word alignment (q*words 32 signatureByteCount = words 32 (q*signatureByteCount) + q/8, since 7740 = 32*241+28 and eight 28-byte remainders fill seven words); the FORS opening is word-exact at every batch size (words 32 (q*forsOpeningByteCount) = 132*q, zero padding); one FORS tree opening is a half-word remainder (176 = 32*5+16), so packing q tree openings saves exactly q/2 words; every layer signature has a 4-byte remainder (1156 = 32*36+4 and 1188 = 32*37+4), so packing q layer signatures of any layer saves exactly (7*q)/8 words; the digest needs exactly digestCallCount 32-byte words (words 32 digestByteCount <= B iff digestCallCount <= B for every budget B); and the FORS opening plus the rest of the signature pack with no interaction loss (their packed word counts sum to the packed full-signature count for every q), because the FORS part is word-aligned. This is a reusable calldata/memory/storage packing law for batched pinned signatures, general in word size and batch size, not a census of one signature size.",
+  "novelty": "Re-scouted 2026-12-19 on recovery/rebase: slug absent from upstream research (404 for both files), PR search for slug / 'signature word packing' / 'word-packing law' returns only this PR #2622 (plus own unrelated #2684 on slug query), 'packed signatures bytes' and '7740 calldata' 0 hits. Checked 2026-12-17 via gh PR search on MuncleUscles/post-quantum-signatures: the slug itself, 'signature word packing', 'packed signatures bytes', 'word aligned signature', 'batch packing signatures', 'calldata packing', 'padding waste signature', 'aligned batch bytes', 'calldata words signature', 'signature calldata padding', '7740 calldata', 'word rounding signature bytes', 'batch signature storage bytes' and 'amortized signature bytes' all 0 hits. Nearest neighbours disclosed: open #2380 (our layer-height reallocation frontier, signature bytes invariant at 7740, not word packing or batch savings), open #2326 (signature byte-interval partition exact, field layout not 32-byte word counts), closed #782 (7740-byte signature codec roundtrip), open #2515 (FORS tree opening 176-byte codec roundtrip, not batch word packing), open #2427 (our message-digest sizing law, bits-to-bytes and hash-call minima, not bytes-to-EVM-words batch packing), open #2400/#2424 (digest fibre / messageDigestCall input law). Distinct from our active/credited/rejected PQ: #2380 layer reallocation, #2427 digest sizing, #2552 hypertree forest geometry, #2610 index-block nesting/locality, #2379 leanXMSS frontier (rejected), #2412 OptimalOTS frontier (rejected), #2413 FORS work asymmetry (rejected), #2115 prefilter (credited), #2067 GMSS (credited), #2113 WOTS+C and #2114 FORS+C (rejected). A FORS leaf-tuple codec topic scouted the same run was discarded as colliding with closed #1364 (FORS index decomposition bijection) and open #827 (mixed-radix hypertree index codec). Re-scout on posting day.",
+  "prior_art": [
+    {
+      "reference": "Pinned leanSPHINCS Statement/LeanSphincs.lean (leanVM@b813e679): signatureByteCount = 16 + forsOpeningByteCount + sum of layerSignatureByteCount = 7740, forsOpeningByteCount = 24*176 = 4224, layerSignatureByteCount 1156/1156/1188, digestByteCount=34, digestCallCount=2",
+      "relationship": "The pinned byte counts are upstream semantics. This record proves the general exact word-minimum/subadditivity/batch-packing laws and the exact pinned batch savings q/8, q/2 and 7q/8 words, which the upstream file does not state."
+    },
+    {
+      "reference": "EVM 32-byte word addressing for calldata, memory and storage (Solidity ABI encoding pads dynamic byte strings to whole 32-byte words)",
+      "relationship": "Motivation only: per-signature ABI alignment wastes the padding word that back-to-back batch packing recovers at the exact rates proved here."
+    }
+  ],
+  "research_direction": "32-byte EVM word packing of batched pinned leanSPHINCS signatures, general in word size and batch size",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: the pinned byte counts are upstream; the new step is the quantified exact word-minimum, subadditivity-up-to-one-word and batch-packing laws for every word size, and the exact pinned savings (full signature q/8 words, FORS tree opening q/2, layer signature 7q/8, FORS opening word-exact with no interaction loss). Honest disclosure: the arithmetic is elementary ceiling-division reasoning; the contribution is the reusable anchored packing law with exact batch savings at every q, not a security reduction or a gas measurement.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-signature-word-packing-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/leansphincs-signature-word-packing-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub of the pinned Sphincs declarations (chainCount=64, layerCount=3, Layer=Fin layerCount, layerHeight = if val=2 then 10 else 8, forsTreeCount=24, forsTreeHeight=10, forsTreeOpeningByteCount=16*(1+forsTreeHeight), layerSignatureByteCount=4+16*(chainCount+layerHeight layer), forsOpeningByteCount=forsTreeCount*forsTreeOpeningByteCount, signatureByteCount=16+forsOpeningByteCount+(List.ofFn layerSignatureByteCount).sum, digestByteCount=34, digestCallCount=2), axioms exactly [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: anchored word-packing model, general exact-minimum/subadditivity/batch proofs, pinned batch savings, formalization, and duplicate check."
+  },
+  "limitations": "Models 32-byte word counts and padding for packed pinned signature bytes only; it does not model ABI encoding overhead beyond word padding, calldata byte pricing (zero vs nonzero bytes), compression, signature layout/codec roundtrips, verification work, or security. No gas claim is made."
+}

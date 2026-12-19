@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Common.UniformBytes",
+    "Mathlib.Tactic"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\nnamespace UniformGuess\n\nopen OracleComp\nopen scoped ENNReal\n\n/-- Exact guessing frontier for uniform bytes: a guess set `S` of byte\nstrings hits a uniform `n`-byte secret with probability exactly\n`|S| / 2^(8n)`, so certainty holds iff `S` is everything, and the\nupstream one-guess bound `HashSig.probEvent_uniformBytes_le` is the\n`|S| ≤ 1` slice of an equality, not a loose estimate. -/\ntheorem result (n : ℕ) (S : Finset (Vector UInt8 n)) :\n    Pr{let x ← ($ᵗ Vector UInt8 n : ProbComp (Vector UInt8 n))}[x ∈ S] =\n        (S.card : ℝ≥0∞) / ((2 ^ (8 * n) : ℕ) : ℝ≥0∞)\n      ∧ (Pr{let x ← ($ᵗ Vector UInt8 n : ProbComp (Vector UInt8 n))}[x ∈ S] = 1\n          ↔ S.card = 2 ^ (8 * n)) := by\n  classical\n  have hprob : Pr{let x ← ($ᵗ Vector UInt8 n : ProbComp (Vector UInt8 n))}[x ∈ S] =\n      (S.card : ℝ≥0∞) / ((2 ^ (8 * n) : ℕ) : ℝ≥0∞) := by\n    rw [SampleableType.prEvent_uniformSample, HashSig.card_bytes]\n    congr 1\n    congr 1\n    simp\n  refine ⟨hprob, ?_⟩\n  rw [hprob]\n  have hpos : ((2 ^ (8 * n) : ℕ) : ℝ≥0∞) ≠ 0 := by positivity\n  have hne : ((2 ^ (8 * n) : ℕ) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _\n  constructor\n  · intro h\n    have := (ENNReal.div_eq_one_iff hpos hne).mp h\n    exact_mod_cast this\n  · intro h\n    rw [show (S.card : ℝ≥0∞) = ((2 ^ (8 * n) : ℕ) : ℝ≥0∞) by exact_mod_cast h]\n    exact ENNReal.div_self hpos hne\n\nend UniformGuess\n",
+  "theorem": "UniformGuess.result",
+  "dependencies": []
+}

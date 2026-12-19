@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib rotl32 rotation frontier: composition adds shifts, identity iff shift 0 mod 32, fibers are shift classes mod 32 (formal)",
+  "claim": "For the pinned EthLib.Base.Word32 rotate-left rotl32 on UInt32 (the 32-bit word rotation the module provides for the hashes and ciphers under hash-based signatures), the rotation action is exact at every shift, including shifts at or above 32 and wrapping shift sums: rotl32 (rotl32 x s) t = rotl32 x (s + t) for all words x and UInt32 shifts s, t, so iterated rotations compose by UInt32 shift addition with no loss at the wrap. A shift acts as the identity on every word iff s.toNat % 32 = 0, so 32, 64, ... are exactly the universally trivial shifts and every other shift moves some word. Moreover the fiber classification is sharp: rotl32 x s = rotl32 x t for every word x iff s.toNat % 32 = t.toNat % 32, i.e. the 2^32 possible UInt32 shifts collapse to exactly 32 distinct rotation actions, one per residue class mod 32, with rotl32 1 s = 2^(s.toNat % 32) separating the classes.",
+  "novelty": "First exact classification of the pinned EthLib rotl32 in this track (zero merged artifacts or submissions mention rotl32, and no open or closed PR in this repo mentions it): the composition law over wrapping UInt32 shift addition, the identity-shift iff at residue 0 mod 32, and the sharp fiber classification collapsing all UInt32 shifts to 32 residue classes. The anchor function rotl32 computes in every root component at arbitrary words and shifts. Nearest prior work is disclosed in prior_art and differs in object: powBits fuel frontier (closed), hexBytes? codec fiber (open), and leanXMSS checks/prover placeholders (open); none states a Word32 rotation law. LeanXMSS/SPHINCS/WOTS pinned families were checked first and are occupied or same-core closed (XMSSChecks rejectAll/acceptAll uniqueness open #2479, Merkle Position LCA open #2707, xorByteArray mask closed #2512), so this candidate takes the unoccupied pinned Word32 rotation family instead.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2681 Pinned EthLib powBits exact fuel frontier (same EthLib Base layer)",
+      "relationship": "Classifies square-and-multiply powBits fuel capacity; it does not mention rotl32, Word32, rotation composition, or shift fibers. Disclosed as a same-layer neighbour; different anchor function and object."
+    },
+    {
+      "reference": "Open PR #2685 Pinned EthLib hexBytes? exact case-aliasing fiber",
+      "relationship": "Classifies hex decoding acceptance and canonical lowercase form; no rotation or UInt32 shift content. Disclosed because it is the closest open EthLib Base fiber classification; this candidate's fiber is over rotation shifts, not encodings."
+    },
+    {
+      "reference": "Open PR #2479 EthLib leanXMSS checks/prover placeholders exact: rejectAll and acceptAll unique, prover.zero unique",
+      "relationship": "Occupies the leanXMSS XMSSChecks placeholder family checked first for this reserve slot; this candidate deliberately avoids that family and classifies pinned Word32 rotl32 instead, with no checks/prover content."
+    }
+  ],
+  "research_direction": "Hash-based signature 32-bit word rotation exact frontier over pinned EthLib Word32 (rotation composition and shift-fiber classification)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'rotl32': 0 hits in both. Also 0 for the checked-first leanXMSS anchors XMSSChecks/XMSSProver/rejectAll/acceptAll/XMSSAggregateStatement in merged, but those families are occupied by open PRs (see open_pr). No slug matches Word32 rotation composition/fibers. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr, via github_api.py): 'rotl32' total 0 open+closed. Checked-first families occupied: 'XMSSChecks' 24 (open #2479 rejectAll/acceptAll/prover.zero uniqueness, open #2720/#2733/#2294/#2158), 'Merkle.Position'/'IsAncestor merkle' open #2707 LCA + #2444 child fiber, 'hexBytes' open #2685, 'XMSS_SIGNATURE_SIZE' 37. No open PR occupies rotl32. Closed same-layer neighbours are different anchors: #2681 powBits fuel frontier, #2512 xorByteArray mask exact, #2502/#2606 leanXMSS checks soundness/assumptions, #2687 Merkle ancestor coordinates. No closed PR mentions rotl32 or states rotation composition/identity/fiber laws, so no same-core merit rejection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rotl32-rotation-fiber-frontier.json",
+    "reproduce": "Fetch EthLib/Base/Word32.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module path (zero imports), compile with lean --root=lib -o lib/EthLib/Base/Word32.olean, assemble Cand.lean = import Init + import EthLib.Base.Word32 + namespace B_test + source + end B_test + #print axioms B_test.Rotl32Frontier.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Word-layer result: it classifies the pinned EthLib rotl32 rotation action exactly (composition, identity shifts, shift fibers) and does not reprove any hash, WOTS chain, or scheme security statement. The shift argument is a UInt32, so shifts at or above 32 and wrapping shift sums are included; the classification shows only the residue mod 32 matters. Hosted check must resolve import EthLib.Base.Word32 at the EthLib pin exactly as locally compiled. Re-run dedup immediately before any submission."
+}

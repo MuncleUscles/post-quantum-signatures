@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded-reuse FORS at every k: balanced load is the minimum iff convexity at m-1 and f(cap) above the chord; random selection never better; pinned leanSPHINCS",
+  "claim": "SELECTED THEOREM ForsBalanced.result (Lean 4.36.0, the 13 Mathlib modules plus Statement.LeanSphincs of its dependency, credited #2739 pr-2739-aa9e2f57c672-d8e95604155e). Model of credited #1329: L FORS instances, k trees of T leaves, a deterministic load schedule gamma : Fin L -> N with sum q, per-instance factor f g = (1 - (1-1/T)^g)^k, risk = (sum_i f(gamma i))/L. The balanced schedule puts q/L + 1 signatures on q mod L instances and q/L on the rest; BalancedBest T k s m says it has the least risk among all cap-s schedules (every L, q) with q/L = m. For every T >= 2 the conjunction proves: (1) exact two-check criterion, for every k and every cap s >= m+1: BalancedBest T k s m holds iff (m >= 1 implies 2 f(m) <= f(m-1) + f(m+1)) and f(m) + (s-m)(f(m+1) - f(m)) <= f(s), i.e. f is convex at the balanced level and f at the cap lies on or above the chord through m and m+1; (2) under the same two checks at cap q, uniform random instance selection, whose target-instance load is Bin(q, 1/L) (randomRisk = sum_g C(q,g) L^-g (1-1/L)^(q-g) f(g)), has risk at least the balanced risk; (3) without a cap the balanced load loses at every level: for k >= 1 the chord slope f(m+1) - f(m) is positive, and at every cap s >= m+1 with 1 - f(m+1) <= (s-m-1)(f(m+1) - f(m)) the balanced schedule is not the minimum (one instance loaded to s beats spreading, because f < 1 while the chord grows without bound); (4) at the pinned leanSPHINCS shape of the leanVM statement package (Sphincs.forsTreeCount = 24 trees of 2^Sphincs.forsTreeHeight = 1024 leaves, 2^Sphincs.indexBits = 2^26 instances), for every q <= Sphincs.signatureLimit = 1,182,000,000 the balanced schedule has the least risk among ALL schedules (no cap), and uniform random selection is never better. Part (4) is an instance of (1)-(2): the balanced level is at most 17, convexity there comes from #2739's pinned threshold (convex up to 3251), and the chord check at the signature limit follows from signatureLimit * f(18) <= 1/2 <= f(4000), both evaluated in the kernel. Off-kernel illustration: at the pinned shape the uncapped crossover s0 of (3) is about 10^42 signatures on one instance at level m = 17 and 10^72 at m = 0, so the cap in (1) never binds below the signature limit. Official verifier (Policy v7 image ba418ed1, protocol 6789310b, intake probe on): production_verified, axioms propext, Classical.choice, Quot.sound, proof_body_uses [pr-2739-aa9e2f57c672-d8e95604155e], statement 18,112 B, intake probe 0/4 parts fallen, target roots Statement (Sphincs.forsTreeCount, forsTreeHeight, indexBits, signatureLimit). Combinatorial risk law in #1329's model with no new parameter set, so the FORS predicate and the 5-tuple do not apply.",
+  "novelty": "New steps: (i) a chord criterion for the minimum. Every schedule with balanced level m has the same chord sum, sum_i l(gamma_i) with l the chord of f through m and m+1, and the balanced risk equals it; so balanced is the minimum iff f >= l on [0, s]. The new lemma is the endpoint step: past m+1, once f dips below l its increments stay below the chord slope (from unimodal increments), so f - l never recovers and one check at the cap decides. Necessity uses the loads (m-1, m+1) and one instance at the cap. (ii) Jensen through the same chord with the binomial mean identity: uniform random instance selection is never better than balanced under the two checks. (iii) Without a cap, concentration beats spreading at an explicit cap. Closest work: credited #1508 proves the balanced minimum at k = 2 only, by a tangent line at q/L that needs f convex on the whole range up to the cap; its limitations say 'for general k >= 3 ... not the exact threshold or extremal schedules', and #1329 says 'the balanced-load minimum for k >= 2 ... not claimed'. The criterion needs convexity only up to m-1; above it, f may be concave. At the pinned leanSPHINCS shape convexity ends at load 3252, so a convexity argument stops at caps near 3253, while the chord check gives the balanced minimum over every schedule up to Sphincs.signatureLimit. Our credited #2739 characterises the opposite extreme (packed maximum) by a two-load exchange. Its unimodality theorem is imported as a declared dependency, not re-proved, and its exchange argument is not used. The chord-sum invariant, the endpoint lemma and the random-selection comparison are not in #2739, #1508 or #1329.",
+  "limitations": "Deterministic-schedule risk law in #1329's model (uniform independent leaf indices inside an instance, target instance uniform over L), not a full EUF-CMA or QROM reduction; adaptive schedule choice is out of scope. The random-selection part models independent uniform instance choice (target load Bin(q, 1/L)), not the Keccak-derived Sphincs.digestIndex itself; it also follows from (1) by averaging over schedules, and is proved here directly by Jensen through the chord on the binomial form. Part (1) is exact but is a test (two inequalities), not a closed-form threshold in T and k. The crossover sizes 10^42 and 10^72 quoted for (3) are off-kernel evaluations. The packed-versus-random crossing threshold named in #1329 is not addressed. FORS+C is covered with k-1 trees, the 2^-z factor multiplying every schedule's risk alike.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1508",
+      "relationship": "Credited k = 2 frontier in the same model: balanced minimum at k = 2 by a tangent line inside its exact convexity regime, and the general-k gap ('not the exact threshold or extremal schedules') closed here for the minimum. Closest work; its proof is not reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+      "relationship": "Credited bounded-reuse FORS risk model (f, risk) and packed worst case in the regime k s <= T; its limitations name the balanced-load minimum for k >= 2 as not claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2739",
+      "relationship": "Credited packed-maximum criterion at every k (ours), declared dependency: its part (1), the convex phase of f is an initial segment, drives both halves of the chord criterion, and its pinned part (6) gives convexity at the pinned balanced levels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited nonce-indexed versus random FORS instance selection (cap 1); the bounded-reuse model and the random-selection comparison interpolate from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/418",
+      "relationship": "Credited transcript model behind the per-instance factor (1 - (1-1/T)^g)^k."
+    }
+  ],
+  "research_direction": "Exact extremal load schedules for few-time signature instance reuse inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+        "title": "Bounded-reuse FORS risk: packed load exact worst case for k >= 2 in regime k*s <= T, exact best case at k = 1, cap-monotone worst case",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Names the balanced-minimum gap closed here and fixes the model.",
+        "priority_evidence": "Credited on ResearchV6 as pr-1329-5d6d2888e47b-29c58d9ef6d2 (325 points)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1508",
+        "title": "Bounded-reuse FORS frontier at k = 2: exact convexity threshold, balanced minimum and packed maximum in the exact regime, reversal beyond it",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Proves the balanced minimum at k = 2 and names the general-k gap closed here.",
+        "priority_evidence": "Credited on ResearchV6 as pr-1508-6778a06a50c1-1fb1ee051eb6 (325 points)."
+      }
+    ],
+    "discovery_basis": "Exact rational checks showed the balanced load stays optimal far past the end of f's convex phase, failing only when f at the cap drops below the chord through q/L and q/L + 1. Writing every schedule's risk against that chord gives a common chord sum, and #2739's unimodality turns the pointwise condition into one endpoint check. Open PRs searched before and after the build (balanced load FORS, balanced minimum, bounded-reuse, chord FORS, 1508, random instance selection FORS, load schedule): none addresses the balanced minimum."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-balanced-minimum-chord-criterion.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol 6789310b) on research/artifacts/fors-balanced-minimum-chord-criterion.json, root ForsBalanced.result, imports the 13 Mathlib modules plus Statement.LeanSphincs (exactly #2739's list), with the dependency manifest for pr-2739-aa9e2f57c672-d8e95604155e (bundle_hash 0f188b5d...b449); axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2739-aa9e2f57c672-d8e95604155e",
+      "use": "ForsPackedRegime.result part (1), convexity of f at b implies convexity at every a <= b, is applied directly in the first conjunct of ForsBalanced.result (criterion) and in part (2); it gives both the left half (convexity at m-1 spreads to [0, m]) and the endpoint lemma (once f dips below the chord its increments stay below the chord slope). Parts (2) and (6) at cap 3253 give convexity up to load 3251 at the pinned leanSPHINCS shape, used in part (4). The bundle also supplies the model definitions f and risk and the lemmas f_eq_nat, u_pos and u_lt.",
+      "importance": "Without #2739's unimodality the criterion would need f convex on the whole range up to the cap (as in #1508) and could not reduce the region above the balanced level to one endpoint check; the pinned part would need its own kernel evaluation of the convex phase."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, chord-sum and endpoint arguments, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

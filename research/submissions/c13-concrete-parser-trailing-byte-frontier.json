@@ -1,0 +1,56 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0 against a stub replicating the pinned C13 concrete decoder layout verbatim, axioms propext/Classical.choice/Quot.sound only, no sorry.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3f6b425b6d626211389f3240ab81a36953424d94"
+  },
+  "claim": "Root theorem C13ConcreteParser.result is stated over the pinned upstream VCVio declarations SLHDSA.C13.signatureBytes, SLHDSA.C13.Concrete.decodeSignature and SLHDSA.C13.Concrete.verifyBytes (VCVio@de1c84d6, HashSig.SLHDSA.C13.Concrete). It proves signatureBytes = 3688 and the exact parser frontier of the concrete fixed-offset decoder: appending arbitrary trailing bytes to any input of at least 3688 bytes does not change decodeSignature; truncating such an input to its first 3688 bytes does not change decodeSignature; any two inputs of at least 3688 bytes agreeing on the first 3688 bytes decode identically; consequently verifyBytes is invariant under appending arbitrary trailing bytes and under truncation to 3688 bytes, so a verifying byte string of length at least 3688 still verifies with any suffix appended. For short inputs of at most 3688 bytes, zero-padding to 3688 bytes leaves the randomizer, all FORS+C leaf secrets and auth paths, both WOTS+C chain vectors and both hypertree auth paths unchanged, while each decoded 32-bit counter is multiplied by exactly 256^(4 - min 4 (size - counterOffset)) for counter offsets 2640 and 3508. The decoded shape is exact: the last FORS+C auth path is empty, the first six FORS+C auth paths have length 19, both hypertree auth paths have length 11, and both counters are < 2^32.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/c13-concrete-parser-trailing-byte-frontier.json",
+    "kind": "formal",
+    "reproduce": "Verify C13ConcreteParser.result under Lean 4.36 Policy v7 with import HashSig.SLHDSA.C13.Concrete (VCVio@de1c84d6). Locally kernel-checked with lake env lean against a stub replicating the pinned decoder offsets and field layout verbatim; axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This specifies the pinned Lean concrete decoder/verifier byte surface only. It does not claim the on-chain SPHINCs-C13Asm verifier accepts trailing bytes, does not prove exact-length injectivity or that every one of the 3688 core bytes is individually sensitive, and for short inputs it does not claim full decode equality after zero-padding: the two counters scale by the stated exact powers of 256.",
+  "novelty": "Deduped 2026-12-19: GitHub code search over research/ in MuncleUscles/post-quantum-signatures for decodeSignature, verifyBytes, 3688, trailing bytes and malleability returned 0 hits; the slug c13-concrete-parser-trailing-byte-frontier is absent from research/submissions. PR-title scan (3,277 titles, 2026-12-19) found no C13 concrete parser / decodeSignature / verifyBytes / 3688 result. Generic trailing-byte and parser-fibre prior art exists and is disclosed below (#1716 abstract fixed-layout trailing-byte spectrum, #3106 leanSPHINCS little-endian parser fibre, #2751 EthLib exactBytes dichotomy), as does pinned C13 gate/recovery work (#2860, #3046); none states the pinned SLHDSA.C13.Concrete decodeSignature/verifyBytes frontier, the omitted-last-FORS-path decoded shape, or the short-input zero-pad counter-scaling defect at offsets 2640/3508.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3046",
+      "relationship": "Pinned C13 WOTS+C recovery/signing frontier over HashSig.SLHDSA.C13.WotsC; it does not specify the concrete byte decoder or verifyBytes trailing-byte behaviour."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2860",
+      "relationship": "Pinned C13 WOTS+C/FORS+C gate digit extraction; verifier gates and digest slices, not the 3688-byte concrete signature parser."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1716",
+      "relationship": "Abstract fixed-layout trailing-byte acceptance spectrum for a modelled lax parser; not anchored to SLHDSA.C13.Concrete.decodeSignature/verifyBytes and without the C13 field layout or counter defect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3106",
+      "relationship": "leanSPHINCS little-endian parser fibre law for HashSig digest codec; different scheme, endianness, parser and byte surface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2751",
+      "relationship": "EthLib leanXMSS exactBytes codec dichotomy: strict exact-size decoding with no trailing alias; the opposite parser discipline on a different pinned codec."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/C13/Concrete.lean",
+      "relationship": "Pinned upstream concrete C13 decoder and verifyBytes definitions that the root theorem quantifies over; imported, not copied."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Offset arithmetic of the pinned decoder: R occupies bytes 0-15; seven FORS+C leaf secrets occupy 16-127; six FORS+C auth paths of 19 nodes occupy 128-1951 (128 + 6*304 = 1952); each hypertree layer occupies 43*16 + 4 + 11*16 = 868 bytes, at offsets 1952 and 2820, ending at 3688. Every 16-byte node read is therefore inside the first 3688 bytes, and the only non-node fields are the 4-byte big-endian counters at 2640 and 3508. For inputs of at least 3688 bytes all reads depend only on the first 3688 bytes, giving decode/verify trailing-byte invariance. For short inputs, out-of-range node bytes read as zero, so zero-padding preserves every node field; but a truncated counter extract is a shorter big-endian list, and appending the missing zero bytes multiplies its toInt value by the exact stated power of 256.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Concrete SLH-DSA/C13 wire-format parser frontier: trailing-byte malleability and short-input zero-pad defect of the pinned verifier byte surface",
+  "schema_version": 3,
+  "title": "Exact C13 concrete signature parser frontier: 3688-byte core, trailing-byte verify invariance, zero-pad counter defect (formal)"
+}

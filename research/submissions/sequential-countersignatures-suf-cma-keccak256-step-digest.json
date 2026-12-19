@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Sequential countersignatures bind signer order and history in leanVM's random-permutation SUF-CMA game (formal)",
+  "claim": "Ctr.result (Lean 4.36.0, Policy v7; leanVM@b813e679's Statement.SufCma game used unchanged; dependencies #532 and #534). Sequential countersignatures are unforgeable per step in the pinned random-permutation SUF-CMA game, for every base scheme B of #534's shape. Ctr.scheme B toMsg mkF enc N L is #1242's construction: N honest keys of B; a package for a message m of at most L bytes lists, per position k, a roster entry (honest key j, or any public key the adversary chooses), a step digest d_k and B's signature of toMsg(d_k), where d_k = Keccak-256(d_(k-1) ++ key bytes ++ m ++ k as 8 bytes) over the game's permutation, d_(-1) = 0; verification checks every digest and signature. The adversary may ask honest key j to countersign (previous digest, m, k) at any time, and wins with an accepted package in which some honest position's step (j, d_(k-1), m, k) was never answered by key j with that signature.\n\nTheorem: if toMsg is injective, B's winning condition is 'the signer did not return this signature', B is StronglyUnforgeable for Qs signatures with slack and bits, B's key generation, signing and verification make at most K, S, V permutation calls and key bytes have at most R bytes, then every adversary with q own permutation calls and Qs requests wins with probability at most N((T + slack) 2^-bits + 2T^2 2^-256), T = K + q + NK + 2Qs(h + S) + h + V, h = floor((40 + R + L)/136) + 1. So, but for this probability, every honest step of an accepted package (position, history digest, message) was answered by that key with that signature: reordering, substituting a signer or changing the message costs a forgery of B or a Keccak-256 collision. Proof: a reduction plays #532's N-key game of #534's hash-then-sign scheme, forwarding requests as step bytes and picking an unanswered honest step from its own log.",
+  "novelty": "New:\n1. The security reduction for sequential countersignatures in the pinned game. Credited #1242 proves transplant and prefix facts for an abstract verifier and states: 'underlying unforgeability and step-hash injectivity (collision resistance of the concrete Keccak-256 step encoding) are assumed, not proved; no random-permutation/QROM probability bound'. Here both are reduced, with an explicit bound, to B's SUF-CMA and to #534's Keccak-256 collision term.\n2. The countersignature game inside the pinned forgeryGame (per-step strong freshness, adversary-chosen roster keys, adaptive countersigning), so later records can compose with it.\n3. Reduction lemmas: step-bytes injectivity, extraction of an unanswered honest step from the reduction's own log.\nReused by name, unchanged: #532's MultiKey.result and eager, #534's Prehash.result and prehashScheme.",
+  "limitations": "(1) The base scheme must have #534's shape (requests are toMsg of a digest, win = signer did not return the signature): leanSPHINCS fits, leanXMSS (leaf index in requests) does not. (2) Per-step security only: a prefix of an accepted package is accepted (#1242's prefix stripping), so verifiers must pin the roster or final digest. (3) The signer signs any requested step unchecked, which only helps the adversary. (4) The losses (factor N, collision term N 2T^2 2^-256) come from #532 and #534 and are not shown tight; K, S, V are hypotheses. (5) Packages carry their step digests. (6) Classical adversaries, random-permutation model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1242",
+      "relationship": "chuanqili77, credited: the sequential countersignature construction and its transplant and prefix-stripping facts for an abstract verifier, with unforgeability and step-hash injectivity assumed. This record proves the security reduction for the same step encoding; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "misaka-eth, credited: multi-key SUF-CMA with loss N. Declared dependency: multiScheme key generation, MultiKey.result part 1 and eager are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "misaka-eth, credited: Keccak-256 hash-then-sign keeps SUF-CMA up to 2T^2 2^-256. Declared dependency: prehashScheme, Msgs' shape and Prehash.result are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1069",
+      "relationship": "credited #1069 (gqzy999, plain multisignatures) and #1129 (PowerVANO, threshold signatures) in the same game bind only the signer set, with no order or history; nothing of them is used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game and Statement/Keccak.lean (keccak256With, digestBytes, wordBytes), used unchanged."
+    },
+    {
+      "reference": "A. Lysyanskaya, S. Micali, L. Reyzin, H. Shacham, Sequential aggregate signatures from trapdoor permutations, EUROCRYPT 2004",
+      "relationship": "The sequential signing model with adversary-chosen co-signer keys that the game follows."
+    }
+  ],
+  "research_direction": "Security reductions for multi-signer hash-based signatures (countersignatures, committees) in leanVM's SUF-CMA random-permutation game",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1242",
+        "title": "Sequential countersignatures bind signer order and history: transplant forces a new step signature, prefix stripping is free (formal)",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "Its stated limitation is the gap closed.",
+        "priority_evidence": "Credited record sequential-countersignature-order-binding-frontier."
+      }
+    ],
+    "discovery_basis": "Credited records and PR titles and bodies of every state up to #3016 were searched on 2026-12-19 for countersign, sequential aggregate or multisignature, signer order, order or history binding and #1242: no reduction exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sequential-countersignatures-suf-cma-keccak256-step-digest.json",
+    "reproduce": "Run pnp check research/submissions/sequential-countersignatures-suf-cma-keccak256-step-digest.json --lean on the pinned Policy v7 verifier. The selected theorem is Ctr.result; its steps are game_le (with couple), MultiKey.result, per_i, W_cost, sign_cost and empty_case."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "multiScheme key generation is the scheme's; MultiKey.result part 1 splits the reduction into N single-key adversaries; eager compares games per fixed permutation.",
+      "importance": "Essential: the factor-N guess of the honest key."
+    },
+    {
+      "id": "pr-534-46b246888f45-3b830160d543",
+      "use": "Prehash.result bounds each single-key game of prehashScheme B toMsg mkF (40 + R + L); its cost lemmas are used.",
+      "importance": "Essential: the Keccak-256 collision term, the step-hash collision resistance #1242 assumed."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Game, statement and Lean proof made with Claude (Anthropic); construction from #1242, bounds from #532 and #534."
+  }
+}

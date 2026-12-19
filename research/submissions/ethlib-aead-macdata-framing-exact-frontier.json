@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact AEAD macData framing frontier for pinned EthLib: injective exactly inside admission bounds, pad16 minimal, aliasing sharp (formal)",
+  "claim": "For the pinned EthLib ChaCha20-Poly1305 AEAD construction (RFC 8439 section 2.8), the authenticated framing macData that a Poly1305 tag actually binds, with no self definitions in the root statement: pad16 is the unique shortest zero padding to a 16-byte boundary (size (16 - n mod 16) mod 16, below 16, empty iff 16 divides n, and minimal among all paddings to a multiple of 16); macData aad ct has exact size aad + pad + ct + pad + 16 and is always a multiple of 16; inside the admission bounds aad.size < 2^64 and ct.size < 2^64 the framing is injective, so equal macData forces aad = aad' and ct = ct' and no AAD/ciphertext boundary aliasing is possible; the bound is sharp, since outside it two distinct (aad, ct) pairs with distinct aad and distinct ct have identical macData (the 64-bit length fields truncate); and checkLengths classifies exactly: ok iff aad length below 2^64 and text length at most (2^32-1)*64, aadTooLong iff the aad length reaches 2^64 (taking precedence), and counterExhausted iff the aad is admitted but the text exceeds (2^32-1)*64. So the admission bound is exactly the domain on which the authenticated framing separates AAD from ciphertext.",
+  "novelty": "First exact macData framing frontier for pinned EthLib: swept 1021 research submissions on the research branch (2026-12-19; chacha 0, poly1305 0, aead 0, macdata 0) and GitHub PR search in MuncleUscles/post-quantum-signatures (macData 0, pad16 0, ChaCha20 0, poly1305 0, clampR 0). The bricks index was not available locally in this run and is disclosed as unchecked. The pinned upstream module defines pad16, macData and checkLengths with no injectivity, sharpness or error-classification theorems in the imported module; this proves the exact framing injectivity domain, its sharpness by an explicit aliasing pair outside the bound, pad16 minimality, and the exact admission/error dichotomy. Directions checked and abandoned this run because occupied or dead: hash-round permutations (merit-dead), Keccak pad/squeeze (in review), SHA Ch/Maj (credited), HMAC key equivalence (#2905/#1674), HKDF/PBKDF2/scrypt/ConcatKdf, Merkle climb/multiproof (dense open set), XMSS leaf counter/checks, BIP39 mnemonic (#1490), length extension (#1936/#2980).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#2838 (merged): Pinned leanSPHINCS prfMessage exact 93-byte input layout and parsing injectivity, 0 hypotheses",
+      "relationship": "Parsing injectivity of a fixed-layout hash input inside leanSPHINCS. This is variable-length AEAD framing: injectivity holds only inside a length bound, with an explicit aliasing pair proving the bound sharp, plus pad minimality and admission classification."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1541 (closed): Exact base64 trailing-bit malleability frontier for PQ signature transport",
+      "relationship": "Transport-encoding malleability of base64. This is authenticated-framing aliasing: which (aad, ct) pairs the Poly1305 tag input can and cannot separate."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1667 (closed): Exact deterministic-CBOR malleability frontier for COSE PQ signatures",
+      "relationship": "CBOR head aliasing in signature encoding. Different encoding and mechanism; here aliasing comes from 64-bit length-field truncation interacting with 16-byte padding."
+    }
+  ],
+  "research_direction": "AEAD authenticated framing: exact injectivity domain, sharp length bound, pad minimality.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/ChaCha20Poly1305.lean",
+        "title": "Exact AEAD macData framing frontier for pinned EthLib: injective exactly inside admission bounds, pad16 minimal, aliasing sharp (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned pad16, macData and checkLengths definitions (ChaCha20Poly1305.lean, RFC 8439 section 2.8), which carry no framing injectivity or sharpness theorems in the imported module.",
+        "priority_evidence": "Read at the pinned EthLib@7e6e4b91; imported module EthLib.Cryptography.ChaCha20Poly1305 built locally from the pinned checkout and compiled against with Lean 4.36.0."
+      }
+    ],
+    "discovery_basis": "On 2026-12-19 swept 1021 research submissions on the research branch (chacha/poly1305/aead/macdata 0), GitHub open+closed PR search (macData 0, pad16 0, ChaCha20 0, poly1305 0; prfMessage layout #2838, base64 malleability #1541 and CBOR malleability #1667 disclosed as closest), bricks index not available locally and disclosed unchecked. Latest changelog (2026-12-19 rattle-json stage 2, 2026-12-18 theory milestones) and pqsig policyHash 1a1c83a6 read before selecting; hash-round, Keccak pad/squeeze, SHA fiber, HMAC/HKDF/KDF, Merkle, XMSS, BIP39 and length-extension directions checked first and abandoned as occupied or merit-dead."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aead-macdata-framing-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean. Locally, Lean 4.36.0 lean --trust=0 on the artifact source with EthLib.Cryptography.ChaCha20Poly1305 imported exits 0 with zero warnings; #print axioms gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after prior-art search on 2026-12-19 (abandoning hash-round permutation, Keccak pad/squeeze, SHA fiber, HMAC/KDF, Merkle, XMSS, BIP39 and length-extension directions found occupied or merit-dead), proved the exact macData injectivity domain with sharpness, pad16 minimality and checkLengths classification in Lean 4.36, and verified locally with lean --trust=0."
+  },
+  "limitations": "Framing exactness only: it does not prove Poly1305 unforgeability, ChaCha20 pseudorandomness or AEAD IND-CCA security; the point is that inside the admission bounds the tag input separates AAD from ciphertext exactly, the 2^64 length bound is the sharp boundary of that separation, and the padding and admission errors are classified with no gaps."
+}

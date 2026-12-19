@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig foldPath exact failure spec: Option success iff intermediate chain, failure iff first failing level",
+  "claim": "For the pinned leanVM@b813e679 Statement.HashSignatures shared Merkle path fold HashSig.OverPermutation.foldPath, through which leanXMSS folds its height-32 authentication path and leanSPHINCS its hypertree paths (heights 8/8/10) and FORS paths (height 10), with no hypothesis, for every node oracle, leaf index i, sibling reader, height l and leaf value: (1) in the Option monad, foldPath succeeds with root r iff there is an intermediate chain w with w 0 the leaf value, w l = r, and at every level k<l the node call at address i/2^(k+1) hashing nodePayload ordered by bit k of i (sibling first iff the bit is set) succeeds with value w (k+1); (2) foldPath fails (none) iff some first level k<l fails: every level below k succeeds along such a chain and level k's node call is none, so no level is skipped, masked, or invented; (3) every level is load-bearing: an oracle failing at exactly one level below the height makes the whole fold fail, and an oracle succeeding everywhere with constant c folds to c (the leaf value at height 0). Kernel-checked; axioms propext, Quot.sound.",
+  "novelty": "The credited ledger (970 post-quantum-signatures slugs) contains exactly two foldPath results: hashsig-foldpath-exact-fiber (parameter fiber: same fold for all oracles iff heights and leaf indices agree, height-0 collapse) and leanxmss-foldpath-overshoot-defect (past the deployed height the fold hashes a zero sibling); bricks contain the same fiber brick and no foldPath failure brick; GitHub search for foldPath Option failure / foldPath none classification returns no such result (15 foldPath hits are the fiber, overshoot, kernel/read-frontier, correctness and binding pieces). The fiber says which parameters a fold determines and overshoot says what happens past the height; neither says when a fold succeeds or fails. This is the exact success/failure classification of the fold itself in Option, the failure semantics a verifier fold inherits when a node hash computation can fail: success is exactly a level-by-level intermediate chain with the exact node addresses and payload order, failure is exactly a first failing level, and every level below the height is load-bearing.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/hashsig-foldpath-exact-fiber.json (credited, research branch)",
+      "relationship": "Credited exact parameter fiber of the same foldPath: equality for all oracles iff heights and leaf indices agree (or both height 0). Distinct: parameter determination versus the Option success/failure classification (some r iff intermediate chain, none iff first failing level), neither stated there."
+    },
+    {
+      "reference": "research/submissions/leanxmss-foldpath-overshoot-defect.json (credited, research branch)",
+      "relationship": "Credited overshoot defect: folding past the deployed height hashes a zero sibling. Distinct: behaviour past the height versus exact success/failure at every height in Option with first-failure level and load-bearing sharpness; no overshoot statement here."
+    },
+    {
+      "reference": "research/submissions/hashsig-sequencefin-batch-split.json (credited, research branch)",
+      "relationship": "Credited batch-split law of the shared sequenceFin collector in the same module. Distinct function and content: indexed collection decomposition versus Merkle path folding failure semantics; no sequenceFin statement here."
+    }
+  ],
+  "research_direction": "Hash-based signature Merkle path folding: exact Option success/failure and first-failure spec of the shared foldPath of leanXMSS and leanSPHINCS.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM Statement formalization, Statement/HashSignatures.lean: HashSig.OverPermutation.foldPath at pinned commit b813e679",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over this pinned declaration, imported via the bundle imports array (Statement.HashSignatures): foldPath is the Merkle path fold both schemes instantiate for authentication, hypertree and FORS paths.",
+        "priority_evidence": "LeanVM pin b813e6792f81be77b6b6bef8baae539a0426fe48 in the track Policy 7 library set; Statement/HashSignatures.lean foldPath definition by recursion on the height."
+      }
+    ],
+    "discovery_basis": "Both verifiers fold a leaf and its path through foldPath and separately propagate Option failure from decoding; whether a fold can mask a failing node hash, skip a level, or invent a failure is exactly the fold's Option semantics, which the credited parameter-fiber and overshoot results do not classify. Induction on the height gives the intermediate-chain success law, the first-failure law, and per-level sharpness in one spec."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-foldpath-option-failure-exact.json",
+    "reproduce": "Bundle v2 with imports [Statement.HashSignatures]; compile source with Lean 4.36.0 against the pinned LeanVM@b813e679 Statement library (lean --trust=0, exit 0) and check #print axioms Contribution.foldpath_option_failure_exact gives exactly propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies the fold foldPath in the Option monad for arbitrary height, leaf index, sibling reader and node oracle; it does not classify success or failure in oracle/probabilistic monads, where the schemes' own correctness statements apply, nor any cryptographic property of the node hash."
+}

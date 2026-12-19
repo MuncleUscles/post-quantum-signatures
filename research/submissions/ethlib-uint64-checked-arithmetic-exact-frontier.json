@@ -1,0 +1,44 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0 against a stub replicating the pinned EthLib Uint64 and XMSS leaf-counter definitions verbatim, axioms propext/Classical.choice/Quot.sound only, no sorry.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3f6b425b6d626211389f3240ab81a36953424d94"
+  },
+  "claim": "Root theorem EthLibUint64Exact.result is stated over the pinned upstream EthLib declarations EthLib.Base.Uint64.addChecked/subChecked/mulChecked/divChecked/ofNat?/ofNatChecked/saturatingSub/integerSquareroot and EthLib.Cryptography.Xmss.getNextXmssLeafIndex (EthLib@7e6e4b91). It gives the exact no-wrap frontier of the checked 64-bit arithmetic substrate used by the leanXMSS leaf counter: addChecked and mulChecked succeed iff the mathematical sum/product is < 2^64, with the exact result value, and overflow iff it is >= 2^64; subChecked succeeds iff subtrahend <= minuend with the exact difference, and returns underflow a b iff a < b; divChecked succeeds iff the divisor is nonzero with the exact quotient, and divisionByZero iff the divisor is zero; ofNat? and ofNatChecked accept exactly n < 2^64 with value n and reject exactly n >= 2^64; saturatingSub has toNat exactly the truncated Nat difference, is zero iff a <= b, and is positive iff b < a; integerSquareroot is exactly the Nat square root, with r*r <= n < (r+1)*(r+1). Finally getNextXmssLeafIndex succeeds iff counter.nextLeafIndex.toNat + 1 < 2^64, returning that leaf and a counter incremented by exactly one, and overflows iff the counter is exactly 2^64 - 1, so the top leaf is never drawn and the counter never wraps.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-uint64-checked-arithmetic-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Verify EthLibUint64Exact.result under Lean 4.36 Policy v7 with imports EthLib.Base.Uint64 and EthLib.Cryptography.Xmss.Leaves (EthLib@7e6e4b91). Locally kernel-checked with lake env lean against a stub replicating the pinned definitions verbatim; axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This is the exact specification of the pinned checked-arithmetic and leaf-draw functions as written. It does not reprove leanXMSS unforgeability, does not claim a signer persists the counter correctly across restarts, and the integer square root component is the exact floor specification only.",
+  "novelty": "Deduped 2026-12-19: GitHub code search over research/ in MuncleUscles/post-quantum-signatures for addChecked, subChecked, mulChecked, divChecked, ofNatChecked, saturatingSub, integerSquareroot and ArithError returned 0 hits each; PR-title scan (3,286 titles, 2026-12-19) likewise has 0 hits for those names, and the slug is absent from research/submissions. The merged leaf-counter census #1297 states the draw capacity/top-leaf consequence for getNextXmssLeafIndex; it does not specify the underlying EthLib.Base.Uint64 checked operations, their exact error taxonomy, saturatingSub, or integerSquareroot, which are the subject here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1297",
+      "relationship": "Merged EthLib XMSS leaf-counter census: draw succeeds iff below the top leaf, k draws iff start+k < 2^64, top leaf unreachable. This result instead specifies the pinned checked-arithmetic substrate (all Uint64 checked operations, saturatingSub, integerSquareroot) and the single-draw iff/error boundary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+      "relationship": "Pinned upstream checked UInt64 arithmetic definitions quantified over by the root theorem; imported, not copied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+      "relationship": "Pinned upstream leanXMSS leaf counter and getNextXmssLeafIndex definition; imported, not copied."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Each checked operation is a guard on the mathematical Nat result followed by the wrapping UInt64 operation; inside the guard the wrapping operation agrees with the Nat result by UInt64.toNat_add/sub/mul/div and Nat.mod_eq_of_lt, and outside it the named ArithError is returned. saturatingSub is the truncated Nat difference by the same subtraction law. integerSquareroot is UInt64.ofNat of Nat.sqrt, which does not wrap because sqrt n <= n < 2^64, and Nat.sqrt_le/Nat.lt_succ_sqrt give the exact floor inequalities. The leaf draw is addChecked counter 1, so its success and overflow boundaries are the addChecked boundary at the top counter value 2^64 - 1.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact no-wrap frontier of pinned EthLib checked UInt64 arithmetic underlying the leanXMSS leaf counter",
+  "schema_version": 3,
+  "title": "Exact EthLib Uint64 checked-arithmetic frontier: no-wrap iff, saturatingSub/sqrt exact, leaf overflow iff top counter (formal)"
+}

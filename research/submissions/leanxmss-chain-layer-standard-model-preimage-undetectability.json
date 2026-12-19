@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS's chain layer in the standard model: a forgery without a located collision breaks SM-DT-PRE or SM-DT-UD of Th, explicit reductions, loss 1 (formal)",
+  "claim": "Proves `Ot.result` (no dependency) over the pinned leanVM b813e679 (Statement.LeanXmss) and the tweakable-hash games of the pinned VCVio de1c84d6, for every function pi in the place of Keccak's permutation (no random oracle) and every leaf e.\n\nObjects. leanXMSS signs a codeword x (64 digits in 0..3, digit sum 133): on chain i it reveals the value at position x_i of a chain of 3 steps, and the 64 chain ends are the one-time key. step P (p, i) v is leanXMSS's tweakableHash at the chain address (e, p) on chainPayload i v. sigOf, endsOf and recov are leanVM's chainWalk and recoverChain; word is Codeword.decode of messageDigest.\n\nGame. A key source gen samples a seed s; par s is the public parameter and cw s the signed codeword. 64 uniform chain starts r are drawn. A gets s, the chain ends and the signature sigOf (cw s) r, and outputs a message with signature fields (randomizer, chain values).\n\n(1) Bound. For every seed type, gen, par, cw and A:\nPr[Pass or (Forged and not Collides)] <= SM_DT_PRE_Advantage (redP A) + SM_DT_UD_Advantage (redU 0 A) + SM_DT_UD_Advantage (redU 1 A).\nPass: the output's digest decodes to a codeword x', and on some chain i with x'_i < x_i its value walks in x_i - x'_i steps to the signed value: a chain preimage below a signed value. Forged: x has digit sum 133, the output's digest decodes to x', its chain values recover the chain ends, and x' differs from x or the values differ from the signature. Collides: at some step p of some chain i, the value that verification walks through differs from the key's own chain value and has the same hash under the tweak (p, i).\nThe games are VCVio's SM_DT_PRE (192 targets) and SM_DT_UD (64 targets, uniform inputs against uniform outputs) for the tweakable hash with seed source gen, evaluation step (par s) and tweak (step, chain), with an empty collection. redP, redU 0 and redU 1 are explicit: each asks its challenges (one per chain and step), builds a signature from them and fresh uniform values, runs A once and scans A's output. Nothing is guessed, so the loss factor is 1.\n\n(2) Extraction, for all P, x, r and outputs: recov x (sigOf x r) = endsOf r, and Forged implies Pass or Collides. So the event of (1) is Pass, and it contains every forgery that has no located collision.\n\nProof. Hybrid j starts chain i with a uniform value at position min j (x_i - 1); hybrid 0 is the game. redU j plants its 64 challenges at position j + 1 of the chains signed at j + 2 or above: its real world is hybrid j and its ideal world hybrid j + 1 (two independent lists of draws, mixed entry by entry, are one list of draws). In hybrid 2 each signed value above position 0 is the hash of a uniform input under its own tweak: redP plants its 192 challenges there, and an output in Pass gives a preimage of the challenge at chain i, step x_i - 1. (2) follows both chains from the signed position to the end and takes the first step where they agree.",
+  "novelty": "No record bounds a forgery probability of a chain or one-time layer in the standard model by preimage and undetectability games. Searched on 2026-12-14 15:11 UTC the 710 merged records and the heads of all PRs to #1710, records and artifacts, for SM_DT_PRE, SM_DT_UD, undetectab, standard model, preimage resistance and one-way: no use of VCVio's SM-DT-PRE or SM-DT-UD game. Dated, not exhaustive. Nearest:\n- #645 (credited): leanXMSS forgery extraction. Its limits: \"A standard-model extraction in the Id monad: no probability, no query bound\", and a one-wayness bound \"needs a model of the hash\". Here its chain-preimage outcome gets a probability bound by two pinned games.\n- #536 (credited): leanSig extraction. \"turning events (1)-(7) into advantages needs the usual guessing and undetectability hybrids, which are not formalized\". Here the undetectability hybrids are formalized for leanXMSS's chains, and no guessing is needed.\n- #470 (credited): multi-target one-wayness of a random oracle in the QROM. It bounds a game; it is not a reduction from a scheme.\n- My open #1621: leanXMSS's tree layer by SM-DT-TCR. This is the chain layer, with other games and another proof (hybrids).\n- Literature: the argument is the WOTS-TW proof of Huelsing and Kudinov (ePrint 2022/346), which Drake et al. (ePrint 2025/055) use for target-sum encodings. Known mathematics; no new idea is claimed.\n\nNew: (a) a machine-checked probability bound for leanXMSS's own chain layer, over the pinned definitions, with pi arbitrary; (b) explicit adversaries of VCVio's two games, loss 1; (c) the extraction clause that ties the bounded event to forgeries; (d) reusable proof pieces: the mixing lemma for lists of draws and the run of a selection phase against VCVio's challenge oracles.\n\nNot claimed: a bound on Collides, EUF-CMA of leanXMSS, or the games (VCVio).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (0xb922EF71): leanXMSS forgery extraction for every pi. Its limits: \"A standard-model extraction in the Id monad: no probability, no query bound\". The chain preimage in its outcome (D) is this record's Pass; here it is bounded by two games. Not imported: its theorem is about keygen's keys, this one about uniform chain starts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Credited (0x1C906659): leanSig forgery extraction. Its limits: \"turning events (1)-(7) into advantages needs the usual guessing and undetectability hybrids, which are not formalized\". This record formalizes the undetectability hybrids for leanXMSS's chain layer (leanSig is another scheme; nothing is imported)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/470",
+      "relationship": "Credited (0x283094Ca): QROM multi-target one-wayness of address-separated random oracles (FORS leaves, WOTS chains). A bound on the idealized game. This record is the complementary step: from the scheme to the game, with no idealization and no number."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1621",
+      "relationship": "Open, same wallet: leanXMSS's tree layer reduced to SM-DT-TCR. The chain layer is left to its hypotheses there (the chain ends are given). The two records are not composed here."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTPRE.lean",
+      "relationship": "Upstream, imported unchanged: SM_DT_PRE_Problem, SM_DT_PRE_Adversary and SM_DT_PRE_Advantage, and the lemma on a fresh challenge that the run of the selection phase uses."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTUD.lean",
+      "relationship": "Upstream, imported unchanged: SM_DT_UD_Problem, SM_DT_UD_Adversary, the two worlds and SM_DT_UD_Advantage, and the lemmas on a fresh challenge in each world."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Huelsing, Kudinov, Recovering the tight security proof of SPHINCS+ (ASIACRYPT 2022): WOTS-TW from SM-TCR, SM-PRE and SM-UD with hybrids over the chain positions. The proof's shape is theirs; no text is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "Drake, Khovratovich, Kudinov, Wagner, Hash-based multi-signatures for post-quantum Ethereum: generalized XMSS with incomparable (target-sum) encodings from the same three properties, on paper. This record machine-checks the SM-PRE and SM-UD part for leanVM's leanXMSS chains."
+    }
+  ],
+  "research_direction": "Standard-model security of the pinned leanXMSS: explicit reductions to VCVio's tweakable-hash games, layer by layer (here the chain layer)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+        "title": "leanXMSS forgery extraction: an accepted signature is the signer's own, or locates a collision, a chain preimage or honest chain values (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #645"
+        ],
+        "relationship": "Extended: its deterministic chain-preimage outcome becomes a probability bound against two pinned games. Nothing is imported; the chain extraction is re-proved for uniform chain starts, in the form the games need.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash",
+        "title": "VCVio's standard-model tweakable-hash games SM-DT-PRE and SM-DT-UD (SMDTPRE.lean, SMDTUD.lean)",
+        "authors": [
+          "Nicolas Consigny",
+          "Matthias Meijers"
+        ],
+        "relationship": "The two games, imported unchanged. redP is an SM_DT_PRE_Adversary, redU 0 and redU 1 are SM_DT_UD_Adversary values, and the bound is on their advantages.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM's leanXMSS statement (chains, codewords, the tweakable hash)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "chainWalk, recoverChain, Codeword.decode, messageDigest and the tweakable hash. Imported unchanged; no proof text is taken.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the tight security proof of SPHINCS+",
+        "authors": [
+          "Andreas Huelsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "The paper proof of WOTS-TW from SM-TCR, SM-PRE and SM-UD. This record follows its hybrid argument for the SM-PRE and SM-UD part, for a target-sum codeword; no text is taken.",
+        "priority_evidence": "IACR ePrint 2022/346, ASIACRYPT 2022."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the limits of credited records of this track for gaps they name: #645 says \"no probability, no query bound\" and #536 that the undetectability hybrids are not formalized, while every probability bound on the track idealizes the hash. The pinned VCVio has the standard-model games SM-DT-PRE and SM-DT-UD but no adversary of them built from a forger. A search of the merged records, of all PR heads and of every PR artifact found no use of these two games. The search is dated (2026-12-14 15:11 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-chain-layer-standard-model-preimage-undetectability.json",
+    "reproduce": "pnp check research/submissions/leanxmss-chain-layer-standard-model-preimage-undetectability.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Ot.result; imports Statement.LeanXmss, the VCVio modules SMDTTCR, SMDTPRE and SMDTUD under VCVio.CryptoFoundations.HardnessAssumptions.TweakableHash, and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 ab036c45002ab0fd355e2088c09f1a1271e6a2fc1c2f112f2b52bc74d60058a0, 57712 bytes) passed all six checkers in about 3 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 30759 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The games are VCVio's; the pinned leanXMSS definitions are by leanEthereum contributors; the proof idea is the literature's (Huelsing, Kudinov)."
+  },
+  "limitations": "The collision case is not bounded. Collides is a located target collision with the key's own chain value, but no SM-DT-TCR term is proved for it: the complete statement did not fit the track's limit of 32,768 statement bytes. So (1) bounds forgeries without such a collision, not all forgeries.\nNot EUF-CMA of leanXMSS. The signed codeword cw s is a function of the seed: the adversary does not choose the message, and the message hash (digest to codeword, randomizer, retry loop) is outside the game. One signature at one leaf e; no tree, no second key or leaf.\nThe chain starts are uniform digests. leanXMSS derives them from the secret seed with a PRF; that step is not modelled.\nThe games' tweak is (step, chain). leanXMSS puts the chain index in the hashed payload, not in the address; step hashes chainPayload i v under the chain address, and the games count i as part of the tweak.\ngen and par are arbitrary and not tied to leanXMSS's key generation. Nothing is proved about the three advantages; no number follows. The undetectability game compares the hash of a uniform digest with a uniform digest, so its advantage is small only for a hash close to regular, as in the literature.\nThe adversary and the games' second phases get the whole seed s, not only par s.\nClassical adversaries (ProbComp). The reductions run A once and do not rewind, but no quantum statement is made, and the QROM conjecture of doc/lean_xmss is not addressed.\nThe rendered statement is close to the limit (30,759 of 32,768 bytes); the static check warns (statement-bloat-warn).\nThe mathematics is standard; the contribution is the machine-checked statement over the pinned definitions."
+}

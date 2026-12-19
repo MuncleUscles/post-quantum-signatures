@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss.Types",
+    "Mathlib.Algebra.BigOperators.Fin",
+    "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace CompOTS\n\ntheorem result (l h T : Nat) :\n    (∀ d e : Fin l → Nat, ∑ i, d i = T → ∑ i, e i = T →\n      ((∀ i, d i ≤ e i) ↔ d = e)) ∧\n    (∀ d e : Fin l → Nat, ∑ i, d i = T → ∑ i, e i = T →\n      (∑ i, min (d i) (e i)) + (∑ i, max (d i) (e i)) = 2 * T ∧\n      ((∑ i, min (d i) (e i)) = T ↔ d = e)) ∧\n    (16 * (l + h) + 4 ≤ XMSS_SIGNATURE_SIZE.toNat ↔ l + h ≤ 97) := by\n  refine ⟨?_, ?_, ?_⟩\n  · intro d e hd he\n    constructor\n    · intro hle\n      funext i\n      by_contra hne\n      have hlt : d i < e i := lt_of_le_of_ne (hle i) hne\n      have hsum : ∑ j, d j < ∑ j, e j :=\n        Finset.sum_lt_sum (fun j _ => hle j) ⟨i, Finset.mem_univ i, hlt⟩\n      omega\n    · intro hde i\n      rw [hde]\n  · intro d e hd he\n    have hpoint : ∀ i : Fin l, min (d i) (e i) + max (d i) (e i) = d i + e i :=\n      fun i => by omega\n    have hsum : (∑ i, min (d i) (e i)) + (∑ i, max (d i) (e i)) = 2 * T := by\n      rw [← Finset.sum_add_distrib]\n      rw [Finset.sum_congr rfl (fun i _ => hpoint i), Finset.sum_add_distrib, hd, he]\n      omega\n    refine ⟨hsum, ⟨?_, ?_⟩⟩\n    · intro hmin\n      funext i\n      by_contra hne\n      have hle : ∀ j : Fin l, min (d j) (e j) ≤ d j := fun j => min_le_left _ _\n      have hlt : min (d i) (e i) < d i ∨ min (d i) (e i) < e i := by\n        rcases lt_trichotomy (d i) (e i) with h | h | h\n        · exact Or.inr (by simp [min_eq_left h.le]; omega)\n        · exact absurd h hne\n        · exact Or.inl (by simp [min_eq_right h.le]; omega)\n      rcases hlt with hlt | hlt\n      · have hsumlt : ∑ j, min (d j) (e j) < ∑ j, d j :=\n          Finset.sum_lt_sum (fun j _ => hle j) ⟨i, Finset.mem_univ i, hlt⟩\n        omega\n      · have hle2 : ∀ j : Fin l, min (d j) (e j) ≤ e j := fun j => min_le_right _ _\n        have hsumlt : ∑ j, min (d j) (e j) < ∑ j, e j :=\n          Finset.sum_lt_sum (fun j _ => hle2 j) ⟨i, Finset.mem_univ i, hlt⟩\n        omega\n    · intro hde\n      subst hde\n      simp [hd]\n  · have hsize : XMSS_SIGNATURE_SIZE.toNat = 1556 := by decide\n    rw [hsize]\n    omega\n\nend CompOTS\n",
+  "theorem": "CompOTS.result",
+  "dependencies": []
+}

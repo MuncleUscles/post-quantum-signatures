@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Gather leanXMSS leaf bytes directly into Keccak lanes with exact effect preservation",
+  "claim": "For every lawful monad and supplied Keccak permutation, the lane-gather implementation returns the same result as the pinned leanXMSS OTS verifier. It preserves decode rejection, chain recovery, and the ordered permutation states passed during leaf compression.",
+  "novelty": "The leaf compressor addresses bytes directly from the native header and completed endpoint table and XORs one assembled lane word into the state at a time. It does not accumulate a serialized message or rate block. The theorem proves equivalence in arbitrary lawful monads, including those that record the full permutation transcript.",
+  "limitations": "Retains the completed endpoint table and header. The lane accumulator describes logical input assembly, excluding the permutation state, source endpoint storage, and runtime allocation. This is a replacement for the native OTS leaf computation, not a full streaming verifier. CPU time, gas, and total memory are unmeasured.",
+  "research_direction": "Proof-friendly resource-efficient hash-based signature verification",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Proves a full pure leanXMSS streaming verifier and an exact 128-byte carry. This proof instead keeps the native endpoint recovery sequence and injects bytes directly into Keccak lanes from the retained table, with same-monad equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/602",
+      "relationship": "Supplies the prior streaming-compressor comparison for leanSPHINCS, using a carried byte suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/364",
+      "relationship": "Characterizes chain-end dispatch in an earlier Rust backend and excludes final leaf compression."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "Pinned leanXMSS statement",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Provides the native OTS verifier, hash domains, and endpoint ordering.",
+        "priority_evidence": "The active Signatures Policy v7 pins this upstream revision."
+      }
+    ],
+    "discovery_basis": "Use the byte-offset identity for fixed-width endpoint serialization to compute absorption lanes from indexed input and preserve each call by congruence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-lane-gather.json",
+    "reproduce": "Assemble the unchanged version-two bundle under the pinned Signatures Policy v7 verifier and check XmssLeafLaneGather.otsLeaf_eq_native."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Candidate design, Lean proof, and separate mathematical replay developed with Codex."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact HMAC block-key equivalence frontier over pinned EthLib: trailing-zero and long-key digest aliasing, MAC factors through blockKey (formal)",
+  "claim": "For every pinned EthLib Hmac.HashFunction H (EthLib@7e6e4b91, RFC 2104 section 2 key schedule under FIPS 205 SLH-DSA-SHA2 PRF_msg) and every key k, with 0 extra hypotheses: (1) blockKey H k is always exactly H.blockSize bytes; (2) a key of at most blockSize bytes is used verbatim and zero-padded to one block, so a blockSize-byte key is neither hashed nor padded; (3) a key past blockSize bytes is replaced by its H-digest zero-padded to one block, the branch switching exactly one byte past the block size; (4) trailing-zero aliasing: appending m zero bytes to a key that stays within the block does not change the block key; (5) long-key aliasing: a long key and its own digest have the same block key; (6) the MAC factors through the block key exactly: equal block keys give equal mac values on every message, so (4) and (5) are full MAC key equivalences, not just schedule coincidences; (7) xorPad is an involution on the block key for every pad byte; (8) the inner-hash input xorPad(blockKey, IPAD) ++ m is exactly blockSize + m.size bytes. Frontier connection: SLH-DSA-SHA2 PRF_msg keys HMAC with SK.prf, so key-equivalence classes of the pinned schedule are exactly the distinct PRF keys; the sharp blockSize threshold is where key material stops being verbatim and becomes digest-bound.",
+  "novelty": "GitHub issue search on MuncleUscles/post-quantum-signatures (2026-12-19) returns 0 PRs for blockKey and 2 for Hmac: an open ConcatKdf frontier (#2489, different KDF) and a closed unmerged research note on HMAC key equivalence (#1674, non-formal, no signed claim). Novelty index query blockKey returns 0. Nearest formal neighbours are HKDF-Expand exact frontier (closed #2217: PRK length and output-length admission of expand, not the HMAC key schedule) and the Merkle-Damgard padding frontier (closed #2038: paddingZeros count, not key padding/aliasing). None states the blockKey fiber: verbatim-vs-hashed branch threshold at blockSize, trailing-zero aliasing inside the block, long-key/digest aliasing, and MAC factorization through blockKey for a general pinned HashFunction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1674",
+      "relationship": "Closed unmerged research note: HMAC key equivalence pad ledger. Non-formal note, no Lean theorem; this is the formal exact frontier with branch threshold and MAC factorization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2217",
+      "relationship": "Closed: HKDF-SHA-256 expand admission iff 32-byte PRK and length at most 8160. Expand admission, not the HMAC blockKey schedule or its key-equivalence fibers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2038",
+      "relationship": "Closed: Merkle-Damgard paddingZeros exact count. Message padding, not key zero-padding, long-key hashing branch, or aliasing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2489",
+      "relationship": "Open: EthLib ConcatKdf admission and split aliasing. Different KDF construction; no HMAC blockKey statement."
+    }
+  ],
+  "research_direction": "post-quantum-signatures: SLH-DSA/SPHINCS hash-based signature exact frontiers over pinned EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Swept 2026-12-19 before submission: local novelty index query blockKey 0, Hmac neighbours only HKDF/ConcatKdf; GitHub issue search post-quantum-signatures blockKey 0, Hmac 2 (open ConcatKdf #2489, closed unmerged research note #1674). Root statement directly quantifies pinned EthLib Hmac.HashFunction/blockKey/mac/xorPad (EthLib@7e6e4b91). Pinned source: https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Hmac.lean"
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hmac-blockkey-key-equivalence-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/hmac-blockkey-key-equivalence-exact-frontier.json for static diagnostics; assembled Lean 4.36.0 bundle (import Init plus artifact imports ['EthLib.Cryptography.Hash.Hmac']) compiles with lean --trust=0 and #print axioms HmacBlockKey.result shows only propext, Classical.choice, Quot.sound (local proof_gate PASS 2026-12-19)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1927a8f1cc0AD2d2C8483914c82ED251a51e0BcC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved for every pinned EthLib Hmac.HashFunction and key: blockKey is exactly one block; short keys are verbatim plus zero padding with the branch switching exactly past blockSize; trailing-zero extensions inside the block alias; long keys alias their own digest; mac factors through blockKey so both aliasings are MAC key equivalences; xorPad involution; exact inner-input length blockSize + message size. Swept open/closed/merged PRs and the local novelty index for blockKey/Hmac prior art."
+  },
+  "limitations": "Key equivalence is proved at the schedule/MAC level for a general pinned HashFunction; no PRF security, collision, or QROM claim about H itself, and no claim that distinct block keys give distinct MACs (that would need injectivity of H). FIPS 205 PRF_msg is cited as the frontier connection; the SLH-DSA parameter sets themselves are not modeled. Constant-time behaviour is out of scope, matching EthLib's own disclaimer."
+}

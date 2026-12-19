@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS signLayer exact top-cache frontier: failure iff otsSign, cache read only at top layer, stale cache unvalidated",
+  "claim": "Theorem Contribution.leansphincs_signlayer_top_cache_frontier (Lean 4.36.0, import Statement.LeanSphincs from pinned leanVM b813e679). For every permutation function pi, expanded key, caller-supplied top-tree cache top, 26-bit index, hypertree layer and message digest, the pinned leanSPHINCS layer signer Sphincs.KeyGenerationAndSigning.signLayer (in Id) has an exact operating frontier in four components: (1) it returns none iff the layer's WOTS+C otsSign at treeOfIndex/leafOfIndex returns none, so the cache can neither rescue nor sink a layer; (2) it returns some (sig, root) iff otsSign returns some (counter, values), and then sig is exactly that counter and those chain values with authentication path read by levelNode from the levels the layer actually uses (the supplied top cache at the top layer, a freshly built treeLevels below it) at the sibling indices (leaf >>> z) ^^^ 1, and root is levelNode of the same levels at the layer height; (3) below the top layer the result is exactly independent of the supplied cache; (4) at the top layer two caches give the same result iff otsSign fails or they agree on every sibling read and on the root read. In particular an empty or stale top cache is never validated: whenever otsSign succeeds at the top layer, signLayer succeeds with the cache's levelNode reads (all zero for the empty cache), and only verification against PK.root can catch it.",
+  "novelty": "New exact classification for the pinned Sphincs.KeyGenerationAndSigning.signLayer itself. Upstream defines signLayer and proves whole-scheme correctness with key generation's own top tree; it does not state the layer signer's success/failure frontier in terms of otsSign, the exact fields as levelNode reads, cache independence below the top layer, or the exact cache-agreement condition at the top layer, and it does not isolate that a stale or empty cache is accepted by the signer. Three-gate check 2026-12-19: research branch 848 submission + 789 artifact slugs have zero signlayer/top-cache hits; bricks index (787 indexed, live) matchedCount 1 for signLayer (merged PR #626, message-binding fiber, different statement); GitHub issue/PR search on MuncleUscles/post-quantum-signatures returns 6 signLayer mentions, none open with this statement (open #2488 is signing non-totality under a lane involution). Nearest neighbours are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned upstream definition of signLayer, otsSign, treeLevels and levelNode. This candidate classifies signLayer's exact success frontier, fields and cache dependence for an arbitrary supplied cache, which upstream does not state."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #626, leanSPHINCS message-binding fiber (merged)",
+      "relationship": "Verifier-side binding: a signature whose layers sign a FORS key accepts every message of its (index, FORS key) fiber. It mentions signLayer in proof but does not classify the signer layer step or its cache dependence."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2253, expanded-key dependence exact (closed, proof/bundle check failed, not credited)",
+      "relationship": "Whole-sign dependence claim (SK.prf only through the randomizer, top cache read only at the top layer) that never reached merit review. This candidate is the layer-level exact frontier: none/some iff otsSign, exact sig/root as levelNode reads, and the iff cache-agreement condition at the top layer."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1321, leanSPHINCS top-tree cache (merged)",
+      "relationship": "A cached signer using key generation's own top tree is identical and cheaper. It assumes the correct cache; this candidate quantifies over arbitrary supplied caches, including empty/stale ones the signer never validates."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #511, leanSPHINCS stateless signer least counter (merged)",
+      "relationship": "otsSign returns the least admissible WOTS+C counter. This candidate takes otsSign success as the exact frontier of signLayer and classifies the path/root/cache behavior around it, not the counter search."
+    }
+  ],
+  "research_direction": "leanSPHINCS hypertree signer: exact top-tree cache dependence frontier of pinned signLayer.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Statement.LeanSphincs signLayer, otsSign, treeLevels and levelNode, pinned leanVM b813e679",
+        "relationship": "Pinned upstream declarations substantively determining the statement: signLayer's otsSign gate, its top-cache branch, and levelNode sibling/root reads are exactly what is classified.",
+        "priority_evidence": "File read at pinned leanVM b813e679 (identical to EthLib statement dependency 7784c66c, sha256 checked); signLayer/otsSign/treeLevels/levelNode definitions used in the theorem statement.",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: research branch 848 submission + 789 artifact slugs, signlayer/top-cache zero hits; bricks index 787 live, signLayer matchedCount 1 (merged #626 message-binding fiber, different statement); GitHub PR search signLayer 6 mentions, no open same statement (open #2488 lane-involution signing non-totality), 485 open titles signLayer zero. Nearest neighbours #626/#1321/#511 merged and #2253/#2159 closed distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-signlayer-top-cache-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-signlayer-top-cache-frontier.json --lean; locally the same source with import Statement.LeanSphincs compiles under Lean 4.36.0 (--trust=0 -DwarningAsError=true) with axioms exactly propext, Classical.choice, Quot.sound; nanoda rc=0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C06A9ec18D1da05498d669C0394f37f418C132",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the four-component exact top-cache frontier for pinned signLayer, ran the three-gate duplicate check (research slugs, bricks, open/closed/merged PR search), proved the signLayer equation in Id by otsSign case split, derived failure/success iff, exact fields, below-top cache independence and the top-layer cache-agreement iff, and assembled the local candidate with AI agent assistance."
+  },
+  "limitations": "Stated in Id over an arbitrary permutation function pi, the deployed verifyWithKeccak form; signLayer is the hypertree layer step, not whole sign/signFields. It does not prove that verification rejects a stale-cache signature (correctness/binding territory), only that the signer itself never validates the cache. Cache agreement at the top layer is quantified over the sibling and root reads for the given index, not over all indices."
+}

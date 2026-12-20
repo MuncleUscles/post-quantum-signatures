@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS randomizer grinding window exact: reachable iff cyclic distance < 2^32, unique trial, two-base overlap iff, wrap dichotomy, 0 hypotheses",
+  "claim": "Exact classification of the pinned leanXMSS randomizer grinding window in Lean 4.36.0 (imports [Statement.LeanXmss], dependencies []), anchored to LeanXmss.randomizerAttemptLimit and HashSig.Randomizer/digestBits of LeanVM@b813e679, with 0 hypotheses. A leanXMSS signing emits R = R0 + c for the least trial c < randomizerAttemptLimit = 2^32 whose message digest is a codeword (KeyGenerationAndSigning.otsSignFrom tries exactly R0 + BitVec.ofNat digestBits c for c below the limit). RandomizerWindow.result classifies the reachable set Reach(R0) = {R0 + c : c < 2^32} exactly: (1) R is reachable from R0 iff the cyclic distance (R - R0).toNat is below 2^32; (2) every reachable R comes from a unique trial c < 2^32, so the window holds exactly 2^32 of the 2^128 randomizers; (3) two bases R0, R0' can emit a common randomizer iff (R0' - R0).toNat < 2^32 or (R0 - R0').toNat < 2^32 -- outside that cyclic window no trial of one signing can ever emit the other signing's randomizer, and inside it the common value is attained; (4) the window wraps past 0 iff R0 = 0 or R0.toNat > 2^128 - 2^32, and it is wrap-free (every reachable R satisfies R0.toNat <= R.toNat) iff R0.toNat + 2^32 <= 2^128. Normative clause: FIPS 205 (SLH-DSA) Algorithm 19 (slh_sign_internal) and Algorithm 20 (slh_verify_internal) bind each signature to a single randomizer R fed to H_msg(R, PK.seed, PK.root, M), and RFC 8391 (XMSS) Sec. 4.1.9 likewise carries one randomizer r per signature; pinned leanXMSS grinds that randomizer additively from a derived base R0 over exactly 2^32 trials, and clauses (1)-(3) are the exact reuse frontier of that grinding: randomizer reuse between two signings is possible iff their bases lie in one another's 2^32 cyclic window. No signature-format or parameter change is claimed.",
+  "novelty": "Uncovered exact frontier, chosen by three-gate search on 2026-12-19 after the neighbouring pinned functions were found occupied (verifyFields acceptance taxonomy open #2898, otsSignFrom first-hit frontier open #2842, randomizer-base tag-7 input open #2323, signFields success iff open #2225, counter-space/search-space closed #2014, different-randomizer binding credited leanxmss-different-randomizer-binding, signing-retry lifecycle closed #1189, forward-reachable codewords open #3025). For the randomizer window itself: 973 credited submission slugs (randomizer-window and reachable-randomizer zero; the single randomizer slug is the different-randomizer binding record), bricks index 908 bricks (randomizerBase 0, reachableRandomizer 0, randomizer window 0, randomizerAttemptLimit 1 match, the Nat-constructor truncation record #1622), GitHub PR search open+closed (randomizerBase 0 hits, reachableRandomizer 0, randomizerAttemptLimit 3 closed records distinguished below). Nearest work differs in object: #2842 classifies which trial first hits a codeword and when the search fails, #2323 classifies the hash input deriving the base R0, #2014 equates counter space with search space, and the credited binding record classifies forgery from two signatures at one leaf with different randomizers. Here the object is the reachable set itself: exact cyclic-distance characterization, unique-trial attainment, the two-base overlap iff (the exact frontier for randomizer reuse between two signings), and the wrap/wrap-free dichotomy at the top of the 2^128 space. Distinct from this account's credited WOTS+C forward-forgery frontier (achievable digit sums), its in-judging layer-signature family (hypertree layer decomposition) and address-type spectrum (ADRS type words): this is the signer grinding window over the randomizer space.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+      "relationship": "Track brief: OTS/SPHINCS-/XMSS territory, signer retry/grinding distributions in scope. No randomizer-window classification there."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned Policy v7 upstream (LeanVM@b813e679, module Statement.LeanXmss): defines randomizerAttemptLimit, otsSignFrom (tries R0 + c for c below the limit) and otsSign. The root theorem anchors to randomizerAttemptLimit and HashSig.Randomizer/digestBits. Upstream states no reachable-set, overlap or wrap classification; that is the new content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2842",
+      "relationship": "Open pinned leanXMSS otsSignFrom exact first-hit frontier (failure iff the whole trial window misses, least hitting trial). Classifies the search outcome inside one window; here the window set itself and when two windows intersect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2323",
+      "relationship": "Open leanXMSS randomizer-base exact (signer-only tag-7 hash input deriving R0, jointly injective). Input layout of the base derivation; here which randomizers are reachable from a base and the two-base overlap frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2014",
+      "relationship": "Closed pinned leanSPHINCS counter space equals signer search space (all 2^32 counters tried). The SPHINCS counter exhausts its space; the leanXMSS randomizer window is a proper 2^32 cyclic sub-window of 2^128, classified here with its wrap boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1136",
+      "relationship": "Closed leanXMSS different-randomizer binding (same codeword, lowered-digit preimage at one leaf). Forgery consequences of two emitted randomizers; here the prior question of when two signings can emit a common randomizer at all."
+    }
+  ],
+  "research_direction": "leanXMSS randomizer grinding: exact reachable window, two-base overlap frontier and wrap dichotomy",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+        "title": "post-quantum-signatures track brief (main AGENTS.md)",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Territory: OTS/SPHINCS-/XMSS, signer retry/grinding in scope.",
+        "priority_evidence": "Read before choosing targets; randomizer window absent from its frontier list."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (pinned Policy v7 upstream)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned leanXMSS declarations anchoring the root theorem: randomizerAttemptLimit, otsSignFrom trial form, HashSig.Randomizer/digestBits.",
+        "priority_evidence": "Pinned in signatures track Policy v7 (LeanVM@b813e679); read locally at that commit 2026-12-19."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-19: (1) credited ledger 973 submission slugs on research (randomizer-window/reachable-randomizer zero, one randomizer slug = different-randomizer binding; verifyFields taxonomy, otsSignFrom first-hit, randomizer-base, signFields, layer assembly, FORS opening, capacity floor and codeword spectra all open/credited, so those families avoided); (2) bricks index 908 bricks via pnp bricks --symbol (randomizerBase 0, reachableRandomizer 0, randomizerAttemptLimit 1 truncation record, verifyFields 10, otsLeaf 9, treeFold 13, framedMessage 3, digestIndex 12, chainPair 6, hashHalfForChain 1, prfMessage 0 but open layout #2838, expandKey 2 with open frontier #2916); (3) GitHub PR search open+closed (randomizerBase 0, reachableRandomizer 0, randomizerAttemptLimit 3 closed, verifyFields 22 with open taxonomy #2898, otsSignFrom 10 with open first-hit #2842). Search limits: PR bodies keyword-searched except nearest records; credited records slug-searched plus bricks claim search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-randomizer-window-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-randomizer-window-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target by three-gate competition search (credited slugs, bricks index, open and merged PR titles plus GitHub keyword search), designed the cyclic-distance reachable characterization, unique-trial attainment, two-base overlap iff and wrap/wrap-free dichotomy clauses, anchored the root theorem to the pinned LeanXmss.randomizerAttemptLimit and HashSig.Randomizer/digestBits (Statement.LeanXmss, LeanVM@b813e679), proved RandomizerWindow.result in Lean 4.36.0 and verified locally with lean --trust=0 exit 0 and axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Window level only: the classification says which randomizers a signing can emit from a base and when two bases share one; it does not classify which trial first hits a codeword (open first-hit work), the derivation of the base itself (open randomizer-base work), codeword density or grinding success probability, or any unforgeability consequence. Hash collision resistance is not formalized. No milestone statement is claimed."
+}

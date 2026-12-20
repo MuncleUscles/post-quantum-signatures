@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace Contribution\n\n/-- Sigma-protocol special soundness, exact challenge frontier.  A transcript\npair sharing one commitment nonce `k` and secret `x` satisfies\n`s₁ = k + c₁x` and `s₂ = k + c₂x` over the rationals.  Distinct challenges\ndetermine the pair `(k, x)` uniquely (the extractor); equal challenges with\ndifferent responses are inconsistent; equal challenges with equal responses\nleave every secret possible, so distinctness of the challenges is exactly\nthe extraction frontier. -/\ntheorem result :\n    (∀ (c1 c2 s1 s2 : Rat), c1 ≠ c2 →\n      ∃ p : Rat × Rat, (s1 = p.1 + c1 * p.2 ∧ s2 = p.1 + c2 * p.2)\n        ∧ ∀ q : Rat × Rat, (s1 = q.1 + c1 * q.2 ∧ s2 = q.1 + c2 * q.2) → q = p) ∧\n    (∀ (c s1 s2 : Rat), s1 ≠ s2 →\n      ¬ ∃ p : Rat × Rat, s1 = p.1 + c * p.2 ∧ s2 = p.1 + c * p.2) ∧\n    (∀ (c s x : Rat), ∃ k : Rat, s = k + c * x) ∧\n    (∀ (_chk : XMSSChecks) (_stmt : XMSSAggregateStatement)\n        (c1 c2 s1 s2 : Rat), c1 ≠ c2 →\n      XMSS_SIGNATURE_SIZE.toNat = 1556\n        ∧ ∃ p : Rat × Rat, (s1 = p.1 + c1 * p.2 ∧ s2 = p.1 + c2 * p.2)\n          ∧ ∀ q : Rat × Rat, (s1 = q.1 + c1 * q.2 ∧ s2 = q.1 + c2 * q.2) → q = p) := by\n  refine ⟨fun c1 c2 s1 s2 h =>\n      ⟨⟨s1 - c1 * ((s1 - s2) / (c1 - c2)), (s1 - s2) / (c1 - c2)⟩,\n        ⟨by grind, by grind⟩, fun q hq => by\n          obtain ⟨h1, h2⟩ := hq\n          refine Prod.ext ?_ ?_ <;> grind⟩,\n    fun c s1 s2 h hex => by\n      obtain ⟨p, h1, h2⟩ := hex\n      exact h (by grind),\n    fun c s x => ⟨s - c * x, by grind⟩,\n    fun _chk _stmt c1 c2 s1 s2 h => ⟨rfl,\n      ⟨⟨s1 - c1 * ((s1 - s2) / (c1 - c2)), (s1 - s2) / (c1 - c2)⟩,\n        ⟨by grind, by grind⟩, fun q hq => by\n          obtain ⟨h1, h2⟩ := hq\n          refine Prod.ext ?_ ?_ <;> grind⟩⟩⟩\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg.Wire"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# Canonical wire verification: exact transport\n\nOver pinned `Verified-zkEVM/VCVio@de1c84d6`, module\n`VCVio.CryptoFoundations.SignatureAlg.Wire`, a signature scheme is\nwrapped for the wire by `SignatureAlg.Wire.scheme`: messages pass\nthrough a fixed encoding, and public keys and signatures must parse\nthrough canonical encodings (`SignatureAlg.CanonicalEncoding`),\nwith malformed wire values rejected. This is the interface a\nhash-based signature scheme presents when its keys and signatures\ntravel as canonical byte strings.\n\nThe pinned library proves the malformed side\n(`scheme_verify_of_publicKey_decode_none`,\n`scheme_verify_of_signature_decode_none`) and exact freshness\ntransport, but not the acceptance side. The theorem below proves\nit with no extra hypotheses: at a canonically encoded public key\nand a canonically encoded signature, wire verification is exactly\nthe underlying verification of the encoded message. Together with\nthe pinned rejection lemmas this closes the wire verifier: it\naccepts precisely through the underlying verifier on canonical\ninputs, and rejects every malformed key or signature outright.\n-/\n\nnamespace Contribution\n\ntheorem result : ∀ {ι : Type} {spec : OracleSpec ι}\n    {M E PK WPK SK S WS : Type}\n    (alg : SignatureAlg (OracleComp spec) M PK SK S)\n    (message : E → M)\n    (pk : SignatureAlg.CanonicalEncoding PK WPK)\n    (sig : SignatureAlg.CanonicalEncoding S WS)\n    (key : PK) (msg : E) (s : S),\n    (SignatureAlg.Wire.scheme alg message pk sig).verify\n        (pk.encode key) msg (sig.encode s) =\n      alg.verify key (message msg) s := by\n  intro ι spec M E PK WPK SK S WS alg message pk sig key msg s\n  simp [SignatureAlg.Wire.scheme]\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

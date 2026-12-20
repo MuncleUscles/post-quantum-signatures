@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Transparency-log split view is a Keccak-256 collision: RFC 9162 consistency proofs bind the old tree head, T(T+1)2^-256 in the pinned permutation model (formal)",
+  "claim": "Ct.split_view (Lean 4.36.0, Policy v7, imports Statement.SufCma and Statement.Keccak of leanVM@b813e679, one VCVio module and Mathlib.Tactic.IntervalCases, no dependencies). Ct.verify n m r R p is the RFC 9162 section 2.1.4.2 (RFC 6962 section 2.1.2) consistency-proof verifier for an old head (n, r) and a new head (m, R), 0 < n < m, step by step: empty proof fails; r is prepended when n is a power of two; fn = n-1, sn = m-1 with trailing ones of fn stripped; the bit loop with its sn = 0 failure and inner shift; accept iff fr = r, sr = R and sn = 0. Interior nodes are Keccak-256(0x01 || left || right) computed over the model's permutation (keccak256With queryPermutation). Ct.splitGame A runs an adversary that outputs sizes n, m, two old roots r1, r2, a new root R and two proofs, verifies both proofs in the same model, and wins iff both are accepted and r1 != r2: a log showing two clients different trees of the same size that both extend the same later head (a split view). Theorem: if the whole game, verification included, makes at most T permutation calls, then Pr[runWithRandomPermutation (splitGame A) = true] <= T (T+1) 2^-256. Proof: (P1, Ct.verify_binding) a pure lemma over any node function H: two accepted runs of the verifier for the same (n, m, R) have the same old root unless H collides on the node inputs the two runs evaluate; the runs share the bit schedule, so an induction keeps the invariant sr1 = sr2 -> fr1 = fr2 backwards from the common R. (P2, Ct.det_verify) under a fixed permutation the monadic verifier returns the pure verifier's answer and records every node input it hashes in the permutation trace. (P3) the lazy-to-fixed coupling and the trace collision bound of our credited #1030 (restated in Ct.Mo) split off T (T+1) 2^-256; with no trace collision, P1 forces r1 = r2, so the remaining event is empty. Check: the bundle compiles against leanVM b813e679; #print axioms Ct.split_view lists propext, Classical.choice, Quot.sound; every declaration lives in Ct; no library equation lemma is reachable; the verifier's statement renderer, rebuilt locally, gives 28,308 B.",
+  "novelty": "Transparency logs (Certificate Transparency, and the key and signature logs proposed for post-quantum key distribution) rest on one property: a log cannot present two different trees of the same size that both extend a later head. No record proves it. Checked 2026-12-21 against all post-quantum-signatures PR titles for transparency, consistency, split view, RFC 6962, RFC 9162, append-only and tree head: #2131, #1543 and #1372 are size and length laws of consistency proofs (no hash, no adversary; all closed); #3374/#3377 count witness-cosigning thresholds assuming the log equivocates; #2004 is rollback of a signing state; #2592 is a query-logger law. Merkle opening binding (#567, #3457, #3176) fixes one tree and checks one leaf; the consistency verifier instead folds two roots through one bit schedule, and its binding needs the two-root invariant of P1. Our #1030, #1045, #1090, #1129, #1182, #2727, #2728 are other constructions.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9162#section-2.1.4.2",
+      "relationship": "The verification algorithm formalised as Ct.verify (with Keccak-256 interior nodes)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "Keccak-256 over a permutation (keccak256With), used for interior nodes over the model's permutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The pinned lazy random-permutation game and query cost used for the bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2131",
+      "relationship": "Consistency-proof size frontier: combinatorics of the proof, no security statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1543",
+      "relationship": "Consistency-proof length law: combinatorics of the proof, no security statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3377",
+      "relationship": "Witness cosigning thresholds for a log that equivocates; this bundle bounds the probability that a log can equivocate against consistency checks at all."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "Our Merkle-from-one-time bundle; its lazy/fixed permutation coupling and Keccak collision lemmas are restated in Ct.Mo."
+    }
+  ],
+  "research_direction": "Security of hash-based transparency logs in the pinned random-permutation model: split-view resistance of RFC 9162 consistency proofs.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9162#section-2.1.4.2",
+        "title": "RFC 9162: Certificate Transparency Version 2.0, section 2.1.4.2",
+        "authors": [
+          "B. Laurie",
+          "E. Messeri",
+          "R. Stradling"
+        ],
+        "relationship": "Defines the consistency-proof verifier formalised here.",
+        "priority_evidence": "IETF RFC 9162, December 2021."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+        "title": "leanVM random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game the bound is stated in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Transparency logs for post-quantum keys and signatures need split-view resistance; the track has only size laws for consistency proofs. PR titles checked on 2026-12-21."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/transparency-log-split-view-rfc9162.json",
+    "reproduce": "pnp check research/submissions/transparency-log-split-view-rfc9162.json for format; then pnp preflight PR --wait (Policy v7; theorem Ct.split_view). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "Interior nodes use Keccak-256 over the model's permutation, not SHA-256, and leaves are taken as given 32-byte values (the leaf hash 0x00 || entry is not modelled, so the result is about tree heads, not entries). The bound counts every permutation call of the game, the two verifications included (each costs at most 2 |p| Keccak-256 evaluations). Tree-head signatures and gossip are not modelled; the result is the hash-level core that a signed head scheme would reduce to. The collision term T (T+1) 2^-256 is the generic birthday bound, not shown tight."
+}

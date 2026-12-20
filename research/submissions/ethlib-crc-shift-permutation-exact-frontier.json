@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib CRC shift permutation exact frontier: bijective iff generator odd, common-suffix states never merge",
+  "claim": "Exact specification of the pinned EthLib CRC division step Crc.shift and byte step Crc.shiftByte (EthLib@7e6e4b91), zero hypotheses, as the state-transition frontier of the 4-byte transport checksum carried with hash-based signatures. For every generator g and input bit c, the step r |-> Crc.shift g r c is a permutation of the 32-bit CRC state if and only if g is odd ((g &&& 1) = 1): when g is odd the output bit 0 reads back the branch bit and the step is injective, and when g is even two explicit states collide (the top-bit state and the state built from g >>> 1). Hence for odd g every byte step r |-> Crc.shiftByte g r byte is a permutation, flipping the final input bit always changes the state (Crc.shift g r (!c) != Crc.shift g r c), and folding Crc.shiftByte over any byte string is a permutation of the state for both pinned generators Crc32.generator (0x04c11db7) and Crc32c.generator (0x1edc6f41). Instantiated at the pinned leanXMSS signature size: two distinct CRC states folded over the same 1556-byte XMSSSignature byte string never merge, so a state difference created anywhere before a common signature suffix persists to the final checksum state; oddness of the generator is exactly the boundary between this no-merging regime and explicit state collision.",
+  "novelty": "The CRC step family is empty on this track: GitHub search API open+closed crc32=0, crc=0, shiftByte=0, reverseBits=0, Crc.digest=0, Crc.remainder=0 (2026-12-20); credited ledger research tree 1064 submission slugs contain crc/shiftbyte/reversebits all 0; live bricks index 999 post-quantum-signatures bricks contain no crc/shiftByte hit (the single crc brick is pq-evm-blueprints PR #3753). Upstream EthLib Cryptography/Hash/Crc/Basic defines shift/shiftByte/remainder/reverseBits/digest/value with no permutation, collision, or no-merging theorem. The exact boundary proved here is generator oddness: bijectivity of the division step holds iff (g &&& 1) = 1, with explicit colliding states for even g, which no prior card states. Closest neighbours are distinct in mechanism: pq-evm #3753 proves polynomial burst-error detection for CRC-32C digest/value at a different EthLib pin, not the state-step permutation boundary or common-suffix no-merging; open #3227 is a Luhn decimal check-digit frontier for signature transport, a different checksum with no CRC state; the in-judging main #3065 is checked UInt64 arithmetic with leaf draw, and the previous reserve family hexString is occupied by open #3372. Root statement is anchored on pinned EthLib declarations (Crc.shift, Crc.shiftByte, Crc32.generator, Crc32c.generator, XMSSSignature).",
+  "prior_art": [
+    {
+      "reference": "EthLib Cryptography/Hash/Crc/Basic.lean, Crc32.lean, Crc32c.lean (pinned upstream EthLib@7e6e4b91)",
+      "relationship": "Defines Crc.shift/shiftByte/remainder/reverseBits/digest/value and the CRC-32 (0x04c11db7) and CRC-32C (0x1edc6f41) generators; states no permutation, injectivity, collision, or no-merging theorem for the step or byte fold."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3753: Castagnoli CRC-32C polynomial error-detection brick (credited, EthLib@102cfcdc)",
+      "relationship": "Closest CRC neighbour, different track and pin: proves digest/value/remainder differ for equal-size messages whose polynomial difference has nonzero evaluation / burst degree below 32. It does not state the Crc.shift permutation iff generator-odd boundary, explicit even-generator state collisions, final-bit-flip detection, or common-suffix state no-merging over an XMSS signature; this spec is the state-transition frontier on the pqsig pin."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3227: Luhn check-digit frontier for PQ signature transport (open)",
+      "relationship": "Decimal check-digit single-error/transposition/twin detection for signature transport. Different checksum mechanism with no CRC state, generator, or byte fold; disclosed as the transport-checksum neighbour on this track."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3065: ethlib-checked-uint64 exact spec (in judging, same contributor)",
+      "relationship": "Checked UInt64 success/error fibers and XMSS leaf-draw refinement; unrelated modules and mechanism (Base.Uint64 + Xmss.Leaves vs Hash.Crc + Xmss.Types)."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3372: pinned EthLib hexString/hexNat prefixed-encoder exact frontier (open)",
+      "relationship": "Occupies the previous local reserve family (hex encoder wire sizes); no CRC state or checksum statement. Disclosed because this reserve replaces that family."
+    }
+  ],
+  "research_direction": "Hash-based signature transport checksum: CRC state-transition frontier and common-suffix no-merging",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-20: GitHub search API open+closed on MuncleUscles/post-quantum-signatures crc32 total 0, crc 0, shiftByte 0, reverseBits 0, Crc.digest 0, Crc.remainder 0, crc32c 0, CRC-32 0; credited ledger research tree recursive untruncated (2136 entries, 1064 submission slugs) crc/shiftbyte/reversebits/luhn all 0; live bricks index generated 2026-12-20T02:42:58Z (3717 bricks, 999 post-quantum-signatures) shiftByte matched 0, cyclic redundancy 0, crc matched 1 on pq-evm-blueprints only (PR #3753 CRC-32C polynomial burst detection, disclosed), reverseBits matched 1 pq-evm substring hit. Rejected candidates same round: hexString/hexNat family occupied by open PR #3372, URL-safe base64 codec open #3195, DMap insertIfNew open #3221, exactBytes/readBytes occupied, dropSuffix? zero-hit but prefix-strip variant helper shape, SHA-256 bigSigma permutation a parameter variant of credited SHA-512 bigSigma #2836. Proof verified locally Lean 4.36.0 via EthLib lake env lean --trust=0 (temp copy with import header; artifact source has no import lines), exit 0, axioms propext/Classical.choice/Quot.sound only, no sorry/decide/native_decide; anchored modules EthLib.Cryptography.Hash.Crc.Crc32/Crc32c and EthLib.Cryptography.Xmss.Types built and present at EthLib@7e6e4b91 = local pin per post-quantum-signatures-config-6789310 open-policy.json."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-crc-shift-permutation-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-crc-shift-permutation-exact-frontier.json --lean. Locally verified with Lean 4.36.0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAF070ddA24c646Ba2C56317490Ab49BcBE52bd7E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered pinned EthLib CRC step family, designed the bijective-iff-odd exact frontier with byte-step, final-bit-flip, both-generator fold, and XMSS-suffix no-merging clauses, proved all clauses, prior-art search, record. Assistance: Muse Spark agent (Muse harness)."
+  },
+  "limitations": "Specifies the pinned EthLib CRC state step, byte step, and state fold only; it does not prove the polynomial burst-error detection law, does not specify Crc.digest/Crc.value byte order, and a CRC checksum detects transport errors but authenticates nothing (anyone can recompute it), so no signature unforgeability is claimed."
+}

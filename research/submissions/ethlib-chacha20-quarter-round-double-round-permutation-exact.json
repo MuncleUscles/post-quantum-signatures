@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned EthLib ChaCha20 exact permutation frontier: quarterRound, quarterRoundState and doubleRound are bijective, every iterate is a permutation",
+  "claim": "For the pinned EthLib ChaCha20-Poly1305 module (EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, RFC 8439 sections 2.1-2.3), the ARX round functions are exact permutations of their state, with no hypotheses beyond the stated index distinctness. First, quarterRound as a map on UInt32 x UInt32 x UInt32 x UInt32 is bijective: its eight add-xor-rotate steps (rotations 16, 12, 8, 7) are undone in reverse order by rotations 25, 24, 20, 16 with the matching subtractions and xors, so distinct word quadruples never merge and every output quadruple has exactly one preimage. Second, quarterRoundState at any four pairwise distinct positions a, b, c, d of the 16-word State is bijective: the other twelve words are fixed and the four addressed words undergo the quarter-round permutation. Third, doubleRound, the column round followed by the diagonal round of eight quarter rounds, is bijective on State. Fourth, every iterate doubleRound^[n] is bijective for every n; in particular the ten double rounds that the pinned block function applies to the initial state form a permutation of the 16-word state before the feed-forward addition and serialization, so no two distinct initial states merge at any round count and the round layer is exactly invertible. This is the state-permutation layer of the AEAD construction that protects hash-based signer seed and key material in the pinned stack; only the permutation statements above are proved.",
+  "novelty": "Searched 2026-12-20: the live research-branch tree (1129 submission slugs; chacha, quarterround, poly1305 and double-round slugs 0 hits), the bricks index (chacha, quarter round, quarterround, poly1305, double round all 0), and GitHub PR search open+closed (ChaCha20 quarterRound bijective, ChaCha doubleRound permutation, quarterRoundState bijective, ChaCha20Poly1305 permutation frontier all 0). EthLib's own Proofs module for this cipher proves crypt/decrypt round-trip, sizes, counter exhaustion and clamp bounds, but no quarter-round, quarterRoundState or doubleRound bijectivity. Nearest work is distinguished in prior_art: credited SHA-512 round permutation and open BLAKE2b mix/round permutation are different pinned round functions with different state shapes; own rejected SPHINCS counting submissions (#3004, #3228) bound abstract tuple counts, whereas this proves the pinned ChaCha20 round functions themselves are permutations, a formal connection to the deployed procedure rather than a counting identity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-sha512-rounds-exact-permutation-frontier.json",
+      "relationship": "Credited pinned EthLib SHA-512 round exact permutation frontier. Different hash, 8-word state and round function; no ChaCha20 quarterRound, quarterRoundState distinct-index law, doubleRound or iterate permutation proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3509",
+      "relationship": "Open BLAKE2b mix index frontier: G permutes the work vector iff adjacent indices differ. Different pinned compression function and index condition; ChaCha20 quarterRoundState is bijective at every four pairwise distinct positions and doubleRound iterates are permutations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3228",
+      "relationship": "Own jury-rejected SPHINCS- two-signature joint recombination exact count 2^d * W (decided 2026-12-20): an abstract counting identity. This submission instead proves a property of the pinned EthLib procedure itself, the ChaCha20 round permutation, with an explicit inverse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/ChaCha20Poly1305.lean",
+      "relationship": "Upstream EthLib proofs for the same pinned module: crypt size/involution, decrypt-encrypt round-trip, tag uniqueness, clamp and serialization laws. No quarterRound, quarterRoundState, doubleRound or iterate bijectivity is stated or proved there."
+    }
+  ],
+  "research_direction": "Exact permutation frontier of the pinned EthLib ChaCha20 ARX round functions protecting hash-based signer seed material.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/ChaCha20Poly1305.lean",
+        "title": "EthLib ChaCha20 and Poly1305 (RFC 8439 sections 2.1 to 2.8)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of quarterRound, quarterRoundState, doubleRound, block, crypt, encrypt and decrypt whose round layer is proved to be a permutation here.",
+        "priority_evidence": "Pinned EthLib commit in the track Policy v7 stack, predating this submission."
+      }
+    ],
+    "discovery_basis": "Searched post-quantum-signatures on 2026-12-20: live research tree 1129 submission slugs (chacha/quarterround/poly1305/double-round 0), bricks index (same terms 0), GitHub open+closed PR search (ChaCha20 quarterRound bijective, ChaCha doubleRound permutation, quarterRoundState bijective, ChaCha20Poly1305 permutation frontier all 0). Nearest families (SHA-512 round permutation, BLAKE2b mix frontier, upstream ChaCha proofs, own rejected counting submissions) distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chacha20-quarter-round-double-round-permutation-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (pinned EthLib.Cryptography.ChaCha20Poly1305 plus Mathlib.Tactic.IntervalCases), lean --trust=0 exit 0; audit Contribution.result axioms: propext, Classical.choice, Quot.sound only. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized in Lean the exact permutation frontier of pinned EthLib ChaCha20: quarterRound bijective on word quadruples via the explicit reverse-rotation inverse, quarterRoundState bijective at every four pairwise distinct state positions, doubleRound bijective on the 16-word state, and every iterate doubleRound^[n] bijective."
+  },
+  "limitations": "Only the round-layer permutation statements in the claim are proved. quarterRoundState bijectivity requires the four positions to be pairwise distinct, as stated. No claim is made about ChaCha20 or Poly1305 security, AEAD authenticity, nonce reuse, keystream quality, the feed-forward block output as a function of key/counter/nonce, or any signature scheme; the result is the exact invertibility and non-merging of the pinned round functions and their iterates."
+}

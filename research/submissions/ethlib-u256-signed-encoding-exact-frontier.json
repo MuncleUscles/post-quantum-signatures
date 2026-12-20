@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib U256 signed-encoding frontier: toSigned range is [-2^255,2^255), round-trip iff in range, fibers are singletons (formal)",
+  "claim": "For the pinned EthLib.Base.U256 two's-complement encoding (toSigned/fromSigned on the 256-bit word), the signed range is exact and sharp: every word w satisfies -(2^255) ≤ toSigned w < 2^255 and fromSigned (toSigned w) = w, so no word encodes outside the half-open interval and every word is recovered from its signed value. Conversely an integer v round-trips, toSigned (fromSigned v) = v, iff -(2^255) ≤ v < 2^255; outside that interval the encoding wraps modulo 2^256 and the signed reading differs from v, so the interval is the exact frontier, not merely a sufficient range. Moreover the fiber classification is sharp: toSigned a = toSigned b iff a = b, i.e. distinct 256-bit words never share a signed reading.",
+  "novelty": "First exact classification of the pinned EthLib U256 signed encoding in this track (zero merged artifacts or submissions mention toSigned/fromSigned, and no open or closed PR in this repo mentions them): the exact half-open range [-2^255,2^255), the iff round-trip frontier for arbitrary integers including wrapping values outside the range, and singleton fibers of toSigned. The anchor functions toSigned/fromSigned compute in every root component at arbitrary words and integers. Base64 was checked first and abandoned: closed PR #2452 already states the pinned base64 canonical-codec frontier (same core). Nearest disclosed neighbours differ in object: rotl32 rotation fibers and distinctPlaces batch dedup (local reserves), neither states a signed-encoding law.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2452 Exact canonical codec frontier for pinned EthLib URL-safe base64",
+      "relationship": "Occupies the pinned Base64 encode/decode acceptance family checked first for this slot; this candidate deliberately avoids Base64 and classifies pinned U256 toSigned/fromSigned instead, with no codec content."
+    },
+    {
+      "reference": "Local reserve ethlib-rotl32-rotation-fiber-frontier (EthLib.Base.Word32)",
+      "relationship": "Classifies Word32 rotation composition and shift fibers; different module and anchor, no signed-integer encoding content. Disclosed as a same-layer EthLib Base neighbour."
+    },
+    {
+      "reference": "Local reserve ethlib-distinct-places-batch-dedup-frontier (EthLib.Base.Proofs.List)",
+      "relationship": "Classifies distinctPlaces batch dedup; different module and object, disclosed because it is the parallel reserve produced for the other open slot."
+    }
+  ],
+  "research_direction": "Hash-based signature 256-bit word signed-encoding exact frontier over pinned EthLib U256 (range, round-trip iff, fiber classification)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'toSigned'/'fromSigned': 0 hits in both. Base64 checked first: 0 merged hits but closed same-core PR exists (see closed_tracker), so Base64 abandoned. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr): 'toSigned' total 0 open+closed, 'fromSigned' total 0, 'U256SignedFrontier' 0. No open PR occupies the U256 signed-encoding family; parallel reserve C occupies EthLib.Base.Proofs.List distinctPlaces, different module/object. No closed PR mentions toSigned/fromSigned, so no same-core merit rejection. Checked-first Base64 family is occupied by closed #2452 (exact canonical codec frontier, decode inverts encode / accepted texts exactly encoder outputs) and closed #1541 (base64 trailing-bit malleability); per checklist 17 that family was abandoned rather than re-stated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-u256-signed-encoding-exact-frontier.json",
+    "reproduce": "Fetch EthLib/Base/ByteOrder.lean, EthLib/Base/Bytes.lean, EthLib/Base/U256.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib to oleans, assemble Cand.lean = import Init + import EthLib.Base.U256 + namespace B_test + source + end B_test + #print axioms B_test.U256SignedFrontier.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Encoding-layer result: it classifies the pinned EthLib U256 toSigned/fromSigned two's-complement encoding exactly (range, round-trip frontier, fibers) and does not reprove any signature scheme, hash, or EVM execution statement. Integers outside [-2^255,2^255) are included and shown to wrap. Hosted check must resolve import EthLib.Base.U256 at the EthLib pin exactly as locally compiled. Re-run dedup immediately before any submission."
+}

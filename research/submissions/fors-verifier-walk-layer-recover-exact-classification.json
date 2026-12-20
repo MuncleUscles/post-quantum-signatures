@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS verifier walk over every Params: entries factor through layerRecover, success chain returns top root, first failure masks above (formal)",
+  "claim": "Contribution.result, anchored directly on FORS.Scheme.RandomOracle (leanVM@b813e679: FORS.Params, FORS.Concrete.verifyLayers, FORS.Concrete.layerRecover, FORS.Concrete.otsLeaf, FORS.Concrete.encode, FORS.Concrete.signaturePath, FORS.Concrete.partPath, FORS.Concrete.rootPayload, FORS.Concrete.treeFold, FORS.Concrete.sequenceFin, FORS.Concrete.recoverChain, FORS.Concrete.leafHash, FORS.Concrete.treeIndexAt, FORS.Concrete.leafIndexAt), proves as 9 quantified conjuncts with a baseline-only root (only the pinned declarations and core operations, no candidate definition) the exact state-transition classification of the pinned FORS verifier hypertree walk over every admissible parameter set and every lawful hash-oracle monad. Entry 0 and every entry above numLayers are pure none. Every admissible entry remaining+1 factors exactly through layerRecover of layer remaining: on none the walk is none, on some root it returns that root at the top layer (remaining=0, so entry 1 is the top layer alone) and otherwise recurses to remaining with rootPayload root as the message the layer above signs; the deployed entry numLayers therefore enters at the bottom layer numLayers-1. A pure failure of the entered layer masks every layer above it. Along a pure success chain (each visited layerRecover pure some roots j, messages threading rootPayload of the root below) the walk is pure some (roots 0), and with a first failure at layer k from the bottom (every layer below k succeeding along the chain, layer k pure none) the walk is pure none. signaturePath is exactly partPath of the layer's signature part, zero at and above the layer height, which is what identifies the walk's fold with layerRecover's. Finally layerRecover is gated exactly by otsLeaf (pure none in, pure none out; pure some value in, exactly some of the treeFold of value up the part path) and otsLeaf exactly by encode (pure none in, pure none out; pure some encoding in, exactly the sequenceFin of recoverChain endpoints at the encoding digits hashed by leafHash). This is the reusable verifier semantics: which layer a walk enters, what it signs at each layer, and exactly when it can return a root or must reject.",
+  "novelty": "Collision scout 2026-12-20 via gh PR search on MuncleUscles/post-quantum-signatures, completed before building: 'FORS verifyLayers', 'Concrete.verifyLayers', 'FORS verifier acceptance Params', 'verifyLayers numLayers forsKey', 'FORS verify acceptance iff', 'signaturePath verifyLayers', 'Concrete.verify', 'FORS.Concrete', 'fors verifier walk', 'FORS Params verifier', 'layerRecover FORS' and 'sequenceDep' all returned 0 PRs; the slug is absent from the research branch. Neighbouring pinned results scouted the same day and avoided/disclosed: merged #1298 deployed leanSPHINCS verifyLayers entry spectrum at the fixed 8/8/10 shape (this record is the general-Params FORS walk with layerRecover factorization, rootPayload threading, pure success-chain and first-failure classification, and the otsLeaf/encode gates, none of which #1298 states), open #3358 FORS signer control-flow frontier (signer side: signAttempt/signDigestLoop/sequenceThread/layerStep, not the verifier walk), merged #2976 hypertree layer-index decomposition over FORS Params (index layout, not verifier transitions), merged #2977 full-key kept-subtree collapse, and the merged leanSPHINCS/leanXMSS otsLeaf endpoint read-set law at the deployed shapes (this record's otsLeaf/encode gate is the general-Params FORS one and is one conjunct pair of the walk classification). Word-packing/ceiling arithmetic, index-block div-mod, target-sum, FORS signer control-flow, codec/parser fibre and census topics were deliberately avoided.",
+  "prior_art": [
+    {
+      "reference": "Pinned leanVM FORS/Scheme/RandomOracle.lean (b813e679): FORS.Params, FORS.Concrete.verifyLayers, FORS.Concrete.layerRecover, FORS.Concrete.otsLeaf, FORS.Concrete.encode, FORS.Concrete.verify, FORS.Seeded.layerStep",
+      "relationship": "The verifier walk and its layer recovery are upstream semantics (verify enters verifyLayers at numLayers on rootPayload of the FORS public key; the signer's layerStep recovers roots through the same layerRecover). This record proves their exact entry/factorization/threading/failure classification, which the upstream file does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1298 (merged): entry spectrum of the pinned leanSPHINCS hypertree verifier walk",
+      "relationship": "Deployed-shape (8/8/10) leanSPHINCS walk entries. This record is over every admissible FORS.Params, factors each entry through layerRecover, threads rootPayload upward, and classifies pure success chains and first failures from the bottom."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3358 (open): FORS signer control-flow frontier over every Params",
+      "relationship": "Signer-side digest loop and layer thread. This record is the verifier-side walk; the two share only the pinned layerRecover/rootPayload vocabulary."
+    }
+  ],
+  "research_direction": "Exact FORS verifier walk over every Params: layerRecover factorization, rootPayload threading, success-chain and first-failure classification",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: verifyLayers/layerRecover/otsLeaf/encode are upstream; the new step is the quantified proof that every admissible entry factors through layerRecover of the entered layer with rootPayload threading, entries 0 and above numLayers reject, a pure entered-layer failure masks above, a pure success chain returns the top root, a first failure from the bottom returns none, signaturePath is partPath with zero extension, and layerRecover/otsLeaf are gated exactly by otsLeaf/encode with exact success branches.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-verifier-walk-layer-recover-exact-classification.json",
+    "reproduce": "pnp format + pnp check research/submissions/fors-verifier-walk-layer-recover-exact-classification.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub copying the pinned FORS declarations (Params, layerHeight, bytesLE/rootPayload, treeIndexAt, leafIndexAt, encode, otsLeaf, signaturePath, partPath, layerRecover, verifyLayers verbatim; hash-oracle plumbing given the same signatures), axioms [propext, Quot.sound], no sorry; triviality self-test 0/9 root conjuncts closed by decide/rfl/omega/simp alone; pp.all root statement 10643 non-whitespace bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: verifier-walk classification, formalization, and duplicate check."
+  },
+  "limitations": "Classifies the verifier walk's state transitions in every lawful hash-oracle monad over every admissible FORS.Params; it does not prove unforgeability or honest completeness, does not unfold the irreducible Concrete.verify wrapper (whose entry at numLayers on rootPayload of the FORS public key is the deployed instance of the classified walk), and the success/first-failure chain conjuncts are stated for pure layerRecover steps, with effectful steps covered by the exact factorization and masking conjuncts. Hosted verifier must resolve the FORS.Scheme.RandomOracle pin; if verifyLayers/layerRecover/otsLeaf/encode changed, re-verify before posting."
+}

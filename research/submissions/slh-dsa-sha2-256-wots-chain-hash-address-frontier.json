@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 SLH-DSA-SHA2-256 WOTS+ chain exact frontier: hash-address-incrementing trunc32 SHA-512 steps, first-collision localization, cross-step separation",
+  "claim": "For SLH-DSA-SHA2-256 (n = 32, w = 16) the FIPS 205 tweakable hash is F(PK.seed, ADRS, M) = trunc_32(SHA-512(PK.seed || ADRS^c || M)) with the 22-byte compressed address ADRS^c, and the WOTS+ chain algorithm sets the ADRS hash address to the step index at every step. Writing the fixed first 21 bytes of ADRS^c (layer, tree, type, key-pair and chain addresses and the three high hash-address bytes) as p and the step hash address as the last byte, one statement over the pinned EthLib Sha512.hash64 proves: the seed(32) || p(21) || hash-address(1) || node(32) framing is injective and every framed F input is exactly 86 bytes; two distinct chain starts reaching one endpoint after n hash-address-incrementing steps exhibit a first collision step k < n at hash address k with every earlier position still distinct; positions agreeing at any step agree at every later step, and a one-step merge of distinct nodes is a truncated SHA-512 collision on distinct framed 86-byte inputs at one hash address; from digit position d <= 15 the endpoint is exactly the remaining 15 - d steps at hash addresses d..14; and equal F outputs at hash addresses i, j <= 15 under any seed and ADRS^c prefix either come from the same seed, prefix, hash address and node, or are an explicit truncated SHA-512 collision on distinct 86-byte inputs.",
+  "novelty": "This is the corrected, standard-faithful form of the family rejected in our earlier PR #2098, which used a 32-byte address and a fixed tweak and was judged unbridged to FIPS 205. Here the step is exactly the FIPS 205 SLH-DSA-SHA2-256 chain step: 22-byte compressed address ADRS^c, 86-byte SHA-512 input, and the hash address increments with the step index as Algorithm 5 (chain) prescribes, so the localization, merge and cross-step statements are about the deployed chain function, not an arbitrary iteration. Track search 2026-12-21: this slug 0 PRs; 'Sha512.hash64' 0 PRs; 'sha512 wots' only #2098 (closed, ours, superseded framing) and open #2203 (signing-cost compression totals, no chain endpoint binding). The root statement uses EthLib Sha512.hash64 directly, imports only the Sha512 definition module, no EthLib Proofs module and no custom wrapper; the only reachable custom definition is the hash-address-incrementing run.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/Sha512.lean Sha512.hash64",
+      "relationship": "Pinned SHA-512 definition (FIPS 180-4); the present result is the exact frontier of the FIPS 205 chain step built from hash64, proved over that definition without importing any EthLib Proofs module."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2098 (closed, ours) slh-dsa-sha512-wots-chain-collision-localization-frontier",
+      "relationship": "Earlier attempt with a 32-byte address, 96-byte input and fixed tweak, jury-rejected as unbridged to FIPS 205; superseded by the present 22-byte ADRS^c, 86-byte, hash-address-incrementing form. No result is reused as a dependency."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2203 (open) FIPS 205 SLH-DSA-SHA2 signing cost",
+      "relationship": "Counts SHA-2 compressions of signing/keygen; it does not prove chain endpoint binding, first-collision localization, merge or cross-step separation."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1208 (closed) SLH-DSA ADRS canonicality frontier",
+      "relationship": "ADRS setter canonicality and compressed-address fibers; it does not treat the WOTS+ chain function, its hash-address sequence, or endpoint binding."
+    },
+    {
+      "reference": "research/submissions/hypertree-lifetime-census-telescope-law.json (credited, ours)",
+      "relationship": "SPHINCS hypertree lifetime census; disjoint family, no SHA-512 chain content."
+    }
+  ],
+  "research_direction": "Hash-based PQ signatures: exact FIPS 205 SLH-DSA-SHA2-256 WOTS+ chain frontier over pinned EthLib SHA-512",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Sha512.lean",
+        "title": "EthLib SHA-512 (FIPS 180-4)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Sha512.hash64 at the pinned revision; FIPS 205 defines F for SLH-DSA-SHA2-256 as trunc_32(SHA-512(PK.seed || ADRS^c || M)) and the chain algorithm increments the ADRS hash address per step.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search 2026-12-21 via GitHub search in MuncleUscles/post-quantum-signatures: slug 0, Sha512.hash64 0, sha512 wots 2 (#2098 closed ours superseded, #2203 open cost counting), hash address chain frontier 6 closed neighbours distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-sha2-256-wots-chain-hash-address-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slh-dsa-sha2-256-wots-chain-hash-address-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact FIPS 205 SLH-DSA-SHA2-256 WOTS+ chain frontier over pinned EthLib Sha512.hash64 (86-byte seed||ADRS^c||node framing injectivity, first-collision localization along the hash-address-incrementing chain, merge law, w=16 verifier remainder, cross-step/cross-tweak separation as explicit truncated SHA-512 collisions), plus anti-duplicate search. Formalized for linlin116226-blip."
+  },
+  "limitations": "Exact combinatorial frontier of the concrete FIPS 205 chain step: it reduces endpoint equality from distinct starts to an explicit truncated SHA-512 collision at a named hash address, but does not prove SHA-512 collision resistance, WOTS+ checksum security, SLH-DSA unforgeability, or constant-time behaviour. The 21-byte prefix abstracts the fixed ADRS^c fields; hash addresses above 255 wrap in the last byte, and the cross-step statement is restricted to the WOTS+ range i, j <= 15."
+}

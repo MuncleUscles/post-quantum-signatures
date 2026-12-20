@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HAMT bitmap-rank exact frontier: occupied slots biject with compressed child positions, 26 levels at 128 bits (formal)",
+  "claim": "A hash array mapped trie (HAMT) node stores only present children: a 32-bit bitmap marks which of the 32 slots (one 5-bit chunk of a digest) are occupied and the child array is compressed to exactly the occupied slots, the indexing law a hash-based signer registry or epoch-root state trie relies on when storing signer keys by digest chunk. At bitmap level (imports [Statement.HashSignatures], pinned HashSig.digestBits = 128): rank b i counts set bits of bitmap b below slot i, the compressed child index of slot i. Main theorem HamtBitmapRank.result proves: (1) exact step law, rank b (i+1) = rank b i plus the bit at slot i; (2) rank is monotone in the slot and rank b i <= i, so a node holds rank b 32 <= 32 children; (3) occupied slots get distinct child positions, equal rank at two set bits forces equal slots; (4) every child position below the popcount is attained by an occupied slot, so rank restricts to a bijection between occupied slots and positions 0..popcount-1; (5) rank b 32 = 32 iff every slot is occupied and rank b 32 = 0 iff none is; (6) HashSig.digestBits = 128 and 128 <= 5*d iff 26 <= d, so 5-bit chunks of a pinned digest need exactly 26 trie levels.",
+  "novelty": "Credited and open registry/state work covers signer-set bitmap-versus-index encoding, partitioned-Bloom roster prefilters, sparse-Merkle populated-count path compression, ADRS field packing, hasherInput framing and varint wire lengths. None classifies the HAMT bitmap-rank indexing law itself: the exact step law, monotonicity, and the bijection between occupied slots and compressed child positions with full/empty iff endpoints, plus the exact 26-level depth for 5-bit chunks of the pinned 128-bit digest. This is a non-digit-constraint primitive (trie bitmap indexing, not Winternitz digit encoding), not a census, readout, parameter scan or split increment.",
+  "prior_art": [
+    {
+      "reference": "Signer-set encoding frontier for hash-based signature committees, bitmap vs index vs complement (closed PR #1451, not merged), this track",
+      "relationship": "Choosing an encoding for a whole signer set by size. Here the per-node indexing law inside a bitmap trie: rank step law and occupied-slot/child-position bijection; no set-encoding size comparison."
+    },
+    {
+      "reference": "Partitioned-Bloom roster prefilter frontier (closed PR #1244, not merged), this track",
+      "relationship": "Probabilistic roster membership prefilter with false-positive rate. Here exact deterministic child indexing with no false positives: every compressed position is attained by exactly one occupied slot."
+    },
+    {
+      "reference": "Sparse Merkle compressed authentication path populated-count bound (closed PR #1265, not merged), this track",
+      "relationship": "Path compression by populated-leaf count in a binary sparse tree. Here 32-ary bitmap nodes keyed by 5-bit digest chunks; the classified object is bitmap rank, not an authentication path."
+    },
+    {
+      "reference": "ADRS field packing mixed-radix codec (closed PR #1555, not merged) and hasherInput exact fiber (open PR #2560), this track",
+      "relationship": "Packing address fields and framing one tweakable-hash input. Here bitmap-to-child-array indexing inside a trie node; no address fields, no hash input framing."
+    },
+    {
+      "reference": "Sakura framed tree-hash exact frontier (this account, PR #2978) and hash-consed Merkle DAG sharing reserve, this track",
+      "relationship": "Binary Merkle tree shape encoding and subtree sharing. Here 32-ary hash-trie node indexing by bitmap rank, a different tree primitive with a bijection frontier instead of parse/share bounds."
+    },
+    {
+      "reference": "Winternitz digit-constraint OTS encodings (adjacency-free #2257, interval-support #2258, this account/track)",
+      "relationship": "Digit-word constraint families for one-time signatures, merit-saturated. This reserve deliberately leaves that family: the primitive is trie bitmap indexing, with no digit constraint, chain or digit sum."
+    }
+  ],
+  "research_direction": "Exact indexing frontiers for hash-trie signer registries beyond digit-constraint OTS encodings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-19: credited slug ledger (research tree submissions, 951 slugs) has no hamt, array-mapped or bitmap-trie slug; bricks index ethpq.org/bricks.json (3239 bricks generated 2026-12-19T02:52Z) has no HAMT or array mapped entry; GitHub PR search in MuncleUscles/post-quantum-signatures for hamt, array mapped, bitmap trie and popcount rank each returned 0 hits, nearest registry/encoding items distinguished in prior_art. Chosen after the Winternitz digit-constraint family merit-saturated (#2258): a non-digit trie-indexing primitive with a complete bijection frontier. Upstream HashSig.digestBits = 128 as in prior pqsig reserves."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hamt-bitmap-rank-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hamt-bitmap-rank-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined HAMT bitmap rank as the set-bit count below a slot; proved the exact step law, monotonicity and slot/popcount bounds, injectivity of rank on occupied slots, surjectivity onto compressed child positions, full/empty bitmap iff endpoints, and the exact 26-level depth for 5-bit chunks at HashSig.digestBits = 128; verified locally with Lean 4.36.0 lean --trust=0 against a same-name stub, axioms exactly propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide and no simpa. AI-assisted formalization."
+  },
+  "limitations": "Bitmap-level indexing theorem only: bitmaps are natural numbers read through Nat.testBit and slots are the 32 positions of one 5-bit digest chunk, so it classifies compressed child indexing for every bitmap but does not model key/value payload layout, hash-collision buckets at full depth, path copying on update, or a concrete registry implementation, and makes no collision-resistance or SUF-CMA claim by itself. The pinned anchor is HashSig.digestBits = 128 from Statement.HashSignatures."
+}

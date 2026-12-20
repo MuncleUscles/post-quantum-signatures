@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash-consed Merkle DAG sharing exact frontier: DAG size between height+1 and tree size, both bounds sharp (formal)",
+  "claim": "Hash-consing a Merkle tree (the tree hashing inside hash-based signatures) stores every distinct subtree once, so the stored DAG node count is the number of distinct subtrees rather than tree nodes. At tree level (imports [Statement.HashSignatures], pinned HashSig.digestBits = 128): a tree is a leaf carrying one digest value or an ordered pair of subtrees, size counts nodes with multiplicity, height counts edges on the longest root-to-leaf path, and dagSize counts distinct subtrees. Main theorem HashConsedMerkleDag.result proves: (1) the subtree list length equals size; (2) dagSize <= size, with equality if and only if no subtree repeats; (3) height + 1 <= dagSize, since subtrees of every height 0..height occur and distinct heights are distinct subtrees; (4) both bounds are sharp, the full tree of height h over one repeated leaf has size + 1 = 2^(h+1) yet dagSize = h + 1 and height = h; (5) sharing is already strict at three nodes, two equal digest-sized leaves under one root give dagSize 2 < size 3 and height + 1 = dagSize; (6) HashSig.digestBits = 128 and h + 1 <= HashSig.digestBits iff h <= 127, so the height-127 full tree hash-conses to exactly 128 stored nodes against 2^128 - 1 tree nodes.",
+  "novelty": "Credited and open tree-hashing work covers Sakura frame-bit encoding, XMSS L-tree shape and odd-node promotion, Merkle authentication paths, foldPath/buildTree kernels, Strahler register counts for tree evaluation, and sparse-Merkle populated-count bounds. None classifies hash-consing itself: the exact two-sided frontier height+1 <= dagSize <= size for distinct-subtree storage, the no-repeat iff for the upper bound, the every-height-occurs argument for the lower bound, and the full repeated-leaf tree attaining the lower bound at 2^(h+1)-1 nodes. This is a non-digit-constraint primitive (subtree sharing/storage, not Winternitz digit encoding), not a census, readout, parameter scan or split increment.",
+  "prior_art": [
+    {
+      "reference": "Sakura framed tree-hash exact frontier (this account, PR #2978, this track)",
+      "relationship": "Frame-bit encoding of tree shapes: unique parsing, prefix-freeness, unframed aliasing iff leaf lists agree. Here subtree identity and storage sharing: distinct-subtree count between height+1 and size; no encoding is classified."
+    },
+    {
+      "reference": "XMSS L-tree odd-node rule (merged PR #886) and XMSS L-tree exact shape (merged PR #1255), this track",
+      "relationship": "L-tree compression of a fixed WOTS+ endpoint list, promotion versus duplication of the odd node. Here arbitrary ordered binary trees and their distinct-subtree (hash-consed DAG) count; no endpoint list, no promotion rule."
+    },
+    {
+      "reference": "Register frontier for XMSS/FORS hash-tree evaluation, Strahler number (closed PR #1249 and #1153, not merged), this track",
+      "relationship": "Registers needed to evaluate a hash tree with recomputation. Here stored node count after sharing equal subtrees, with exact iff bounds; no evaluation schedule or register allocation."
+    },
+    {
+      "reference": "Shared-Merkle-forest deduplication in threshold corruption margin (closed PR #346, not merged) and subtree prefix sharing equivalence (closed PR #493, not merged), this track",
+      "relationship": "Deduplication across a forest of committee trees and prefix sharing between asymmetric trees. Here sharing inside one tree: dagSize versus size and height for a single Merkle tree, with sharp full-tree witness."
+    },
+    {
+      "reference": "Sparse Merkle compressed authentication path populated-count bound (closed PR #1265, not merged), this track",
+      "relationship": "Authentication path compression by populated-leaf count in a sparse tree. Here whole-tree storage under hash-consing; no path, no sparsity assumption, exact iff on both bounds."
+    },
+    {
+      "reference": "Winternitz digit-constraint OTS encodings (adjacency-free #2257, interval-support #2258, this account/track)",
+      "relationship": "Digit-word constraint families for one-time signatures, merit-saturated. This reserve deliberately leaves that family: the primitive is Merkle subtree sharing, with no digit constraint, chain or digit sum."
+    }
+  ],
+  "research_direction": "Exact sharing/storage frontiers for hash-based tree hashing beyond digit-constraint OTS encodings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-19: credited slug ledger (research tree submissions, 951 slugs) has no hash-consing, consing, dag-sharing or subtree-sharing slug; bricks index ethpq.org/bricks.json (3239 bricks generated 2026-12-19T02:52Z) has no consing or hash-consing entry; GitHub PR search in MuncleUscles/post-quantum-signatures for hash-consing returned 0 hits, subtree sharing and dag merkle nearest items distinguished in prior_art. Chosen after the Winternitz digit-constraint family merit-saturated (#2258) and sakura framing topped the pqsig slots (#2978): a non-digit tree-storage primitive with exact iff bounds and sharp witnesses. Upstream HashSig.digestBits = 128 as in prior pqsig reserves."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-consed-merkle-dag-sharing-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hash-consed-merkle-dag-sharing-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Defined tree size, height, subtree list and hash-consed DAG size via a distinct-subtree table; proved subtree-list length equals size, dagSize <= size with equality iff no subtree repeats, height+1 <= dagSize via subtrees of every height, sharpness on the full repeated-leaf tree (2^(h+1)-1 nodes, dagSize h+1), strict sharing at three digest-sized nodes, and the 128-node threshold at HashSig.digestBits = 128; verified locally with Lean 4.36.0 lean --trust=0 against a same-name stub, axioms exactly propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide and no simpa. AI-assisted formalization."
+  },
+  "limitations": "Tree-level storage theorem only: leaf values are natural numbers (the sharp witness leaves are below 2^HashSig.digestBits) and subtree identity is syntactic tree equality, so it classifies hash-consed node counts for every tree shape but does not evaluate a concrete hash, node payload byte layout, hash-table overhead of a consing implementation, or collision behaviour when distinct subtrees hash alike, and makes no collision-resistance or SUF-CMA claim by itself. The pinned anchor is HashSig.digestBits = 128 from Statement.HashSignatures."
+}

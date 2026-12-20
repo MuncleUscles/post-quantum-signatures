@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Xmss.Types",
+    "Mathlib.Algebra.Field.Basic",
+    "Mathlib.Tactic.LinearCombination",
+    "Mathlib.Tactic.FieldSimp",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "open EthLib.Cryptography.Xmss\n\nnamespace MuSig\n\ntheorem result (F:Type) [Field F] (a b x c:F) (n:Nat):\n    (∀ d y:F,c*a*x+c*d*y=c*(a*x+b*y)↔c=0∨d=b∨y=0)∧\n    (∀ e:F,(∀ s t u v:F,s-t=(c-e)*u→s-t=(c-e)*v→u=v)↔c≠e)∧\n    ((∀ t:F,∃ y,a*x+b*y=t)↔b≠0)∧\n    (64*n≤XMSS_SIGNATURE_SIZE.toNat↔n≤24):=by\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · intro d y\n    constructor\n    · intro h\n      have h0 : c * (d - b) * y = 0 := by\n        linear_combination h\n      rcases mul_eq_zero.mp h0 with h1 | hy\n      · rcases mul_eq_zero.mp h1 with hc | hd\n        · exact Or.inl hc\n        · exact Or.inr (Or.inl (sub_eq_zero.mp hd))\n      · exact Or.inr (Or.inr hy)\n    · rintro (hc | hd | hy)\n      · rw [hc]\n        ring\n      · rw [hd]\n        ring\n      · rw [hy]\n        ring\n  · intro e\n    constructor\n    · intro h hce\n      have h01 := h 0 0 0 1 (by ring) (by rw [hce]; ring)\n      exact one_ne_zero h01.symm\n    · intro hce s t u v h1 h2\n      exact mul_left_cancel₀ (sub_ne_zero.mpr hce) (h1.symm.trans h2)\n  · constructor\n    · intro h hb\n      obtain ⟨y, hy⟩ := h (a * x + 1)\n      rw [hb] at hy\n      simp only [zero_mul, add_zero] at hy\n      exact one_ne_zero (add_eq_left.mp hy.symm)\n    · intro hb t\n      refine ⟨(t - a * x) / b, ?_⟩\n      show a * x + b * ((t - a * x) / b) = t\n      rw [mul_div_cancel₀ _ hb]\n      ring\n  · have hsize : XMSS_SIGNATURE_SIZE.toNat = 1556 := by decide\n    rw [hsize]\n    omega\n\nend MuSig\n",
+  "theorem": "MuSig.result",
+  "dependencies": []
+}

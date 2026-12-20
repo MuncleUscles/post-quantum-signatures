@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Salted hash-then-sign for leaf-indexed leanXMSS: win dichotomy, leaf-list conservation and exact hashing cost",
+  "claim": "Deterministic reduction core of salted hash-then-sign for the pinned leaf-indexed leanXMSS scheme (Statement.LeanXmss, leanVM@b813e679). Contribution.saltedScheme is a Common.SufCma.Scheme over RandomPermutationModel.sufCmaScheme: a request is a leaf index and an arbitrary-length message, the signer draws a fresh 32-byte salt from the game coins, hashes salt ++ M with Keccak-256 over the model permutation (keccak256With queryPermutation) and signs the digest at the requested leaf; a forgery wins iff no leaf index is reused and the signer did not return its (salt, signature) for its message. Contribution.result proves, for every fixed permutation, transcript, message, salt and signature: (1) a salted win is either a base sufCmaScheme win on the salted digest against the entrywise-mapped base transcript, or the transcript contains a second-preimage entry: a different (salt, message) pair with the same salted digest that returned the forgery signature; (2) conversely a base win on the salted digest is a salted win; (3) the base transcript has exactly the salted transcript's leaf-index list, so SigningTranscript.NoLeafIndexReused transfers exactly; (4) the salted hash digestMsg costs at most hashCalls M = (32 + |M|) / 136 + 1 permutation calls (QueryCostAtMost with permutationCallCost), and for |M| <= 103 it is exactly one permutation call, not zero, so signing and verification each add exactly this hashing term over the base cost. The win conditions are stated as the predicates SaltedWin/BaseWin, proved equal to the schemes' winningCondition in salted_win_iff/base_win_iff. Axioms [propext, Classical.choice, Quot.sound]. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies.",
+  "novelty": "Credited #867 proves the probabilistic salted hash-then-sign bound for stateless schemes and states in its limitations that leanXMSS requests carry a leaf index and are not covered; open #1166 proves the unsalted leaf-indexed bound and states the salted indexed variant is not done. This record constructs the salted scheme over the pinned leanXMSS sufCmaScheme itself and proves the exact win dichotomy with the leaf-index discipline (NoLeafIndexReused transferred entrywise, second-preimage entry exhibited in the transcript) plus the exact permutation-call cost of the salted hash in the pinned QueryCostAtMost accounting, including the sharp single-call regime |M| <= 103. It is the deterministic core the probabilistic salted-indexed bound must compose with; it does not reprove #867's lazy-permutation probability estimate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/867",
+      "relationship": "Probabilistic salted hash-then-sign SUF-CMA bound for stateless schemes; limitations state leaf-indexed leanXMSS requests are not covered, which this record addresses at the deterministic-core level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1166",
+      "relationship": "Open: unsalted hash-then-sign bound for leaf-indexed schemes; limitations state the salted indexed variant is not done."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Unsalted prehashing bound for stateless schemes; leaf-indexed requests not covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Indexed Merkle batch signing over leanXMSS; different transform (batch root at one leaf), no salt, no arbitrary-length message hashing."
+    }
+  ],
+  "research_direction": "Salted hash-then-sign for leaf-indexed (stateful) hash-based schemes in the random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "Statement.LeanXmss at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines SigningRequest, SigningTranscript.NoLeafIndexReused and RandomPermutationModel.sufCmaScheme, over which the salted scheme is constructed and against which the win dichotomy is stated.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 is the Policy v7 leanVM revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "Statement.SufCma at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines Common.SufCma.Scheme, SignerReturnedForgery and the QueryCostAtMost permutation-call accounting used for the exact hashing cost.",
+        "priority_evidence": "Same pinned Policy v7 leanVM revision."
+      }
+    ],
+    "discovery_basis": "Gap taken from credited #867 limitations (leaf-indexed requests not covered) and open #1166 limitations (salted indexed variant not done). Prior-art search over the track corpus (credited full text and open PR titles) for salted / hash-then-sign / SignerReturnedForgery: nearest records are credited #867, #534, #620 and open #1166, all distinguished in prior_art. The proof maps salted transcripts entrywise to base transcripts under a fixed permutation, case-splits on whether the base signer returned the forgery, and prices keccak256With by induction on its absorb recursion in the pinned QueryCostAtMost calculus."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/salted-hash-then-sign-indexed-leanxmss.json",
+    "reproduce": "Run pnp check research/submissions/salted-hash-then-sign-indexed-leanxmss.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: salted scheme construction over pinned leanXMSS sufCmaScheme, entrywise transcript mapping, win dichotomy with exhibited second-preimage entry, leaf-list conservation, and exact permutation-call cost of the salted Keccak-256 hash."
+  },
+  "limitations": "Deterministic core only: no winning-probability bound and no StronglyUnforgeable transfer are proved; pricing the second-preimage alternative (the linear N*T*2^-256 hashing loss of #867) in the lazy random-permutation model remains open for the indexed case. The dichotomy is stated under a fixed permutation for the transcript mapping; the scheme itself hashes over the model permutation oracle. Only the salted-hash permutation-call cost is priced in the root theorem; composing it with base signing/verification QueryCostAtMost bounds is by bind composition and is not a separate root conjunct. Salt is fixed at 32 bytes before the message; messages are arbitrary-length byte lists with cost charged per 136-byte block. Classical adversaries only, as in the pinned model. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies."
+}

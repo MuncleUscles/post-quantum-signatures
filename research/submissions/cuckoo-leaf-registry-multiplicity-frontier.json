@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Two-choice used-leaf registry exact frontier at digestBits slots: slot multiplicity at most 2 always stores, 3 can force refusal (formal)",
+  "claim": "A semi-stateless hash-based signer that must never reuse a one-time leaf can keep its used-leaf registry as a two-choice (cuckoo) table: each of q used leaves hashes to two distinct candidate slots among HashSig.digestBits (the pinned 128) registry slots, and storing the leaf means assigning it injectively to one of its two slots; a leaf that cannot be stored forces the signer to refuse or risk leaf reuse. Exact frontier in the slot multiplicity (the number of used leaves naming a given slot): (1) if q <= digestBits and every slot is named by at most 2 used leaves, an injective storage assignment always exists - the registry never falsely refuses, for every choice pattern; (2) multiplicity 3 is already too much in general: there are q <= digestBits used leaves, each with two distinct candidate slots and every slot named by at most 3 leaves, for which no injective storage assignment exists. So 2 is the exact multiplicity threshold for guaranteed two-choice used-leaf storage at the pinned digest length.",
+  "novelty": "Fresh GitHub search 2026-12-20 on post-quantum-signatures: 'cuckoo' 0 PRs, 'two-choice registry' 0, 'slot multiplicity' 2 (both ML-KEM ByteEncode, unrelated), 'leaf registry' 5 (nearest open #3221 EthLib DMap first-write signer-registry), 'Hall' 9 (nearest closed #562 Hall feasibility for FORS outage antichain), 'semi-stateless' 7 (nearest open #3110 refused fresh leaves). Local ledger slugs contain no cuckoo or leaf-registry entry. Nearest neighbours model refused-leaf memory, Bloom roster prefilters, or pinned registry data structures; none states a two-choice storage guarantee or its exact multiplicity threshold. The new content is the sharp dichotomy: multiplicity at most 2 always stores by double counting plus Hall, multiplicity 3 admits a refusal witness at the same slot count.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #3110 semi-stateless signer memory with r refused fresh leaves; closed partitioned-Bloom roster prefilter #1244",
+      "relationship": "Refused-leaf memory floors and Bloom-filter roster prefilters with false positives. Here storage is exact and deterministic: two candidate slots per used leaf, injective assignment, and the exact multiplicity threshold separating guaranteed storage from possible refusal. No Bloom false-positive rate is involved."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #3221 EthLib DMap first-write signer-registry; open PR #2415 pinned EthLib PQ registration",
+      "relationship": "Pinned EthLib registry/registration data-structure semantics (first write wins, dedup, error positions). This submission is not about a pinned map implementation; it characterizes when any two-choice used-leaf registry of digestBits slots can store q leaves at all, as a function of slot multiplicity."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #562 weighted enumeration and Hall feasibility for FORS minimal outage antichain",
+      "relationship": "Hall feasibility used for FORS outage antichains. Here Hall is only the matching engine; the result is the multiplicity-2 guarantee for two-choice registries proved by double counting, plus the multiplicity-3 refusal witness showing the threshold is exact, neither of which is a FORS outage statement."
+    },
+    {
+      "reference": "post-quantum-signatures credited spectral dual #2814, merit-rejected operations #3027 and MacWilliams #3056, open errors-and-erasures #3379 (this account)",
+      "relationship": "Abstract linear-codebook transform/operations/decoding results. This submission leaves coding theory entirely: it is a signer state-management frontier for preventing one-time leaf reuse, with no codebook, weight distribution, or decoding claim."
+    }
+  ],
+  "research_direction": "Exact storage frontier for semi-stateless hash-based signer used-leaf registries: two-choice tables and slot multiplicity thresholds.",
+  "provenance": {
+    "discovery_basis": "Prior-art search 2026-12-20: fresh GitHub search on post-quantum-signatures for 'cuckoo' (0), 'two-choice registry' (0), 'slot multiplicity' (2, ML-KEM only), 'leaf registry' (5, nearest #3221), 'Hall' (9, nearest #562), 'semi-stateless' (7, nearest #3110); local scans/pqsig-ledger-slugs.json has no cuckoo/leaf-registry slug and no pqsig bricks file exists locally (only keccak-bricks). Abstract coding lenses were avoided after operations #3027 and MacWilliams #3056 merit rejections; Parseval/Goldreich-Levin and PRP switching lenses were dropped after neighbour checks (#1724 Walsh Parseval, open #3305 lazy random permutation). Proof: for any set S of leaves, double counting leaf-slot incidences gives 2|S| <= 2|slots named by S| under multiplicity at most 2, so Hall's theorem yields an injective assignment; sharpness by three leaves all naming the same two slots. Compiled against the real pinned EthLib HashSignatures module plus Mathlib Hall in verifier assembled form (namespace-wrapped), lean --trust=0, axioms propext/Classical.choice/Quot.sound only.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cuckoo-leaf-registry-multiplicity-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cuckoo-leaf-registry-multiplicity-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection by fresh dedup search across coding, registry, scheduling, and ROM lenses; identification of the exact slot-multiplicity threshold for two-choice used-leaf storage; Lean formalization anchored to the pinned HashSig.digestBits slot count with no self-defined notions in the root statement; local kernel verification against the real pinned library in verifier assembled form; and submission packaging. AI-assisted throughout."
+  },
+  "limitations": "The theorem is about an abstract two-choice registry with HashSig.digestBits slots and q <= digestBits used leaves whose two candidate slots are distinct; it does not construct the hash functions producing the candidate slots, bound the probability that random hashing violates the multiplicity-2 hypothesis, model eviction chains or resizing in a deployed cuckoo table, or integrate with leanXMSS signer state persistence. The multiplicity-3 witness is three leaves naming one slot pair, which proves the threshold is best possible as a function of multiplicity alone, not that typical registries refuse at multiplicity 3."
+}

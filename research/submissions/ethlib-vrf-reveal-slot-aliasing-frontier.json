@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib VRF reveal exact frontier: unique accepting root, low-31-bit path, slots past 2^31 not rejected",
+  "claim": "For the pinned EthLib@7e6e4b91 hash-based VRF reveal verifier EthLib.Cryptography.Vrf.isValidVrfProof (EIP-8530 Merkle tree of secrets, depth VRF_TREE_DEPTH = 31, leaf H(\"VRF_LEAF\" || secret || LE_8(slot)), node H(left || right)), with no hypothesis, for every root, UInt64 slot and proof: (1) a proof is exactly 32 words, the secret plus 31 siblings; (2) acceptance is exact: isValidVrfProof root slot proof = true iff root is the climb of computeVrfLeaf proof[0] slot through the 31 siblings in leaf-up order, so exactly one root accepts a given slot and proof; (3) the sibling order is determined by the low 31 slot bits alone: for every sibling list, level and indices agreeing on every bit below the list length, the EthLib Merkle climb with the VRF node hash is identical, and in particular the reveal climb at slot equals the climb at slot % 2^31 from the same leaf; (4) dead-config frontier: no slot is range-rejected, so every slot at or past the tree's 2^31 leaves still has an accepting root, with the path of slot % 2^31 and only the leaf commitment carrying the full 64-bit slot; (5) framing is exact: the leaf hash input is 48 bytes (8-byte domain, 32-byte secret, 8-byte little-endian slot) and the node hash input is 64 bytes. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-20: the credited ledger (1050 post-quantum-signatures slugs on research) contains no vrf slug, the bricks index (987 post-quantum-signatures bricks, generated 2026-12-19) contains no isValidVrfProof, computeVrfLeaf, VRF_TREE_DEPTH or VRF surface statement, and GitHub search on the track returns zero PRs for isValidVrfProof, computeVrfLeaf and VRF_TREE_DEPTH. Neighbouring credited work classifies the generic EthLib Merkle multiproof verifier fiber and climb reconstruction, and dead-entry spectra of the leanSPHINCS hypertree walk; none states the acceptance law of the VRF reveal verifier itself. This is that exact frontier for the EIP-8530 hash-based reveal that replaces BLS randao reveals beside the leanXMSS keys: acceptance is a singleton root, the path reads only the low 31 slot bits, and the verifier never rejects a slot past the 2^31-leaf tree, so slot range discipline must come from the caller, not the proof check.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/merkle-multiproof-verify-exact-fiber.json (credited, research branch)",
+      "relationship": "Credited exact fiber of the generic EthLib Merkle multiproof verifier (cut iff, dead tails, ancestor shadow). Distinct: generic multiproof rebuild over opened/helper lists versus the deployed VRF reveal check with its fixed 32-word proof, domain-separated leaf commitment, unique accepting root and slot-bit aliasing."
+    },
+    {
+      "reference": "research/submissions/leansphincs-verifylayers-entry-spectrum.json (credited, research branch)",
+      "relationship": "Credited dead-entry spectrum of the leanSPHINCS hypertree walk (0 and >=4 layers reject). Distinct and opposite boundary: the VRF verifier has no entry guard at all, so slots past the tree depth are accepted for their rebuilt root instead of rejected."
+    },
+    {
+      "reference": "research/submissions/hashsig-buildtree-exact-dependency-window.json (credited, research branch)",
+      "relationship": "Credited dependency window of the shared HashSig buildTree. Distinct function and content: tree construction dependence versus VRF reveal acceptance, path-bit aliasing and slot range behaviour; no buildTree statement here."
+    }
+  ],
+  "research_direction": "Hash-based VRF reveals for EIP-8530: exact acceptance, path-bit aliasing and slot-range frontier of the pinned EthLib verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Vrf.lean: isValidVrfProof, computeVrfLeaf, hashVrfChildren, VRF_TREE_DEPTH at pinned commit 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Vrf): the reveal verifier, its leaf and node hashes, and the EthLib Merkle climb it runs.",
+        "priority_evidence": "EthLib pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy 7 library set; Cryptography/Vrf.lean depth 31, proof vector of depth+1 words, climb from position (0, slot) over proof drop 1."
+      }
+    ],
+    "discovery_basis": "The VRF tree commits to 2^31 leaves but the verifier takes a full UInt64 slot with no range check, and the climb reads one slot bit per sibling. Classifying acceptance exactly shows the accepting root is unique, bits at or above 31 are dead for the path, and out-of-tree slots are accepted rather than rejected, which is precisely the range discipline a caller must supply."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-vrf-reveal-slot-aliasing-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Vrf]; compile source with Lean 4.36.0 against the pinned EthLib@7e6e4b91 library (lean --trust=0, exit 0) and check #print axioms Contribution.vrf_reveal_acceptance_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies acceptance, path-bit dependence and slot range behaviour of isValidVrfProof as defined; it does not prove Keccak-256 collision resistance, so distinct secrets, slots or siblings may still hash to the same leaf or root, and it does not state that an out-of-range slot reveal is meaningful for the beacon chain, only that the verifier accepts it for its rebuilt root."
+}

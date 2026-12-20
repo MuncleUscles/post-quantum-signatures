@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C omitted digit-sum check at 64 chains, digits at most 3, sum 128: forgeable capacity sharp between 2^43 and 2^64 (formal)",
+  "claim": "Proves WotsCDigitSumOmission.result in Lean 4.36.0, imports [Statement.LeanSphincs], the bounds and sharpness anchored at the upstream leanSPHINCS shape Sphincs.chainCount. WOTS+C signs only digit vectors of 64 digits in {0,1,2,3} whose digit sum is exactly the target 128; this formalises a verifier that omits that digit-sum check, so from one revealed signature every digit vector z with x<=z<=3 componentwise is reachable by hashing chains forward. Modelling digits as a list of naturals, in three conjuncts: (1) forgeable iff equal length and componentwise x<=z<=3 (zip characterisation), and the forgeable-choice capacity is prod(4-x_i); (2) for every valid signed vector at Sphincs.chainCount chains (digits <=3, sum 128), 2^43 <= capacity <= 2^64 and a distinct forgeable vector always exists; (3) both bounds are sharp: some valid signed vector attains capacity exactly 2^64 (the all-2 profile) and some valid signed vector attains exactly 2^43 (21 zeros, one two, 42 threes). Security consequence: the digit-sum check is the sole barrier here -- without it, every single valid WOTS+C signature at the pinned parameters exposes at least 2^43 forgeable digit vectors (and never more than 2^64), no matter which valid vector was signed, so the check cannot be dropped, sampled, or treated as defence-in-depth. Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "No omitted-digit-sum-check capacity result exists on this track: duplicate search on 2026-12-19/20 over the MuncleUscles repositories for 'headroom product' returned zero PRs. Nearest merged neighbours differ in kind: #2805 characterises achievable digit sums, #1197 treats a truncated sum accumulator, #2763 a capped sum, and #1395 an omitted chain; none removes the sum check entirely and quantifies the resulting forgeable set. None states that the forgeable digit vectors from one signature are exactly the componentwise x<=z<=3 box with capacity prod(4-x_i), nor that at the pinned 64-chain, digits<=3, target-sum-128 parameters this capacity is trapped sharply between 2^43 and 2^64 for every valid signed vector, with extremal profiles all-2s and (21 zeros, one two, 42 threes). The lower bound is the content: it shows the sum check is load-bearing for every signature, not only on average.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), WOTS+ chains and checksum",
+      "relationship": "Defines the WOTS+ chain structure whose constant-sum WOTS+C variant, as pinned in leanSPHINCS (64 chains, digits <=3, target sum 128), is analysed here; FIPS 205's checksum plays the role the digit-sum check plays here."
+    },
+    {
+      "reference": "D. J. Bernstein et al., SPHINCS+, Submission to the NIST post-quantum standardization process (2019), WOTS+ one-time signature",
+      "relationship": "Original WOTS+ construction; its unforgeability argument needs the digit-sum/checksum constraint that this result shows is load-bearing."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2805 (merged, achievable digit sums), #1197 (merged, truncated accumulator), #2763 (merged, capped sum), #1395 (merged, omitted chain)",
+      "relationship": "Nearest digit-sum results on this track; none omits the sum check entirely or bounds the forgeable capacity prod(4-x_i) between 2^43 and 2^64."
+    }
+  ],
+  "research_direction": "Hash-based signature implementation security: exact forgery frontiers for omitted or weakened digit-sum checks in WOTS+C/SLH-DSA verifiers",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-19, rechecked 2026-12-20): search over MuncleUscles repositories for 'headroom product'=0 PRs. Nearest merged neighbours checked the same run: #2805 (achievable digit sums), #1197 (truncated accumulator), #2763 (capped sum), #1395 (omitted chain) -- all keep some form of the sum constraint or remove a chain, none quantifies capacity with the check omitted. Candidate inside the track objective (hash-based scheme mechanics, WOTS+C digit-sum check) with exact quantitative content: forgeable iff componentwise x<=z<=3, capacity prod(4-x_i) sharply between 2^43 and 2^64 at the pinned parameters, extremal witnesses, distinct forgery always exists. Upper bound via per-digit (4-d)^5*2^(3d)<=2^11; lower bound via digit counts c0..c3 with c3=2c0+c1. Local Lean 4.36.0 compile passes with a stub Sphincs.chainCount=64, axioms propext/Classical.choice/Quot.sound only, source 13869 bytes.",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "WOTS+ chains and the checksum constraint whose WOTS+C digit-sum analogue is shown load-bearing here.",
+        "priority_evidence": "Published by NIST as FIPS 205, final, August 2024."
+      },
+      {
+        "reference": "https://sphincs.org/data/sphincs+-r3.1-specification.pdf",
+        "title": "SPHINCS+ specification",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Hulsing",
+          "Stefan Kolbl",
+          "Ruben Niederhagen",
+          "Joost Rijneveld",
+          "Peter Schwabe"
+        ],
+        "relationship": "Original WOTS+ one-time signature, its chains and checksum.",
+        "priority_evidence": "NIST PQC round 3 submission specification, 2022."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-digit-sum-omission-capacity-sharp.json",
+    "reproduce": "pnp check research/submissions/wotsc-digit-sum-omission-capacity-sharp.json for format; then pnp preflight PR --wait (imports [Statement.LeanSphincs], theorem WotsCDigitSumOmission.result, root statement anchored at Sphincs.chainCount)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the WOTS+C omitted-digit-sum-check frontier in core Lean: forgeable iff componentwise x<=z<=3 with capacity prod(4-x_i), sharp bounds 2^43 <= capacity <= 2^64 at 64 chains, digits <=3, target sum 128, extremal witnesses all-2s and (21 zeros, one two, 42 threes), and a distinct forgery always existing. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Digit vectors and chain positions are modelled directly: reaching a digit by hashing forward assumes the chain function has no cycle or collision identifying distinct positions; the concrete hash functions, addressing, and the hypertree/FORS layers above WOTS+C are not modelled. Capacity counts forgeable digit vectors, not distinct messages: how many of them correspond to actual message digests, and the grinding cost of hitting one, depend on the encoding and are not modelled. Only the pinned parameters (64 chains, digits <=3, target sum 128) are bounded; other parameter sets would need the count argument redone. The upstream anchor is Sphincs.chainCount; Sphincs.Encoding and Sphincs.TargetSum.Valid are not unfolded in the root statement."
+}

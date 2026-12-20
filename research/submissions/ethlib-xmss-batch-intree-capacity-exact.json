@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib XMSS batch capacity frontier: k successive counter draws stay in the height-32 tree iff they fit the remaining leaves",
+  "claim": "For a leanXMSS signer whose next leaf is n, at most the 2^32 leaves of its height-32 tree, the following holds if and only if n + k is at most 2^32: at every one of the k successive batch positions i, the pinned EthLib getNextXmssLeafIndex transition at counter n + i succeeds handing out exactly leaf n + i, which lies inside the tree, and advances the counter to exactly n + i + 1; and that leaf, climbed with its EthLib Merkle authentication path under any position-tweaked hash and leaf assignment, reaches exactly the height-32 root the verifier checks against. So a k-signature batch finishes inside the tree, with every signature's leaf authenticating to the root, exactly when k does not exceed the remaining leaves 2^32 - n, and one signature more forces a batch position outside the tree: the exact key-rotation boundary.",
+  "novelty": "Reservation-sizing and window-assignment results bound how many checked draws survive lost blocks or fragmented pools, and built-tree results describe paths read from one build; none states the plain sequential batch frontier of the pinned counter itself. This submission proves the exact boundary n + k <= 2^32 as an if-and-only-if for every batch position drawing its exact in-tree leaf with the exact counter advance, together with root acceptance of every drawn leaf's authentication path, tying the signer's rotation point to the verifier's root check in one statement.",
+  "prior_art": [
+    {
+      "reference": "Open PR #2650 minimax leanXMSS reservation sizing under k lost blocks (balanced allocation guarantees m checked draws iff m + k*q + min(k,r) <= w*q + r)",
+      "relationship": "Sizes static reservations against whole-block loss; it does not iterate the counter as a plain batch, state an in-tree completion iff at the 2^32 boundary, or prove drawn leaves climb to the root."
+    },
+    {
+      "reference": "Open PR #2649 exact leanXMSS assignment for overlapping leaf windows on a fragmented pool (greedy test succeeds iff distinct admissible leaves serve all requests)",
+      "relationship": "Offline assignment from a pre-reserved pool with arbitrary windows and holes; no sequential counter batch, no final-counter formula, and no authentication-path root acceptance for drawn leaves."
+    },
+    {
+      "reference": "Open PR #2085 exact EthLib Merkle built-tree law (one build holds node value, every leaf path, 2^(h+1)-1 nodes)",
+      "relationship": "Describes values and paths held by a built tree; it never draws leaves from the XMSS counter, so it states no batch capacity boundary, distinctness of drawn leaves, or rotation point."
+    },
+    {
+      "reference": "Open PR #2624 XMSS leaf-counter successor law (consecutive draws change auth-path siblings exactly on all-ones low bits)",
+      "relationship": "Characterizes sibling changes between two consecutive draws; it does not bound how many successive draws stay inside the height-32 tree or prove each drawn leaf's path climbs to the root."
+    },
+    {
+      "reference": "EthLib Cryptography/Xmss/Leaves.lean and Cryptography/Merkle/Tree.lean at the pinned commit",
+      "relationship": "Defines the single-draw counter transition and the node/siblings/climb/root recursions; the iterated batch capacity iff and its root-acceptance consequence are not stated upstream."
+    }
+  ],
+  "research_direction": "Exact sequential batch capacity and root acceptance for the EthLib leanXMSS leaf counter",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib leanXMSS leaf counter at the pinned commit",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream counter transition iterated here.",
+        "priority_evidence": "Public pinned source predating this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Tree.lean",
+        "title": "EthLib perfect binary Merkle tree at the pinned commit",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream node/siblings/climb/root definitions used for authentication-path acceptance.",
+        "priority_evidence": "Public pinned source predating this submission."
+      }
+    ],
+    "discovery_basis": "Novelty index and GitHub issue search in post-quantum-signatures re-scanned 2026-12-20: xmss_batch_intree_exact, batchDraw and the slug each total 0; getNextXmssLeafIndex search surfaces reservation, window-assignment, successor and signer-history work, whose bodies were read clause by clause and contain no sequential batch in-tree completion iff with drawn-leaf root acceptance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-batch-intree-capacity-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-xmss-batch-intree-capacity-exact.json; imports EthLib.Cryptography.Xmss.Leaves and EthLib.Cryptography.Merkle.Tree (EthLib pin 7e6e4b91), Lean 4.36.0 --trust=0 against the real EthLib source closure, axioms within propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x41562fea8d28f4Ae94410079733594E3FE1a44D6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5"
+    },
+    "contributions": "Selected the uncovered sequential batch in-tree capacity frontier, stated and proved the exact boundary with per-position exact draws and drawn-leaf root acceptance in Lean, verified it against the real EthLib sources at both the policy pin and the local sparse checkout, and prepared this submission."
+  },
+  "limitations": "Batch positions are the successive counters n, n+1, ..., n+k-1 of the pinned transition with no crash, rollback, concurrency or reservation loss model, and the starting leaf is assumed at most 2^32; root acceptance is for the pure Id instantiation of the EthLib Merkle recursions under an arbitrary position-tweaked hash, and the theorem does not prove signature unforgeability."
+}

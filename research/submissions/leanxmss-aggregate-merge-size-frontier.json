@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS aggregate merge size frontier: leaves-1 merges, final size at most leaf sum + c(leaves-1), equality iff every merge saturates (formal)",
+  "claim": "For the pinned EthLib leanXMSS prover interface, merging aggregate proofs with XMSSProver.mergeProofs has an exact size frontier over every binary merge schedule. A schedule combining n aggregate proofs performs exactly n-1 merges. If every binary merge of the prover grows the proof by at most c bytes beyond its two inputs, the final merged proof has size at most the sum of the leaf proof sizes plus c*(n-1), whatever the schedule shape; equality holds iff every merge in the schedule saturates that overhead bound exactly. The bound is sharp for every c and every schedule: a prover whose merge concatenates the proofs and pads c bytes per extra proof attains equality, so no schedule-independent improvement of the c*(n-1) term is possible.",
+  "novelty": "First exact size frontier for merging leanXMSS aggregate proofs through the pinned XMSSProver.mergeProofs (zero merged artifacts or submissions mention mergeProofs or XMSSProver, and GitHub search for mergeProofs with size returns no PR): exact merge count n-1 for every binary schedule, a schedule-independent final-size bound leaf-sum + c*(n-1) under a per-merge overhead hypothesis on the pinned mergeProofs, an equality dichotomy (equality iff every merge saturates), and sharpness by an explicit saturating prover. The anchor mergeProofs computes at every node of the schedule evaluation, in the overhead hypothesis and in the saturation predicate. This is not the aggregator composition/soundness transfer of merged PR #2158, the merge-latency capacity of closed PR #1025, or Huffman weighted merging cost: it classifies final proof size, not soundness, rounds, or weighted work.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #2158 EthLib leanXMSS aggregator composition: batch prove-then-merge, regrouping invariance, soundness transfer",
+      "relationship": "Proves composition and soundness transfer for prove-then-merge aggregation; this candidate classifies the size of the merged proof over arbitrary binary schedules under a per-merge overhead bound, with exact merge count, equality iff saturation, and sharpness. No soundness content."
+    },
+    {
+      "reference": "Closed PR #1025 Exact parallel PQ signature aggregation latency capacity: fan-in m, p provers, t rounds",
+      "relationship": "Classifies merging rounds/latency capacity and was not merged; this candidate makes no rounds or parallelism claim and instead bounds final merged proof size schedule-independently with an equality dichotomy."
+    },
+    {
+      "reference": "Merged submission laminar-aggregate-merge-budget (fee coverage for laminar aggregates with merge-work budget)",
+      "relationship": "Optimizes covered fees under a merge-work budget for laminar claim sets; this candidate bounds the byte size of one merged aggregate proof for arbitrary leaf proofs and schedules, with no fees, claim sets, or budget optimization."
+    },
+    {
+      "reference": "Open PR #2479 EthLib leanXMSS checks/prover placeholders exact: rejectAll and acceptAll unique, prover.zero unique",
+      "relationship": "Classifies the placeholder checks/prover values; this candidate quantifies over arbitrary provers and schedules and classifies merged proof size. The saturating prover constructed here is not prover.zero."
+    }
+  ],
+  "research_direction": "leanXMSS aggregate proof merging exact size frontier over pinned XMSSProver.mergeProofs (merge count, overhead bound, saturation dichotomy, sharpness)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-19: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'mergeProofs', 'XMSSProver' and 'AggregateMergeSize': 0 hits in both. XMSSChecks claim-set/empty-proof/verify-order, Merkle multiproof helpers/rebuild, WOTS+C digit packing/checksum and leaf-counter families were checked first and abandoned as occupied or merit-rejected. GitHub API search 2026-12-19 (repo MuncleUscles/post-quantum-signatures type:pr): 'mergeProofs' total 3 (#2938 open first-invalid bisection, #2479 open checks/prover placeholders, #2158 merged aggregator composition), 'mergeProofs size' total 0. No open PR occupies the aggregate merge size frontier. Nearest closed PRs disclosed in prior_art: #2158 merged aggregator composition (soundness/regrouping, not size), #1025 closed-unmerged aggregation latency capacity (rounds, not size), #2600 merged Huffman weighted merging cost for committee authentication trees (weighted work, not final size under overhead). No closed PR classifies merged proof size over schedules."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-aggregate-merge-size-frontier.json",
+    "reproduce": "Fetch EthLib/Base/Bytes.lean, EthLib/Cryptography/Xmss/Types.lean and EthLib/Cryptography/Xmss/Checks.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib (LEAN_PATH=lib for Checks) to oleans, assemble Cand.lean = import Init + import EthLib.Cryptography.Xmss.Checks + namespace B_test + source + end B_test + #print axioms B_test.AggregateMergeSize.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Size accounting for the pinned merge interface only: the per-merge overhead bound c is a hypothesis on the prover's mergeProofs, not a claim about any concrete STARK prover, and no soundness, completeness, latency, or gas statement is made. Schedules are binary; fan-in above two is simulated by binary nodes. Hosted check must resolve import EthLib.Cryptography.Xmss.Checks at the EthLib pin exactly as locally compiled. Re-run dedup immediately before any submission."
+}

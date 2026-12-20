@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib BIP-39 validation frontier: checked entropy/sentence gates, unchecked 64-byte seed",
+  "claim": "For the pinned EthLib@7e6e4b91 BIP-39 entry points EthLib.Cryptography.Bip39.entropyToWords, wordsToEntropy and seed (the mnemonic seed ERC-2333 recommends as master-key input, hence the backup path for post-quantum validator keys), with no hypothesis: (1) entropyToWords rejects with entropyLength (8*size) iff the entropy size is outside {16,20,24,28,32} bytes, and every accepted encoding has exactly 3*size/4 words; (2) wordsToEntropy rejects with wordCount count for every sentence whose word count is outside {12,15,18,21,24}, whatever its words, and every accepted sentence decodes to exactly 4*count/3 entropy bytes at one of those counts; (3) seed is the unchecked side of the API: it returns a 64-byte seed iff the NFKD password is below 2^125 bytes and the NFKD salt plus 132 is below 2^125, and its only error is inputTooLong exactly when that bound fails, so word list, word count and checksum are never consulted; (4) consequently, under those size bounds every sentence, including every sentence mnemonicToEntropy rejects, still derives a 64-byte seed. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-20: the credited ledger (1058 post-quantum-signatures slugs on research) contains no bip39, mnemonic, entropyToWords, wordsToEntropy or MnemonicError slug, the bricks index (1136 bricks, 288 on this track) contains none of those terms, and GitHub search on the track returns zero PRs for mnemonicToEntropy, entropyToWords, wordsToEntropy and MnemonicError; the only Bip39 hit is closed unmerged PR #1490, an abstract checksum-counting result with no imports that counts valid mnemonics and last-word completions for an arbitrary checksum function. This is different in kind: the exact success/failure frontier of the pinned EthLib implementation itself, in particular the API mismatch that the checked decoding path rejects bad counts, unknown words and bad checksums while seed derivation, the value that actually feeds key derivation, validates none of them and fails only at the SHA-512 input bound. A mistyped backup sentence therefore silently derives a different seed unless the caller runs the checked path first; this theorem pins that boundary exactly.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1490 (closed, unmerged): BIP39 checksum frontier for PQ signer seed backup",
+      "relationship": "Abstract counting of valid mnemonics and undetected typos for an arbitrary checksum function, no pinned imports. Distinct: this classifies the pinned EthLib Bip39 functions themselves, their exact error values and size laws, and the unchecked seed path, which #1490 does not state."
+    },
+    {
+      "reference": "research/submissions/ethlib-xmss-signer-history-equivalence-exact.json (credited, research branch)",
+      "relationship": "Credited EthLib leanXMSS signer-history equivalence. Distinct surface: signer leaf history versus the mnemonic backup and seed-derivation entry points that create the keys; no Bip39 statement there."
+    },
+    {
+      "reference": "research/submissions/exact-seed-expansion-counter-frontier.json (credited, research branch)",
+      "relationship": "Credited seed-expansion counter frontier. Distinct: expansion counter behaviour versus BIP-39 entropy/sentence validation gates and the PBKDF2 seed acceptance bound; no mnemonic validation statement there."
+    }
+  ],
+  "research_direction": "Mnemonic backup for post-quantum validator keys: exact validation frontier of the pinned EthLib BIP-39 entropy, sentence and seed entry points.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Bip39.lean: entropyToWords, wordsToEntropy, mnemonicToEntropy, seed at pinned commit 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Bip39), including the PBKDF2-HMAC-SHA512 derivation seed calls.",
+        "priority_evidence": "EthLib pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy 7 library set; Bip39.lean header states the seed checks neither the checksum nor the words of the sentence, and ERC-2333 recommends this seed as master-key input."
+      }
+    ],
+    "discovery_basis": "The module header itself flags the asymmetry: sentence decoding checks length, words and checksum, while seed derivation checks neither. Classifying both sides exactly shows the checked gates are the five entropy sizes and five word counts with exact size laws, whereas seed acceptance is purely the SHA-512 input bound on the NFKD password and salt, so validation discipline must come from the caller before deriving keys from a backup sentence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bip39-seed-validation-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Bip39]; compile source with Lean 4.36.0 against the pinned EthLib@7e6e4b91 library (lean --trust=0, exit 0) and check #print axioms Contribution.bip39_seed_validation_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies acceptance, error values and output sizes of the three entry points as defined; it does not prove the entropy-to-sentence round trip, word-list contents, NFKD normalization correctness, or PBKDF2/HMAC-SHA512 security, and the seed bound is stated in terms of the NFKD password and salt byte sizes rather than the raw sentence length."
+}

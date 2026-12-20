@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Derandomized signing beyond one Keccak block: coin-input separation iff, exact sponge cost, counter-wrap frontier",
+  "claim": "For a request encoding enc of any fixed length L and derandomized coin inputs k ++ enc r ++ be32 j (32-byte key k, big-endian counter j) hashed with keyed Keccak-256 over the pinned random-permutation oracle (keccak256With queryPermutation, leanVM@b813e679), Contribution.result proves four things. (1) Input separation is exactly encoding injectivity: coin inputs determine key, request and counter for all keys, requests and counters j < 2^32 if and only if enc is injective, so distinct (request, counter) pairs never share a coin input at any encoding length. (2) Exact per-coin cost: one coin digest costs exactly floor((36+L)/136)+1 permutation calls in the pinned QueryCostAtMost/permutationCallCost accounting (that budget suffices and no smaller budget does, on every oracle path); the cost is 1 iff L <= 99 (the formula period is one further call per additional 136 encoding bytes). (3) Counter-wrap frontier: be32 is periodic with period 2^32, so j + 2^32 gives byte-identical coin input and the identical coin-digest computation as j; the 2^32 counter cap is necessary. (4) Total budget: C coin digests for one request cost at most C * (floor((36+L)/136)+1) permutation calls. Axioms [propext, Classical.choice, Quot.sound]. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies.",
+  "novelty": "Credited #1036 proves derandomized signing keeps SUF-CMA when requests encode in at most 99 bytes so each coin input fits one Keccak block, and states in its limitations that the multi-block sponge PRF is not covered. This record removes the 99-byte restriction at the coin layer: separation of (key, request, counter) inputs is proved as an iff against encoding injectivity for arbitrary fixed encoding length L, the per-coin permutation cost is exact (upper and lower bound in the pinned cost accounting, not only an upper bound), with the L <= 99 single-block threshold and the +136-byte one-call step as corollaries, and the 2^32 counter period is proved as a wrap frontier. It is not a routine corollary of #1036, whose proof assumes the single-block regime throughout, nor of the multi-block sponge switching/collision records #1163/#1157, which bound distinguishing/collision gaps for raw sponge access and give no coin-input parsing, exact per-coin cost, or counter period.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+      "relationship": "Derandomized signing keeps SUF-CMA with coins from keyed Keccak-256 of the request, for encodings of at most 99 bytes (one Keccak block per coin); limitations state the multi-block sponge PRF is not covered, which this record addresses at the coin-input and exact-cost layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1163",
+      "relationship": "Tight two-sided random-permutation switching gap for the pinned multi-block sponge under raw adaptive calls; no derandomized coin-input separation, per-coin exact cost, or counter-wrap statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1157",
+      "relationship": "Adaptive collision bound for arbitrary byte messages in the pinned Keccak signature sponge; a counting bound on injective permutations, not deterministic input parsing or exact QueryCostAtMost cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/533",
+      "relationship": "Shared deterministic signing budget for two 144-bit profiles; numeric budgets for concrete profiles, not arbitrary-length request encodings or counter periodicity."
+    }
+  ],
+  "research_direction": "Derandomized hash-based signing: multi-block coin PRF inputs, exact signer permutation budgets and counter discipline",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "Statement.SufCma at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the pinned SUF-CMA game whose signer coins the derandomization replaces; imports the random-permutation model and Keccak sponge used here.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 is the Policy v7 leanVM revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+        "title": "Statement.RandomPermutation at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines QueryCostAtMost, permutationCallCost and queryPermutation: the exact-cost accounting in the root theorem.",
+        "priority_evidence": "Same pinned Policy v7 leanVM revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+        "title": "Statement.Keccak at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines keccak256With, absorbWith/absorbBlockWith and rate 136: the multi-block sponge whose per-coin cost is computed exactly.",
+        "priority_evidence": "Same pinned Policy v7 leanVM revision."
+      }
+    ],
+    "discovery_basis": "Gap taken from credited #1036 limitations (multi-block sponge PRF not covered; encodings capped at 99 bytes). Prior-art search over the track corpus (credited full text and open PR titles, snapshot 2026-12-15) plus anonymous GitHub search on 2026-12-17 for derandomized, multi-block sponge, deterministic signing and coin input: nearest records are credited #1036 (single-block SUF-CMA), #1163/#1157 (sponge switching/collision bounds) and #533 (concrete deterministic budgets), all distinguished in prior_art and novelty. The proof parses coin inputs by fixed-length append splitting and big-endian counter injectivity below 2^32, and computes absorbWith cost exactly by induction on whole blocks for both the upper bound and the matching lower bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/derandomized-multiblock-coin-frontier.json",
+    "reproduce": "Run pnp check research/submissions/derandomized-multiblock-coin-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: coin-input separation iff encoding injectivity at arbitrary fixed length, exact multi-block per-coin permutation cost with matching lower bound, 2^32 counter-wrap frontier, and total coin budget."
+  },
+  "limitations": "Deterministic coin layer only: this record does not reprove the SUF-CMA security bound of #1036 for multi-block encodings; extending its PRF hybrid argument beyond one block additionally needs the multi-block keyed-sponge PRF bound, for which input separation and exact cost here are the budget and parsing inputs. Encoding length is fixed (variable-length encodings need a length prefix or equivalent parsing discipline), counters are bounded by 2^32 by the wrap frontier, and coin digests are counted as computed in order without caching or replay deduplication. No unforgeability, ROM/QROM, gas or byte-floor claim is made, and no signature parameter set is proposed, so no 5-tuple or FORS predicate applies."
+}

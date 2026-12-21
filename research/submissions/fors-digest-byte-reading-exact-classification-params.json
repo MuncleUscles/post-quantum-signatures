@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS digest byte-reading semantics over every Params: beInt split and fixed-length injectivity, msbField split, digest blocks and index fields (formal)",
+  "claim": "Contribution.result, anchored directly on FORS.Scheme.RandomOracle (leanVM@b813e679: FORS.Params, FORS.beInt, FORS.msbBit, FORS.msbField, FORS.digestOutputBytes, FORS.digestIndexValue, FORS.digestCalls, FORS.mdBytes, FORS.treeIndexBytes, FORS.leafIndexBytes, FORS.bottomHeight, FORS.bytesLE), proves as 6 quantified conjuncts with a baseline-only root (only the pinned declarations and core operations, no candidate definition; the source contains no candidate definition and no match definition, only theorems) the exact semantics of the digest byte-reading layer FIPS 205's Algorithm 19 reading is built from, over every admissible FORS.Params. beInt, the big-endian integer of a byte string, splits over concatenation as beInt (a ++ b) = beInt a * 256^b.length + beInt b, is below 256^a.length, and at fixed length is injective: byte strings of the same length are equal if and only if their beInt values are. msbBit reads one most-significant-first bit and is always below 2; msbField reads a width-bit most-significant-first field, is below 2^width, at width 0 is 0, at width 1 is the single bit, and splits at every point as msbField offset (w1 + w2) = msbField offset w1 * 2^w2 + msbField (offset + w1) w2. digestOutputBytes lays the digest calls out as consecutive 32-byte blocks: exactly 32 * digestCalls bytes, and block call, the 32 bytes at offset 32 * call, is exactly bytesLE 32 (outputs call). digestIndexValue, the hypertree index Algorithm 19 reads from those bytes, is below 2^totalHeight and its two fields are exactly recovered by dividing and taking modulo 2^bottomHeight: the high field is the tree-index bytes beInt ((bytes.drop mdBytes).take treeIndexBytes) cut to totalHeight - bottomHeight bits, the low field the bottom-leaf bytes cut to bottomHeight bits. This is the reusable reading law: any argument about the pinned digest parsing can replace byte-string equality by beInt equality at fixed length, split msbField reads at any bit offset, address digest call blocks exactly, and recover the index fields from digestIndexValue by division and modulo.",
+  "novelty": "Collision scout 2026-12-21 on MuncleUscles/post-quantum-signatures before building and re-checked before posting: the research-branch tree contains no slug with 'beint', 'msb', 'digest-output' (the merged fors-digest-output-exposure is a QROM exposure bound, not the digestOutputBytes layout) or 'byte-reading'; anchor searches over open, merged and closed PRs for 'beInt', 'msbField', 'msbBit' and 'digestOutputBytes' return no PR, and 'digestIndexValue' returns none either. Neighbouring results disclosed: merged #1128 (fixed-parameter leanSPHINCS H_msg parsing in the EthLib form messageDigestByte/messageDigestBit/messageDigestBigEndian -- not the generic-Params FORS.beInt/msbBit/msbField/digestOutputBytes/digestIndexValue primitives and their split/injectivity/block/field laws), merged #2752 and the merged fors-message-digest-field-bijection record (the MessageDigest bit-vector field bijection digestIndex/digestLeaves -- this record classifies the byte-string reading primitives that produce the digest, not the packed bit-vector fields), merged slhdsa-base2b-bitwindow-exact-frontier (the VCVio HashSig base2b extractor, a different module and function), merged pq-sphincs-base2b-digit-permutation (target-sum digit permutation), the author's own open #3678 (FORS spine/surrogate semantics), #3679 (domain-address equality) and #3681 (oracle-input equality/meeting), and the author's #3518 (WOTS+C target-sum reconfiguration graph), which stopped 2026-12-21 on a checker resource limit before merit review; this replacement is a different topic family from all of them and from the WOTS digit-sum/target-sum family rejected the same day (#3340/#3353), anchoring only pure pinned byte-reading constructors with no monadic signer/verifier unfolding and a small statement.",
+  "prior_art": [
+    {
+      "reference": "Pinned FORS.Scheme.RandomOracle (leanVM@b813e679): FORS.Params, beInt, msbBit, msbField, digestOutputBytes, digestIndexValue, digestCalls, mdBytes, treeIndexBytes, leafIndexBytes, bottomHeight, bytesLE",
+      "relationship": "The byte-reading primitives are upstream semantics: digestIndexValue and digestFieldsValue read the H_msg output bytes through beInt and msbField, and truncateMessageDigest packs digestFieldsValue (digestOutputBytes outputs). This record proves their exact split, bound, injectivity, block-layout and index-field laws over every admissible Params, which the upstream file does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1128 (merged): leanSPHINCS H_msg digest parsing",
+      "relationship": "Fixed-parameter EthLib-form parsing (messageDigestByte/messageDigestBit/messageDigestBigEndian, byte 30-33 index formula). This record is the generic-Params FORS.beInt/msbBit/msbField/digestOutputBytes/digestIndexValue classification over every admissible Params."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2752 (merged): FORS message digest field bijection",
+      "relationship": "Bijection between the packed MessageDigest bit vector and its digestIndex/digestLeaves fields. This record classifies the byte-string primitives upstream of that packing: beInt/msbField split and injectivity, the 32-byte digest call blocks, and the digestIndexValue field recovery."
+    }
+  ],
+  "research_direction": "Exact FORS digest byte-reading semantics over every Params: beInt/msbField split laws, fixed-length injectivity, digest call blocks, index field recovery",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: the digest byte-reading primitives are upstream; the new step is the quantified proof that over every admissible Params beInt splits over concatenation with the 256^length bound and fixed-length injectivity, msbField splits at every bit offset with the 2^width bound, digestOutputBytes is exactly 32*digestCalls bytes in consecutive bytesLE 32 blocks, and digestIndexValue is below 2^totalHeight with its tree-index and bottom-leaf fields recovered by division and modulo 2^bottomHeight. No candidate definition is introduced; the root references only pinned declarations.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-digest-byte-reading-exact-classification-params.json",
+    "reproduce": "pnp format + pnp check research/submissions/fors-digest-byte-reading-exact-classification-params.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub copying the pinned FORS declarations used (Params, layerHeight/bottomHeight, mdBytes/treeIndexBytes/leafIndexBytes/digestBytes/digestCalls/DigestCall, bytesLE, digestOutputBytes, msbBit, msbField, beInt, digestIndexValue) verbatim; axioms [propext, Classical.choice, Quot.sound], no sorry, no candidate definition, no match definition; triviality self-test simp/decide/omega/rfl all fail on the root; pp.all root statement 4465 non-whitespace bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: digest byte-reading classification, formalization, and duplicate check."
+  },
+  "limitations": "Classifies the digest byte-reading primitives themselves over every admissible FORS.Params; it does not prove hash-collision resistance, unforgeability, signer/verifier correctness, or the packed MessageDigest field bijection, and does not unfold the hash oracle. Hosted verifier must resolve the FORS.Scheme.RandomOracle pin; if beInt/msbField/digestOutputBytes/digestIndexValue changed, re-verify before signing."
+}

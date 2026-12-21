@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib secp256k1 ECDH failure aliasing: infinity and zero key share one error",
+  "claim": "For the pinned EthLib@7e6e4b91 entry point EthLib.Cryptography.Secp256k1.ecdh, for every scalar sk and every point pk, with no hypothesis: (1) ecdh fails with notOnCurve iff pk does not satisfy the curve equation, so the curve check is reported before any scalar check and a zero scalar is masked by an off-curve public key; (2) ecdh fails with pointAtInfinity iff either pk is the point at infinity, for every scalar, or pk is on the curve and sk is zero, the two distinct causes aliasing to the one error, with no separate zeroPrivateKey report; (3) ecdh succeeds iff pk is not infinity, pk is on the curve and sk is nonzero; (4) no other Secp256k1Error is reachable from ecdh, every failure is pointAtInfinity or notOnCurve; (5) a successful output z is the 32-byte big-endian x-coordinate of the affine point Point.mul sk pk, which lies on the curve. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-21: the credited ledger (1156 post-quantum-signatures submissions on research) contains no ecdh, secp256k1-ecdh or failure-aliasing slug; the bricks index (4039 bricks, generated 2026-12-21) contains no Secp256k1.ecdh term; GitHub search on this track returns zero PRs and zero code hits for ecdh, the slug and the theorem name. Upstream proves an ok-iff with a group-theoretic output description and commutativity on generator multiples, but never the failure taxonomy: that notOnCurve is exactly the off-curve case and masks a zero scalar, that pointAtInfinity aliases an infinite public key with a zero scalar on a valid key, and that the remaining fifteen Secp256k1Error constructors are dead at this entry point. This pins the key-agreement boundary a hybrid post-quantum signer still crosses on its classical leg: which failure a caller can observe, and which causes it cannot tell apart.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Proofs.Secp256k1.Ecdh at pinned commit 7e6e4b91 (upstream proof module, imported here)",
+      "relationship": "Upstream proves ecdh_eq_ok_iff (success with the output read in the curve group), ecdh_comm on generator multiples, and mul_ne_infinity. Distinct: the exact two-error failure taxonomy, the precedence of the curve check over the zero scalar, the aliasing of the two pointAtInfinity causes, and the dead remaining error constructors are not stated upstream."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1675 (closed, unmerged): Exact secp256k1 encoding, ECDH and recovery classification for EthLib",
+      "relationship": "A closed sibling-track classification covering encoding, ECDH and recovery together. Distinct track and statement: this is the failure-aliasing frontier of ecdh alone on post-quantum-signatures, with the masking and dead-constructor clauses; no credited or open record states it."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3530 (open): EthLib SEC 1 exact frontier",
+      "relationship": "SEC 1 field-encoding fiber, sqrt3Mod4 dichotomy and decompress first-failure. Distinct entry point: ecdh scalar multiplication and its two reachable errors, no encoding or decompression statement here."
+    }
+  ],
+  "research_direction": "Classical key-agreement leg of hybrid post-quantum signers: exact ECDH failure taxonomy and error aliasing.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Secp256k1/Ecdh.lean: ecdh at pinned commit 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over this pinned declaration, imported via the bundle imports array (EthLib.Cryptography.Proofs.Secp256k1.Ecdh).",
+        "priority_evidence": "EthLib pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy 7 library set; Ecdh.lean implements SEC 1 v2 sections 3.2.2.1 and 3.3.1, rejecting infinity, then off-curve points, then an infinite product."
+      }
+    ],
+    "discovery_basis": "The module header states the validation order but not its observable consequences: the curve check runs before the product, so a zero scalar is masked by an off-curve public key, and the infinite-product rejection reuses pointAtInfinity, aliasing a zero scalar on a valid key with an infinite public key. Classifying ecdh exactly over every scalar and point shows only two of the seventeen Secp256k1Error constructors are reachable, with the success frontier and output form pinned at the same time."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-secp256k1-ecdh-failure-aliasing-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Proofs.Secp256k1.Ecdh]; compile source with Lean 4.36.0 against the pinned EthLib@7e6e4b91 library (lean --trust=0, exit 0) and check #print axioms Contribution.secp256k1_ecdh_failure_aliasing_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies the observable failures and the successful output form of ecdh for an arbitrary scalar and point; it does not prove the group law, the Montgomery ladder, hash-to-curve or any key-derivation step after the shared secret, and it makes no constant-time claim."
+}

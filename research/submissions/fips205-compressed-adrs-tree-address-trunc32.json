@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 compressed-ADRS tree address truncated to 32 bits: one layer-0 WOTS+ key signs 2^31 positions at 128f (formal)",
+  "claim": "Contribution.result proves the exact frontier for a 32-bit cast of the compressed-ADRS tree address in FIPS 205 SLH-DSA with SHA-2 hashes, where the compressed ADRS carries the tree address in 8 bytes. Signer and verifier both use the low 32 bits of the true tree index, so honest signatures still verify and signature shape is unchanged, but WOTS+ keys in trees whose indices agree modulo 2^32 are the same key. A layer with m tree bits truncated to b <= m bits gives every surviving address exactly 2^(m-b) preimages, counted with Fintype.card. Truncation is injective iff m <= b, sharp at 33 tree bits for a 32-bit cast. At a layer with l leaf bits every truncated key identity (Fin (2^b) x Fin (2^l)) is taken and each key serves exactly 2^(m-b) one-time positions, counted with Fintype.card, so one-time keys become 2^(m-b)-time keys. Six FIPS 205 sets: with (h,d) from Table 2 the tuple (h', tree bits, excess over 32, multiplicity, distinct layer-0 key exponent, position exponent) is (9,54,22,2^22,41,63), (3,63,31,2^31,35,66), (9,54,22,2^22,41,63), (3,63,31,2^31,35,66), (8,56,24,2^24,40,64), (4,64,32,2^32,36,68) for 128s, 128f, 192s, 192f, 256s, 256f. At 128f a single layer-0 WOTS+ key signs the FORS keys of 2^31 distinct hypertree positions, and only 2^35 distinct layer-0 keys exist for 2^66 positions. Contrast: the deployed leanSPHINCS shape anchored in the root has Sphincs.indexBits = 26 over Sphincs.layerCount = 3 layers, at most 18 tree bits per layer, so the same 32-bit cast is injective on truncAddr 32 (treeBitsOf layer) there and loses nothing.",
+  "novelty": "Neighbouring records omit address fields: PR #1960 (closed, ours) omitted setTreeAddress, PR #1422 (merged) setLayerAddress omission, PR #1341 (merged) chain and keypair address fields, PR #1208 (closed) ADRS canonicality, PR #3036 (closed) ADRS omission bit-loss. Here no field is omitted: the tree address is present but truncated to 32 bits, with exact per-layer key multiplicity 2^(m-b), the sharp injectivity threshold m <= b, the six-set table, and the leanSPHINCS immunity contrast at 26 index bits over 3 layers. Duplication was checked by searching open and closed pull requests for compressed ADRS, tree address truncated, address truncated, ADRS truncated, and 32-bit tree address, and by scanning the research/submissions index on the current research head, immediately before submission.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, compressed ADRS for SHA-2 parameter sets and Table 2 (h,d) values",
+      "relationship": "Source of the 8-byte compressed tree address and the six (h,d) pairs. The standard carries the full tree address; here the exact consequence of a 32-bit cast is proved."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1960 (closed): setTreeAddress omission",
+      "relationship": "Omits the tree address field entirely. Here the field is present and truncated, giving graded multiplicity 2^(m-b) rather than total collapse."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1422 (merged): setLayerAddress omission",
+      "relationship": "Drops the layer address. Here layer and leaf indices are intact and only tree-address width is lost."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA address-encoding frontiers: which ADRS compression slips collapse one-time key uniqueness",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines compressed ADRS for SHA-2 sets, hypertree layers, and Table 2 parameter sets.",
+        "priority_evidence": "FIPS 205 ADRS compression and Table 2 (h,d) values; multiplicities recomputed from tree bits h-h' per layer."
+      }
+    ],
+    "discovery_basis": "The compressed ADRS tree address is 8 bytes, wider than a 32-bit word. Casting it to 32 bits identifies trees modulo 2^32 while keeping signer and verifier consistent. Formalized in Lean 4.36.0 with Mathlib Fintype card lemmas in the root statement, no sorry, no native_decide, no credited dependencies; axioms propext, Classical.choice, Quot.sound, checked locally with the pinned toolchain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-compressed-adrs-tree-address-trunc32.json",
+    "reproduce": "pnp check research/submissions/fips205-compressed-adrs-tree-address-trunc32.json --lean; locally compiled with Lean 4.36.0, Statement.LeanSphincs and the listed Mathlib imports, theorem Contribution.result, no sorry or native_decide, axioms propext, Classical.choice, and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan of credited submissions and pull requests, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the consistent slip: signer and verifier must both truncate the tree address to 32 bits for honest signatures to verify. Key identity is modeled as the pair (truncated tree index, leaf index) at one layer; hash-function properties, seed derivation, and the deployed verifier code path are not modeled. Counts are exact over tree and leaf index spaces; the six-set table uses layer-0 tree bits h-h' from Table 2 (h,d). The leanSPHINCS conjunct shows injectivity at that shape only."
+}

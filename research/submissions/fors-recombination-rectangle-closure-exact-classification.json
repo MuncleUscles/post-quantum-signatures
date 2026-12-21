@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact FORS recombination-closure classification: forgeable leaf-index tuples are exactly the rectangles, amplification iff non-rectangle",
+  "claim": "Exact classification of the FORS few-time recombination surface, proved in Lean 4.36.0 for every tree count k and per-tree leaf count m, with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. A FORS signature opens one leaf in each of k trees, so a signing transcript reveals a set S of leaf-index tuples in Fin k -> Fin m, and an adversary who copies openings tree by tree can forge exactly the tuples whose every coordinate was revealed in that tree: the Cartesian product of the coordinate projections of S. Proved: for nonempty S, S already equals that product of its projections if and only if S is a rectangle, meaning replacing any single coordinate of any tuple in S by any value revealed in that tree stays inside S; the forward direction is by updating coordinates one at a time, so single-coordinate closure and full recombination closure coincide exactly. The recombination amplification is one-sided with an exact equality case: |S| is at most the size of the product of projections, and for nonempty S equality holds if and only if S is a rectangle, so a non-rectangle transcript always forges strictly more index tuples than were signed, and a rectangle transcript forges no new tuple at all. Boundary: two signed tuples that differ in every tree, with at least two trees, already amplify strictly: the mixed tuple taking tree i from the second signature and every other tree from the first is forgeable but unsigned, so the two-signature FORS surface is never closed once k >= 2 and the signatures are treewise distinct. Exact two-signature count: when the two signed tuples differ in every tree, each tree reveals exactly two leaf indices, so the forgeable product has cardinality exactly 2^k, not merely more than the two signed tuples (for k >= 2 this is the sharp amplification count behind the strict boundary). Byte fit against the pinned size: a FORS opening bundle of k trees of height a, carrying a leaf plus an a-node authentication path of 16-byte nodes per tree, fits in one pinned XMSS signature if and only if k*(a+1) <= 97.",
+  "novelty": "The recombination forgery itself is known on this track: openings copied tree by tree from returned SPHINCS+/FORS signatures forge on the pinned verifier. What is new is the exact closure classification of the transcript surface: the forgeable set is the product of coordinate projections, a transcript forges nothing new if and only if its tuple set is a rectangle, single-coordinate replacement closure is already equivalent to full product closure, and the amplification |product of projections| / |S| exceeds 1 exactly for non-rectangles, with the sharp two-signature boundary at k >= 2 for treewise-distinct tuples and the exact two-signature forgeable count 2^k when the tuples differ in every tree. Prior FORS results on this track quantify occupancy, exposure probability, index extremes and query bounds for random transcripts; none characterizes which deterministic transcripts are recombination-closed, and the rectangle criterion is checkable coordinate by coordinate without enumerating the product. This is a FORS/SPHINCS+ core object (few-time leaf openings across k trees), not a generic protocol primitive: the coordinates are FORS trees, the values are revealed leaf indices, and the byte-fit conjunct ties the opening bundle to the pinned XMSS signature size.",
+  "prior_art": [
+    {
+      "reference": "leanSPHINCS FORS recombination forgery: openings copied tree by tree from returned signatures forge on the pinned verifier (credited brick on this track)",
+      "relationship": "That result shows mixed openings verify. This one classifies when mixing produces anything new: rectangle transcripts are exactly the closed ones, non-rectangles amplify strictly, and single-coordinate closure already decides it. No verifier execution is claimed here."
+    },
+    {
+      "reference": "FORS occupancy and exposure laws: forgery probability, second moments and query bounds over random signing transcripts (credited bricks on this track)",
+      "relationship": "Those average over random digests and bound forgery probability. This is a deterministic, exact iff on a given transcript tuple set, with no probability, digest model or query count."
+    },
+    {
+      "reference": "XMSS/WOTS leaf-reuse forgery dichotomy: meet deficit at least 2 or an unsaturated agreeing chain (credited, PR #2421)",
+      "relationship": "That is hash-chain position exposure inside one WOTS one-time component. Here the coordinates are FORS trees and the operation is copying whole leaf openings across signatures; there are no chain positions, digit sums or meets."
+    },
+    {
+      "reference": "Constant-sum WOTS+C exposure and antichain results on this track",
+      "relationship": "Those count codewords above a meet in a digit-sum layer. The FORS rectangle law has no digit sum, cap or antichain: closure is coordinatewise replacement in a product of per-tree revealed index sets."
+    },
+    {
+      "reference": "PORS versus FORS subset-resilience dominance and binomial sandwiches (credited bricks on this track)",
+      "relationship": "Those compare one-tree PORS with k-tree FORS probabilistically. This fixes the k-tree FORS object and gives the exact deterministic closure criterion inside it, with no PORS comparison."
+    },
+    {
+      "reference": "Summit T1.2 profiled additive-oracle search and exact Grover optimality (pq-theory brick, nearest by keyword)",
+      "relationship": "That is a quantum search optimality result sharing only the words product and projection. This is a deterministic FORS transcript closure classification with no oracle, query model or Grover bound."
+    },
+    {
+      "reference": "XMSS multiproof union-size moments and dyadic revocation covers on this track",
+      "relationship": "Those measure authentication-path node unions and subtree covers for leaf sets in one tree. Here S is a set of k-tuples across FORS trees and the quantity is the product of projections, not path nodes."
+    }
+  ],
+  "research_direction": "SPHINCS+/FORS few-time security: exact recombination-closure classification of revealed leaf-index tuples, anchored to pinned EthLib XMSS declarations.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Selected 2026-12-21 as the next pq-sig reserve after the chameleon-hash merit rejection showed generic protocol objects outside the OTS/SPHINCS/XMSS core are refused: the object here is FORS itself. Local bricks index searched for rectangle, cartesian, product set, projection, recombination, closure, mixing and coordinate families on this track: the only recombination hits are the leanSPHINCS recombination-forgery brick and an n-of-n multisignature frontier, neither of which states a rectangle/closure classification; adjacent FORS occupancy, exposure, PORS-dominance, multiproof and WOTS+C antichain families are distinguished in prior_art. Statement stated and proved directly; root theorem anchored to the pinned EthLib XMSS_SIGNATURE_SIZE in the opening-bundle byte-fit iff, with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556 for one tree of height 32."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines FORS as k few-time trees inside SPHINCS+/SLH-DSA, one revealed leaf and authentication path per tree per signature.",
+        "priority_evidence": "FIPS 205 FORS construction and SLH-DSA signature layout."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/777d4bfe50501ad51a0f57e60de784d61f1c2b7c",
+        "title": "Post-Quantum Signatures track: OTS/SPHINCS-/XMSS size floors and exact combinatorics",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory and credited prior families (FORS recombination forgery, occupancy/exposure laws, leaf-reuse dichotomy) distinguished in prior_art.",
+        "priority_evidence": "Research branch credited slugs and bricks index."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-recombination-rectangle-closure-exact-classification.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types, Mathlib.Data.Fintype.Pi, Mathlib.Logic.Function.Basic and Mathlib.Data.Fintype.BigOperators (lean --trust=0); exit code 0 and #print axioms ForsRect.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the FORS recombination-closure classification target avoiding credited, rejected, in-flight and competing families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Combinatorial transcript model: S is the set of revealed FORS leaf-index tuples and forgeability means every coordinate opening was revealed in its tree, matching the copy-openings recombination attack; hash collisions, digest distribution, grinding for a target tuple, authentication-path node sharing between trees, hypertree layers above FORS and any ROM/QROM reduction are not claimed. The byte-fit iff assumes 16-byte nodes and a leaf plus a-node path per tree against the pinned 1556-byte XMSS signature size."
+}

@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded streaming acceptance for EthLib XMSS claim-set aggregate proofs at every byte split",
+  "claim": "For any single-signature Boolean verifier, array of statements and prefix of aggregate proof bytes, an explicit byte fold leaves fewer than claimEntrySize bytes and a sublist of the requested claims plus one validity bit. Resuming at this checkpoint on any suffix and checking empty carry, no outstanding claims and the bit gives exactly the Boolean returned by EthLib XMSSChecks.claimSet.verifyAggregates on the complete ByteArray. The statement includes partial final entries, repeated claims, invalid signatures and empty proofs.",
+  "novelty": "The fold consumes each complete entry immediately. It checks its signature and membership against the original claims, permanently remembers any failed check and removes every occurrence of its claim from the outstanding list. The key invariant quantifies over the unread suffix. A complete block satisfies its coverage obligation exactly for the matching claims, while its own validity remains mandatory even if its claim was already discharged. The final incomplete buffer rejects. The proof never needs the decoder to deliver an accumulated list to the streaming consumer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Uses native entry decoding and the claim-set aggregate acceptance predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3314",
+      "relationship": "My earlier parser emits complete entries and proves a lower bound for decoding. Here the consumer computes acceptance directly and emits no entry list."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3229",
+      "relationship": "Characterizes batch acceptance via claim membership and individual checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+      "relationship": "Shows that byte boundaries between merged proofs are invisible. The streaming fold also bounds the state after every prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2655",
+      "relationship": "Characterizes the entry codec, including length and round trips."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3808",
+      "relationship": "Studies repeated claims under erasure. This proof instead tracks remaining obligations while checking every entry."
+    }
+  ],
+  "research_direction": "Functional equivalence of incremental and batch aggregate verification",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "relationship": "Uses native entry decoding and the claim-set aggregate acceptance predicate.",
+        "title": "EthLib XMSS ClaimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3314",
+        "relationship": "My earlier parser emits complete entries and proves a lower bound for decoding. Here the consumer computes acceptance directly and emits no entry list.",
+        "title": "Minimal resumable state for EthLib XMSS claim decoding even with delayed whole-entry output",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3229",
+        "relationship": "Characterizes batch acceptance via claim membership and individual checks.",
+        "title": "leanXMSS claim-set acceptance exact: acceptance determines claim set and verify, order/repeats invisible (formal)",
+        "authors": [
+          "ridhitaakhtee-collab"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+        "relationship": "Shows that byte boundaries between merged proofs are invisible. The streaming fold also bounds the state after every prefix.",
+        "title": "EthLib leanXMSS claim-set merge boundary exact: part boundaries invisible, split entry accepted, per-part acceptance not necessary",
+        "authors": [
+          "tahiyamabmud-creator"
+        ],
+        "priority_evidence": "Published before this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed pinned ClaimSet, byte decoding, prior fragment and merge proofs, research tree, evidence index and public PRs. The goal is exact aggregate acceptance without retaining completed entries."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/claim-stream.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/claim-stream.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa proved the block coverage invariant, streaming checkpoint bounds and Boolean equivalence to the pinned aggregate verifier."
+  },
+  "limitations": "The bound is on the persistent checkpoint for fixed statements. It excludes the original claims and verifier, temporary allocations and runtime stack. List membership and filtering may scan all claims. This is a functional refinement of the pinned explicit claim-set model. It gives no STARK implementation, cryptographic assumption or measured performance improvement. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). No FORS predicate or signing budget at 2^16 or 2^20 is assumed."
+}

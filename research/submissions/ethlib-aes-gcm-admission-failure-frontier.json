@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib AES-GCM admission frontier: short tags dead, length errors precede authentication",
+  "claim": "For the pinned EthLib@7e6e4b91 AES-GCM entry points EthLib.Cryptography.Aes.Gcm.checkLengths, encrypt and decrypt, for every forward cipher, declared tag length t, IV, text, AAD and presented tag T, with no hypothesis: (1) checkLengths fails with shortTag t iff t is 8 or 4, the SP 800-38D Appendix C lengths this module rejects outright, and succeeds iff t is in {16,15,14,13,12}, the IV is nonempty and at most 2^64-1 bits, the text is at most 2^39-256 bits and the AAD is at most 2^64-1 bits; (2) encrypt fails with an error e iff checkLengths fails with e, so the five length errors are exactly encrypt's failures in gate order, and encrypt succeeds iff checkLengths succeeds, returning the GCTR output of the text length and a tag of exactly t bytes; (3) decrypt reports each of the five length errors exactly when encrypt does, so authentication is only reached after every length gate; (4) decrypt fails with tagLength t T.size iff either checkLengths succeeds and T.size differs from t, or checkLengths fails with tagLength t t and T.size equals t, the declared-length error aliasing the presented-tag error; (5) decrypt fails with authentication iff checkLengths succeeds, T.size equals t and T is not the computed tag, and succeeds iff checkLengths succeeds, T.size equals t and T is the computed tag, returning the GCTR output of the text length. Kernel-checked; axioms propext, Classical.choice, Quot.sound",
+  "novelty": "Triple dedup 2026-12-21: the credited ledger (1151 post-quantum-signatures slugs on research) contains no aes or gcm slug, the bricks index (4039 bricks, 1086 on this track) contains no shortTagLengths, Aes.Gcm or Gcm.checkLengths term, and GitHub search on the track returns zero PRs for Aes.Gcm, shortTagLengths, GCM tagLength and AES-GCM. The exact admission/failure taxonomy of both entry points, the error precedence, the unconditional rejection of the Appendix C short tags, and the aliasing of the declared tag-length error with the presented-tag length error are stated nowhere there. This pins the authenticated-encryption boundary that protects a post-quantum signer's secret seed and state at rest: which configurations are dead, which failure a caller can observe first, and that no authentication oracle is reachable past a failed length gate.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3171 (closed, unmerged): EthLib AEAD macData framing exact frontier",
+      "relationship": "ChaCha20-Poly1305 macData framing and its checkLengths classification. Distinct cipher, module, error type and bounds: this classifies AES-GCM encrypt/decrypt, its five length errors, short-tag rejection and tag-length aliasing, none of which #3171 states."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3571 (open): Pinned EthLib ChaCha20 exact permutation frontier",
+      "relationship": "Quarter-round permutation properties of ChaCha20. Distinct: no AEAD admission, error precedence or authentication-gate statement there, and a different pinned module."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Aes.Gcm at pinned commit 7e6e4b91 (upstream proof module, not imported here)",
+      "relationship": "Upstream proves short-tag rejection, tag size, round trip and a decrypt success iff. Distinct: the full two-sided error taxonomy of both entry points, precedence between the five length errors, decrypt/encrypt length-error agreement, and the tagLength aliasing disjunction are not stated upstream; this proof imports only EthLib.Cryptography.Aes.Gcm."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3528 (open): EthLib ERC-2335 keystore exact frontier",
+      "relationship": "Keystore KDF admission and decryptWithKey over AES-128-CTR. Distinct surface: generic AES-GCM admission and authentication gating, no keystore, KDF or password statement here."
+    }
+  ],
+  "research_direction": "Authenticated encryption of post-quantum signer secrets: exact AES-GCM admission, error precedence and authentication gate.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib",
+        "title": "EthLib Cryptography/Aes/Gcm.lean: checkLengths, encrypt, decrypt at pinned commit 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (EthLib.Cryptography.Aes.Gcm).",
+        "priority_evidence": "EthLib pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy 7 library set; Gcm.lean documents that the 64/32-bit Appendix C tag lengths are rejected because one call cannot enforce their decryption bound."
+      }
+    ],
+    "discovery_basis": "The module header flags the dead configuration: SP 800-38D Appendix C allows 8- and 4-byte tags under a decryption bound, and EthLib rejects both unconditionally. Classifying both entry points exactly shows the five length gates run in a fixed masking order before any tag comparison, and that the declared-length error tagLength t t is indistinguishable from the presented-tag error tagLength t T.size exactly when T.size equals t, so a caller cannot tell an inadmissible declared length from a wrong-sized tag in that case."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aes-gcm-admission-failure-frontier.json",
+    "reproduce": "Bundle v2 with imports [EthLib.Cryptography.Aes.Gcm]; compile source with Lean 4.36.0 against the pinned EthLib@7e6e4b91 library (lean --trust=0, exit 0) and check #print axioms Contribution.aes_gcm_admission_failure_frontier gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies admission, error values, precedence and output sizes of encrypt/decrypt for an arbitrary forward cipher; it does not prove AES itself, GHASH correctness, tag unforgeability, nonce-reuse consequences, or constant-time behaviour, and the length bounds are stated in bits exactly as checkLengths tests them."
+}

@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "MerkleMultiproofLayerLift.result proves that EthLib's Merkle multiproof verifier (EthLib.Cryptography.Merkle.verify) carries no layer binding of its own. For every height h, lift k, opened list, value list, helper-value list and node hash invariant under shifting a position up by k levels (hash ⟨p.level + k, p.index⟩ = hash p for every position p), verifying the opened positions lifted by k levels in the taller tree of height h + k, with the same values and helper values, gives literally the same result as verifying the original opened positions in the tree of height h: the canonical helper list lifts, the supplied nodes are the lifted supplied nodes, and the rebuilt root, success or failure are unchanged. No hypothesis on the opened list or the list lengths is needed. The layer and height fields of the node-hash address are therefore load-bearing: a verifier whose node hash omits that offset accepts a multiproof made for one tree height verbatim as an opening of the lifted positions in a taller tree, so a FORS or hypertree multiproof can be transplanted across layers unless the address binds the layer. Mechanism: helpers.go filters opened positions by child coverage, which lifting preserves (Position.covers_lift), the helperBefore order compares levels and indices, which lifting preserves, so the sorted helper list lifts; upstream rebuild_go_lift then lifts the rebuild.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-merkle-multiproof-layer-lift-transplant-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-merkle-multiproof-layer-lift-transplant-frontier.json (imports listed in the artifact, no dependencies). Local Lean 4.36.0 --trust=0 clean, axioms propext/Classical.choice/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "The node hash must be invariant under the level shift by k; a deployed hash whose address carries the layer or height, as SLH-DSA and leanSPHINCS node addresses do, does not satisfy the hypothesis, and the theorem says that field is exactly what blocks the transplant. It is a statement about EthLib verify/helpers/rebuild in the identity monad, not a forgery against a deployed parameter set, and it does not price a concrete hash instantiation.",
+  "novelty": "Upstream EthLib proves rebuild_go_lift, that lifting every supplied node lifts a rebuild under a level-blind hash, but has no statement about the helper search or about verify: whether the canonical helpers of lifted opened positions are the lifted helpers, and hence whether a whole multiproof transplants, is absent upstream. This bundle proves the helper search and the sorted helper list lift, and composes them with rebuild_go_lift into verify-level transplant invariance. Searches of open and closed PRs for multiproof lift/transplant and helpers lift found no such statement; credited Merkle multiproof work covers order permutation invariance, helper necessity, binding and soundness for unshadowed entries, not height transplant.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Merkle.verify, helpers, helpers.go, rebuild (pinned EthLib)",
+      "relationship": "The pinned multiproof verifier whose height-transplant invariance under a level-blind node hash is proved."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Merkle.Multiproof rebuild_go_lift, Position.covers_lift (pinned EthLib)",
+      "relationship": "Upstream lift of a rebuild from supplied nodes and of the covers test; this bundle adds the helper-search and sorted-helper lift and the verify-level composition."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "helpers.go filters by child coverage and helperBefore compares levels and indices, both preserved by lifting every position by k levels, so the canonical helper list lifts; with upstream rebuild_go_lift the whole verify computation is then lift-invariant under a level-blind node hash.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Upstream EthLib development precedes this formalisation; the helper lift and verify transplant invariance are absent upstream.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and upstream EthLib development.",
+        "title": "EthLib Merkle multiproof layer-lift transplant: level-blind hash lets a height-h proof verify verbatim in a taller tree (formal)"
+      }
+    ]
+  },
+  "research_direction": "Hash-based signatures: FORS/hypertree multiproof layer binding and node-hash address domain separation in SLH-DSA-style trees.",
+  "schema_version": 3,
+  "title": "EthLib Merkle multiproof layer-lift transplant: level-blind hash lets a height-h proof verify verbatim in a taller tree (formal)"
+}

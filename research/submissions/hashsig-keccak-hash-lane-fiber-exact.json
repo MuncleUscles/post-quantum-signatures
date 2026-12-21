@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig keccakHash lane fiber exact: H binds four final lanes, Truncate_16 binds two, sharp",
+  "claim": "For the pinned leanVM@b813e679 Statement.HashSignatures hash H = HashSig.OverPermutation.keccakHash, the Keccak-256 both leanXMSS and leanSPHINCS instantiate over a permutation pi, in the identity monad, for every pi, pi' and inputs x, y, with no hypothesis: (1) exact fiber: H pi x = H pi' y iff keccak256With pi x = keccak256With pi' y, so H binds exactly the first four lanes of the final Keccak state (its little-endian bytes are exactly the 32 digestBytes of that digest, lane0 + 2^64*lane1 + 2^128*lane2 + 2^192*lane3) and nothing else; (2) truncated fiber: truncateHash (H pi x) = truncateHash (H pi' y) iff lanes 0 and 1 of the two digests agree, so the tweakable hash Truncate_16(H(...)) of both schemes binds exactly two lanes; (3) every four-lane digest is realized by some pi and input, so the classification has no hidden restriction; (4) sharpness: for every pi and x some pi', y give the same truncated hash but a different full hash, so lanes 2 and 3 are genuinely forgotten by truncation at the H level. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-21: the credited ledger (1183 post-quantum-signatures submissions on research) contains no keccakhash or lane-fiber slug (hashsig slugs are codec-truncation, digest-digits-bijection, buildtree-dependency, foldpath, hasher-input, sequencefin, verify-work, errors-erasures, ethlib-merkle-bridge); the bricks index (4039 bricks) mentions keccakHash only in a permutation-call count and an EVM equivalence, never its fiber; GitHub search on this track returns zero PRs for keccak_hash_lane_fiber_exact and the slug, and the 14 keccakHash PRs are permutation budgets, Rust equivalence and absorption decompositions. Credited neighbours classify the abstract truncation of a 256-bit word and the hasherInput framing, but none states what the composed hash H itself binds: equality of H outputs is exactly equality of the four squeezed lanes, equality after Truncate_16 is exactly equality of the first two, every digest is realized, and the forgotten lanes are sharp. This is the exact collision criterion every tweakable-hash call in both schemes crosses.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/hashsig-codec-truncation-exact.json (credited, research branch)",
+      "relationship": "Credited codec laws: little-endian roundtrip, digest payload parsing, and truncateHash of an abstract 256-bit word forgetting exactly its high half. Distinct: that is truncation of a bare word; this is the composed hash keccakHash over a permutation, whose output binds exactly the first four final-state lanes and whose truncation binds exactly lanes 0 and 1, with realizability of every digest and sharpness at the H level."
+    },
+    {
+      "reference": "research/submissions/hashsig-hasher-input-exact-fiber.json (credited, research branch)",
+      "relationship": "Credited exact fiber of the tweakable-hash input framing hasherInput: prefix bound exactly, address/payload only as concatenation. Distinct: input-side framing versus output-side lane binding of keccakHash itself; together they classify both ends of Truncate_16(H(prefix || address || payload))."
+    },
+    {
+      "reference": "research/submissions/leanxmss-hashhalf-chainpair-fibre.json (credited, research branch)",
+      "relationship": "Credited hashHalfForChain fibre: the two halves of one hash output seed two chains and reconstruct the output. Distinct: halves of an abstract output selected by chain parity versus the four-lane digest keccak256With squeezes and the exact equality criteria for keccakHash and its truncation over arbitrary permutations and inputs."
+    }
+  ],
+  "research_direction": "Hash-based signature tweakable hash: exact lane fiber of keccakHash and Truncate_16 composition.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM Statement formalization, Statement/HashSignatures.lean: HashSig.OverPermutation.keccakHash, truncateHash, littleEndianBytes at pinned commit b813e679",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (Statement.HashSignatures): keccakHash is the hash H both schemes instantiate, truncateHash its Truncate_16.",
+        "priority_evidence": "LeanVM pin b813e6792f81be77b6b6bef8baae539a0426fe48 in the track Policy 7 library set; HashSignatures.lean defines keccakHash as the little-endian reading of digestBytes (keccak256With pi input) and truncateHash as the low 128 bits."
+      }
+    ],
+    "discovery_basis": "Both schemes hash through Truncate_16(H(...)) and credited results classify the input framing and abstract truncation, but the composed hash's own binding was unstated: H sees exactly the four squeezed lanes of the final state, truncation exactly the first two, and a constant permutation on the empty input realizes every digest, making both fibers exact and sharp."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-keccak-hash-lane-fiber-exact.json",
+    "reproduce": "Bundle v2 with imports [Statement.HashSignatures]; compile source with Lean 4.36.0 against the pinned LeanVM@b813e679 Statement library (lean --trust=0, exit 0) and check #print axioms Contribution.keccak_hash_lane_fiber_exact gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies equality of keccakHash outputs and of their truncations over arbitrary permutations and inputs in the identity monad; it makes no claim about Keccak-f[1600] itself, collision resistance, or the absorb phase, and realizability uses a constant permutation, so it does not say every digest is reached under the deployed permutation."
+}

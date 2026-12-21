@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig digest-payload append-checkpoint split exact: concatenated digest batches decode independently at the exact 16*a byte offset (formal)",
+  "claim": "HashSigDigestPayloadAppendCheckpointSplit.result proves the exact append-checkpoint law for HashSig.digestsOfPayload, the pinned batch digest parser leanXMSS and leanSPHINCS read every batch of 16-byte digests in a signature through (WOTS chain values, FORS openings, authentication paths; LeanVM@b813e679, Statement.HashSignatures; root statement references only the pinned parser, no self-definitions). For all a b : Nat and all byte lists xs ys with xs.length = 16 * a and no hypothesis on ys: digestsOfPayload (a + b) (xs ++ ys) = Fin.addCases (digestsOfPayload a xs) (digestsOfPayload b ys). Decoding a concatenated payload into a + b digests is exactly the first batch decoded on its own followed by the second batch decoded on its own; the checkpoint offset is exactly 16 * a bytes, one 16-byte slot per first-batch digest, and the second batch truncates / zero-pads at its end exactly as it does standalone. The length hypothesis on xs is the exact checkpoint condition: without it the second batch would start mid-digest, and an offset wrong by one byte moves every second-batch digest to different bytes. A signature parser can therefore decode consecutive digest batches independently and concatenate the tables without re-reading the first batch. Lean 4.36.0, no sorry/native_decide/bv_decide.",
+  "novelty": "First append-checkpoint law for the pinned batch digest parser digestsOfPayload. The credited codec record hashsig-codec-truncation-exact proves payload length, the digestsOfPayload/digestsPayload roundtrip and the truncateHash fiber; leansphincs-layer-signature-codec-law has a one-digest step (drop 16); neither states or implies how decoding a concatenated payload splits at a batch boundary into the two standalone batch decodes, because they never relate an (a + b)-digest decode of xs ++ ys to the a-digest decode of xs and the b-digest decode of ys. It is also distinct from the credited little-endian decoder append-batch law (hashsig-littleendian-append-batch-split, same author): that splits one byte field by value shift 256^length, this splits a table of 16-byte digests at the exact 16*a byte checkpoint with Fin.addCases recombination and a sharp length hypothesis. The boundary is exact: the statement is false if the checkpoint offset moves by one byte or the length hypothesis is dropped.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Pinned upstream definition HashSig.digestsOfPayload imported directly by this bundle; the append-checkpoint law is proved over that exact definition, not a re-transcription."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions/hashsig-codec-truncation-exact.json",
+      "relationship": "Credited codec record read in full: payload length, digestsOfPayload/digestsPayload roundtrip, little-endian codec, truncateHash fiber. It does not state the append-checkpoint batch split proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions/leansphincs-layer-signature-codec-law.json",
+      "relationship": "Credited layer-signature codec law with a one-digest drop-16 step; not an (a + b) batch split over payload append."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3527",
+      "relationship": "Credited record hashsig-littleendian-append-batch-split (same author): append-batch law for the byte decoder ofLittleEndianBytes with 256^length value shift. Different pinned object (byte field vs digest table) and different exactness point (value shift vs 16*a byte checkpoint); no shared statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3641",
+      "relationship": "Open PR hashsig-digests-payload-exact-segment-law: encoder-side segment law for digestsPayload (length, per-block bytes, reader readback). Different direction and statement; it does not split a concatenated payload decode into standalone batch decodes."
+    }
+  ],
+  "research_direction": "Hash-based signature encoding infrastructure: exact append-checkpoint law for the pinned HashSig batch digest parser",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Prior-art search 2026-12-21: credited submission slugs on the research branch screened for payload (only leanxmss-payload-exact and xmss-sphincs-payload-shape-meeting, different roots) and split/append/batch (all other territories); closest credited bundles hashsig-codec-truncation-exact and leansphincs-layer-signature-codec-law read in full (no append-checkpoint law). Open PRs searched via GitHub search API immediately before this PR for digestsOfPayload (only #3619 FORS census, different root), digest payload split, payload checkpoint, addCases payload and the exact slug (all 0); digestsPayload hits #3641/#3719/#3619 are encoder segment/codec/FORS records, distinguished in prior_art. Slug absent from research head fda1526. The pinned parser is upstream LeanVM work; the append-checkpoint identity was not found in any credited record or open PR.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures: what leanXMSS and leanSPHINCS share",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned HashSig.digestsOfPayload definition imported by this bundle; its drop/take indexing is what makes the batch checkpoint exact.",
+        "priority_evidence": "Public upstream repository at the LeanVM commit pinned by this track policy (open-policy.json)."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/hashsig-digest-payload-append-checkpoint-split.json",
+    "kind": "formal",
+    "reproduce": "With post-quantum-signatures config (main 965ff94) and pnp.fun tools at protocol/clientCommit da044c0f7b80e61da5d03305fd5391083ab82a94, run: pnp format on both JSON files, then pnp check research/submissions/hashsig-digest-payload-append-checkpoint-split.json. Static check only; hosted Lean runs after the signed claim is submitted. The proof was also compiled locally with Lean 4.36.0 against a faithful core-only transcription stub of digestsOfPayload (axioms propext, Quot.sound) and probed against the seven fixed triviality tactics (0 of 7 close it)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6dAC2c42183a51D6423F79e0c755CDa211247752",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Proof and record authored by Muse Spark (Meta AI) in the Muse harness for Zuhri: append-checkpoint identity for the pinned HashSig batch digest parser, compiled locally against a faithful core-only transcription stub with Lean 4.36.0, triviality-probed locally against the fixed tactics. No other model route was used."
+  },
+  "limitations": "This is a batching/checkpoint law for the pinned digest parser only: it does not prove correctness or security of leanXMSS/leanSPHINCS, any hash-count or gas bound, or that any particular batch layout is the right one. The first batch must be exactly 16*a bytes; a first batch truncated below its stated digest count, or a checkpoint inside a digest, is outside this statement."
+}

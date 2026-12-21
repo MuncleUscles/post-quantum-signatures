@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS key-rotation published-bytes frontier: height-32 capacity forces ceil(N/2^32) keys, saturation iff, sharp (formal)",
+  "claim": "A leanXMSS signer that rotates to a fresh height-32 key before reusing a leaf publishes, for any rotation schedule (each entry the signatures made under one key, at most 2^32 per key), exactly N times the pinned XMSS_SIGNATURE_SIZE plus 32 bytes per key for its XMSSPubkey, where N is the total signatures. Every schedule signing N messages therefore uses at least ceil(N/2^32) keys: no rotation policy beats the height-32 leaf capacity. A schedule attains the capacity bound N = keys * 2^32 if and only if every key is saturated (signs exactly 2^32 messages) before rotation. The frontier is sharp: for every N there is a schedule signing exactly N messages with exactly ceil(N/2^32) keys, attaining the published-bytes floor N * XMSS_SIGNATURE_SIZE + 32 * ceil(N/2^32), so early rotation is the only source of extra published keys and its cost is exactly 32 bytes per unnecessary key.",
+  "novelty": "First exact published-bytes frontier for leanXMSS key rotation at the pinned height-32 capacity (zero merged artifacts or submissions mention XMSS_SIGNATURE_SIZE, XmssRotation or publishedBytes, and no open PR occupies key rotation): the key-count lower bound ceil(N/2^32) over arbitrary rotation schedules, the saturation dichotomy (capacity bound attained iff every key signs 2^32 messages), and sharpness by an explicit schedule attaining the floor for every N. Distinct from the single-key size/lifetime budget (closed #2379, signatures fitting a byte budget under one key) and unknown-lifetime doubling-height rotation (closed #2484, online keygen-work competitiveness): this fixes the pinned height-32 key and classifies total published bytes (signatures plus rotated public keys) over all schedules.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2379 Exact leanXMSS size/lifetime frontier: XMSS_SIGNATURE_SIZE budget holds B/1556 signatures",
+      "relationship": "Counts signatures fitting a byte budget under one key; this candidate classifies rotation across keys: key-count lower bound, saturation iff, and sharp schedule for total published bytes including each rotated 32-byte public key."
+    },
+    {
+      "reference": "Closed PR #2484 XMSS unknown-lifetime tree rotation: exact 2-competitive keygen-work dichotomy, doubling heights",
+      "relationship": "Online rotation with growing tree heights and keygen work; this candidate fixes the pinned height-32 leanXMSS key and gives the offline exact published-bytes frontier over arbitrary schedules. No competitiveness or keygen-work content."
+    },
+    {
+      "reference": "Open PR #3581 Exact EthLib XMSS batch capacity frontier: k successive counter draws stay in the height-32 tree iff they fit remaining leaves",
+      "relationship": "Leaf-counter draws within one tree; this candidate takes the 2^32 leaf capacity as the per-key bound and classifies multi-key rotation schedules and their published bytes, not counter draws."
+    }
+  ],
+  "research_direction": "leanXMSS key rotation exact published-bytes frontier at height-32 leaf capacity (key-count floor, saturation dichotomy, sharp schedule)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-21: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'XmssRotation', 'publishedBytes', 'XMSS_SIGNATURE_SIZE', 'rotation schedule': 0 hits each. 'key rotation' 1 submission (certificate-chain-suf-cma, certificate-chain SUF-CMA, not rotation scheduling). XMSSChecks soundness, Merkle ancestor/climb, HKDF expand and leaf-counter families were checked first and abandoned as occupied open/closed. GitHub API search 2026-12-21 (repo MuncleUscles/post-quantum-signatures type:pr, github_api helper body): 'is:open xmss rotation' total 1 (#3581 batch capacity counter draws), 'is:open published bytes xmss' total 0, 'is:open leanxmss lifetime bytes' total 6 (GMSS setup/burst, aggregate leaf reuse, fibbinary/CRT counters, node-payload fiber, crash-safe counter SUF-CMA; none rotation published-bytes). No open PR occupies the key-rotation published-bytes frontier. Nearest closed PRs disclosed in prior_art: #2379 single-key size/lifetime budget and #2484 unknown-lifetime doubling-height rotation competitiveness; neither classifies fixed height-32 rotation schedules by published bytes with saturation iff and sharp schedule. No same-family merit rejection found for rotation published-bytes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-key-rotation-published-bytes-frontier.json",
+    "reproduce": "Fetch EthLib/Cryptography/Xmss/Types.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module path, compile it with lean --root=lib to an olean, assemble Cand.lean = import Init + import EthLib.Cryptography.Xmss.Types + namespace B_test + source + end B_test + #print axioms B_test.XmssRotation.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected after credited-ledger and open/merged PR deduplication; wrote and locally verified Lean 4.36 proof, checked axioms/triviality, prepared with AI assistance."
+  },
+  "limitations": "Schedule-level accounting for the pinned leanXMSS interface only: each key is a height-32 tree signing at most 2^32 messages (one per leaf), each signature costs the pinned XMSS_SIGNATURE_SIZE bytes and each rotated key publishes one 32-byte XMSSPubkey. Key generation work, signer state, crash waste, aggregation, and gas are not modelled; a schedule entry may be zero (a published key signing nothing), which the lower bound already prices."
+}

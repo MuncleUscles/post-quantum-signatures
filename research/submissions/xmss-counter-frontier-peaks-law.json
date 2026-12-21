@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact XMSS leaf-counter frontier-peak law: peak intervals, order and maximality from binary-expansion arithmetic; trailing-ones merge cascade for the pinned getNextXmssLeafIndex draw by parity induction; storage extremes and the unique overflow state.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "XmssCounterFrontier.xmss_counter_frontier_peaks_law. For the pinned EthLib leanXMSS leaf counter c : XMSSLeafCounter with n = c.nextLeafIndex.toNat drawn leaves, the treehash frontier peaks partitioning [0,n) are exactly the dyadic blocks of the binary expansion of n: a peak of height l exists iff bit l of n is set, covering [n - n mod 2^(l+1), n - n mod 2^(l+1) + 2^l), inside [0,n) with parent block not fitting in [0,n) (maximality); higher peaks lie strictly left of lower peaks; peak sizes sum to n; peak count (popcount) is at most 64, zero iff n=0, one iff n is a power of two. Drawing the next leaf via pinned getNextXmssLeafIndex returns leaf c.nextLeafIndex, moves the counter to n+1, and merges exactly the trailing-ones cascade: with t trailing one bits of n, the t low peaks merge, bit t becomes the new peak, higher bits are unchanged, and peak count changes by 1-t (count' + t = count + 1). The draw fails with ArithError.overflow iff n = 2^64-1, the unique exhausted state. This is the exact signer-state storage and per-draw merge frontier determined by the pinned counter, with no asymptotics.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-counter-frontier-peaks-law.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/xmss-counter-frontier-peaks-law.json --lean under Policy v7. Select XmssCounterFrontier.xmss_counter_frontier_peaks_law; its conjuncts are peak maximality, peak order, partition/storage extremes, the pinned-draw merge cascade, and the overflow dichotomy."
+  },
+  "kind": "lemma",
+  "limitations": "Frontier peaks are the maximal complete subtrees partitioning the drawn interval [0,n) for the pinned 64-bit counter; hash values, authentication-path contents, BDS traversal scheduling choices, and crash/rollback persistence of the frontier are not modelled. Peak count is the popcount of n; per-draw merge count is the trailing-ones count, exact for every counter state.",
+  "novelty": "Nearest neighbours price different quantities: leaf-counter iteration capacity (draws succeed iff nextLeafIndex+k<2^64, PR 3661) is about how many draws remain, not the frontier state; successor auth-path sibling changes (PR 2624) and counter bit-flip totals (PR 3204) track path/bit changes, not the maximal-subtree partition; Merkle multiproof helper frontiers (PR 2239) classify helpers for an opened set, not the signer frontier after n draws. The exact peak classification (intervals, order, maximality, partition), sharp storage extremes, and trailing-ones merge cascade of the pinned counter draw are not given by any credited or open result found.",
+  "prior_art": [
+    {
+      "reference": "XMSS leaf-counter iteration exact frontier: pinned draws succeed iff nextLeafIndex+k<2^64, interval leaves, no reuse (closed, PR 3661)",
+      "relationship": "Remaining-draw capacity and no-reuse of the pinned counter. Here the frontier-peak state determined by the counter value and its exact merge cascade per draw, a different quantity."
+    },
+    {
+      "reference": "XMSS leaf-counter successor law: consecutive EthLib draws change auth-path siblings exactly on all-ones low bits (open, PR 2624)",
+      "relationship": "Which authentication-path siblings change between consecutive leaves. Here the maximal complete subtrees partitioning all drawn leaves, their order/maximality, and peak-count change."
+    },
+    {
+      "reference": "Exact XMSS leaf-counter bit-flip frontier: total flips 2N-popcount N (open, PR 3204)",
+      "relationship": "Cumulative bit flips of the counter value. Here signer frontier storage (peak count) per state and merges per draw, not counter encoding flips."
+    },
+    {
+      "reference": "EthLib Merkle multiproof helpers exact frontier (closed, PR 2239)",
+      "relationship": "Helper-node membership for opening a set of leaves. Here the append-only signer frontier after n sequential draws from the pinned counter."
+    },
+    {
+      "reference": "Exact RFC 6962 Merkle audit-path and consistency-proof length law (closed, PR 1543)",
+      "relationship": "Proof lengths in an append-only transparency log. Here XMSS signer frontier peaks, maximality, and the pinned draw transition including overflow."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on post-quantum-signatures via GitHub issue search for XMSSLeafCounter, getNextXmssLeafIndex, leaf exhaustion, treehash stack popcount (0), Merkle mountain range peaks (0), incremental Merkle frontier stack (0), frontier peaks append Merkle, binary counter merges amortized (0), maximal complete subtrees partition, xmss_counter_frontier_peaks_law (0), frontier peak treehash (0). Nearest neighbours: counter iteration capacity PR 3661, successor siblings PR 2624, bit-flip frontier PR 3204, multiproof helpers PR 2239. No frontier-peak classification found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Wikipedia contributors"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for XMSS or treehash.",
+        "reference": "https://en.wikipedia.org/wiki/Merkle_tree",
+        "relationship": "Background on Merkle trees; the frontier-peak law for the pinned EthLib counter is proved here from first principles.",
+        "title": "Merkle tree"
+      }
+    ]
+  },
+  "research_direction": "Stateful XMSS signer state: exact frontier-peak classification and merge cascade of the pinned leaf counter",
+  "schema_version": 3,
+  "title": "Exact XMSS leaf-counter frontier-peak law: peaks partition drawn leaves, draw merges trailing ones, sharp storage (formal)"
+}

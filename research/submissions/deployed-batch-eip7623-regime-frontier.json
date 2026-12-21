@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Deployed leanXMSS/leanSPHINCS batch EIP-7623 regime frontier: SPHINCS floor-dominated at every batch size, XMSS flips exactly at two (formal)",
+  "claim": "SigBatch7623.result, in the track calibrated EIP-7623 model (execution milli-gas 16000*B*n+36117580+194204*H*n with the fixed overhead paid once per batch, calldata floor 40000*B*n), over the pinned deployed parameters. (1) General law: a batch of n signatures of B bytes with H verifier tweakable hashes each is floor-dominated iff 36117580+194204*H*n <= 24000*B*n. (2) Deployed values from upstream definitions: leanSPHINCS B=Sphincs.signatureByteCount=7740, H=489 (24 FORS trees x (1+10)+1, plus 3 layers x (1 encoding + (3*64-128) chain tails + 1 leaf), plus 26 path nodes); leanXMSS B=LeanXmss.signatureByteCount=1556=EthLib XMSS_SIGNATURE_SIZE, H=93 (1 encoding + (3*64-133) chain tails + 1 leaf + 32 path nodes). 5-tuples (sig_bytes, verifier_hashes, single-signature model gas, signing_hashes, q_s): leanSPHINCS (7740, 489, 309600 floor vs 254923.336 execution, not claimed, signatureLimit 1182000000); leanXMSS (1556, 93, 79074.552 execution vs 62240 floor, not claimed, lifetime 2^32). (3) leanSPHINCS is floor-dominated at every batch size n>=1. (4) leanXMSS flips regime exactly at batch size two: execution dominates iff n=1, floor dominates iff n>=2. (5) Mixed batches of x leanXMSS and y leanSPHINCS signatures are floor-dominated iff 36117580 <= 19283028*x+90794244*y, and the minimal floor-dominated batches are exactly (x,y)=(2,0) and (0,1). No FORS predicate is used; this is a gas-regime theorem about the stated model and the pinned byte/hash counts, not a security reduction.",
+  "novelty": "Prior records price single parameter sets or marginal path arity in this gas model (#1425), count the 489 accepted-verification tweakable hashes of leanSPHINCS (#1038), and prove the 1556/7740 wire formats (#1051). None states the batch regime law with the fixed overhead amortised once per batch, the opposite deployed regimes of the two pinned schemes, the exact leanXMSS flip at batch size two, or the mixed-batch boundary with its two minimal floor-dominated batches. The new step is coupling the pinned upstream byte counts and parameter-derived verifier hash counts of both deployed schemes to the batch-amortised EIP-7623 dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1038",
+      "relationship": "Counts 489 tweakable hashes for accepted leanSPHINCS verification and the 7740-byte field capacity; single signature, no gas model or batching."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1425",
+      "relationship": "Exact EIP-7623 Merkle-arity dichotomy in the same calibrated gas model, marginal per path with fixed overhead cancelled; no deployed scheme batch regime."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1051",
+      "relationship": "Wire-format bijection at 1556 and 7740 bytes for leanXMSS/leanSPHINCS keys and signatures; no verifier hash count or gas pricing."
+    }
+  ],
+  "research_direction": "Batch EIP-7623 gas regimes of the deployed leanXMSS and leanSPHINCS signatures.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1425",
+        "title": "Exact EIP-7623 Merkle-arity gas dichotomy",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Source of the track calibrated EIP-7623 gas model constants used here.",
+        "priority_evidence": "Merged 2026-12-14T16:40:01Z as post-quantum-signatures PR #1425; the calibrated EIP-7623 gas-model constants originate there and predate this batch regime frontier."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1038",
+        "title": "Accepted leanSPHINCS verification: 489 tweakable hashes",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Closest prior count of deployed leanSPHINCS verifier hashes.",
+        "priority_evidence": "Merged 2026-12-13T03:38:47Z as post-quantum-signatures PR #1038; the 489 tweakable-hash count for deployed leanSPHINCS originates there and predate this batch regime frontier."
+      }
+    ],
+    "discovery_basis": "Extension of the deployed leanXMSS/leanSPHINCS verifier hash counts to the batch EIP-7623 calldata regime; collision search over credited corpus and open/closed PR titles found no same batch-size frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deployed-batch-eip7623-regime-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib/Statement stack (imports EthLib.Cryptography.Proofs.HashSignatures and EthLib.Cryptography.Xmss.Types) and audit SigBatch7623.result; all deployed values are decided from the upstream definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt over the pinned upstream definitions; no theorem of another record is used."
+  },
+  "limitations": "Theorem about the track calibrated EIP-7623 milli-gas model with fixed overhead paid once per batch and all-nonzero calldata bytes at the 40 gas/byte floor; the verifier hash counts are the structural tweakable-hash counts of an accepted verification (encoding, chain tails at the target digit sum, leaf, paths, FORS recovery), excluding the message-digest hash. No signer-hash, security, or live-network gas claim."
+}

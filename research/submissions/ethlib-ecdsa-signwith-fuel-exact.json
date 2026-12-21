@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib ECDSA signWith fuel exact: zero fuel never signs, success is fuel-monotone with a least-fuel threshold and nonzero r,s (formal)",
+  "claim": "PqsSignWith.result is anchored directly on the pinned EthLib generic ECDSA signing loop EthLib.Cryptography.Ecdsa.Curve.signWith (SEC 1 v2 section 4.1.3 steps over RFC 6979 deterministic nonce candidates, with EthLib's fuel bound replacing the unbounded step-h loop), for every curve C, private key d, hash scalar e and nonce state, with no extra hypotheses. (1) Zero fuel returns none. (2) Every successful run uses positive fuel and returns r and s both nonzero. (3) Success is exactly fuel-monotone: a signature produced with fuel is produced unchanged with any larger fuel. (4) Threshold dichotomy: some fuel produces a given signature v iff there is a least positive fuel m producing v, fuel m-1 returns none, and every fuel at least m produces exactly v. So EthLib's bounded candidate loop (MAX_NONCES trials in the callers) has a sharp success threshold in fuel: below it no signature, at and above it the same signature.",
+  "novelty": "New exact fuel-threshold frontier for the pinned EthLib ECDSA signing loop. Upstream proves signWith_spec (a successful run comes from some nonce k with r,s nonzero) and completeness under group laws, but states no fuel monotonicity, no least-fuel threshold and no zero-fuel spectrum. Deduplication 2026-12-21: novelty index (3920 rows, all five tracks) signWith/Ecdsa.Curve/MAX_NONCES/slug/theorem all 0 hits; GitHub PR search in MuncleUscles/post-quantum-signatures and pq-evm-blueprints for signWith 0 and 0, Curve.verify 0 and 0. Scout note: OptimalOTS DAG/blockCost/encode, leanSPHINCS digest/FORS/address/codec and WOTS+C target-sum families are densely occupied in pqs (open and closed PRs on every small function checked), XMSS and Merkle binding are saturated, and the parallel reserve line is on BIP-39 while the standing reserve is Fp12; the generic signWith loop is the uncovered signature small function. Near neighbours disclosed: secp256k1 acceptance exact (pqs closed #2074) and secp256r1 verify exact (pqs open #3820) concern verification acceptance, not the signing loop's fuel threshold; RFC 6979 nonce-seed exact (pqs closed #2039) concerns seed dependence, not candidate-loop fuel.",
+  "research_direction": "Signature signing-loop exactness: pinned EthLib generic ECDSA Curve.signWith fuel threshold over RFC 6979 nonce candidates",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Local scout 2026-12-21 over pinned EthLib Ecdsa.Curve; novelty index 3920 rows and GitHub PR search as recorded in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ecdsa-signwith-fuel-exact.json",
+    "reproduce": "Extract the artifact source, prepend imports ['EthLib.Cryptography.Ecdsa.Curve'] in namespace wrapper, compile Lean 4.36.0 --trust=0; #print axioms PqsSignWith.result reports only propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCF56067f4884E9F716c057C94437fC817377B69a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved fuel monotonicity by induction on fuel splitting the candidate-acceptance, point-at-infinity and r/s-zero branches in lockstep, the nonzero r,s spectrum, and the least-fuel threshold dichotomy; formalized in Lean 4.36.0."
+  },
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc6979#section-3.2",
+      "relationship": "RFC 6979 deterministic nonce generation whose candidate rejection loop signWith bounds by fuel; no fuel threshold is stated there."
+    },
+    {
+      "reference": "https://www.secg.org/sec1-v2.pdf",
+      "relationship": "SEC 1 v2 section 4.1.3 ECDSA signing operation that Curve.signWith implements generically over curves."
+    }
+  ],
+  "limitations": "Fuel threshold, monotonicity and nonzero r,s only; that a successful signature verifies (completeness under group laws) and the RFC 6979 seed dependence are separate upstream/neighbour statements not reclaimed. No claim that any particular fuel succeeds for a given key and hash."
+}

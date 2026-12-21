@@ -1,0 +1,46 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "MerkleOutsideOpenedIgnored.result proves that EthLib's Merkle multiproof verifier (EthLib.Cryptography.Merkle.verify) does not itself check that opened positions lie inside the tree. For every height h, position q outside the height-h tree (not (⟨h,0⟩ : Position).IsAncestor q: an index at or beyond 2^h, or a level above h), hash, opened list, value list, helper-value list and arbitrary value w, verify hash h (q :: opened) (w :: values) helperValues = verify hash h opened values helperValues literally: same helpers, same rebuilt root, same success or failure. No hypothesis on the original opened list or list lengths is needed. The inside hypothesis of upstream verify_complete and verify_binding is therefore sharp for a single opened node: a caller that does not check opened positions against the tree height accepts a forged out-of-range opened node carrying an arbitrary, completely unbound value, indistinguishable in helpers and root from the honest proof. Mechanism: helpers.go filters opened positions by child coverage, which no in-tree child gives an external position; rebuild.go looks entries up by position and partitions by left-child coverage, routing the external entry right at every level without reading it.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-merkle-outside-opened-ignored-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-merkle-outside-opened-ignored-frontier.json (imports listed in the artifact, no dependencies). Local Lean 4.36.0 --trust=0 clean, axioms propext/Classical.choice/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "One adjoined external opened position at the head of the opened list, for the pinned EthLib verify/helpers/rebuild semantics in the identity monad. It does not say an in-tree opened node is unbound (upstream binding covers those under its hypotheses), nor price a concrete hash instantiation. Iterating the result covers any finite number of external opened positions, but that iteration is not the stated theorem.",
+  "novelty": "Upstream EthLib proves verify_complete and verify_binding only under the inside hypothesis that every opened position is in-tree, with no statement about what verify does to an external opened position. This bundle proves verify is literally invariant under adjoining one, so the hypothesis cannot be dropped or left to the verifier. Searches of open and closed PRs for outside/out-of-tree opened nodes and inside-hypothesis sharpness found no such statement; credited Merkle work covers helper necessity for shadowed helpers, collision extraction and path geometry, not external opened positions.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Merkle.verify, helpers, rebuild (pinned EthLib)",
+      "relationship": "The pinned multiproof verifier whose invariance under an external opened position is proved."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Merkle.Multiproof verify_complete, verify_binding (pinned EthLib)",
+      "relationship": "Upstream completeness and binding, both assuming every opened position is inside the tree; this bundle proves that assumption sharp."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "helpers.go filters by child coverage and rebuild.go partitions by left-child coverage, so a position covered by no in-tree child is dropped from helpers and routed right unread at every rebuild level; verify is therefore invariant under adjoining it.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Upstream EthLib development precedes this formalisation; the external-opened invariance is absent upstream.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and upstream EthLib development.",
+        "title": "EthLib Merkle multiproof verifier ignores opened nodes outside the tree; inside hypothesis is sharp (formal)"
+      }
+    ]
+  },
+  "research_direction": "Hash-based signatures: Merkle multiproof verifier assumptions and forged out-of-range opened nodes in XMSS/FORS-style authentication.",
+  "schema_version": 3,
+  "title": "EthLib Merkle multiproof verifier ignores opened nodes outside the tree; inside hypothesis is sharp (formal)"
+}

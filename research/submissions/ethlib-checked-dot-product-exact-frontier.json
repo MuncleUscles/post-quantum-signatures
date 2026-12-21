@@ -1,0 +1,48 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0 against a stub replicating the pinned EthLib Uint64 checked-arithmetic definitions verbatim, axioms propext/Classical.choice/Quot.sound only, no sorry. Revised submission after PR #3304 was closed by the triviality rule (4/16 conjunction parts closed by fixed tactics): this root theorem is a single two-part statement about an arbitrary-length fold, proved by induction.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3f6b425b6d626211389f3240ab81a36953424d94"
+  },
+  "claim": "Root theorem EthLibCheckedDot.result is stated over the pinned upstream EthLib declarations EthLib.Base.Uint64.mulChecked and EthLib.Base.Uint64.addChecked (EthLib@7e6e4b91). For a list of UInt64 pairs of any length, the checked dot-product fold checkedDot (each product via mulChecked, tail accumulated recursively, final addition via addChecked) succeeds with value d iff the mathematical dot product dotSum is < 2^64 and d.toNat = dotSum, and returns ArithError.overflow iff dotSum >= 2^64. So overflow of any single product or of any partial sum is detected exactly at the same threshold as overflow of the total: no intermediate wrap is ever silently accepted, and no representable total is ever rejected.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-checked-dot-product-exact-frontier.json",
+    "kind": "formal",
+    "reproduce": "Verify EthLibCheckedDot.result under Lean 4.36 Policy v7 with import EthLib.Base.Uint64 (EthLib@7e6e4b91). Locally kernel-checked with lean against a stub replicating the pinned definitions verbatim; axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This specifies the checked dot-product fold built from the pinned mulChecked/addChecked exactly as written. It does not claim any deployed signer computes a dot product this way, and it is a specification of the arithmetic substrate, not a security proof of leanXMSS.",
+  "novelty": "Deduped 2026-12-21: GitHub code search over MuncleUscles/post-quantum-signatures for mulChecked, addChecked, checkedDot and dotProduct returned 0 hits each; PR-title scan (1,000 most recent titles, 2026-12-21) has no checked dot-product fold (the dot-product hit #3370 is the WOTS+C codeword inner-product spectrum, a different object). Disclosed neighbours: own PR #3304 (closed 2026-12-21 by the triviality rule; a 16-part conjunction specifying each checked operation separately — this revision replaces it with one arbitrary-length fold theorem proved by induction), #3065 (checked UInt64 success/error fibers and assoc/inverse laws for single operations) and #3165 (checked signer-budget distributivity for a single multiplication over a checked addition). None of those states the exact success/overflow frontier of an arbitrary-length checked dot-product fold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3304",
+      "relationship": "Own earlier submission specifying each EthLib checked operation separately as a 16-part conjunction; closed by the triviality rule (4/16 parts closed by fixed tactics). This is the revised, substantive replacement: one fold over lists of any length, proved by induction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3065",
+      "relationship": "EthLib checked UInt64 exact spec for single operations (success/error fibers, assoc/inverse laws, leaf-draw refinement). It does not fold checked multiplication and addition over an arbitrary-length list or state the dot-product threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3165",
+      "relationship": "Checked signer-budget distributivity: one multiplication distributes over one checked addition iff the multiplier is nonzero or the sum fits. A single-step distributivity law, not an arbitrary-length accumulation frontier."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Uint64.lean",
+      "relationship": "Pinned upstream checked UInt64 arithmetic definitions quantified over by the root theorem; imported, not copied."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Each checked operation is a guard on the mathematical Nat result followed by the wrapping UInt64 operation; inside the guard the wrapping operation agrees with the Nat result by UInt64.toNat_mul/toNat_add and Nat.mod_eq_of_lt, outside it overflow is returned. Induction on the list: if the head product or the tail dot product already reaches 2^64 the fold overflows and so does the total; otherwise both are exact and the final addChecked succeeds iff their sum, which is the total dot product, is below 2^64. The three-way spec (ok iff, overflow iff, no other error) is carried through the induction.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact success/overflow frontier of an arbitrary-length checked dot-product fold over pinned EthLib checked UInt64 arithmetic",
+  "schema_version": 3,
+  "title": "Exact EthLib checked dot-product frontier: arbitrary-length fold succeeds iff total < 2^64, overflow iff total >= 2^64 (formal)"
+}

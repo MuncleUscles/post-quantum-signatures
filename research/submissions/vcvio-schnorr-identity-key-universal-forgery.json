@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned VCVio Schnorr verifier accepts secret-free (z•g,z) on every message under identity key pk=0, and only there (formal)",
+  "claim": "Proves SchnorrIdentityKeyForgery.result over the pinned VCVio Schnorr signature (no dependencies). Root theorem statement literally references the upstream declarations Schnorr.signature, Schnorr.sigma and DiffieHellman.dlogGenerable. Defect with exact boundary: honest key generation (dlogGenerable, the key relation Schnorr.signature is built from) can output the identity key pair (0,0), since sk is sampled uniformly from the whole field including 0, and the pinned verifier has no non-identity public-key check. Under pk=0 verification of the secret-free signature (z•g,z) is the constant true after its single random-oracle query, on every message and for every response z, whatever the oracle answers: the challenge term c•pk vanishes, so anyone forges under the identity key without any secret. Necessity: when the map a ↦ a•g is a bijection (the hypothesis of the pinned EUF-CMA theorem) and some challenge is nonzero, pk=0 is the only public key under which (z•g,z) verifies for every challenge and response. Significance: a deployment of the pinned scheme must reject the identity public key explicitly at key registration or verification; the verification equation z•g = R + c•pk alone does not, and honest key generation reaches the bad key. No parameter set is proposed; 5-tuple not applicable (verifier defect boundary, no signature-size or gas claim).",
+  "novelty": "Identity-key universal forgery of the pinned VCVio Schnorr signature with the exact necessity boundary. Collision search 2026-12-22 over open/closed/merged PRs by operation name (Schnorr.signature: no hits; Schnorr.sigma: one open neighbour #3806, the exact extractor and bounded-challenge dichotomy, whose mechanism is equal-challenge extractor degeneracy, not identity-key acceptance) and by title concept (schnorr identity, schnorr zero key, degenerate key schnorr, universal forgery schnorr, schnorr forgery: all no hits; identity public key forgery and zero public key return only unrelated hash-based/EthLib papers). Nearest upstream neighbour: the pinned Schnorr module proves completeness and the EUF-CMA reduction under the bijection hypothesis; it nowhere states that honest key generation reaches pk=0 or that verification there accepts secret-free signatures on every message. The new content is the defect itself (keygen reachability plus constant-true verification under pk=0) and its exact boundary (pk=0 is the unique challenge-independent key).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/Schnorr/Signature.lean",
+      "relationship": "Pinned Schnorr.signature (Fiat-Shamir over Schnorr.sigma with DiffieHellman.dlogGenerable key generation) quantified over here; its completeness and EUF-CMA theorems do not state the identity-key acceptance defect or its boundary."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/Schnorr/SigmaProtocol.lean",
+      "relationship": "Pinned Schnorr.sigma verification equation z•g = R + c•pk; at pk=0 the challenge term vanishes, which is the mechanism of the secret-free forgery proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3806",
+      "relationship": "Open Schnorr.sigma neighbour on the exact extractor and bounded-challenge dichotomy (equal-challenge degeneracy); it does not address identity public keys, keygen reachability of pk=0, or secret-free acceptance."
+    }
+  ],
+  "research_direction": "Schnorr identity-key verifier defect boundary",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/Schnorr/Signature.lean",
+        "title": "VCVio.Schemes.Schnorr.Signature",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines Schnorr.signature as Fiat-Shamir over the Schnorr sigma protocol with dlogGenerable key generation sampling sk uniformly from the whole field; this result shows the identity key pair is reachable and universally forgeable.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/Schnorr/SigmaProtocol.lean",
+        "title": "VCVio.Schemes.Schnorr.SigmaProtocol",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines Schnorr.sigma with verification equation z•g = R + c•pk and no non-identity public-key check; the necessity half shows pk=0 is the unique challenge-independent key under the bijection hypothesis.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, a Policy v7 library of this track."
+      }
+    ],
+    "discovery_basis": "Reading the pinned Schnorr definitions: key generation samples sk uniformly from the entire field, so sk=0 and pk=0 occur honestly, and verification checks z•g = R + c•pk with no pk≠0 guard. Setting R=z•g makes the equation hold for every challenge exactly when c•pk=0 for all c, which under the bijection a ↦ a•g and a nonzero challenge forces pk=0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-schnorr-identity-key-universal-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/vcvio-schnorr-identity-key-universal-forgery.json --lean (imports VCVio.Schemes.Schnorr.Signature; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The identity-key universal forgery of the pinned Schnorr verifier, its honest-keygen reachability, and the exact pk=0 necessity boundary are new here. Upstream VCVio definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Defect boundary for the pinned VCVio Schnorr verifier only: identity key pk=0 is reachable by honest key generation and accepts the secret-free signature (z•g,z) on every message, and under the bijection hypothesis with a nonzero challenge it is the unique challenge-independent key. It gives no attack on nonzero public keys, no EUF-CMA advantage bound, and proposes no parameter change; the remedy it forces is an explicit pk≠0 check outside the pinned verification equation."
+}

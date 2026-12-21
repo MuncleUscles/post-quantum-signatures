@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib SHA-256 round exact permutation frontier: one round and sixteen-round blocks are state bijections (formal)",
+  "claim": "Over the pinned EthLib SHA-256 round function (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Sha256: round, rounds, State, Window, K; FIPS 180-4 section 6.2.2 step 3, the F/H hash of the FIPS 205 SLH-DSA-SHA2 parameter sets), the round layer is classified exactly in two blocks: (1) for every round constant K_t, every schedule word W_t and all states s, s', round s K_t W_t = round s' K_t W_t iff s = s', and every state t is round u K_t W_t for some state u, so one round is a bijection on the eight-word state with singleton fibers and no unreachable state; (2) for every schedule window w, every in-range offset t0 with t0 + 16 <= 64 and all states s, s', rounds s w t0 inside = rounds s' w t0 inside iff s = s', and every state t is rounds u w t0 inside for some u, so each sixteen-round block is likewise a state bijection. Hence neither one round nor a sixteen-round block identifies two distinct states or misses a state: any collision in SLH-DSA-SHA2 comes from the feed-forward addition, the message schedule, padding, or truncation, never from the round permutation itself.",
+  "novelty": "No prior result states this frontier: slug and theorem name are absent from the research-branch slugs, novelty_index.sqlite returns no sha256-round entry, and GitHub search in MuncleUscles/post-quantum-signatures returns 0 PRs for the slug and theorem name and no SHA-256 round-permutation PR (2026-12-19; nearest hits are the schedule-window permutation #2613, the compress feed-forward fibers #2795, and the SHA-512 rounds permutation #2607, distinguished in prior_art). The explicit inverse round (recover a..g from the shifted fields, T1 from the new a minus the recomputed T2, then d and h by subtracting the known summands) and its sixteen-fold reverse composition are the new content; upstream EthLib proves no round injectivity or surjectivity statement.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #2613 Pinned SHA-256 schedule window exact permutation: Window.next explicit inverse",
+      "relationship": "Message-schedule layer: the sixteen-word window transition. This submission classifies the state round and sixteen-round block at fixed constant/schedule inputs; neither statement implies the other and no schedule-window claim is made."
+    },
+    {
+      "reference": "Open PR #2795 Pinned SHA-256 compress feed-forward exact fiber frontier",
+      "relationship": "Whole-compression layer including the Davies-Meyer feed-forward addition, where collisions can occur. This submission isolates the round permutation before feed-forward and proves it has singleton fibers; the feed-forward fiber condition is not restated."
+    },
+    {
+      "reference": "Closed PR #2607 ethlib-sha512-rounds-exact-permutation-frontier and own credited #2836 sha512-bigsigma-permutation-exact / in-judging #3057 sha512-digest-encoding-exact",
+      "relationship": "SHA-512 (64-bit words, different Sigma/Ch/Maj constants and state) and its linear/output layers. This submission is the SHA-256 round layer (32-bit words, FIPS 180-4 section 6.2.2); no SHA-512 statement is reused or implied."
+    },
+    {
+      "reference": "Open PR #2945 EthLib SHA-256 big-Sigma exact permutation frontier and open #2902 SHA-256 Ch/Maj exact fiber frontier",
+      "relationship": "Single-word nonlinear/linear components inside one round. This submission classifies the full eight-word round state transition and its sixteen-round composition at arbitrary constant and schedule word; component fiber statements are neither assumed nor restated."
+    }
+  ],
+  "research_direction": "Pinned EthLib SHA-256 (FIPS 180-4) round layer for SLH-DSA-SHA2: exact one-round and sixteen-round state-permutation frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Searched 2026-12-19 before writing: research-branch slugs (sha256-round 0 hits), novelty_index.sqlite (sha256 round no entry), GitHub search API in MuncleUscles/post-quantum-signatures (slug 0, theorem 0, sha256-rounds hits only #2613 schedule window and #2795 feed-forward, Sha256.round hits only #2795 and unrelated; rounds-exact-permutation hits #2871 BLAKE2b, #2607 SHA-512, #2613, Feistel #1402). Families checked and rejected as occupied: SHA-256 Ch/Maj (open #2902), big-Sigma (open #2945), schedule window (closed #2613), feed-forward (open #2795), padding (closed #2038), big32/ofBlock (closed #2673), HMAC blockKey (open #2905), HKDF expand (closed #2217), PBKDF2 (closed #2495), BLAKE2b mix/compression (open #2871/#2590), XMSS leaf counter/checks/types (saturated), OptimalOTS blockCost (closed #2810/#2412). Search is limited to track records and keyword variants, not proof of global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha256-round-permutation-exact.json",
+    "reproduce": "Fetch ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/{Padding,Sha256}.lean, build their oleans in that order with Lean 4.36.0, then ELAN_HOME=~/workspace/ethpq/.elan LEAN_PATH=<olean-dir> flock ~/workspace/ethpq/state/lean.lock ~/workspace/ethpq/.elan/bin/lean --trust=0 ~/workspace/ethpq/proofs/pqsig-sha256-round-permutation-exact.lean (exit 0). For submission strip the module/public-import header and put EthLib.Cryptography.Hash.Sha256 in bundle imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x21Ec313ec0fcD2E91593f5F2Eae9577e12c0112F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact classification of the pinned SHA-256 round layer: one round at arbitrary constant and schedule word is a bijection on the eight-word state (equality iff state equality, surjectivity), and every sixteen-round block at in-range offset and arbitrary schedule window is likewise a bijection, via an explicit inverse round and its reverse sixteen-fold composition over the pinned round/rounds/State/Window/K declarations."
+  },
+  "limitations": "Round-layer frontier only: no claim about SHA-256 collision resistance, compression with feed-forward, message schedule, padding, length extension, or SLH-DSA security. Round bijectivity does not imply hash injectivity: the feed-forward addition and the many-to-one schedule/padding layers are exactly where distinct inputs can first collide."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanVM FORS sign-to-verify correctness in the random-oracle model (formal)",
+  "claim": "For every oracle H, every master seed and every message, the leanVM FORS signer Seeded.sign (Id monad, queries answered by H) applied to the secret key from Seeded.keygen returns some sig only if the leanVM FORS verifier Concrete.verify (same Id monad, same H) applied to the public key from the same keygen run returns true, where keygen is interpreted by evalWithAnswerFn (fun i => pure (H i)). The proof identifies the verifier's digest, index, FORS roots and FORS key with the signer's (the retry loop always lands on the first randomizer under Params.full), shows the threaded signature recovers every layer's tree root, and climbs verifyLayers to the top-layer tree root, which is the public key's root by the keygen bridge. Verified locally in Lean 4.36.0: lean --trust=0 exit 0, axioms exactly propext, Classical.choice, Quot.sound; no sorry, no native_decide, no bv_decide, no decide, no import lines in the artifact source.",
+  "novelty": "No FORS sign-to-verify correctness theorem exists on the ledger: a fresh scan of all 1,164 submissions and 1,105 artifacts (research head 62a4127f, 2026-12-21) found zero FORS sign-verify items - the closest credited items are leansphincs-correctness (the leanSPHINCS Crate scheme, not the leanVM FORS module), leansphincs-correctness-rpm and leanxmss-rpm-correctness (RPM lifts of other schemes), lv-xmss-correctness (leanXMSS milestone) and leanxmss-pruned-key-correctness (pruned keys); the bricks index has zero bricks mentioning both FORS and correctness. Among 522 open PRs the closest are #3378 (FORS opening/recovery law, a sub-lemma, not sign-to-verify), #3285 (signLayer frontier), #3480 (verifyLayers first-failure frontier) and #3671 (signed-message frontier) - all component frontiers, none the end-to-end correctness theorem. Credited pr-2752 (FORS digestIndex/digestLeaves decomposition, same FORS.Scheme.RandomOracle import) is a different statement with no sign, verify or keygen; it is the importability precedent, not a competitor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "Credited (merged) leanSPHINCS correctness (leanSphincs_correct, lv-sphincs-correctness milestone): verify(keygen sk, m, sign(sk, m)) = true for the leanSPHINCS Crate signer over Statement.LeanSphincs. Different scheme and different signer: the Crate signer's retry loop and hypertree differ from the leanVM FORS module's Seeded.sign (signDigestLoop over FORS layers with the thread state belowOf). This work proves the FORS-module statement directly over FORS.Scheme.RandomOracle; it does not adapt pr-435's proof and shares no proof steps with it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2752",
+      "relationship": "Credited (merged) FORS digestIndex/digestLeaves decomposition (Contribution.result, imports exactly [\"FORS.Scheme.RandomOracle\"]): a digest-encoding lemma (digest reconstruction, index/leaves injectivity, unique digest per index/leaves). Different statement - no sign, verify or keygen - and different proof. It is the precedent that narrow FORS-module lemmas over this import are submittable, and the importability evidence for this bundle; this work proves the distinct end-to-end sign-to-verify theorem over the same module."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2670",
+      "relationship": "Credited (merged) leanXMSS correctness lifted to leanVM's random-permutation game (LeanXmssRpm.result, on #433): the RPM-lift pattern, but for the leanXMSS scheme over Statement.LeanXmss. Different scheme, different upstream declarations, no shared proof steps; this work stays in the deterministic random-oracle model (Id monad, one oracle H) and does not depend on it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3378",
+      "relationship": "Open (unjudged, not credited) exact leanSPHINCS FORS opening/recovery law: the signer forsOpen opening recovers the FORS public key. A sub-lemma of the FORS verification step, not the end-to-end sign-to-verify theorem with keygen, retry loop and layer thread; this work proves the full correctness implication and does not depend on it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2558",
+      "relationship": "Open (unjudged, not credited) leanSPHINCS sign-almost-never-fails attempt: a failure bound Pr[sign = none] <= 2^-130000 for the leanSPHINCS scheme in leanVM's RPM. Different scheme (leanSPHINCS) and different statement (a failure bound, not correctness); this work does not adapt its proof plan."
+    }
+  ],
+  "research_direction": "leanVM FORS sign-to-verify correctness in the random-oracle model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/FORS/Scheme/RandomOracle.lean",
+        "title": "leanVM FORS Scheme RandomOracle definitions (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned scheme definitions the theorem is stated over (Seeded.sign, Seeded.keygen, Concrete.verify, FORS.Params), imported directly as FORS.Scheme.RandomOracle; the Id-monad correctness proof, the keygen bridge and the layer-chain assembly are new here.",
+        "priority_evidence": "Track Policy v7 pinned stack: leanVM@b813e679; FORS.Scheme.RandomOracle is allowlisted (prefix FORS.); credited pr-2752 imports exactly this module."
+      }
+    ],
+    "discovery_basis": "Original proof development by the contributor, written with AI assistance (Muse) under the contributor's direction and checked locally in Lean 4.36.0: the bundle imports the pinned upstream FORS.Scheme.RandomOracle module directly (no definition transcribed), compiles with axioms exactly propext, Classical.choice, Quot.sound, no sorry, no native_decide, no bv_decide, no decide. Novelty re-checked 2026-12-21 against a fresh ledger pull (1,164 submissions / 1,105 artifacts, research head 62a4127f) and a fresh open-PRs list (522 open); no FORS sign-to-verify correctness theorem exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-correctness.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-correctness.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BC19c965E2aC61ad775096dc8a50C2bAa78d68C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and proved the leanVM FORS sign-to-verify correctness theorem: the Id-monad signer-lands lemmas and sign_components, the evalWithAnswerFn keygen bridge from OracleComp to Id, the layer recovery and verifyLayers chain, and the main-theorem assembly over the pinned upstream FORS definitions. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The jury-value risk is the binding constraint: FORS is one component of leanSPHINCS, and the end-to-end leanSPHINCS correctness is already credited to pr-435 (a different scheme and signer, but the same correctness shape one level up). The distinguishing fact is the leanVM FORS module itself: Seeded.sign's retry loop, the threaded layer signatures and the keygen bridge are proved directly over FORS.Scheme.RandomOracle, with no dependence on pr-435. The statement is 514 B (well under the 12,000 B gate) and references no candidate-owned definitions. The proof relies on the pinned FORS module and the deterministic oracle H; it does not cover mainnet or any other scheme. Hosted Lean verification and merit judgment are pending."
+}

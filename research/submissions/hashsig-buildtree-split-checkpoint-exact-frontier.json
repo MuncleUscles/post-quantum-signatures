@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig buildTree split checkpoint exact frontier: subtree roots recombine iff level-shifted, storage invariant (formal)",
+  "claim": "HashSig.OverPermutation.buildTree is the Merkle tree build shared by leanXMSS and leanSPHINCS (imports [Statement.HashSignatures], pinned HashSig.digestBits = 128): node index at level level over leaves leaf i, hashing child payloads with the level- and index-tweaked node function. Main theorem HashSigBuildTreeSplit.result proves, quantifying the upstream buildTree itself: (1) exact split law -- for every monad, leaf computation, node function, heights a b and index i, buildTree leaf node (a+b) i equals buildTree over the height-a subtree roots (fun j => buildTree leaf node a j) for b levels with the upper node function level-shifted by a, (fun l idx => node (a+l) idx), indices kept absolute; equality is of monadic computations, so oracle call order is preserved and checkpointed subtree roots recombine to the identical root; (2) checkpoint form at every level a <= h of a height-h tree, rebuilding the remaining h-a levels over the checkpointed roots; (3) the level shift is sharp: recombining with the unshifted node function already differs at a = b = 1 for a level-encoding node function, so the shift cannot be dropped in general; (4) exact checkpoint storage invariant: splitting at level a checkpoints 2^b subtree roots costing HashSig.digestBits * 2^b bits, with HashSig.digestBits * 2^b * 2^a = HashSig.digestBits * 2^(a+b) at every split, so halving the checkpoint height exactly doubles stored roots; (5) at HashSig.digestBits = 128 the level-16 checkpoint of a height-32 XMSS tree costs 8388608 bits and splitting one level below the root costs 256 bits. The root statement uses no self-defined declarations, only the pinned upstream buildTree, Digest, HashInput and digestBits.",
+  "novelty": "Credited HashSig buildTree work classifies the leaf dependency window of one node (window agreement sufficient, every window leaf sharp, windows tile). Credited split laws cover sequenceFin batch collection, the foldPath authentication fold, and the EthLib Merkle node.go height split. None proves the split/checkpoint law for the pinned HashSig buildTree itself: height-(a+b) build equals b levels over height-a subtree roots with the node function level-shifted by a and absolute indices, in every monad with oracle order preserved, plus sharpness of the level shift and the exact checkpoint storage invariant at HashSig.digestBits = 128. This is the signer-side checkpoint interface for XMSS/SPHINCS tree traversal, not a digit-constraint encoding, census, readout or parameter scan.",
+  "prior_art": [
+    {
+      "reference": "Pinned HashSig buildTree exact dependency window (credited, PR #2524), this track",
+      "relationship": "Leaf dependency window of one buildTree node: agreement on [index*2^l, (index+1)*2^l) sufficient and every window leaf sharp. Here the composition law across heights: a height-(a+b) build splits into height-a subtree roots recombined over b level-shifted levels, with checkpoint storage pricing; no dependency window is claimed."
+    },
+    {
+      "reference": "EthLib Merkle node height split (credited), this track",
+      "relationship": "Height split for EthLib.Cryptography.Merkle.Tree node.go with position-tweaked hash re-tweaked by level shift a. Here the pinned shared build of both deployed schemes, HashSig.OverPermutation.buildTree, whose node function takes separate level and index arguments: the shift acts on the level argument only, indices stay absolute, and the level shift is proved sharp with a concrete counterexample plus the digestBits storage invariant."
+    },
+    {
+      "reference": "HashSig sequenceFin batch-split exact (credited), this track",
+      "relationship": "Batch-split law for the indexed computation collector sequenceFin. Here the Merkle build itself: subtree-root checkpointing and recombination, a different upstream function with a level-tag sharpness frontier instead of batch concatenation."
+    },
+    {
+      "reference": "Pinned leanXMSS treeFold split law over HashSig foldPath (credited), this track",
+      "relationship": "Verifier authentication-path fold splits at every level from the ancestor index. Here the signer/keygen tree build splits into checkpointed subtree roots; foldPath, siblings and authentication paths are not classified."
+    },
+    {
+      "reference": "HashSig buildTree/foldPath bridge to EthLib node/climb (open PR #3297) and Merkle construction locality (open PR #3142), this track",
+      "relationship": "Open competitors relate buildTree to the EthLib tree and classify construction locality/first deviation. Here a self-contained split law stated directly on the pinned buildTree with level-shift sharpness and storage invariant; no EthLib bridge or locality classification is claimed, and the split statement does not depend on either."
+    },
+    {
+      "reference": "Winternitz digit-constraint OTS encodings (adjacency-free #2257, interval-support #2258, this account/track)",
+      "relationship": "Digit-word constraint families for one-time signatures, merit-saturated. This reserve deliberately leaves that family: the object is the shared Merkle build and its checkpoint storage, with no digit constraint, chain or digit sum."
+    }
+  ],
+  "research_direction": "Exact checkpoint/split interfaces for the shared XMSS/SPHINCS Merkle build beyond digit-constraint OTS encodings",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-20: credited slug ledger (research tree submissions, 1102 slugs) has no buildtree-split or checkpoint slug, nearest hashsig-buildtree-exact-dependency-window distinguished in prior_art; bricks index ethpq.org/bricks.json (3779 bricks generated 2026-12-20T06:39:24Z) has one buildTree title hit (dependency window, PR #2524) and no HashSigBuildTreeSplit theorem; GitHub PR search in MuncleUscles/post-quantum-signatures for buildTree returned 14 hits (nearest open #3297 bridge, #3142 locality, closed #2524 window, #2689 kernel, #2952 fiber), for HashSigBuildTreeSplit and buildTree checkpoint each 0 hits. Chosen to replace the generic Wesolowski VDF reserve layer after the 105h review found abstract-model frontiers merit-weak: root quantifies the pinned upstream buildTree directly. Upstream declarations verified against leanVM@b813e679 formal/Statement/HashSignatures.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-buildtree-split-checkpoint-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hashsig-buildtree-split-checkpoint-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact split law for HashSig.OverPermutation.buildTree by induction on the upper height (height-(a+b) build equals b levels over height-a subtree roots with node function level-shifted by a, absolute indices, every monad, oracle order preserved), the checkpoint form at every level a <= h, sharpness of the level shift by a level-encoding counterexample at a = b = 1, and the checkpoint storage invariant HashSig.digestBits * 2^b * 2^a = HashSig.digestBits * 2^(a+b) with pinned values 8388608 bits at split 16+16 and 256 bits at split 31+1, with no self-defined declarations in the root statement; verified locally with Lean 4.36.0 lean --trust=0 against a verbatim same-name stub, axioms propext/Quot.sound only, pp.all statement rendering 5325 bytes, no sorry/native_decide/bv_decide and no simpa. AI-assisted formalization."
+  },
+  "limitations": "Build-level theorem only: leaf and node are abstract monadic computations and the checkpoint is the list of height-a subtree roots as values, so it classifies exact recombination, level-shift sharpness and storage bits for every split but does not model a concrete traversal schedule (BDS/retain state), seed-derived leaf generation, hash collision behaviour, or wall-clock/memory layout of a signer implementation, and makes no SUF-CMA claim by itself. The pinned anchor is HashSig.OverPermutation.buildTree and HashSig.digestBits = 128 from Statement.HashSignatures (leanVM@b813e679)."
+}

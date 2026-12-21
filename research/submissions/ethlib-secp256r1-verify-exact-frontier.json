@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact P-256 ECDSA verification frontier for pinned EthLib: acceptance iff, five-stage first-failure precedence, rebuilt x in {r, r+n}, e periodic mod n (formal)",
+  "claim": "Anchored to the pinned EthLib P-256 verification entry EthLib.Cryptography.Secp256r1.verify (SEC 1 v2 section 4.1.4, domain generator, mulAdd and Fn.inv), with zero self-definitions in the root statement. Acceptance is exact: verify q e r s = true iff r and s lie in [1, n), the key q is not the point at infinity and is on the curve, and the rebuilt point (e/s) G + (r/s) Q computed by Point.mulAdd is affine (x, y) with x = r or x = r + n; the second case is the rare rebuilt x at or above n, possible only because p < 2n, and no other x can occur. Rejection is exactly one of five first-failure stages in precedence order: r out of range; else s out of range; else the key is infinity or off the curve; else the rebuilt point is infinity; else the rebuilt point is affine with x mod n different from r. The hash integer e acts only modulo n: verify q (e + n) r s = verify q e r s for all q, e, r, s. Zero hypotheses; every classification is a two-sided iff.",
+  "novelty": "First exact verification frontier for pinned EthLib secp256r1: a fresh sweep on 2026-12-21 found zero secp256r1, P-256 or Secp256r1 hits among the 1184 research submission slugs, zero hits in GitHub issue search in MuncleUscles/post-quantum-signatures (Secp256r1 0, P-256 EthLib only an unrelated leanSPHINCS verifier PR), and zero hits among the 1086 post-quantum-signatures bricks. The pinned upstream module EthLib.Cryptography.Secp256r1.Curve defines verify, domain, Point.mulAdd and Point.generator with no acceptance, first-failure or periodicity theorem in the imported module. This is not the closed secp256k1 ECDSA acceptance note (#2074: a different curve, no five-stage rejection precedence, no rebuilt-x dichotomy x in {r, r+n}, no e-periodicity), not the closed ECDSA encoding note (#2036: byte reading of r and s, no verification), not the BLS aggregate or key-path frontiers in review or rejected on this track (pairing-based aggregation and ERC-2334 paths, disjoint operations), and not a hash-round, codec or capacity classification. The exact boundary is which P-256 signatures the pinned verifier accepts, in which order it rejects the rest, and exactly which rebuilt x coordinates can witness acceptance, the operational frontier a hybrid classical/post-quantum verifier must respect when P-256 remains the classical half.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #2074 Pinned secp256k1 ECDSA acceptance exact",
+      "relationship": "Acceptance conditions and low-s halving for secp256k1. Here the curve is P-256 (secp256r1), rejection is classified into five precedence-ordered first-failure stages, the rebuilt x is pinned to exactly r or r+n using p < 2n, and e-periodicity mod n is proved; none of those clauses is in #2074."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #2036 Pinned ECDSA signature encoding exact",
+      "relationship": "Byte encoding and reading of (r, s). No verification entry, rebuilt point, key gate or first-failure classification is claimed there."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #3642 EthLib BLS aggregate exact frontier and closed PR #3482 EthLib BLS key-path exact frontier",
+      "relationship": "BLS aggregation first-failure decomposition and ERC-2334 key-path acceptance. Disjoint scheme, operations and error stages from P-256 ECDSA verification."
+    },
+    {
+      "reference": "ethereum/EthLib pinned EthLib.Cryptography.Proofs.Secp256r1.Ecdsa verify_eq_true_iff (upstream, not imported)",
+      "relationship": "Upstream group-theoretic acceptance characterization via toPoint and ZMod scalars. This submission is operational and two-sided on rejection as well: five-stage first-failure precedence over the pinned Point.mulAdd rebuilt point, the exact x in {r, r+n} dichotomy, and e-periodicity, none stated upstream."
+    }
+  ],
+  "research_direction": "P-256 ECDSA verification in pinned EthLib: exact acceptance, first-failure rejection precedence, rebuilt-x dichotomy and hash-integer periodicity.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Secp256r1/Curve.lean",
+        "title": "Exact P-256 ECDSA verification frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned verify, domain, Point.generator, Point.mulAdd, Fp.modulus and Fn.modulus definitions (SEC 1 v2 section 4.1.4, SEC 2 v2 section 2.4.2), which carry no acceptance or first-failure theorem in the imported module.",
+        "priority_evidence": "Read at the pinned EthLib@7e6e4b91 policy stack and compiled against the local EthLib oleans with Lean 4.36.0; imported module EthLib.Cryptography.Secp256r1.Curve."
+      }
+    ],
+    "discovery_basis": "On 2026-12-21 swept the 1184 research submission slugs (secp256r1/P-256 zero), GitHub issue search in the track repository (Secp256r1 0, isLowS and hashToInt only the closed secp256k1 notes #2074/#2036, recover and Point.decompress zero), and the live bricks index (1086 post-quantum-signatures bricks, secp256r1/P-256 zero). XMSS leaf-counter, Merkle multiproof, HMAC/HKDF, RFC 6979, VRF and XMSSChecks-assumption directions were checked first and abandoned as saturated with open or credited work; BLS, hash-round and codec families were excluded as recently merit-rejected. Pqsig policyHash 1a1c83a6, protocolCommit 89ed6956 and clientCommit da044c0f were refreshed from main .open-math before selecting; changelog latest 2026-12-18 with no pqsig rule change, track AGENTS.md read."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-secp256r1-verify-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Secp256r1.Curve] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream verify, Point.mulAdd, Point.generator, Fn.inv, Fp and Fn.modulus."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the P-256 verification frontier after dedup sweeps (research slugs, GitHub search, live bricks index) abandoning saturated XMSS leaf-counter, Merkle multiproof, HMAC/HKDF, RFC 6979, VRF and XMSSChecks directions, derived the five-stage first-failure precedence from the pinned SEC 1 v2 section 4.1.4 gate order, the rebuilt-x dichotomy x = r or x = r + n from p < 2n, and e-periodicity mod n, and stated and proved the exact iff classifications in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Secp256r1.Curve."
+  },
+  "limitations": "Exactness is operational for the pinned verifier: it classifies acceptance, rejection stage, rebuilt x and e-periodicity, but does not prove group-law correctness of Point.mulAdd, that an honest signature verifies, s-malleability or the exact s-fiber, or security of P-256; the rebuilt point is the pinned mulAdd output, not an abstract group sum."
+}

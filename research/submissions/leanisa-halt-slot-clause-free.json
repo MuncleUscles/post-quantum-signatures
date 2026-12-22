@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The halt-slot clause of the leanISA bytecode rule is free: patching the sentinel preserves every run and its cost, so no cycle record pays for it (formal)",
+  "claim": "certificate_of_size_cap (Lean 4.36.0, Policy v7, one import: OptimalOTS.LeanIsa of leanEthereum/ots.golf-dev@8b140a99; no dependencies; zero definitions of this bundle in the statement). The pinned leanISA cycle certificate requires BytecodeValid prog, which is the instruction-budget cap together with a second clause: the halt slot carries no JUMP ((prog.code (sentinelSlot prog)).opcode != .jump). The library's own docstring (OptimalOTS/LeanIsaMachine.lean, section 6) calls that clause \"a forward-compatibility hook, not a live obligation\", says it \"constrains nothing that runCost can do\", and states that \"the theorem that would consume this hypothesis does not exist yet\". This bundle proves the half of it that is about the machine. runCost_patched: for every program prog and every instruction ins, replacing the sentinel slot's instruction leaves runCost unchanged at every memory image, step count and register state -- the cost, not merely the acceptance. The proof is an induction on the step count over the loop's own guard: runCost tests r.pc = prog.finalPc before each fetch, and a successful fetch at pc != finalPc reads index i with pc = gpow i, which forces i != sentinelSlot prog since gpow (2 ^ logSize - 1) is finalPc, so Function.update at the sentinel is invisible to the fetched instruction (patched_fetch). certificate_of_size_cap then settles the submitter's obligation: for every submission S whose bytecode fits the instruction budget and which satisfies the five other clauses of Submission.Certificate c -- Admissible, Secure, Faithful, Sound, CyclesAtMost c -- there is a submission S' with the same specification (S'.scheme = S.scheme), the same announced memory size (S'.memLog = S.memLog) and the same bytecode size (S'.program.logSize = S.program.logSize) that satisfies S'.Certificate c in full, at the same cycle count c. So the halt-slot clause can never cost a leanISA cycle record a single cycle, and a submitter who meets it by putting an XOR in the last slot loses nothing, exactly as the docstring asserts without proof. Faithful and Sound transfer because both are probTrue clauses over Submission.exec, which is runCost at the loaded image, and the patched submission keeps the same prover and step count; CyclesAtMost transfers because its support hypothesis is the same computation. Check: compiles against the pinned library in about 2 s; #print axioms lists propext, Classical.choice, Quot.sound, also under an emulated B_<hash> namespace wrap; the statement uses 19 constants, none of them declared in this bundle and none a generated name; no notation, macro or syntax; no decide proof; and no stock tactic (trivial, simp_all, aesop, exact?) closes the statement with only the library in scope.",
+  "novelty": "Checked 2026-12-22. No credited artifact on this track imports OptimalOTS.LeanIsa or OptimalOTS.LeanIsaMachine: of the artifacts that import an OptimalOTS module, 39 use OptimalOTS.Dag, 13 OracleAlgorithm, 5 WholeWords, 4 each Riscv, RiscvHint and Model, 3 RiscvMachine, and none the leanISA submission machinery. Searching every PR title (open, merged, closed) for leanISA, bytecode, sentinel and halt finds one result, #3730 (open), on the leanISA cell codec's fiber frontier, which is about cell encoding and not about the run loop or BytecodeValid. The statement this bundle proves is the one the pinned library says is missing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsaMachine.lean",
+      "relationship": "Defines BytecodeValid, runCost and sentinelSlot, and states in the BytecodeValid docstring that the clause constrains nothing runCost can do and that the consuming theorem does not exist yet. This bundle proves that claim."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsa.lean",
+      "relationship": "Defines Submission, exec, Sound, Faithful, CyclesAtMost and Certificate, whose valid field carries the clause. The consumer of this result."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/leanerVM/blob/8563b05b03434851badc19715f6162fb70ffc093/LeanerVM/Semantics/Execution.lean",
+      "relationship": "Defines Program.finalPc = gpow (2 ^ logSize - 1) and the run loop that tests the sentinel before each fetch; the proof uses that guard."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3730",
+      "relationship": "The only other leanISA result on this track: the cell codec fiber frontier, about cell encoding, not the run loop."
+    }
+  ],
+  "research_direction": "Discharging the stated hypotheses of the leanISA cycle-certificate machinery, so that one-time signature verifier cost records are scored by clauses that bind.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsaMachine.lean",
+        "title": "OptimalOTS leanISA machine and well-formed bytecode (ots.golf-dev 8b140a99)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "States the gap in prose and defines everything the theorem is about.",
+        "priority_evidence": "Pinned upstream commit 8b140a99 (Policy v7 library OptimalOTS)."
+      }
+    ],
+    "discovery_basis": "The BytecodeValid docstring says the halt-slot clause is inert for runCost and that its consuming theorem does not exist. No credited artifact imports the leanISA modules. Checked 2026-12-22."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanisa-halt-slot-clause-free.json",
+    "reproduce": "pnp check research/submissions/leanisa-halt-slot-clause-free.json for format; then pnp preflight PR --wait (Policy v7; theorem certificate_of_size_cap). Locally the source compiles against OptimalOTS 8b140a99 in about 2 s; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "What this does not prove, and what stays open. The library names three missing declarations at the same place -- WellFormedBytecode, no_row_at_sentinel and exists_run_of_balanced -- and says they appear in leanerVM only inside the doc-comment of LeanerVM.Arithmetization.Statement's blocked Layer 9. Those are about a bus-balanced arithmetization assignment, which may contain closed walks, and not about run or runCost; this bundle does not touch them, and the gap between run and a balanced bus remains a stated boundary of the track. What is settled here is the obligation a submitter faces: the clause is free at the level the cycle certificate is scored at. The first clause of BytecodeValid, the instruction-budget cap, is load-bearing and is carried as a hypothesis, not removed. The patched submission is only claimed to agree with the original on scheme, announced memory size and bytecode size; its bytecode differs, in the one slot that is never executed. Nothing here is a statement about any signature scheme's security: it is about the certificate machinery that one-time signature verifier cost records on this track are scored by (in-scope territory (1), RV64IM/leanISA cycle certificates)."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS wire calldata floor: 1588-byte key-and-signature bundle costs 15880 + 30 per nonzero byte, sharp at both ends (formal)",
+  "claim": "For the pinned EthLib leanXMSS types, a published bundle is the 32-byte XMSSPubkey followed by one XMSSSignature, whose length XMSS_SIGNATURE_SIZE fixes at 1556 bytes, so every bundle is exactly 1588 wire bytes. Its EIP-7623 calldata floor gas (10 gas per token, a zero byte one token and a nonzero byte four) is exactly 15880 + 30 times the number of nonzero bytes, hence at most 63520, and both endpoints 15880 and 63520 are attained (all-zero and all-0xFF bundles). Acceptance cannot shrink the wire: for any XMSSChecks, key and message, a list of signatures each accepted by checks.verify under one published key occupies exactly 32 + 1556 bytes per signature on the wire.",
+  "novelty": "First exact EIP-7623 calldata-floor frontier for the pinned EthLib leanXMSS wire bundle itself (zero merged artifacts or submissions mention XMSS_SIGNATURE_SIZE or XmssWireFloor): the floor is priced byte-by-byte on the actual 32-byte key plus 1556-byte signature types, with both endpoints attained, and tied to checks.verify acceptance for signature lists under one key. Distinct from FORS/PORS parameter-profile gas floors (merged fors-gas-floor-q20, eip7976-pors-gas-floor), which optimize scheme parameters under security predicates, and from the leanXMSS/leanSPHINCS wire-format bijection (merged leanxmss-leansphincs-wire-format), which proves parse/serialize inverses but no calldata pricing.",
+  "prior_art": [
+    {
+      "reference": "Merged leanxmss-leansphincs-wire-format: exact wire-format bijection for pinned leanXMSS and leanSPHINCS keys and signatures at 1556 and 7740 bytes",
+      "relationship": "Parse/serialize are inverse over leanVM Statement types; this candidate prices the EthLib key-and-signature bundle under EIP-7623 with sharp endpoints and an acceptance wire-length law. No bijection is reproved."
+    },
+    {
+      "reference": "Merged fors-gas-floor-q20 / eip7976-pors-gas-floor: exact EIP-7623 gas floors for FORS/PORS parameter profiles",
+      "relationship": "Those optimize WOTS+C/FORS+C parameters under security predicates; this candidate fixes the deployed leanXMSS bundle (32 + 1556 bytes) and gives its exact floor as a function of its nonzero bytes, with no parameter search."
+    },
+    {
+      "reference": "Open PR #3636 exact single-byte-erasure frontier for leanXMSS signatures (1557 bytes optimal)",
+      "relationship": "Erasure-code length optimality for recovering a signature; this candidate is calldata pricing of the unmodified bundle and accepted-signature wire length. No erasure or coding claim."
+    }
+  ],
+  "research_direction": "leanXMSS signature-size and EIP-7623 calldata floor frontier over pinned EthLib XMSS types (exact per-nonzero-byte pricing, sharp endpoints,…",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-22: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'XMSS_SIGNATURE_SIZE' and 'XmssWireFloor': 0 hits. 'calldata floor' hits are FORS/PORS parameter-profile floors; 63520 hit uniform-signing-deadline-gas is a FORS signing-deadline optimum, not bundle pricing. Leaf-counter, aggregate and EthLib helper families checked first and abandoned as occupied/rejected. GitHub API search 2026-12-22 via custom.github-api connector (repo MuncleUscles/post-quantum-signatures type:pr state:open): '1556 calldata floor' total 1 (#3715 WOTS+C digitwise-XOR, unrelated); 'leanXMSS signature size gas' total 4 (#3636 single-byte-erasure, #3639 key-rotation in judging, #3800 CRT counter, #313 verifier gas window) - none prices the bundle calldata floor. Re-scan on submission day per checklist 16."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-wire-calldata-floor-exact-frontier.json",
+    "reproduce": "Fetch EthLib/Base/Bytes.lean, EthLib/Cryptography/Xmss/Types.lean and EthLib/Cryptography/Xmss/Checks.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib (LEAN_PATH=lib) to oleans, assemble Cand.lean = import Init + import EthLib.Cryptography.Xmss.Checks + namespace B_test + source + end B_test + #print axioms B_test.XmssWireFloor.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof, checked axioms, and prepared this submission with AI assistance."
+  },
+  "limitations": "Pricing model only: EIP-7623 floor gas is 10 per token with zero bytes counting one token and nonzero bytes four, applied to the raw key-plus-signature bytes with no ABI framing, selector, or execution gas; the all-zero and all-0xFF endpoint bundles are wire values of the pinned types, not claimed to be valid keys or verifying signatures. The acceptance component bounds wire length of accepted signatures; it does not prove any signature verifies."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Poly1305 one-time authenticator frontier: accumulator is the block polynomial mod 2^130-5, clamp mask exact (formal)",
+  "claim": "Contribution.result proves the exact frontier of the pinned EthLib Poly1305 one-time authenticator (EthLib.Cryptography.ChaCha20Poly1305.poly1305Accumulator / clampR, RFC 8439 section 2.5; the one-time MAC whose key, like a one-time signature leaf, must never be reused): (1) for every multiplier r and message, the accumulator equals the polynomial sum over the 16-byte blocks i of n_i * r^(blocks-i) reduced mod 2^130-5, where n_i is block i read little-endian plus the appended one bit 256^(block size); (2) the accumulator always lands below 2^130-5 and is 0 on the empty message; (3) clampR of every key lies at or below the RFC clamp mask 0x0ffffffc0ffffffc0ffffffc0fffffff, below 2^124, with every clamped bit cleared. No claim about ChaCha20, the AEAD construction, or forgery probability is made.",
+  "novelty": "Duplicate sweep 2026-12-21: research-branch submissions (1186) contain no poly1305 or clamp slug (0 hits); GitHub PR search of this track (open, merged and closed) for poly1305Accumulator and clampR returns 0, and for poly1305 only #3571 on the ChaCha20 quarter round. The polynomial closed form of the accumulator fold, its exact range below 2^130-5, and the exact clamp-mask characterization are new.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures #3571 Pinned EthLib ChaCha20 exact permutation frontier",
+      "relationship": "Bijectivity of quarterRound/quarterRoundState/doubleRound in the same pinned module. Different family: here the Poly1305 accumulator and clamp, not the ChaCha20 permutation; no round or keystream claim is made."
+    },
+    {
+      "reference": "post-quantum-signatures open #3747 / closed #3420 EthLib HMAC exact frontier",
+      "relationship": "HMAC blockKey fiber and ipad/opad separation for the keyed hash. Here the polynomial one-time authenticator: exact closed form of the block fold mod 2^130-5 and the clamp mask, not key padding or hash fibers."
+    },
+    {
+      "reference": "post-quantum-signatures credited #2673 ethlib-sha256-window-block-dependency-exact and open #3801 ethlib-sha256-chain-locality-exact-frontier",
+      "relationship": "SHA-256 window dependency and block-chain locality for hash-based signatures. Here a different primitive and law: the Poly1305 accumulator polynomial over 16-byte blocks with appended one bits."
+    }
+  ],
+  "research_direction": "One-time authentication for signature-adjacent key use: exact polynomial closed form and clamp frontier of the pinned EthLib Poly1305 accumulator",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c; Cryptography/ChaCha20Poly1305.lean clampR/poly1305Accumulator read from the pinned source compiled locally in a 4-module closure.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/ChaCha20Poly1305.lean",
+        "relationship": "Defines clampR as the little-endian low key half AND the RFC 8439 clamp mask, and poly1305Accumulator as the fold over 16-byte blocks of ((acc + n) * r) mod (2^130 - 5) with n the block plus its appended one bit.",
+        "title": "EthLib Cryptography.ChaCha20Poly1305: clampR, poly1305Accumulator"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-21 (research submissions, GitHub open/merged/closed name search) found the leaf-counter, padding, Merkle climb/Built.path, HMAC, HKDF, Blake2b mix/compression and SHA-2 window families already occupied, and no Poly1305 accumulator or clamp result; the polynomial closed form, exact range and clamp characterization were formulated and proved directly over the imported declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-poly1305-accumulator-clamp-exact-frontier.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@7e6e4b91 closure: exit 0, axioms propext/Quot.sound, no sorry/admit/native_decide/bv_decide/decide; printed proof terms contain no _private declarations. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): after the duplicate sweep eliminated the occupied leaf-counter/padding/Merkle/HMAC/HKDF/Blake2b families, chose the Poly1305 accumulator target, formulated the polynomial closed form, exact range and clamp-mask laws, and proved and locally verified them over the pinned EthLib declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: exact algebraic frontier of the pinned Poly1305 accumulator and clamp. No claim about ChaCha20, AEAD encrypt/decrypt, tag comparison, or forgery bounds; the one-time key-reuse requirement is context, not a proved security statement."
+}

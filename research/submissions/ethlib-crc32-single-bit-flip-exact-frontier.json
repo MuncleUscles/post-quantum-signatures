@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib CRC-32 single-bit-flip exact frontier: every one-bit corruption of a leanXMSS signature changes the checksum, leading zero byte always detected (formal)",
+  "claim": "Contribution theorem Crc32Flip.result proves the exact single-bit-flip frontier for the pinned EthLib CRC-32 (EthLib.Cryptography.Hash.Crc32.crc32, generator 0x04c11db7) as a transport checksum for hash-based signatures. (1) For every message split pre ++ b :: post and every bit i < 8, flipping bit i of byte b always changes the checksum: crc32 (pre ++ (b xor (1<<<i)) :: post) != crc32 (pre ++ b :: post), with 0 extra hypotheses; moreover the CRC remainder changes by a nonzero XOR difference d, remainder (flipped) = remainder (original) xor d with d != 0, the exact difference-dynamics invariant (a state difference evolves by d -> (d<<<1) xor (generator if the top bit of d is set), which never reaches 0 for d != 0 because the generator is odd). (2) A leading zero byte is always detected: crc32 (0 :: data) != crc32 data for every data. (3) Anchored at the pinned leanXMSS signature type: for every s : XMSSSignature decomposed as pre ++ b :: post, flipping any single bit changes crc32 (packBytes s) for the pinned 1556-byte XMSSSignature type. (4) Identification boundaries: crc32 of the empty message is 0 and crc32 of the standard check string \"123456789\" is 0xCBF43926, pinning the function as CRC-32/ISO-HDLC. The proof is elementary difference dynamics on the pinned shift/shiftByte/remainder definitions plus injectivity of the remainder-to-crc32 byte reflection; no polynomial-division library is imported.",
+  "novelty": "Checked 2026-12-22: credited slugs on the research branch (1215 slugs; crc, crc32, checksum-transport: 0 crc hits, checksum hits are all WOTS digit-checksum families), bricks.json generated 2026-12-21T23:46:11.905Z (4334 bricks; crc32/Crc32Flip hits only the pq-evm-blueprints CRC-32C brick pr-3753, a different generator and track, distinguished in prior_art), and open+merged PR title search in this track (CRC32, CRC-32, crc32, Crc32: 0 hits). Closest prior families are distinguished in prior_art: the blueprints CRC-32C burst-error brick uses the Castagnoli generator and upstream polynomial-division proofs for data-availability blobs, not the ISO-HDLC generator, elementary difference dynamics, or the leanXMSS signature anchor; hex/base64 transport codecs are encoding roundtrips, not error detection. Single-bit error detection is the classical CRC property; no priority is claimed for the classical fact, only its exact formalization for the pinned EthLib CRC-32 anchored at the pinned 1556-byte leanXMSS signature, with the nonzero remainder-difference invariant and leading-zero dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3753",
+      "relationship": "CRC-32C (Castagnoli generator 0x1edc6f41) burst-error detection for EthLib data-availability blobs, proved via upstream EthLib polynomial-division proofs (Proofs.Hash.Crc.Polynomial) on a different EthLib pin. Different generator, different function (crc32c), different track objective, and burst-length statement; this contribution is the ISO-HDLC CRC-32 generator 0x04c11db7, single-bit flip plus leading-zero exact frontier, elementary state-difference dynamics with no polynomial imports, anchored at the pinned leanXMSS signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2685",
+      "relationship": "Pinned EthLib hexBytes? case-aliasing fiber: hex transport encoding acceptance iff even digits. Encoding roundtrip/aliasing, not checksum error detection of a flipped signature bit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1541",
+      "relationship": "Base64 trailing-bit malleability frontier for PQ signature transport: lax-decoder aliases by length mod 3. Decoder malleability, not a checksum that changes under every one-bit corruption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3576",
+      "relationship": "EthLib XMSS exactBytes codec dichotomy (own credited lineage): exact-length decode gate for the 1556-byte signature. Length acceptance, not bit-level corruption detection inside a correctly-sized signature."
+    }
+  ],
+  "research_direction": "hash-signature transport integrity: exact checksum error-detection frontier at the pinned leanXMSS size",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Crc/Crc32.lean",
+        "title": "EthLib CRC-32",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned Crc32.generator/crc32 and Crc.shift/shiftByte/remainder used directly in the root statement and proof.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 (Policy v7); local checkout at that commit read directly."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+        "title": "EthLib leanXMSS types",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned XMSSSignature and XMSS_SIGNATURE_SIZE=1556 used directly in the root statement anchor.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 (Policy v7); local checkout at that commit read directly."
+      }
+    ],
+    "discovery_basis": "Three-gate duplicate check 2026-12-22 (1215 credited slugs, 4334 bricks, PR title search) for crc32/CRC-32/Crc32: 0 hits in this track; only cross-track CRC-32C blueprints brick, distinguished above. Classical CRC single-bit detection; no priority claimed for the classical fact, only its exact formalization anchored at the pinned signature type."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-crc32-single-bit-flip-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-crc32-single-bit-flip-exact-frontier.json and the hosted Lean checker on the artifact; locally lean --trust=0 exit 0, axioms only propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Muse Spark agent: CRC state-difference dynamics, single-bit-flip and leading-zero exact frontier for pinned EthLib CRC-32 anchored at the 1556-byte leanXMSS signature."
+  },
+  "limitations": "Error detection only: CRC-32 authenticates nothing and anyone can recompute it; no claim about multi-bit or burst errors beyond the single-bit and leading-zero cases, no claim that a matching checksum implies an uncorrupted or valid signature, and no cryptographic unforgeability claim. The check-string and empty-message values identify the pinned function; they are not the contribution."
+}

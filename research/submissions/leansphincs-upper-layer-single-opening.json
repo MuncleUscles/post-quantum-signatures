@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS upper-layer single opening: middle signLayer identical across its 256-index fibre, top across its 65,536-index fibre (formal)",
+  "claim": "Proves HypertreeSingleOpening.result in Lean 4.36.0, imports [Statement.LeanSphincs], over the pinned leanSPHINCS signer (Sphincs.KeyGenerationAndSigning.signLayer/treeLevels, treeOfIndex/leafOfIndex). The hypertree index idx < 2^26 splits 8+8+10 bits over three layers. Five conjuncts, all quantified over every monad, permutation oracle, expanded key, cached top levels and indices: (1) the middle-layer computation is identical across its fibre: idx/256 = idx'/256 implies signLayer at layer 1 returns the same Option value (same success or failure, counter, all 64 chain values, authentication path and root handed up) for a fixed message; (2) the top-layer computation is identical across its fibre: idx/65536 = idx'/65536 implies the same signLayer equality at layer 2; (3) the levels, hence the root, of the tree below are fibre-invariant: bottom treeLevels depend only on idx/256 and middle treeLevels only on idx/65536, so the message the middle (resp. top) key signs in signWithExpandedKey is the same across the fibre whenever the layer below succeeds; (4) the key identities behind this: K_1 is named by idx/256 alone and K_2 by idx/65536 alone (tree and leaf); (5) bottom contrast: K_0's tree and leaf together recover idx exactly. Security consequence: a middle one-time key named by 256 hypertree indices and a top key named by 65,536 indices each ever expose exactly one codeword opening, not 256 or 65,536 different ones, because both the key and the signed root are functions of the fibre alone; only the bottom key (fibre 1) sees a varying signed message. This is the single-opening fact hypertree key-reuse safety rests on, stated for the pinned signer itself. Axioms propext/Quot.sound only.",
+  "novelty": "Duplicate search 2026-12-22 over post-quantum-signatures: 'single-opening', 'single opening' and 'upper-layer' return no PRs; 1,000 recent PR titles scanned with zero hits for identical/single-opening/upper layer/key sharing. Nearest neighbours differ in kind: open #3964 states which indices name the same layer key (fibre sizes 1/256/65536) but does not state that the signed message or the layer component is identical across the fibre; open #3285 gives a single-index signLayer formula, not a cross-index identity; merged #3662 is key-disjoint rounds; closed #3671 identified payloads for abstract parameters, not the pinned signer, with no success equivalence. None proves that the whole middle/top signLayer computation, including failure, counter, chain values, path and root, is one and the same across its 256/65,536-index fibre, nor that the root handed up is fibre-invariant. AI-assisted formalization disclosed.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #3964 (open, layer-key fibre exact)",
+      "relationship": "States which indices name the same one-time key and fibre sizes; does not state signed-message or layer-component identity across the fibre, which is the content here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3285 (open, signLayer exact frontier)",
+      "relationship": "Single-index formula for signLayer; no cross-index fibre identity."
+    },
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), hypertree",
+      "relationship": "Defines the hypertree whose upper one-time keys sign the root of the tree below; the pinned leanSPHINCS instance (heights 8/8/10) is analysed here."
+    }
+  ],
+  "research_direction": "Hash-based signature reuse safety: exact single-opening frontiers for hypertree upper-layer keys in pinned leanSPHINCS",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-22): title searches for single-opening/upper-layer/key sharing returned zero hits; nearest open #3964 (key naming fibres), open #3285 (single-index signLayer formula), merged #3662 (key-disjoint rounds), closed #3671 (abstract-parameter payload identification) checked and distinguished. Candidate inside the track objective (stateless hash-based scheme mechanics at pinned parameters). Proof built from the pinned Statement.LeanSphincs definitions of treeOfIndex/leafOfIndex/signLayer/treeLevels; local Lean 4.36.0 compile against a faithful stub of those definitions, axioms propext/Quot.sound, no sorry, statement has no match and no decidable numeric conjuncts.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Statement.LeanSphincs (pinned leanVM)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned signLayer, treeLevels, treeOfIndex, leafOfIndex, layerHeight and bitsBelowLayer definitions characterised here.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 in post-quantum-signatures Policy v7 libraries."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-upper-layer-single-opening.json",
+    "reproduce": "pnp check research/submissions/leansphincs-upper-layer-single-opening.json for format; then pnp preflight PR --wait (imports [Statement.LeanSphincs], theorem HypertreeSingleOpening.result, root anchored at Sphincs.KeyGenerationAndSigning.signLayer)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the leanSPHINCS upper-layer single-opening frontier: middle signLayer identical across its 256-index fibre, top across its 65,536-index fibre, root levels fibre-invariant, key identities, and bottom-layer injectivity contrast. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The identity is for a fixed signed message at the middle/top layer together with fibre-invariance of the root handed up; combined, they give the single-opening statement whenever the layer below succeeds, which is the case in any completed signature. Bottom-layer failure behaviour across a fibre is not characterised (the bottom key signs the FORS public key, which varies with the index). Fibre sizes 256/65,536 follow from the pinned heights 8/8/10 and are stated via the quotient equalities, not re-counted; key-naming fibres themselves are prior art (#3964). Local compile used a faithful stub of the pinned definitions because the Statement library is not installed locally; hosted 6-checker preflight is authoritative."
+}

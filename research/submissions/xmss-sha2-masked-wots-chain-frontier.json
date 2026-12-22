@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "RFC 8391 XMSS-SHA2 masked WOTS+ chain exact frontier: key/mask domain separation, first-collision localization, cross-step separation",
+  "claim": "For XMSS-SHA2_10_256 (n = 32, w = 16) the RFC 8391 WOTS+ chain step at hash address i is keyed and masked: KEY = PRF(SEED, ADRS) with keyAndMask 0, BM = PRF(SEED, ADRS) with keyAndMask 1, output F(KEY, x xor BM), where PRF(KEY, M) = SHA-256(toByte(3,32) || KEY || M) and F(KEY, M) = SHA-256(toByte(0,32) || KEY || M), and ADRS is 32 bytes whose first 24 (layer, tree, type, key-pair and chain addresses) stay fixed along one chain. One statement over the pinned EthLib Sha256.hash32 proves: the toByte(3,32) || SEED || ADRS framing is injective in seed, fixed prefix, hash address and keyAndMask, and every framed PRF input is exactly 96 bytes; equal PRF outputs at distinct (hash address, keyAndMask) pairs in range are an explicit SHA-256 collision on distinct framed 96-byte inputs, so chain key and mask agree only through such a collision; two distinct starts reaching one endpoint after n masked steps exhibit a first collision step k < n at hash address k with every earlier position still distinct; agreement at any step persists to every later step, and a one-step merge of distinct nodes is a SHA-256 collision on distinct framed 96-byte F inputs since xor with the mask is injective; from digit position d <= 15 the endpoint is exactly the remaining 15 - d masked steps; and equal masked step outputs at hash addresses i, j <= 15 either come from the same step and node, or are an explicit SHA-256 collision on distinct framed 96-byte inputs.",
+  "novelty": "The masked, keyed chain is the deployed XMSS WOTS+ step, structurally distinct from the unmasked tweakable-hash chains of SLH-DSA: every step derives a fresh key and bitmask from SEED and ADRS through the keyAndMask domain separation, and the node is xored with the mask before F. The frontier proved here is about that keyed/masked dynamics: key-versus-mask separation as an explicit collision dichotomy, first-collision localization along the hash-address sequence, and cross-step separation reducing to an F collision or a PRF collision identifying two chain keys. Track search 2026-12-22: this slug 0 PRs; 'keyAndMask' 0 PRs; 'bitmask wots' 3 closed neighbours (call/mask/PRF counting, pk-compression cost, LMS comparison), none proving masked-chain endpoint binding; 'masked chain' 8, nearest the bitmask/RandHash counting frontier, which counts calls and does not localize endpoint collisions. The root statement uses EthLib Sha256.hash32 directly, imports only the Sha256 definition module, no EthLib Proofs module and no custom wrapper; the only reachable custom definition is the hash-address-incrementing run.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/Sha256.lean Sha256.hash32",
+      "relationship": "Pinned SHA-256 definition (FIPS 180-4); the present result is the exact frontier of the RFC 8391 masked chain step built from hash32, proved over that definition without importing any EthLib Proofs module."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1659 (closed) XMSS bitmask/RandHash frontier",
+      "relationship": "Counts bitmask, RandHash and PRF calls over a tree; it does not prove masked-chain endpoint binding, first-collision localization, or key/mask separation as a collision dichotomy."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3593 (closed, ours) SLH-DSA-SHA2-256 WOTS+ chain hash-address frontier",
+      "relationship": "Unmasked FIPS 205 tweakable-hash chain, jury-rejected for a wrong standard bridge; the present result is the different RFC 8391 keyed/masked XMSS step with PRF-derived key and bitmask, not a resubmission of that family."
+    },
+    {
+      "reference": "research/submissions/hypertree-lifetime-census-telescope-law.json (credited, ours)",
+      "relationship": "SPHINCS hypertree lifetime census; disjoint family, no masked-chain content."
+    }
+  ],
+  "research_direction": "Hash-based PQ signatures: exact RFC 8391 XMSS-SHA2 masked WOTS+ chain frontier over pinned EthLib SHA-256",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Sha256.lean",
+        "title": "EthLib SHA-256 (FIPS 180-4)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Sha256.hash32 at the pinned revision; RFC 8391 defines the XMSS WOTS+ chain step with KEY/BM derived by PRF under keyAndMask 0/1 and F(KEY, x xor BM), PRF and F carrying the toByte(3,32) and toByte(0,32) domain words.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search 2026-12-22 via GitHub search in MuncleUscles/post-quantum-signatures: slug 0, keyAndMask 0, bitmask wots 3 closed neighbours distinguished in prior_art, masked chain 8 with nearest counting frontier distinguished."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-sha2-masked-wots-chain-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-sha2-masked-wots-chain-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact RFC 8391 XMSS-SHA2 masked WOTS+ chain frontier over pinned EthLib Sha256.hash32 (PRF framing injectivity, key/mask domain separation, first-collision localization along the masked chain, merge law, w=16 verifier remainder, cross-step separation as explicit SHA-256 collisions), plus anti-duplicate search. Formalized for linlin116226-blip."
+  },
+  "limitations": "Exact combinatorial frontier of the concrete RFC 8391 masked chain step: it reduces endpoint equality from distinct starts to an explicit SHA-256 collision at a named hash address, but does not prove SHA-256 collision resistance, WOTS+ checksum security, XMSS unforgeability, or constant-time behaviour. The 24-byte prefix abstracts the fixed ADRS fields; hash addresses and keyAndMask values above 255 wrap in the last byte, and cross-step separation is restricted to the WOTS+ range i, j <= 15."
+}

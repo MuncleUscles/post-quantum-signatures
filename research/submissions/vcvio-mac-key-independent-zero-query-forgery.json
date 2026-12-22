@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned VCVio MAC-from-PRF cannot survive key-independent evaluation: zero queries forge with advantage one (formal)",
+  "claim": "Proves MacKeyIndependentCollapse.result over the pinned VCVio deterministic MAC-from-PRF construction (no dependencies). Root theorem statement literally references the upstream declarations PRFScheme, PRFScheme.toMacAlg, PRFScheme.macToPRFReduction, PRFScheme.prfAdvantage and MacAlg.unforgeableAdvantage. Impossibility cliff: for every PRF scheme prf, reference key k0 and message m, if prf.eval k m is the same for every key k, then the explicit zero-query adversary outputting (m, prf.eval k0 m) wins the UF-CMA experiment with advantage exactly 1, and 1 <= prf.prfAdvantage (prf.macToPRFReduction adv) + |R|^-1, so the reduction's PRF advantage is at least 1 - |R|^-1. Significance: key-dependence of PRF evaluation is a hard cliff for the pinned construction, not a convenience hypothesis; below it no key generation, tag space, or query budget (the attack uses zero tagging queries) can rescue unforgeability, and the 1/|R| term of the pinned PRF-to-MAC security bound must be paid by the PRF advantage itself. No parameter set is proposed; 5-tuple not applicable (impossibility boundary, no signature-size or gas claim).",
+  "novelty": "Zero-query forgery impossibility for key-independent evaluation in the pinned VCVio MAC-from-PRF construction, with the forced PRF-advantage lower bound through the pinned reduction. Collision search 2026-12-22 over open/closed/merged PRs by operation name (toMacAlg, macToPRF, macToPRFReduction: no hits; PRFScheme: only closed #3524 on full-table and key-independent point advantage of the PRF game itself) and by title concept (key-independent forgery, zero-query forgery, key independent MAC, deterministic MAC: no hits). Nearest neighbour #3524 measures PRF distinguishing advantage for key-independent families; it states no MAC forgery, no zero-query adversary, and no lower bound on the pinned macToPRFReduction advantage. The pinned module proves the security direction (PRF security implies UF-CMA with loss 1/|R|) but no collapse when evaluation ignores the key. The new content is the impossibility side: advantage exactly 1 at zero queries on every message, forcing prfAdvantage >= 1 - |R|^-1 for the named reduction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/MacFromPRF.lean",
+      "relationship": "Pinned PRFScheme.toMacAlg construction, macToPRFReduction and prf_implies_uf_cma bound quantified over here; its security direction does not state the zero-query forgery collapse or the forced PRF-advantage lower bound under key-independent evaluation."
+    }
+  ],
+  "research_direction": "MAC-from-PRF key-independence zero-query forgery impossibility",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/MacFromPRF.lean",
+        "title": "VCVio.Schemes.MacFromPRF",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines PRFScheme.toMacAlg (tag is PRF evaluation, verify recomputes), macToPRFReduction and the bound unforgeableAdvantage <= prfAdvantage + 1/|R|; this result shows key-independent evaluation makes the left side exactly 1 at zero queries, forcing the PRF advantage term to pay.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, a Policy v7 library of this track."
+      }
+    ],
+    "discovery_basis": "Reading the pinned definitions: toMacAlg verification recomputes prf.eval k m and compares, so if evaluation is independent of k the tag prf.eval k0 m is publicly computable and verifies under every generated key; the zero-query adversary therefore wins whenever the honest tag would, which perfect completeness makes certain, and the pinned reduction bound then forces its PRF advantage up."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-mac-key-independent-zero-query-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/vcvio-mac-key-independent-zero-query-forgery.json --lean (imports VCVio.Schemes.MacFromPRF; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The zero-query forgery collapse for key-independent PRF evaluation in the pinned MAC construction, and the forced lower bound on the named reduction's PRF advantage, are new here. Upstream VCVio definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Impossibility boundary for the pinned VCVio MAC-from-PRF construction only: key-independent evaluation (prf.eval k m equal for all keys k, at the forged message) gives a zero-query UF-CMA forgery with advantage exactly 1 and forces prfAdvantage of macToPRFReduction to be at least 1 - |R|^-1. It gives no attack when evaluation genuinely depends on the key, no bound for other MAC constructions, and no statement about PRF families whose key space is empty (a reference key k0 is assumed)."
+}

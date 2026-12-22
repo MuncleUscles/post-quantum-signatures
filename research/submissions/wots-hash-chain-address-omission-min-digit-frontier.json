@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting setChainAddress in FIPS 205 WOTS_HASH: forgeable digits are exactly those at least the minimum revealed digit (formal)",
+  "research_direction": "WOTS+ chain-hashing audit: exact chain-address omission frontier in WOTS_HASH.",
+  "claim": "WotsHashChainAddressOmission.result proves, in Lean 4.36.0 importing Statement.LeanSphincs with the root statement anchored at Sphincs.chainCount and Sphincs.targetSum, the exact min-digit frontier for omitting ADRS.setChainAddress(i) in the FIPS 205 WOTS_HASH chain hashing (wots_sign/wots_pkFromSig chain function), with WOTS_PRF secret derivation correct. In the stated ideal model (hash outputs opaque, forward hashing from digit x reaches exactly digits >= x, chain payload is only the previous chain value), one signature reveals digit vector p and a candidate d is omission-presentable iff every digit of d is sourced from some revealed chain value at a digit <= it, because the step function no longer binds the chain and revealed values pool across chains. Clause 1 (exact frontier): if m is the minimum revealed digit, d is presentable iff every digit of d is >= m. Clause 2: correct-address presentability (pointwise dominance) implies omission presentability. Clause 3 (strict separation): for every nonconstant p the constant floor vector (replicate length m) is omission-presentable but not correct-address presentable. Clause 4 (constant-sum/checksum): length-n sum-S targets with all digits >= m exist iff n*m <= S, so a constant-sum check does not restore pointwise dominance unless p is constant at its floor. Clause 5 (no-gain characterization): the omission and correct frontiers coincide on same-length targets iff p is constant. Clause 6 (pooling): pooling two signatures under the same key pair, the pooled frontier equals the frontier of the signature with the smaller minimum digit. Clause 7 (deployed leanSPHINCS shape, Sphincs.chainCount chains and digit sum Sphincs.targetSum): the omission frontier is digits >= m with m <= 2, while a correct-address constant-sum target equals p itself. Clause 8: a nonconstant p has digit sum strictly above length*m, the constant-sum slack the omission opens. No unverified computation is used as evidence.",
+  "novelty": "Swept 2026-12-22 same-hour before submitting: all 1276 submission slugs on the research branch (head f9323b16b), all 517 open PR titles against research, and GitHub PR search for chain address omission WOTS / WOTS_HASH omission / setChainAddress / min digit WOTS forgery / cross chain transfer WOTS -- no credited or open result treats omitting the chain address in WOTS_HASH chain hashing or the min-digit pooling frontier it induces. Closest prior art is a different setter: merged fips205-wots-prf-address-omission (PR #1341) omits setChainAddress in WOTS_PRF secret derivation, so all chain secrets coincide and a zero digit exposes the secret itself (frontier: zero digit or pointwise dominance); here secret derivation is correct, secrets stay distinct and none is exposed, the omitted setter is in the WOTS_HASH step address, and the frontier is every digit >= the minimum revealed digit, with strict separation for every nonconstant revealed vector. Merged wots-checksum-omission-forgeable-frontier and wots-forward-forgery-acceptance-frontier assume correct chain addressing (pointwise dominance / product count), as do open few-time and two-signature WOTS+C frontier PRs. Merged leansphincs-wotsc-graft-forgery needs a chain preimage per lowered digit under correct addressing. Open PR #3844 counts distinct leanXMSS chain tweak addresses per verification (payload still distinguishes chains there) and makes no FIPS 205 omission or forgery-frontier claim. New here as one package: the exact min-digit iff, strict separation for all nonconstant p, the constant-sum existence iff n*m <= S, the no-gain iff p constant, the two-signature pooling law, and the deployed chainCount/targetSum clause with m <= 2.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures merged fips205-wots-prf-address-omission (PR #1341)",
+      "relationship": "Chain address omitted in WOTS_PRF secret derivation: all secrets coincide, a zero digit exposes the secret, frontier is zero-digit or pointwise dominance. Here secret derivation is correct, the omitted setter is in WOTS_HASH step hashing, no secret is exposed, and the frontier is digits >= minimum revealed digit."
+    },
+    {
+      "reference": "post-quantum-signatures merged wots-checksum-omission-forgeable-frontier",
+      "relationship": "Forward-hash forgeable set under correct chain addressing is the pointwise upper set with product count. Here values pool across chains, collapsing the frontier to the minimum digit."
+    },
+    {
+      "reference": "post-quantum-signatures merged wots-forward-forgery-acceptance-frontier",
+      "relationship": "Reachable encodings under correct addressing are pointwise >= revealed digits, with exact achievable sum interval. No cross-chain transfer or address omission."
+    },
+    {
+      "reference": "post-quantum-signatures merged leansphincs-wotsc-graft-forgery",
+      "relationship": "Grafting needs a chain preimage per lowered codeword digit under correct addressing. Here no preimage is needed: revealed values themselves transfer across chains."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #3844 leanXMSS verifier chain-address frontier",
+      "relationship": "Counts distinct chain tweak addresses in one leanXMSS verification, where the payload still distinguishes chains; no FIPS 205 WOTS_HASH omission or min-digit forgery frontier."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep performed 2026-12-22 as described in novelty: research-branch tree at head f9323b16b (1276 submission slugs), all 517 open PR titles against research, and GitHub PR search for chain address omission WOTS / WOTS_HASH omission / setChainAddress / min digit WOTS forgery / cross chain transfer WOTS, plus the adjacent results (merged WOTS_PRF address omission, checksum-omission and forward-forgery frontiers, graft forgery, open PR #3844) to confirm the WOTS_HASH chain-address setter was untouched. FIPS 205 chain-function address semantics (setChainAddress before chain, setHashAddress per step, payload is the previous chain value) are as stated in the merged WOTS_PRF omission record. Deployed shape Sphincs.chainCount = 64 and Sphincs.targetSum = 133 verified against merged/open research records stating the pinned leanSPHINCS WOTS+C shape. The frontier was derived from the cross-chain pooling model and formalized from scratch; no external code or text was copied. Search limits: keyword-based; a result phrased without chain-address/WOTS_HASH/min-digit vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-hash-chain-address-omission-min-digit-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-hash-chain-address-omission-min-digit-frontier.json --lean. Locally verified 2026-12-22 with Lean 4.36.0: proof core compiles with Sphincs.chainCount/targetSum stubbed at their deployed values 64/133 (no sorry) and #print axioms WotsHashChainAddressOmission.result reports only propext, Classical.choice, Quot.sound; hosted worker compiles against Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Abstract ideal model only: hash outputs are opaque, forward hashing from digit x reaches exactly digits >= x, and reaching a smaller digit needs a preimage; no concrete hash, probability, byte or gas claim is made. One WOTS key pair is formalized; the hypertree consequence (certifying a subtree once a layer key is forgeable) is not claimed. Signer and verifier are assumed consistent in the slip so honest signatures verify; this is not a claim that the pinned leanSPHINCS signer (whose chain payload distinguishes chains) or any FIPS 205 implementation omits setChainAddress in WOTS_HASH -- the deployed clause instantiates the abstract frontier at Sphincs.chainCount/Sphincs.targetSum as a shape/scale statement. Digit caps are not imposed in the general clauses; the constant-sum existence clause is uncapped, so capped encodings additionally need the cap to admit the constructed vector."
+}

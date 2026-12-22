@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 FORS md offset never advances: diagonal tuples are one index, one signature forges 2^(-a) of digests (formal)",
+  "claim": "Contribution.result proves the exact collapse for a digest-parse slip in FIPS 205 SLH-DSA FORS: md is split into k indices of a bits each, one per FORS tree, but the bit offset never advances, so every tree opens at the first a-bit index, signer and verifier consistent so honest signatures verify. Stated as equivalences, with no counting instances in the root. (1) Diagonal collapse: for k = m+1 trees and t = 2^a index values, the diagonal tuples (i, i, ..., i) are equivalent to Fin t, exactly t of the t^k tuples however large k is. (2) First-index fiber: tuples whose first index satisfies a predicate p are equivalent to p-indices times (Fin m -> Fin t), so with one revealed index exactly t^(k-1) of t^k digests are forgeable by replaying the k openings, a fraction 2^(-a), about 2^a grinding trials, instead of the correct-parse 2^(-a*k). (3) Slip-accepted tuples, diagonal with revealed first index, are equivalent to the revealed indices themselves. (4) Anchored at the deployed leanSPHINCS shape in the root: diagonal tuples over Sphincs.ForsTreeIndex are equivalent to Sphincs.ForsLeafIndex, and slip-accepted tuples to the revealed leaf indices, with Sphincs.forsTreeCount = 24 trees of height Sphincs.forsTreeHeight = 10, so one signature forges a 1/1024 fraction of digests at that shape. At FIPS 205 128f (k = 33, a = 6) the whole FORS layer is decided by a 6-bit index: one signature forges 1/64 of digests.",
+  "novelty": "Repair of our PR #2051, invalid terminal only for the 32768-byte canonical statement limit, restated with equivalences instead of Fintype.card and Finset.card so the rendered statement is small; the mathematics is the same diagonal collapse and no credited record states it. Neighbours: PR #1526 omits the leaf index in fors_skGen; the credited fors-tree-index-omission record drops address fields and counts recombinations; the credited fors-md-stride-overlap record advances the offset by a-1 so indices share one bit; the credited pinned-leansphincs-digest-split record characterizes fibers of the correct digest split. Here the offset never advances, the reachable tuples are exactly the diagonal, and the first-index fiber gives the 2^(-a) forgery fraction against 2^(-a*k). Duplication checked against open and closed PRs and the research/submissions index for diagonal FORS and md offset immediately before submission.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Sections 7 and 8: fors_sign and fors_pkFromSig, md split into k a-bit indices, Table 2 parameter sets",
+      "relationship": "Source of the FORS index shape. The standard reads a fresh a-bit index per tree; here the exact consequence of never advancing the offset is proved."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2051 (closed, ours): same diagonal frontier stated with Fintype.card, invalid checker-limit on canonical statement size",
+      "relationship": "Same theorem, oversized rendered statement. This record restates it as equivalences with no counting instances in the root, as the checker suggested."
+    },
+    {
+      "reference": "post-quantum-signatures fors-md-stride-overlap (credited): md offset advances by a-1, consecutive indices share one bit",
+      "relationship": "Partial overlap slip. Here the offset never advances at all and the tuple set collapses to the diagonal."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA digest-parse frontiers: which md parsing slips collapse FORS few-time security exponents",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines FORS signing and verification with k trees of height a and md split into k a-bit indices.",
+        "priority_evidence": "FIPS 205 Sections 7 and 8 algorithms and Table 2 parameter sets, including 128f with k = 33 and a = 6."
+      }
+    ],
+    "discovery_basis": "The k FORS indices enter verification only through the md split. Reading the first a bits for every tree makes the tuple diagonal, so one observed opening set covers every digest with that first index. Formalized in Lean 4.36.0 as explicit equivalences, no sorry, no native_decide, no credited dependencies; axioms propext and Quot.sound, checked locally with the pinned toolchain. Estimated rendered statement about 6,000 bytes by the pnp estimator, no local definitions reachable from the root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-fors-diagonal-index-parse-equiv.json",
+    "reproduce": "pnp check research/submissions/fips205-fors-diagonal-index-parse-equiv.json --lean; locally compiled with Lean 4.36.0, Statement.LeanSphincs and Mathlib.Data.Fin.Tuple.Basic, theorem Contribution.result, no sorry or native_decide, axioms propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the consistent slip: signer and verifier must both read the first a-bit index for every tree. The forgery replay needs one observed signature under the same FORS key and grinding the digest to the revealed first index; the hypertree part is replayed unchanged. Equivalences give exact counts over index tuples; turning fractions into trial counts assumes md is uniform, and no hash property is proved. The leanSPHINCS conjunct is at the upstream Sphincs.forsTreeCount and Sphincs.forsTreeHeight shape and does not model the deployed verifier code path."
+}

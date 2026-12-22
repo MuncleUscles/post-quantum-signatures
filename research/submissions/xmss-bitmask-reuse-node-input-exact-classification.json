@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS randomized-hashing bitmask classification: masked node-input collision iff child differences equal mask differences",
+  "claim": "Exact classification of the XMSS randomized-hashing bitmask surface, proved in Lean 4.36.0 for every node width n, with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. In XMSS each internal node hashes its children XORed with per-address bitmasks, so a node computation is determined by the masked child pair. Proved: two masked node inputs collide if and only if the XOR difference of the left children equals the XOR difference of the left masks and likewise on the right, so a collision between different addresses is possible exactly when the child differences match the mask differences. At one address, with the same mask pair, masked inputs are equal if and only if the children are equal: randomized hashing binds the node input to its children exactly. The XOR difference of two masked children equals the true child difference if and only if the two masks coincide, which is the exact mask-reuse leak boundary: reusing one mask across positions exposes the child XOR, distinct masks shift it by the mask difference. A single masked child carries no information about the child: for every child and every target masked value there is exactly one mask producing it. Masking twice is masking once with the XOR of the masks, and that composite mask is the unique one with this property for all children, so double masking cancels exactly when the masks are equal. Byte fit against the pinned size: k 64-byte mask pairs fit in one pinned XMSS signature if and only if k <= 24.",
+  "novelty": "Randomized hashing with per-address bitmasks is a defining core mechanism of XMSS on this track, and no credited brick on it states the masked node-input classification. What is new here is the exact collision criterion for masked node inputs across addresses together with its sharp boundaries: same-address binding is exact, the child XOR difference is exposed if and only if a mask is reused, one masked child is perfectly hiding because the producing mask is unique, and double masking composes to the XOR of the masks uniquely. This differs from the randomized-hashing tweak-space count, which sizes the address space needed for the masks, and from tweak-separated multi-target bounds, which price search over separated hash inputs: here the object is the deterministic equality structure of masked inputs themselves. It also differs from authentication-path position binding, where flipping an index bit preserves the root only for degenerate siblings, and from ADRS injectivity, which separates hash call domains by address encoding rather than classifying when masked children collide.",
+  "prior_art": [
+    {
+      "reference": "XMSS h=10 randomized-hashing tweak space has exactly 1,029,120 inputs: 20-bit address width is necessary and sufficient (credited brick on this track)",
+      "relationship": "That counts how many distinct randomized-hashing inputs an address width must separate. This classifies when two masked node inputs are equal at all: collision iff child XOR differences equal mask XOR differences, with the mask-reuse leak boundary. No counting of the tweak space is claimed."
+    },
+    {
+      "reference": "QROM multi-target one-wayness of address-separated hashes (credited brick on this track)",
+      "relationship": "That bounds quantum search over address-separated hash targets. This is the deterministic pre-hash equality structure: which masked inputs collide, when a reused mask exposes the child difference, and why one masked child hides the child exactly. No query bound is claimed."
+    },
+    {
+      "reference": "XMSS authentication-path position binding: index-bit flip preserves the root iff the sibling equals the current node (credited brick on this track)",
+      "relationship": "That is about folding an authentication path with a flipped index bit. This is about the masked children fed into one node hash: same mask pair binds children exactly, different mask pairs collide exactly on matching XOR differences. No path folding appears."
+    },
+    {
+      "reference": "Formal (leanSPHINCS): 32-byte ADRS injectivity and 9-domain separation (credited brick on this track)",
+      "relationship": "ADRS injectivity separates hash calls by their encoded address. This assumes masks are derived per address and classifies the masked values: reuse of one mask across positions is exactly when the child XOR leaks, however the addresses were encoded."
+    },
+    {
+      "reference": "Lamport OTS transcript subcube classification (reserve family on this track)",
+      "relationship": "That classifies which digests a Lamport transcript can forge by unanimity of digest bits. This classifies XMSS masked node inputs by XOR differences of children and masks; no one-time transcript or forgeable-digest set appears."
+    }
+  ],
+  "research_direction": "XMSS randomized hashing: exact bitmask-reuse classification of masked node-input collisions, anchored to pinned EthLib XMSS declarations.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Selected 2026-12-21 as the next pq-sig reserve while the track is at failure streak 7/8, so only a core-territory exact classification is acceptable: generic protocol objects (chameleon, MuSig, stealth, Shamir, witness-cosigned, batch verification, threshold) and the FORS recombination rectangle, Lamport subcube, WOTS composition/antichain/checksum, XMSS keygen lifecycle, modulo-bias and subtree-graft families are all avoided. Local bricks index (628 pq-sig bricks) searched for bitmask, mask, randomized hashing, xor, hypertree, L-tree, HORS and few-time families: bitmask zero hits, mask only an unrelated WOTS+C submask parity law, randomized hashing only a tweak-space count. Statement stated and proved directly; root theorem anchored to the pinned EthLib XMSS_SIGNATURE_SIZE in the byte-fit iff, with nonempty imports, and six root conjuncts so the single size-fit conjunct is 1/6 of the statement.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556 for one tree of height 32."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Huelsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Defines XMSS randomized hashing: internal node hash inputs are children XORed with bitmasks derived per address, the mechanism classified here.",
+        "priority_evidence": "RFC 8391 XMSS specification, randomized hashing with KEY and MASK inputs to the hash function calls."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/777d4bfe50501ad51a0f57e60de784d61f1c2b7c",
+        "title": "Post-Quantum Signatures track: OTS/SPHINCS-/XMSS size floors and exact combinatorics",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track territory and credited prior families (tweak-space count, multi-target bounds, auth-path position binding, ADRS injectivity) distinguished in prior_art.",
+        "priority_evidence": "Research branch credited slugs and bricks index."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-bitmask-reuse-node-input-exact-classification.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types and Mathlib.Logic.Function.Basic (lean --trust=0); exit code 0 and #print axioms Mask.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the XMSS randomized-hashing bitmask classification target avoiding credited, rejected, in-flight and competing families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Combinatorial masked-input model: children and masks are n-bit values combined by XOR, matching the XMSS randomized-hashing node input before the hash call; hash collisions, mask derivation from addresses, multi-target search costs and any ROM/QROM reduction are not claimed. The byte-fit iff assumes 32-byte masks in 64-byte left/right pairs against the pinned 1556-byte XMSS signature size."
+}

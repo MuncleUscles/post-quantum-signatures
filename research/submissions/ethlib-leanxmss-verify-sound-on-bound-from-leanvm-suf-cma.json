@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib's leanXMSS assumption VerifySoundOn reduces to N-key SUF-CMA of leanVM's leanXMSS: k calls fail it w.p. <= k N (q + N K + Qs S + 2^10) / 2^127 (formal)",
+  "claim": "Proves `Vs.result` (imports EthLib.Cryptography.Proofs.Xmss.LeanVM and .Checks, Statement.LeanXmss, Common.QueryCost, Mathlib.Tactic; dependency pr-532-d943fbe24b94-22d4e1c1d832) over the pinned EthLib and leanVM b813e679.\n\nEthLib states the security of a leanXMSS signature check as an assumption, VerifySoundOn checks calls signed: every accepted call of the set names a key that signed its message. Its consensus-safety proofs from the PQ fork take it as a hypothesis. For BLS, EthLib reduces its failure to co-CDH; for leanXMSS, Consensus/Proofs/DirectSafety/SignedForgery.lean says: \"The assumption on the leanXMSS header calls, from PQ, has no reduction yet.\" This record gives a reduction for EthLib's own check XMSSChecks.leanVM: to #532's N-key SUF-CMA game for leanVM's leanXMSS scheme, and through #532 to leanVM's one-key statement.\n\nDefinitions. checksAt pi: EthLib's checks with a function pi in place of Keccak-f[1600] (at Keccak-f: the verify of XMSSChecks.leanVM). HonestSigned pks log key message, in the shape of EthLib's BLS relation: the key's bytes are no honest key's, or an honest key with these bytes was asked to sign the message. failGame sigma A: against a fixed permutation sigma, N leanXMSS keys are generated (#532's multiScheme); A gets the public keys, calls sigma, sigma^-1 and the signing oracle and names k calls in EthLib's bytes; the output is whether VerifySoundOn fails for checksAt sigma on these calls with HonestSigned. failProb A: the average of Pr[failGame sigma A = true] over all permutations sigma; by #532's lemma eager this is the probability under leanVM's lazily sampled permutation. Budget A q Qs: at most q permutation calls and Qs signing requests on any path. bound N q Qs K S = N (q + N K + Qs S + 2^10) / 2^127.\n\n(1) Reduction, no hypothesis: for N >= 1 and every A naming k calls there are k forgers of #532's N-key game for leanXMSS (leanVM's random-permutation model) with the budgets of A, such that failProb A <= the sum of their winning probabilities.\n(2) Numbers: if LeanXmssStronglyUnforgeable, and leanXMSS key generation and signing make at most K and S permutation calls on every path (as in #532), then for every A with Budget q, Qs <= 2^32 naming k calls: failProb A <= k * bound N q Qs K S.\n\nleanVM proves the hypotheses of (2): XmssSecurity.leanXmss_rpm_security, and Common.XmssCost for K = keygenCost, S = signCost; then for N, Qs <= 2^32 the bound is at most k N (q + 2^80) / 2^127. They are hypotheses because this bundle cannot use these proofs (see limitations).\n\nProof of (1). Against a fixed sigma, leanVM's verifier over the oracle, simulated at sigma, is the verifier over the function sigma. If the assumption fails, one named call is accepted at sigma and names an honest key not asked for its message, with no reused leaf; as a forgery on that key it wins #532's N-key game at sigma. Union bound over the k calls, then eager. (2) applies MultiKey.result to each forger.",
+  "novelty": "EthLib itself names the gap (quoted above). No merged record mentions VerifySoundOn, and no record or open PR bounds its failure for a concrete check: searched on 2026-12-14 07:04 UTC for VerifySoundOn, XMSSChecks, HonestSigned and SignedForgery in the merged records here, the heads of all PRs to #1467, and the merged records of verified-ethereum (c830fbf) and pq-evm-blueprints (7567a54). Dated, not exhaustive. Nearest:\n- Open PRs #1417 (0x6510d6C3) and #1465 (0x0d6979c7): logical facts about EthLib's assumptions for abstract checks (claim-set soundness is single-signature soundness; when the assumptions have content). Both say they prove nothing about leanXMSS unforgeability. This record is that part for the leanVM check, as a bound.\n- #532 (the dependency): N-key SUF-CMA from the one-key game for every scheme, with the costs K, S and the one-key statement as hypotheses. Nothing about EthLib. Part 2 is part 1 composed with it; nothing new is claimed for that step.\n- leanVM's XmssSecurity.leanXmss_rpm_security (upstream): one key, leanVM's types, a forger that names one forgery. Nothing about EthLib's checks, many keys or sets of calls.\n- #1297 (leaf counter) and open PRs #1448, #1454 (claim-set sizes): other parts of EthLib's Xmss modules.\n\nNew: (a) the statement: EthLib's assumption for its leanVM check, with a concrete relation `signed` in the shape EthLib uses for BLS, as the event of a game; (b) the transfer between leanVM's oracle verifier and EthLib's pure check: at a fixed permutation the simulated verifier is the Id verifier (a naturality proof for the whole verifier), so the failure of an assumption about a pure check can be averaged over a uniformly random permutation and compared with leanVM's game; (c) the reduction from a failing set of k calls to k forgers of the N-key game: key lookup by bytes, the union bound, reused leaves.\n\nNot claimed: leanVM's statement, its proof and cost bounds, #532's reduction and its lemma eager, EthLib's definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Credited (1200, 0x1C906659), imported as the dependency: the N-key scheme and game (the target of part 1), the reduction to the one-key game with the costs as hypotheses (applied in part 2), and its lemma that the lazily sampled permutation is the average over all permutations (used in part 1). Nothing about EthLib."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/XmssSecurity/Rpm.lean",
+      "relationship": "Upstream, not imported: leanXmss_rpm_security proves LeanXmssStronglyUnforgeable, the one-key SUF-CMA bound (q + 2^10) / 2^127 in the random-permutation model. This record takes that proposition as a hypothesis and carries it to N keys and to EthLib's assumption."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/XmssCost.lean",
+      "relationship": "Upstream, not imported: keygenFields_cost and signFields_cost prove the cost hypotheses of part 2 for K = keygenCost and S = signCost."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Upstream: says that each scheme's unforgeability game has one key. Here the adversary faces N independent keys."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1417",
+      "relationship": "Open, another wallet (0x6510d6C3): for EthLib's claim-set checks over an abstract verifier, AggregateSoundOn and VerifySoundOn hold iff the verifier is pointwise sound. It leaves single-signature unforgeability open; this record bounds it for the leanVM check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1465",
+      "relationship": "Open, another wallet (0x0d6979c7): when EthLib's four leanXMSS assumptions have content and can be met, for abstract checks and provers. It says nothing about whether a concrete check meets them; this record does for XMSSChecks.leanVM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1297",
+      "relationship": "Credited (900, 0x0d6979c7): EthLib's XMSS leaf counter is exact (leaf indices never repeat). It gives the hypothesis under which HonestSigned's reused-leaf case does not arise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Credited (150, 0x0d6979c7): sizes of EthLib's claim-set aggregate proofs. About verifyAggregates; this record is about verify and proves a security bound."
+    }
+  ],
+  "research_direction": "Reduce EthLib's assumptions on leanXMSS checks to leanVM's security games, with explicit bounds for many keys",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game: N keys lose at most a factor N in the random-permutation model, for every SufCma.Scheme (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #532"
+        ],
+        "relationship": "Extended and imported as a dependency. Its selected theorem MultiKey.result is applied in part 2; its definitions multiScheme, keyLog and fixedImpl appear in the statement; its lemmas eager and lint_sum are used in the proof of part 1.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-532-d943fbe24b94-22d4e1c1d832."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_xmss/XmssSecurity/Rpm.lean",
+        "title": "leanXMSS in the random-permutation model (XmssSecurity.leanXmss_rpm_security)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Upstream's proof of the one-key statement LeanXmssStronglyUnforgeable, which part 2 takes as a hypothesis. Not imported; no proof text is taken.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "EthLib (pinned by the track's Policy v7): Cryptography/Proofs/Xmss/Checks.lean, Cryptography/Proofs/Xmss/LeanVM.lean, Consensus/Proofs/DirectSafety/SignedForgery.lean",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The source of the assumption VerifySoundOn, of the check XMSSChecks.leanVM, of the shape of HonestSigned (its BLS relation) and of the sentence that the leanXMSS reduction is missing. The definitions are imported unchanged.",
+        "priority_evidence": "Present in the EthLib sources of the track's pinned verifier image (ba418ed1)."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the pinned EthLib for results about its leanXMSS modules: SignedForgery.lean reduces the BLS assumption to co-CDH and says that the leanXMSS one has no reduction yet, while leanVM's Rpm.lean proves SUF-CMA for leanXMSS and #532 lifts any such bound to N keys. The missing piece was the link between EthLib's pure check and leanVM's oracle verifier, which #532's averaging lemma and a naturality proof for the verifier provide. A search of the merged records of three tracks and of all PR heads found no bound for VerifySoundOn (two open PRs treat its logic). The search is dated (2026-12-14 07:04 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-leanxmss-verify-sound-on-bound-from-leanvm-suf-cma.json",
+    "reproduce": "pnp check research/submissions/ethlib-leanxmss-verify-sound-on-bound-from-leanvm-suf-cma.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Dependency pr-532-d943fbe24b94-22d4e1c1d832. Selected theorem Vs.result; imports EthLib.Cryptography.Proofs.Xmss.LeanVM, EthLib.Cryptography.Proofs.Xmss.Checks, Statement.LeanXmss, Common.QueryCost and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp da044c0f) on the exact artifact bytes (sha256 d25ed2a160ecb2a92560cbcc1909a2a85deb6364bea34f8f7e3e4a6d5cac8199, 35958 bytes), with #532's accepted artifact passed as --dependencies, passed all six checkers: axioms propext, Classical.choice, Quot.sound; proof_body_uses lists the dependency; rendered statement 29365 bytes; intake probe: 0 of 2 parts closed. Second version of these files: the first statement also had the conjunct that is now the lemma checksAt_keccak (true by unfolding) and was refused by the intake triviality test."
+  },
+  "dependencies": [
+    {
+      "id": "pr-532-d943fbe24b94-22d4e1c1d832",
+      "use": "Its selected theorem MultiKey.result is applied to leanXMSS's scheme with the costs K and S of part 2: its own part 1 gives, for each of the k forgers, N one-key forgers, to which the hypothesis LeanXmssStronglyUnforgeable is applied. Its definitions multiScheme, keyLog and fixedImpl are the N-key scheme, the per-key log and the fixed-permutation oracles of the statement. Its lemma eager turns the average over all permutations into the lazily sampled permutation, and lint_sum is used for the union bound.",
+      "importance": "Without it this record would need its own N-key game, hybrid argument and lazy-to-uniform permutation lemma. With it the record adds only what is specific to EthLib's assumption and to leanXMSS's numbers."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The N-key reduction is #532's; the security statement, the cost bounds and the pinned definitions are by leanEthereum and EthLib contributors."
+  },
+  "limitations": "Part 2 is conditional on three facts that leanVM proves and this bundle cannot use. LeanXmssStronglyUnforgeable: the export of XmssSecurity.leanXmss_rpm_security alone is 185 MB and the checker con-leche is killed for memory on it (8 GB here); leanchecker, lean4lean and nanoda accepted a version that applies it. The costs: Common.XmssCost cannot be imported next to #532: with it one auxiliary proof of #532 (qca_coins._proof_1_3) is renamed and the verifier rejects the changed dependency. That leanVM's theorems give the three hypotheses for K = keygenCost, S = signCost, and the value 2^80, were checked in Lean locally, not in this bundle.\nA bound for a uniformly random permutation in place of Keccak-f[1600]. Nothing is proved about Keccak-f itself: the lemma checksAt_keccak says which check is bounded.\nClassical adversaries only.\nKeys are independent (a fresh seed each) and are the specification's key (one tree over all 2^32 leaves): no pruned keys, no several keys of one seed.\nIn part 2, Qs counts the signing requests to all keys together and must be at most 2^32. An honest key that was asked for one leaf index twice counts as having signed everything.\n`signed` means that the signing oracle was asked for the message (also if the signer returned no signature); strong unforgeability says more, which VerifySoundOn cannot express.\nThe factor k is a union bound over the named calls; the factor N is #532's loss. Tightness is not claimed. leanVM's costs are crude (the specification's signer rebuilds the whole tree), so the additive term is near 2^80: with N = k = 2^20 and q <= 2^80 the bound is 2^-6, which is weak.\nPart 1 needs N >= 1 and states that the forgers exist; the source defines them (forger).\nThe calls are those the adversary names. That the header calls of two runs of the consensus specification are such calls (EthLib's TwoRuns step) is not done here, and the check of STARK proofs (AggregateSoundOn) is not covered.\nRendered statement: 29,365 of 32,768 bytes."
+}

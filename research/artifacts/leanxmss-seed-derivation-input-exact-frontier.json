@@ -1,0 +1,11 @@
+{
+  "dependencies": [],
+  "imports": [
+    "Statement.LeanXmss",
+    "Statement.LeanSphincs",
+    "Mathlib.Tactic"
+  ],
+  "source": "open LeanXmss HashSig HashSig.OverPermutation\n\nnamespace SeedDeriv\n\ntheorem result :\n    (∀ {m : Type → Type} [Monad m] (π : LeanVM.Semantics.KeccakState → m LeanVM.Semantics.KeccakState)\n        (sk : LeanXmss.SecretKey),\n      LeanXmss.schemeSeedOf π sk = keccakHash π (LeanXmss.seedTag ++ sk.bytes.toList) ∧\n      (LeanXmss.seedTag ++ sk.bytes.toList).take 8 = LeanXmss.seedTag ∧\n      (LeanXmss.seedTag ++ sk.bytes.toList).drop 8 = sk.bytes.toList) ∧\n    (∀ sk sk' : LeanXmss.SecretKey,\n      LeanXmss.seedTag ++ sk.bytes.toList = LeanXmss.seedTag ++ sk'.bytes.toList ↔ sk = sk') ∧\n    (∀ {m : Type → Type} [Monad m] (π : LeanVM.Semantics.KeccakState → m LeanVM.Semantics.KeccakState)\n        (seed : HashOutput),\n      LeanXmss.KeyGenerationAndSigning.publicParameterOf π seed =\n        LeanXmss.th π 0 (LeanXmss.keygenDomainFields .parameter)\n          (littleEndianBytes 32 seed ++ [0, 0, 0, 0, 255, 255, 255, 255])) ∧\n    (LeanXmss.keygenDomainFields .parameter = LeanXmss.tweakFields 5 0 0 0) ∧\n    (∀ (sk : LeanXmss.SecretKey) (sk' : Sphincs.SecretKey) (d : UInt8),\n      LeanXmss.seedTag ++ sk.bytes.toList ≠\n        Sphincs.KeyGenerationAndSigning.keyDerivationInput sk' d) := by\n  have htag : LeanXmss.seedTag.length = 8 := by decide\n  refine ⟨?_, ?_, ?_, rfl, ?_⟩\n  · intro m _ π sk\n    refine ⟨rfl, by simp [htag], by simp [htag]⟩\n  · intro sk sk'\n    constructor\n    · intro h\n      have h2 := congrArg (List.drop 8) h\n      simp [htag] at h2\n      cases sk; cases sk'\n      congr 1\n      exact Vector.toList_inj.mp h2\n    · intro h; rw [h]\n  · intro m _ π seed\n    have h1 : littleEndianBytes 4 (BitVec.ofNat 32 (0 : Nat)) = [0, 0, 0, 0] := by decide\n    have h2 : littleEndianBytes 4 (BitVec.ofNat 32 (LeanXmss.lifetime - 1)) =\n        [255, 255, 255, 255] := by decide\n    show LeanXmss.th π 0 (LeanXmss.keygenDomainFields .parameter) _ = _\n    rw [h1, h2]\n    simp [List.append_assoc]\n  · intro sk sk' d h\n    have h2 := congrArg List.length h\n    simp [Sphincs.KeyGenerationAndSigning.keyDerivationInput, Sphincs.seedTag, htag] at h2\n\nend SeedDeriv\n",
+  "theorem": "SeedDeriv.result",
+  "version": 2
+}

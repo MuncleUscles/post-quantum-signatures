@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS leaf-window restricted verification frontier: acceptance iff pinned verify and leaf in window, composition is intersection, monotonicity iff…",
+  "claim": "The pinned EthLib XMSSChecks.verify accepts a signature at any leaf, and its documentation states that a rule restricting the leaf is checked apart. For a leaf window W and the leaf carried by a signature, the restricted checks accept exactly when the pinned verify accepts and the carried leaf lies in W, with aggregate checking untouched. Restricting by two windows in sequence is exactly restricting by their intersection. One window's restricted acceptance implies another's for every checks, leaf extractor, key, message and signature if and only if the first window is included in the second, so no window inclusion can be weakened. The empty window rejects every signature under every checks, and the full window returns the pinned checks unchanged.",
+  "novelty": "First exact frontier for the leaf-window restriction operator over the pinned EthLib XMSSChecks.verify itself (zero merged artifacts or submissions mention XmssLeafWindow or leaf-window restricted verification): acceptance characterization with aggregate checking untouched, sequential restriction equals intersection restriction as an equality of checks, sharp monotonicity iff window inclusion quantified over all checks and leaf extractors, and the empty/full window extremes. Distinct from checks meet/join composition (open PR #3767), which combines two checks rather than restricting one check by the leaf a signature carries, and from leaf-counter iteration results, which govern signer-side leaf draws rather than verifier-side leaf policy.",
+  "prior_art": [
+    {
+      "reference": "Open PR #3767 EthLib leanXMSS checks meet/join composition exact: join soundness iff both, meet soundness strict",
+      "relationship": "Combines two XMSSChecks by meet/join; this candidate restricts a single pinned verify by the leaf carried in the signature, with intersection of windows and sharp inclusion monotonicity. No meet/join soundness is reproved."
+    },
+    {
+      "reference": "Open PR #2479 EthLib leanXMSS checks/prover placeholders exact: rejectAll and acceptAll unique, prover.zero unique",
+      "relationship": "Classifies the placeholder checks; this candidate uses acceptAll only as the sharpness witness for window inclusion and proves the restriction operator frontier for arbitrary checks."
+    },
+    {
+      "reference": "Merged xmss-leaf-counter-exact / leanxmss-signer-run-laws: signer-side leaf counter draws and run laws",
+      "relationship": "Those govern which leaves a signer draws; this candidate is verifier-side: which carried leaves a restricted check accepts, with no counter iteration."
+    }
+  ],
+  "research_direction": "leanXMSS verifier-side leaf-window policy over pinned EthLib XMSSChecks.verify (exact acceptance, intersection composition, sharp inclusion monotonicity)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-22: grep of merged artifacts+submissions in repos/post-quantum-signatures-research for 'leaf-window|leafWindow|XmssLeafWindow': 0 hits. Merkle climb/multiproof, leaf-counter capacity, checks placeholders/meet-join families checked first and abandoned as occupied (open #2471/#2345/#2085/#3941, #3856, #2479/#3767). GitHub API search 2026-12-22 via custom.github-api connector (repo MuncleUscles/post-quantum-signatures type:pr): 'restricted verification XMSS' total 3 closed, none is leaf-window restriction of pinned verify; 'leaf window verification' hits are signer windows/registries/gas, not verifier-side restriction operator. Re-scan on submission day per checklist 16."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-window-restricted-verification-frontier.json",
+    "reproduce": "Fetch EthLib/Base/Bytes.lean, EthLib/Cryptography/Xmss/Types.lean and EthLib/Cryptography/Xmss/Checks.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib (LEAN_PATH=lib) to oleans, assemble Cand.lean = import Init + import EthLib.Cryptography.Xmss.Checks + namespace B_test + source + end B_test + #print axioms B_test.XmssLeafWindow.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof against pinned EthLib Xmss.Checks, checked axioms and triviality, and prepared this submission with AI assistance."
+  },
+  "limitations": "The leaf carried by a signature is an arbitrary extractor argument: the pinned EthLib types do not fix the leaf's byte offset inside the 1556-byte signature, so no byte-level leaf extraction is claimed. Windows are Bool predicates on leaf indices; epoch schedules, rotation timing and aggregate proof checking are unchanged and out of scope. This is a policy-layer frontier over the pinned verify interface, not a cryptographic soundness proof of leanXMSS itself."
+}

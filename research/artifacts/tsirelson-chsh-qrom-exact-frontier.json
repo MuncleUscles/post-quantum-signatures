@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Statement.LeanXmss",
+    "Mathlib.Tactic.Linarith",
+    "Mathlib.Tactic.NormNum",
+    "Mathlib.Tactic.Ring"
+  ],
+  "source": "namespace TsirelsonChsh\n\ndef S (s : ℤ) : Prop := s = 1 ∨ s = -1\n\ndef E (s t u v : ℤ) : ℤ := s * t + s * u + u * v - t * v\n\ndef N (a : ℤ × ℤ) : ℤ := a.1 ^ 2 + a.2 ^ 2\n\ndef D (a b : ℤ × ℤ) : ℤ := a.1 * b.1 + a.2 * b.2\n\ndef C (a0 a1 b0 b1 : ℤ × ℤ) : ℤ := D a0 b0 + D a0 b1 + D a1 b0 - D a1 b1\n\ndef B (a0 a1 b0 b1 : ℤ × ℤ) : ℤ := 2 * (N a0 + N a1) * (N b0 + N b1)\n\ntheorem classical_le {s t u v : ℤ} (hs : S s) (ht : S t) (hu : S u)\n    (hv : S v) : E s t u v ≤ 2 := by\n  rcases hs with rfl | rfl <;> rcases ht with rfl | rfl <;>\n    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> norm_num [E]\n\ntheorem quantum_sq_le {a0 a1 b0 b1 : ℤ × ℤ} :\n    (C a0 a1 b0 b1) ^ 2 ≤ B a0 a1 b0 b1 := by\n  obtain ⟨a0x, a0y⟩ := a0\n  obtain ⟨a1x, a1y⟩ := a1\n  obtain ⟨b0x, b0y⟩ := b0\n  obtain ⟨b1x, b1y⟩ := b1\n  unfold C D B N\n  nlinarith [sq_nonneg (a0x * (b0y + b1y) - a0y * (b0x + b1x)),\n    sq_nonneg (a0x * (b0x - b1x) - (b0x + b1x) * a1x),\n    sq_nonneg (a0x * (b0y - b1y) - (b0x + b1x) * a1y),\n    sq_nonneg (a0y * (b0x - b1x) - (b0y + b1y) * a1x),\n    sq_nonneg (a0y * (b0y - b1y) - (b0y + b1y) * a1y),\n    sq_nonneg (a1x * (b0y - b1y) - a1y * (b0x - b1x))]\n\ntheorem result :\n    ((∀ s t u v : ℤ, S s → S t → S u → S v → E s t u v ≤ 2) ∧\n      ∃ s t u v : ℤ, S s ∧ S t ∧ S u ∧ S v ∧ E s t u v = 2) ∧\n    (∀ a0 a1 b0 b1 : ℤ × ℤ, (C a0 a1 b0 b1) ^ 2 ≤ B a0 a1 b0 b1) ∧\n    ((∃ a0 a1 b0 b1 : ℤ × ℤ, (C a0 a1 b0 b1) ^ 2 = B a0 a1 b0 b1) ∧\n      ∀ a0 a1 b0 b1 : ℤ × ℤ,\n        (LeanXmss.chainCount : ℤ) * (C a0 a1 b0 b1) ^ 2\n          ≤ (LeanXmss.chainCount : ℤ) * B a0 a1 b0 b1) := by\n  refine ⟨⟨fun s t u v hs ht hu hv => classical_le hs ht hu hv,\n    1, 1, 1, 1, Or.inl rfl, Or.inl rfl, Or.inl rfl, Or.inl rfl, by norm_num [E]⟩,\n    fun a0 a1 b0 b1 => quantum_sq_le, ?_, ?_⟩\n  · exact ⟨(1, 0), (0, 1), (1, 1), (1, -1), by norm_num [C, D, B, N]⟩\n  · intro a0 a1 b0 b1\n    have h := quantum_sq_le (a0 := a0) (a1 := a1) (b0 := b0) (b1 := b1)\n    have hcc : (LeanXmss.chainCount : ℤ) = 64 := by norm_num [LeanXmss.chainCount]\n    rw [hcc]\n    nlinarith [h]\n\nend TsirelsonChsh\n",
+  "theorem": "TsirelsonChsh.result",
+  "dependencies": []
+}

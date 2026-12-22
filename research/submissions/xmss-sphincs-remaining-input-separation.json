@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Remaining leanXMSS hash inputs never alias leanSPHINCS inputs: randomizer-base byte 23 is 7 against 0 in every addressed input",
+  "claim": "Over pinned leanVM@b813e679 Statement.LeanXmss and Statement.LeanSphincs, with zero hypotheses: the two leanXMSS hash inputs outside its verification and keygen tweak domains -- the randomizer-base input thInput P (tweakFields 7 0 0 key) (littleEndianBytes 32 seed ++ msg.bytes) that otsSign hashes to derive R0, and the scheme-seed input seedTag ++ SK.seed that schemeSeedOf hashes -- never equal any leanSPHINCS hash input: no addressed input addressedHashInput seed' addr payload for any address or payload, no key-derivation input keyDerivationInput sk' d, no PRF_msg input, and no message-digest call input; the scheme-seed input also never equals the randomizer-base input. The separation is exact: input byte 23 of the randomizer-base input is 7 (its packed tag/step byte) against 0 in every addressed input (the zero word of ADRS). The scheme-seed input also determines the secret key exactly. Together with the credited cross-separation of the verification, parameter and chain-pair inputs, every hash input leanXMSS feeds Keccak-256 is classified against every leanSPHINCS hash input family, with the chain-pair/addressed meeting point the only possible alias.",
+  "novelty": "First cross-scheme separation for the two leanXMSS hash-input families the credited cross-separation explicitly scoped out (the signer's randomizer-base and scheme-seed hashes), against all four leanSPHINCS input families including the PRF_msg and message-digest call inputs that do not go through addressedHashInput. The separating invariant is exact and sharp: byte 23 is the packed tag/step byte 7 on the leanXMSS side and the ADRS zero-word byte 0 on the leanSPHINCS side, the same byte whose value 0 is exactly what lets the chain-pair derivation alias an addressed input in the credited classification; the scheme-seed input is separated from every leanSPHINCS family and from the randomizer-base input, and is injective in the secret key. This completes the joint domain-separation classification of the two schemes' Keccak-256 inputs.",
+  "prior_art": [
+    {
+      "reference": "leanxmss-leansphincs-cross-separation (credited)",
+      "relationship": "Verification, parameter and chain-pair leanXMSS inputs against leanSPHINCS addressed inputs, with the exact chain-pair alias condition; explicitly excludes the randomizer-base and scheme-seed hashes and the leanSPHINCS message-digest and PRF_msg inputs, which are exactly the families classified here."
+    },
+    {
+      "reference": "leanXMSS seed-derivation input classification (open PR #2559)",
+      "relationship": "Pairwise disjointness and field injectivity among leanXMSS's own seed-derivation inputs; no comparison against any leanSPHINCS input family and no separating-byte invariant."
+    },
+    {
+      "reference": "leansphincs-prfmessage-input-exact-layout (credited)",
+      "relationship": "The 93-byte PRF_msg input layout and its parsing injectivity within leanSPHINCS; does not separate it from leanXMSS inputs."
+    },
+    {
+      "reference": "Exact input law of pinned leanSPHINCS messageDigestCall (credited)",
+      "relationship": "The 84-byte message-digest call input and injectivity in its five fields; does not separate it from leanXMSS inputs."
+    },
+    {
+      "reference": "leansphincs-prf-input-exact-frontier (credited)",
+      "relationship": "leanSPHINCS secret-derivation addressed inputs are jointly injective and never alias leanSPHINCS verification inputs; within-scheme only."
+    }
+  ],
+  "research_direction": "Hash-based signatures: joint Keccak-256 input domain separation of leanXMSS and leanSPHINCS.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-22: credited ledger, open+merged PR search; nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-sphincs-remaining-input-separation.json",
+    "reproduce": "Bundle imports Statement.LeanXmss and Statement.LeanSphincs; theorem Contribution.result, zero hypotheses. Locally verified Lean 4.36.0 lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Three-gate dedup (1235 research submission slugs scanned including cross-separation, aliasing and domain-separation families; open PR search on randomizer-base separation, seedTag separation and messageDigestCall; closest credited and open cards read and distinguished in prior_art); exact separating-byte and length classification design completing the credited cross-separation scope; full Lean proof over pinned declarations, zero hypotheses, triviality probed per conjunct."
+  },
+  "limitations": "Input classification only: it does not prove hash collision resistance, unforgeability, or that the deployed signers call these inputs in any particular order; the randomizer-base key is quantified as a natural number, covering every LeafIndex value, and payloads of addressed inputs are arbitrary, so the addressed separation is stronger than the scheme's own payload set."
+}

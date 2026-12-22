@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A JUMP-free leanISA verifier's cycle score is an identity, not a bound: every completing run executes each slot once, so cost is the slot-weight sum (formal)",
+  "claim": "exec_cost_eq_of_jumpFree (Lean 4.36.0, Policy v7, one import: OptimalOTS.LeanIsa of leanEthereum/ots.golf-dev@8b140a99; no dependencies; zero definitions of this bundle in the statement). The leanISA cycle score of a one-time signature verifier is defined by Submission.CyclesAtMost, which quantifies over every admissible memory size, every prover-committed image and every step count, because the prover commits the memory and the support semantics has no oracle cache. For a bytecode with no JUMP that quantification collapses to an identity. Theorem: if no slot of S.program carries a JUMP, then for every memory size, image, raw input and step count n, a completing execution -- some cost in support (S.exec L n pk m sigma) -- forces n = 2 ^ S.program.logSize - 1 and cost = the sum of weight (S.program.code i).opcode over every slot i except the sentinel. Not a bound: the step count and the cost are determined, so the honest run and every adversarial run agree. Proof: next_of_execute shows that every instruction but a taken JUMP returns exactly Regs.next, including BLAKE2S, whose arm returns some r.next on a true OracleCompressCells and none otherwise, so the counter advances by g and the frame pointer never moves. runCost_jumpFree is then an induction on the step count generalised over the slot index: from the counter gpow j, the loop's guard rejects j = 2 ^ logSize - 1 (that is Program.finalPc, by definition gpow (2 ^ logSize - 1)), the fetch at gpow j is slot j by Program.fetch_gpow, and the recursive call starts at gpow (j + 1); the run completes exactly when the fuel ends at the sentinel with the frame pointer back at 1, which pins j + n = 2 ^ logSize - 1 and makes the accumulated cost the sum over the slots from j to the sentinel, each executed exactly once and in order. A run cannot walk past the sentinel and come round the cyclic group again, because the guard fires at finalPc and returns none, so no completing run is longer. cyclesAtMost_of_jumpFree draws the consumer out: every JUMP-free submission satisfies Submission.CyclesAtMost at boundaryCycles plus that sum, with no reasoning about images, hashing or step counts -- a cycle certificate for free, and by the identity no smaller constant holds once any image completes. Check: compiles against the pinned library in about 10 s; #print axioms lists propext, Classical.choice, Quot.sound, also under an emulated B_<hash> namespace wrap; the statement uses 48 constants, none declared in this bundle and none a generated name; no notation, macro or syntax; no decide proof; the rendered statement is 4,497 B of the 32,768 limit; and no stock tactic (trivial, simp_all, aesop, exact?) closes it with only the library in scope.",
+  "novelty": "Checked 2026-12-22. No credited artifact on this track imports OptimalOTS.LeanIsa or OptimalOTS.LeanIsaMachine: of the artifacts importing an OptimalOTS module, 39 use OptimalOTS.Dag, 13 OracleAlgorithm, 5 WholeWords, 4 each Riscv, RiscvHint and Model, 3 RiscvMachine, none the leanISA submission machinery. Every PR title (open, merged, closed) matching leanISA, bytecode, halt or sentinel gives #3730, on the leanISA cell codec's fiber frontier, which is about cell encoding, and this thread's own halt-slot result. The cost side of the leanISA track -- what a completing run of a given bytecode costs -- has no result at all. The RISC-V counterpart results on this track are cycle certificates for particular programs; this is a law about every bytecode of a shape, and it is an equality rather than a certificate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsaMachine.lean",
+      "relationship": "Defines runCost, weight, sentinelSlot and the boundary surcharge; its docstring explains why CyclesAtMost quantifies over every image and warns that a cycle count may not depend on hash binding."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsa.lean",
+      "relationship": "Defines Submission, exec and CyclesAtMost, the clause this law discharges for straight-line bytecode."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/leanerVM/blob/8563b05b03434851badc19715f6162fb70ffc093/LeanerVM/Semantics/Execution.lean",
+      "relationship": "Defines Program.finalPc = gpow (2 ^ logSize - 1), Regs.next and the fetch guard the induction runs on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4087",
+      "relationship": "This thread's other leanISA result: the halt-slot clause of BytecodeValid is free. Independent statement; this one is about the cost of a run, not about the well-formedness clause."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3730",
+      "relationship": "The only other leanISA result on the track: the cell codec fiber frontier, about cell encoding rather than the run loop."
+    }
+  ],
+  "research_direction": "Turning the leanISA cycle clause into computable laws, so verifier cost records are certified by the bytecode alone.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99/formal/OptimalOTS/LeanIsa.lean",
+        "title": "OptimalOTS leanISA submissions and cycle certificate (ots.golf-dev 8b140a99)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the clause the law discharges.",
+        "priority_evidence": "Pinned upstream commit 8b140a99 (Policy v7 library OptimalOTS)."
+      }
+    ],
+    "discovery_basis": "The CyclesAtMost docstring explains that the clause quantifies over every image because the prover commits memory, and that a submitter must pin loop lengths. For bytecode with no JUMP the quantification is vacuous, which nothing stated. Checked 2026-12-22."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanisa-jumpfree-exact-cycle-law.json",
+    "reproduce": "pnp check research/submissions/leanisa-jumpfree-exact-cycle-law.json for format; then pnp preflight PR --wait (Policy v7; theorem exec_cost_eq_of_jumpFree). Locally the source compiles against OptimalOTS 8b140a99 in about 10 s; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "The hypothesis is the real restriction: no slot carries a JUMP, so the bytecode is straight-line and its length is its own cycle count. Every leanISA submission that loops is outside this theorem, and for those the quantification over images is what it was -- the companion warning in the pinned docstring, that a cycle count may not depend on hash binding, is about exactly those and is not proved here. The identity is about the executed instructions; boundaryCycles, the public-boundary surcharge, is added separately in cyclesAtMost_of_jumpFree and is the same constant for every submission. Nothing here says a straight-line bytecode can implement a verifier of any particular one-time signature scheme, or that the resulting cycle count is competitive: Submission.Faithful and Submission.Sound are untouched, and a program satisfying this theorem may satisfy neither. Seeded rows (Submission.seededRows against maxSeededRows) are a separate obligation and are not addressed."
+}

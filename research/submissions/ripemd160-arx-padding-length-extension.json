@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "RIPEMD-160 ARX line bijectivity, unconditional padding injectivity, Merkle-Damgard chaining split, digest bijection, and length-extension determinism (formal)",
+  "claim": "SELECTED THEOREM Ripemd160CryptoFrontier.result (Lean 4.36.0, imports [EthLib.Cryptography.Hash.Ripemd160], dependencies [], axioms [propext, Classical.choice, Quot.sound]). Over EthLib's pinned Ripemd160 implementation (EthLib@7e6e4b91), proves four coupled cryptographic structural properties with zero contributor-defined types in the theorem statement: (1) Exact ARX permutation bijectivity of every 80-step Ripemd160.line (both forward/left and reversed/right schedules) for any rotation table satisfying 0 < rot[j] < 32, proved via exact 32-bit rotation inversion rol (rol x n) (32 - n) = x, explicit step inverse invStep, and foldl bijectivity; (2) Unconditional 64-byte alignment ((pad m).size % 64 = 0 and 64 <= (pad m).size) and unconditional injectivity (pad m1 = pad m2 -> m1 = m2) of Ripemd160.pad over all ByteArrays with no message-length bound hypotheses; (3) Exact arbitrary-split Merkle-Damgard block-chain resume: compressing (a ++ b) over 64-byte-aligned a, b from any chaining state h equals compressing b starting from the state after compressing a; (4) Exact little-endian Ripemd160.digest bijection between Vector UInt32 5 and Vector UInt8 20, combined with (2) and (3) to prove exact RIPEMD-160 length-extension determinism: equal digests on equal-length messages m1, m2 force equal digests on (pad m1 ++ suf) and (pad m2 ++ suf) for every suffix suf.",
+  "novelty": "First formal verification contribution targeting EthLib.Cryptography.Hash.Ripemd160 across post-quantum-signatures and pq-evm-blueprints (0 prior merged or open PRs as of 2026-12-22). Couples four non-trivial cryptographic proofs on the pinned implementation: (i) explicit modular ARX inversion for the 80-step double-line compression core without relying on bv_decide or native_decide; (ii) unconditional padding injectivity proved by locating the 0x80 delimiter byte against zero-fill bytes without any 64-bit length overflow assumption; (iii) arbitrary-boundary Merkle-Damgard chaining composition via inductive Fin.foldl splitting and block-local compress extensionality; and (iv) full digest bijectivity composing with (ii)-(iii) to establish exact length-extension determinism for Ripemd160.hash.",
+  "limitations": "(1) Proves structural ARX bijectivity of each 80-step line, padding injectivity, Merkle-Damgard block-chain associativity, digest bijectivity, and length-extension determinism on EthLib.Cryptography.Hash.Ripemd160; it does not prove collision resistance, preimage resistance, or indifferentiability of RIPEMD-160. (2) Length-extension determinism assumes m1.size = m2.size (so pad m1 and pad m2 have identical byte lengths and identical suffix padding tails); unequal-length collisions with congruent padded lengths mod 2^64 are not treated. (3) Results apply to the pinned Lean specification EthLib.Cryptography.Hash.Ripemd160 (EthLib@7e6e4b91), not to EVM precompile gas metering or constant-time execution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/EthLib/blob/7e6e4b91/EthLib/Cryptography/Hash/Ripemd160.lean",
+      "relationship": "Pinned EthLib RIPEMD-160 implementation (step, line, pad, compress, digest, hash) directly verified by Ripemd160CryptoFrontier.result."
+    },
+    {
+      "reference": "https://homes.esat.kuleuven.be/~bosselae/ripemd160.html",
+      "relationship": "Original RIPEMD-160 specification (Dobbertin, Bosselaers, Preneel 1996) defining the 80-step dual-line ARX compression function, MD4-style padding, and little-endian digest encoding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3495",
+      "relationship": "Prior credited SHA-256 Merkle-Damgard block-chain split/resume theorem on EthLib.Cryptography.Hash.Sha256; our contribution targets the unverified EthLib.Cryptography.Hash.Ripemd160 module and additionally proves 80-step ARX line bijectivity, unconditional padding injectivity, digest bijectivity, and end-to-end length-extension determinism."
+    }
+  ],
+  "research_direction": "Prove RIPEMD-160 ARX line bijectivity, unconditional padding injectivity, Merkle-Damgard block-chain split, digest bijection, and length-extension determinism",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/EthLib/blob/7e6e4b91/EthLib/Cryptography/Hash/Ripemd160.lean",
+        "title": "EthLib.Cryptography.Hash.Ripemd160",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Target pinned cryptographic hash specification analyzed and verified directly.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 in post-quantum-signatures Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct audit of pinned EthLib.Cryptography.Hash.Ripemd160 (EthLib@7e6e4b91) confirmed zero prior merged or open PRs covering RIPEMD-160; we formalized exact ARX step/line inversion, delimiter-based unconditional padding injectivity, block-chain composition, and little-endian digest bijectivity to derive exact length-extension determinism."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ripemd160-arx-padding-length-extension.json",
+    "reproduce": "Run Lean 4.36.0 (--trust=0, -DmaxHeartbeats=200000) and pnp check (protocol da044c0f, Policy v7) on research/submissions/ripemd160-arx-padding-length-extension.json and research/artifacts/ripemd160-arx-padding-length-extension.json targeting Ripemd160CryptoFrontier.result with imports [EthLib.Cryptography.Hash.Ripemd160]. #print axioms gives [propext, Classical.choice, Quot.sound]; 0/4 conjuncts closed by simp/simp_all/omega/decide/rfl."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC4Fe284a18fE66C17864F9Ee9B879278A61b7fc2",
+    "contributions": "AI-assisted Lean 4 formalization, ARX inversion and Merkle-Damgard chaining proof engineering, and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

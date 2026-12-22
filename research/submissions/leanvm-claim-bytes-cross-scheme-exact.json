@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanVM claim bytes exact fiber: XMSS/SPHINCS claims bind fully, cross-scheme alias is field swap",
+  "claim": "For the pinned LeanVM@b813e679 aggregation claim encoding (LeanVM.Node.claimBytes, the 64 bytes hashed per leanXMSS/leanSPHINCS claim in a node's claim list), with no hypothesis: (1) exact fiber within each scheme: two leanXMSS claims have equal claim bytes iff the claims are equal, and likewise for leanSPHINCS claims, so the encoding binds the full public key and message; (2) cross-scheme fiber: a leanXMSS claim and a leanSPHINCS claim have equal claim bytes iff their public-key bytes and messages are equal; (3) field-level aliasing: that equality holds iff the XMSS root equals the SPHINCS public seed, the XMSS parameter equals the SPHINCS root, and the message values agree, so the two schemes' field layouts are swapped with no scheme domain separation in the claim bytes; (4) sharpness: every leanXMSS claim is realized byte-identically by a leanSPHINCS claim with the same key bytes and message; (5) list binding: the claim-list preimage of a list of leanXMSS claims determines the list exactly. Kernel-checked; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Triple dedup 2026-12-22: the credited ledger (1251 post-quantum-signatures submissions on research) contains no leanvm or claimBytes slug (claim slugs are the EthLib Xmss ClaimSet family, a different object); the bricks index (4503 bricks, 1190 on this track) contains no claimBytes/claimBytesOf brick on this track; GitHub search on this track returns zero PRs for claimBytes, claimBytesOf and LeanVM.Facts.ClaimBytes. Credited neighbours classify hasherInput framing, foldPath witnesses and codec truncation inside one scheme; none states what the aggregation claim encoding binds across the two schemes, where the exact fiber is full binding within a scheme but a field-swap alias between schemes with no domain separation.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/hashsig-hasher-input-exact-fiber.json (credited, research branch)",
+      "relationship": "Credited exact fiber of the tweakable-hash input framing hasherInput inside both schemes. Distinct: hash-input framing versus the aggregation claim encoding claimBytes; this classifies claim-level binding and the cross-scheme field-swap alias, which hasherInput results do not state."
+    },
+    {
+      "reference": "closed PR #3048 cross-scheme signature byte interface (post-quantum-signatures)",
+      "relationship": "Cross-scheme signature bytes are separated by length (1556 vs 7740). Distinct and complementary: claim bytes are both 64 bytes and alias exactly under field swap, so length separation at the signature layer does not separate claims; this proves the claim-layer fiber and sharpness."
+    },
+    {
+      "reference": "research/submissions/xmss-claim-entry-codec-exact-frontier.json (research branch)",
+      "relationship": "EthLib Xmss claim-entry codec laws. Distinct: EthLib thin-layer claim entries versus LeanVM.Node.claimBytes over LeanXmss/Sphincs public keys and HashSig messages, including the SPHINCS side, cross-scheme aliasing and claim-list preimage injectivity."
+    }
+  ],
+  "research_direction": "Hash-based signature aggregation: exact binding and cross-scheme aliasing of leanVM claim bytes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM",
+        "title": "leanVM formal/lean_vm/LeanVM/Facts/ClaimBytes.lean: LeanVM.Node.claimBytesOf, claimBytes_xmss, claimBytes_sphincs at pinned commit b813e679",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The theorem is stated and proved directly over these pinned declarations, imported via the bundle imports array (LeanVM.Facts.ClaimBytes), which publicly brings in Statement.LeanVmGuest claimBytes/claimListPreimage and Common.MessageValue.",
+        "priority_evidence": "LeanVM pin b813e6792f81be77b6b6bef8baae539a0426fe48 in the track Policy 7 library set (live open-policy.json re-fetched 2026-12-22); objective covers SPHINCS-/leanSPHINCS and leanXMSS aggregation claims."
+      }
+    ],
+    "discovery_basis": "claimBytes is key bytes then message bytes, 32+32, so take/drop at 32 gives full binding within a scheme; the two schemes lay out key fields in opposite order (root,parameter vs publicSeed,root), so cross-scheme equality is exactly the field swap, realized by copying key bytes across schemes; fixed 64-byte blocks make the list preimage injective by induction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-claim-bytes-cross-scheme-exact.json",
+    "reproduce": "Bundle v2 with imports [LeanVM.Facts.ClaimBytes]; compile source with Lean 4.36.0 against pinned LeanVM@b813e679 (lean --trust=0, exit 0) and check #print axioms Contribution.leanvm_claim_bytes_cross_scheme_exact gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcc27cF16729deFb7DEBC3818b78C4a246A75d6Ec",
+    "contributions": "Statement design, proof, local Lean verification and submission by the contributor's agent pipeline.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "default"
+    }
+  },
+  "limitations": "The theorem classifies equality of claim bytes and claim-list preimages for the pinned LeanVM claim encoding; it makes no claim about Keccak collision resistance of the claim-list digest, signature validity, or whether cross-scheme aliasing is exploitable in the full aggregation protocol, where claim lists are hashed separately per scheme."
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Several messages per one-time key keep SUF-CMA: Merkle index reuse bounded by k, from a k-time leaf scheme, at k 2^h signatures and the same h+1 bits (formal)",
+  "claim": "Mk.resultK (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.Keccak and VCVio's RandomPermutation.Conditioning of leanVM@b813e679 plus Mathlib.Tactic.IntervalCases; one credited dependency, pr-1030-4f3a56e1ba35-58cd928c3831, which supplies the Merkle construction by name). The pinned Merkle construction over one-time keys lets each leaf key sign one message: its winning condition mWin rejects a transcript that requests any index twice, so a signer that answers a second request at an index wins the game for the adversary. Real stateful signers do reuse an index, on retry. Mk.merkleSchemeK O enc h k is the same scheme with the reuse condition weakened from \"no index twice\" (Nodup of the index list) to \"no index more than k times\" (mWinK: for every index i, at most k entries of the transcript carry i). Theorem: if enc is injective, O's winning condition is the standard one, O's key generation, signing and verification make at most KO, SO, VO permutation calls, every encoding fits L Keccak blocks, and O is StronglyUnforgeable for k signatures with slack and bits, then for h + 1 <= bits <= h + 128 and C = 2^h (KO + L + 1) + k 2^h SO + h + L + VO <= 2^126, merkleSchemeK O enc h k is StronglyUnforgeable for k 2^h signatures with slack + C and bits - (h + 1). The bit loss stays h + 1, since the guess is still over 2^h slots. Proof: the reduction B i plants O's challenge key at the guessed slot and keeps a counter, forwarding up to k requests at that slot to its own k-signature oracle and answering a later one with none (Mk.implBK); a per-permutation coupling (Mk.coupleK) shows the Merkle run and the run inside B i agree while the slot has been requested at most k times in all, counting the uses already spent, which is exactly the regime the weakened winning condition leaves open. B forwards at most k - used requests (Mk.implBK_sign_cost), so it is a legal k-signature adversary. Everything else -- the collision extraction from a forged authentication path, the Keccak-256 collision term T(T+1) 2^-256 over the lazily sampled permutation, and the arithmetic that absorbs it into one bit -- is reused unchanged. Mk.mWinK_one proves that at k = 1 the weakened condition is the original one (an index occurs at most once exactly when the index list has no duplicate), Mk.merkleSchemeK_one that the schemes are then equal, and Mk.resultK_one that resultK at k = 1 is the one-time theorem verbatim, with the same slack and the same bit loss: this is a strict generalization, not a variant. Check: assembled with its dependency exactly as the worker assembles it, the bundle compiles against leanVM b813e679 in about 15 s (deprecation warnings only); #print axioms Mk.resultK lists propext, Classical.choice, Quot.sound; the statement uses 56 constants and no generated name; every new declaration lives in Mk; the rendered statement is 26,815 of the 32,768 permitted bytes, and no stock tactic (trivial, decide, simp_all, norm_num, aesop, omega, exact?) closes it.",
+  "novelty": "Checked 2026-12-22 against all post-quantum-signatures PR titles (open, merged, closed) for Merkle, one-time, few-time, k-time, index, reuse and stateful together with SUF, EUF, CMA and unforgeability. #512 (merged) covers re-signing the SAME message at an index, which is the deterministic-signer case and leaves the index-count condition untouched; k DIFFERENT messages per leaf key is not filed. #620 (credited) is indexed batch signing, a tree of messages under one key, not several messages per one-time key. #567, #962 and #975 certify a fresh one-time key per message. luclu's subset-resilience lane (#2890, #3085, #3125, #3164 merged, #3414 open) works in the QROM on FORS and SLH-DSA layer structure, with no statement in the pinned random-permutation game about a k-time leaf hypothesis. The new content here is the weakened winning condition, the counter-state reduction and the coupling that survives k uses of the challenge key, together with the proof that k = 1 recovers the one-time theorem exactly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged for the k-time leaf scheme O and for the Merkle scheme."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "keccak256With over the game permutation oracle, used for leaves and nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/512",
+      "relationship": "Merged: re-signing the same message at an index. Here each leaf key signs up to k different messages, which changes the winning condition and needs a k-time hypothesis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Credited indexed Merkle batch signing: a tree of messages under one key, not several messages per one-time key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/962",
+      "relationship": "Credited EUF-CMA plus one-time signatures gives SUF-CMA: a fresh one-time key per message, so index reuse never arises."
+    },
+    {
+      "reference": "R. C. Merkle, A certified digital signature, CRYPTO 1989",
+      "relationship": "The construction being generalized; Merkle fixes one message per leaf key."
+    },
+    {
+      "reference": "RFC 8391 (XMSS), section 4.1.11, and FIPS 205 section 10",
+      "relationship": "Both forbid index reuse at the specification level; this theorem quantifies what survives when a signer reuses an index up to k times."
+    }
+  ],
+  "research_direction": "Generic transforms of the pinned SUF-CMA game: how much leaf-key reuse a Merkle tree of one-time keys tolerates, as a function of the leaf scheme's own budget.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "The pinned Merkle winning condition forbids any repeated index, which no real stateful signer guarantees. PR titles checked on 2026-12-22."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-k-messages-per-leaf-suf-cma.json",
+    "reproduce": "pnp check research/submissions/merkle-k-messages-per-leaf-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Mk.resultK; one credited dependency, pr-1030-4f3a56e1ba35-58cd928c3831). Locally, assembling the dependency and this bundle as the worker does and compiling against leanVM b813e679 takes about 15 s with no errors; #print axioms Mk.resultK lists propext, Classical.choice, Quot.sound; the rendered statement is 26,815 bytes of the 32,768 permitted."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1030-4f3a56e1ba35-58cd928c3831",
+      "use": "Supplies the Merkle construction itself and its transcript machinery, all referenced by name: merkleScheme with its key generation, signer and verifier, the tree helpers (leafHash, nodeHash, pairUp, levels, authPath, climb), the request and signature types, the per-index counter cntI with its cons lemmas, the coupling and cost development, and the collision extraction. The dependency's own selected theorem Mk.result is the k = 1 case of this bundle's theorem and is deliberately NOT invoked: resultK proves the k-use bound directly, and Mk.resultK_one recovers Mk.result's statement from it verbatim as a sanity check.",
+      "importance": "Without it the whole 189 KB Merkle development would have to be inlined, as an earlier revision of this bundle did; that put the rendered statement at 39,458 bytes, over the 32,768-byte pilot limit, because every definition the statement reaches must be emitted in full. Declaring the credited bundle makes its disclosed definitions render by name, and the statement drops to 26,815 bytes."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "What this bundle contains and what it leaves open. The Merkle construction it generalizes is our own credited artifact pr-1030-4f3a56e1ba35-58cd928c3831, declared here as a dependency rather than inlined; the new material is the k-generalization (Mk.cntA, Mk.kBnd, Mk.kBoundB, Mk.mWinK, Mk.merkleSchemeK, Mk.mCostK, Mk.implBK, Mk.runBK and its step lemmas, Mk.coupleK, Mk.implBK_perm_cost, Mk.implBK_sign_cost, Mk.redBK_perm_cost, Mk.redBK_sign_cost, Mk.kBK, Mk.nf_redK, Mk.per_keysK, Mk.per_sigmaK, Mk.gameX_costK, Mk.result_aK, Mk.resultK, and the k = 1 lemmas Mk.one_le_cntI, Mk.cntI_le_one_iff_nodup, Mk.mWinK_one, Mk.merkleSchemeK_one, Mk.resultK_one). The dependency's theorem is not used in the proof, only its definitions and lemmas; the k-use bound is proved from scratch, and the one-time case is recovered from it, not assumed. The theorem is a reduction in the pinned random-permutation SUF-CMA game of leanVM@b813e679; it says nothing about the QROM, about multi-user security, or about how a signer should choose indices: the k-time hypothesis on the leaf scheme is an assumption, and for a concrete leaf scheme such as WOTS+C it has to be established separately (for WOTS+C it is false for k >= 2 without further measures, which is why the theorem is stated for an abstract k-time O). The tree height h, the per-leaf budget k and the costs KO, SO, VO, L stay parameters; no concrete parameter set is claimed."
+}

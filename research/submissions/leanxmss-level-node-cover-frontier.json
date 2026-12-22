@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS level-node cover frontier: 2^(31-l) signatures necessary and sufficient to reveal every level-l node, 1556-byte XMSS anchor",
+  "claim": "LevelCover.result, core Lean with imports [EthLib.Cryptography.Xmss.Types]; the final conjunct prices the pinned EthLib leanXMSS signature at XMSS_SIGNATURE_SIZE=1556 bytes (12448 bits), one height-32 tree. Model: a signature at leaf i of the height-32 leanXMSS tree reveals exactly two level-l nodes (0<=l<=31): its own level-l ancestor, computable from the chain values and lower siblings, and that ancestor's sibling, carried by the authentication path. With pair index p=i/2^(l+1) the revealed pair is exactly {2p,2p+1}, two distinct nodes below 2^(32-l). (1) Exact classification: a list of signing leaves reveals every one of the 2^(32-l) level-l nodes iff their pair indices cover every p<2^(31-l). (2) Exact cover frontier: every level-l cover needs at least 2^(31-l) signatures, and 2^(31-l) always suffice (leaves p*2^(l+1) for p<2^(31-l), all inside the 2^32 lifetime), so the minimum number of leanXMSS signatures whose authentication paths collectively reveal a whole tree level is exactly 2^(31-l): one signature at l=31, and 2^31 signatures to reveal every leaf-level node at l=0. Collecting signatures cannot beat one new sibling pair per signature at any level, and spaced leaves attain the bound at every level.",
+  "novelty": "First exact level-node cover frontier for leanXMSS: the priced quantity is the minimum number of signatures whose authentication paths collectively reveal every node at a fixed level l of the height-32 tree, classified by the pair-index covering iff and pinned at exactly 2^(31-l) with a spaced-leaf attainment inside the lifetime. Sibling-block results describe one signature's sibling pair, path-union results size the union of a given leaf set's paths, and archive/cut results price replay or a chosen cut level; none states how many signatures are necessary and sufficient to reveal a whole level, or the pair-index iff that decides it.",
+  "prior_art": [
+    {
+      "reference": "credited slug xmss-auth-sibling-block-involution-law",
+      "relationship": "That proves one signature's sibling block is a fixed-point-free involution pair {2p,2p+1} serving 2^k leaves. This prices collections: covering all 2^(32-l) level-l nodes iff the pair indices cover all p<2^(31-l), so at least 2^(31-l) signatures are necessary and that many spaced leaves suffice."
+    },
+    {
+      "reference": "credited slug merkle-path-union-extremes",
+      "relationship": "That bounds the size of the authentication-path union of a given set of m leaves. This inverts the question at a fixed level: the exact minimum number of signatures to reveal every level-l node is 2^(31-l), with the covering iff in terms of pair indices; no path-union size is restated."
+    },
+    {
+      "reference": "credited slug leanxmss-merkle-archive-law",
+      "relationship": "That prices random-oracle replay probability conditioned on an archive of node replies. This is a deterministic covering bound: one signature reveals exactly one new sibling pair per level, so a whole level needs 2^(31-l) signatures regardless of values."
+    },
+    {
+      "reference": "open PRs #2520/#2735 XMSS verifier subtree-root cut under skewed leaf usage",
+      "relationship": "Those optimise which cut level a verifier should use under a leaf-usage distribution. This fixes a level l and classifies exactly which signature collections reveal all of it and the sharp minimum count 2^(31-l); no usage distribution or cut choice is involved."
+    },
+    {
+      "reference": "credited slug xmss-dyadic-subtree-allocation-frontier and own stockpile12 leanXMSS opening step-pair spectrum",
+      "relationship": "Dyadic allocation splits the tree among signers under a Kraft bound, and the step-pair spectrum counts verifier hash-step pairs inside one WOTS+C codeword. This neither allocates subtrees nor counts chain steps: it covers tree nodes at one level by authentication-path sibling pairs across many signatures."
+    }
+  ],
+  "research_direction": "leanXMSS authentication-path collection structure: exact minimum signature count to reveal every node at a fixed tree level.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the sibling-pair structure: a signature at leaf i reveals exactly the level-l pair {2p,2p+1} for p=i/2^(l+1), so level-l coverage is equivalent to pair-index coverage of all p<2^(31-l), giving the 2^(31-l) lower bound by counting and attainment by spaced leaves p*2^(l+1) inside the 2^32 lifetime. Dedup 2026-12-22: research slug leanxmss-level-node-cover-frontier 404 (submission and artifact) on the research branch; GitHub PR search repo:MuncleUscles/post-quantum-signatures 'level-node cover' 0, LevelCover.result 0; local novelty index level-node/node-cover/reveal-node slugs 0 (only archive-law slugs, distinguished in prior_art). Pinned anchor EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c Xmss/Types.lean XMSS_SIGNATURE_SIZE=1556 (https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean); leanXMSS height-32 tree, 2^32 leaves and authentication path per LeanVM@b813e6792f81be77b6b6bef8baae539a0426fe48 formal/Statement/LeanXmss.lean (https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean). Two small definitions, no custom inductive type."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-level-node-cover-frontier.json",
+    "reproduce": "Replay LevelCover.result in the supplied artifact with Lean 4.36.0, imports [EthLib.Cryptography.Xmss.Types]; locally checked assembled (import Init + imports + namespace wrapper + source) against the real pinned EthLib Xmss/Types.lean compiled with lean436, lean --trust=0 exit 0, axioms propext, Classical.choice and Quot.sound only, no sorry/native_decide/bv_decide, no open...in, no private declarations, no import lines in artifact source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6d5eb96f15452fA0Ca0cd86A807be63e1cb4fF52",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Widened scouting to a brand-new family on the pinned leanXMSS tree object itself; proved the exact level-node cover frontier 2^(31-l) (pair-index covering iff, counting lower bound, spaced-leaf attainment inside the lifetime, level extremes) in core Lean with two small definitions and the pinned 1556-byte signature pricing.",
+    "agent": {
+      "model": "muse",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The model counts node identities revealed by authentication paths (own ancestor computable from chain values and lower siblings, sibling carried in the signature); it makes no claim about hash values, collisions, or levels above 31 (the root is in the public key). The 1556-byte figure is the pinned leanXMSS signature size anchor."
+}

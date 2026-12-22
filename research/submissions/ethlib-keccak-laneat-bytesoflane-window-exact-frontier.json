@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak laneAt window frontier: 8-byte fiber, zero past end (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib Keccak lane read (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Keccak Internal.laneAt with Internal.bytesOfLane and EthLib.Base.byteAtOrZero), the read that loads each absorbed block lane by lane in every Keccak-256 hash call in leanXMSS and leanSPHINCS, with 0 hypotheses. Bit i of laneAt b s is bit i mod 8 of the zero-extended byte at s + i/8, and byte k of bytesOfLane (laneAt b s) is exactly that byte at s + k for k below 8. The fiber is exact: laneAt b s = laneAt c t if and only if the eight zero-extended window bytes agree position by position, so no byte outside the window and no length information beyond zero extension is visible. Reading back inverts the encoding: laneAt of the bytesOfLane byte string at offset 0 is the lane itself, bytesOfLane has length 8 with byte k the lane shifted down by 8k, and bytesOfLane is injective. At and past the end of the buffer the read is exactly zero, and the window boundary is sharp: changing byte 7 changes the lane read at 0, changing byte 8 does not.",
+  "novelty": "First exact window law for the pinned EthLib laneAt read itself: the bit formula, byte extraction, the eight-byte zero-extended fiber iff across different buffers and offsets, the bytesOfLane inverse and injectivity, the zero-past-end frontier, and the sharp byte-7/byte-8 boundary witnesses, in one statement. Credited neighbours give the whole-block absorbBlock capacity lanes, the xorBlockByte admission frontier and the squeeze lane revelation; closed work gives the squeeze and lane-encoding bijection. None states which buffer bytes a single lane read sees, that two reads at different offsets agree exactly when their zero-extended windows do, or that a short final block reads as its zero extension. The new step is the absorb read's exact information frontier, what the sponge loads before the permutation.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Hash/Keccak.lean (Internal.laneAt, Internal.bytesOfLane, Internal.absorbBlock)",
+      "relationship": "Pinned definitions under study. EthLib states no window fiber or zero-extension law for laneAt in the hashed module; absorbBlock uses the read internally."
+    },
+    {
+      "reference": "Closed PR #2022, pinned Keccak-256 absorbBlock exact: input reaches only the 17 rate lanes",
+      "relationship": "Whole-block absorption lane support. This is the single lane read: its exact eight-byte window, fiber across offsets, and zero past the buffer end."
+    },
+    {
+      "reference": "Open PR #4002 (same contributor), EthLib Keccak xorBlockByte rate frontier",
+      "relationship": "When a byte XORed into the state is absorbed or dropped. This is the read that loads block bytes into lanes before absorption, a different step."
+    },
+    {
+      "reference": "Closed PR #3159, exact Keccak squeeze/lane-encoding frontier: digest reveals lanes 0-3 and 0-7",
+      "relationship": "The output squeeze and Lanes2/Lanes4 encodings. This is the input-side laneAt read from an arbitrary buffer at an arbitrary offset, with its zero-extended window fiber."
+    },
+    {
+      "reference": "Open PRs #3719/#4001 (same contributor) leanXMSS signature codec and leanSPHINCS makeAddress fiber",
+      "relationship": "Signature serialization and ADRS address collisions. This is the Keccak absorb lane read both schemes hash with, a heterologous family."
+    }
+  ],
+  "research_direction": "Keccak absorb lane read: exact laneAt eight-byte window and zero-extension frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Sponge absorbing and lane byte order context; the pinned EthLib laneAt definition is the object classified here.",
+        "priority_evidence": "FIPS 202 (2015) standardizes the sponge construction; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Four-gate collision check 2026-12-22: (1) credited ledger 1250 research submission slugs (tree not truncated, research 790f6cca), no laneat/bytesoflane/lane-window slug; (2) live bricks index 4454, laneAt and bytesOfLane 0 mentions in every track, byteAtOrZero only in blueprints bricks; (3) GitHub PR search: 'laneAt' 0, 'bytesOfLane lane read window' 0, 'Keccak lane read eight bytes window' 0, 'absorb lane byte window zero past end' 0, natural-language terms checked (checklist 63); (4) same-function open+merged titles read and distinguished in prior_art: closed #2022 absorbBlock, open #4002 xorBlockByte, closed #3159 squeeze/lane-encoding. Heterologous from in-judging #3719 xmss-codec and #4001 makeaddress, and from sealed hash-input/PRF secret-input, SPHCINCS otsSign and keygenInternal census families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-laneat-bytesoflane-window-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib.Cryptography.Hash.Keccak (lake env lean --trust=0 in the EthLib checkout), or run the trusted open-agent check on this record. Local compile is clean (exit 0, no warnings) and #print axioms Contribution.result reports only propext and Quot.sound. No sorry/native_decide/bv_decide, zero .eq_N references, no absurd, no simp-only/unfold expansion of upstream match definitions (laneAt is a plain or-of-shifts equation, proved by bit extensionality), root statement uses only upstream declarations and no vector index notation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a four-gate collision check, stated the exact EthLib Keccak laneAt window frontier, and proved it in Lean 4.36.0: the bit formula by disjoint shifted-byte extraction, byte recovery, the zero-extended window fiber iff in both directions, the bytesOfLane inverse and injectivity, the zero-past-end frontier and sharp boundary witnesses; verified compilation, axioms and per-part triviality resistance locally. AI-assisted formalization of the pinned definitions; no credited dependencies are reused."
+  },
+  "limitations": "One lane read only: the law says exactly which eight zero-extended buffer bytes a lane read sees and that an equal window gives an equal lane; it does not say the sponge hash is collision resistant, that a signature verifies, or anything about Keccak-f[1600] security. Reads at offsets that are not multiples of 8 are not block reads of FIPS 202; their window law is a property of the pinned read, stated because the fiber is exact there too."
+}

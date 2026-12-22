@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib XMSS climb query trace: a drawn leaf's climb queries the tweaked hash exactly at its ancestors, each tweak once, ending at the root",
+  "claim": "For every leaf index j below 2^32 of the height-32 leanXMSS tree, the pinned EthLib getNextXmssLeafIndex draw at counter j succeeds handing out exactly leaf j, and for every pure position-tweaked hash, leaf value and sibling list s, running the pinned EthLib Merkle climb from leaf position <0,j> in a recording oracle monad returns exactly the pure climb value together with the query trace of ancestor positions: the hash is queried once per sibling, at the ancestor positions <1,j/2>, <2,j/4>, ... in bottom-up order, no tweak position is ever queried twice, and the queried positions are exactly the ancestors at levels 1 through s.length. In particular a full 32-sibling authentication climb queries 32 distinct tweaked positions, the last of them the root position <32,0>, and never queries above level 32: the exact oracle-query and tweak-reuse frontier of XMSS path verification.",
+  "novelty": "Charge-budget results count hash calls but do not identify the queried tweak positions or their order; tweak-frontier results show a child-blind position hash binds nothing; collision-extraction results locate a collision from a wrong opening. None states the exact oracle-query trace of the pinned climb itself: which positions are queried, in which order, with pairwise distinct tweaks, tied to the drawn leaf and the root position. This submission proves that trace exactly in a recording monad, giving the query accounting a QROM analysis of path verification consumes.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #3546 Merkle node, siblings and climb charge budgets are least uniform; siblings save n hashes",
+      "relationship": "Exact least uniform charge counts for node/siblings/climb computations; it counts calls under charge bounds and does not identify the queried tweak positions, their order, or their pairwise distinctness."
+    },
+    {
+      "reference": "Closed PR #3158 Exact EthLib Merkle tweak frontier: position-only hash assigns every internal node, climb erases leaf and siblings",
+      "relationship": "Shows a child-blind position-tweaked hash binds nothing; it does not trace the queries of a general climb or prove tweak positions are never reused."
+    },
+    {
+      "reference": "Closed PR #2656 EthLib Merkle wrong opening locates last-divergence hash collision with rigid suffix",
+      "relationship": "Collision extraction from a wrong opening reaching the honest value; no oracle-query trace, query order, or tweak-distinctness statement."
+    },
+    {
+      "reference": "Open PR #2345 XMSS auth-path climb order rigidity exact frontier: permuted sibling order reconstructs root for all hashes iff identity",
+      "relationship": "Rigidity of sibling order for root reconstruction; it does not record which hash positions a climb queries or that tweaks are distinct."
+    },
+    {
+      "reference": "EthLib Cryptography/Xmss/Leaves.lean and Cryptography/Merkle/Tree.lean at the pinned commit",
+      "relationship": "Defines the leaf draw and the node/siblings/climb/root recursions; the recording-monad query trace of climb is not stated upstream."
+    }
+  ],
+  "research_direction": "Exact oracle-query trace and tweak-reuse frontier of EthLib leanXMSS authentication-path verification",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib leanXMSS leaf counter at the pinned commit",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream leaf draw anchored in the root statement.",
+        "priority_evidence": "Public pinned source predating this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Tree.lean",
+        "title": "EthLib perfect binary Merkle tree at the pinned commit",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream climb/ancestor/ordered definitions whose query trace is proved.",
+        "priority_evidence": "Public pinned source predating this submission."
+      }
+    ],
+    "discovery_basis": "Novelty index and GitHub in:title search in post-quantum-signatures re-scanned 2026-12-22: 'query positions climb' and 'tweak reuse' novelty 0 hits; GitHub in:title totals: hash+query+trace 0, oracle+queries+Merkle 0, hash+queries+climb 0, tweak+reuse 0, climb+collision 1 (birthday frontier), Merkle+soundness 4; closest bodies #3546 charge budgets, #3158 tweak frontier, #2656 collision extraction and open #2345 climb order rigidity read clause by clause, none states the climb query trace or tweak distinctness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-climb-query-trace-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-xmss-climb-query-trace-exact.json; imports EthLib.Cryptography.Xmss.Leaves and EthLib.Cryptography.Merkle.Tree (EthLib pin 7e6e4b91), Lean 4.36.0 --trust=0 against the real EthLib source closure, axioms within propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x41562fea8d28f4Ae94410079733594E3FE1a44D6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5"
+    },
+    "contributions": "Selected the uncovered climb oracle-query trace frontier, stated and proved the exact ancestor query list with pairwise distinct tweaks and root-position endpoint in Lean, verified it against the real EthLib sources, and prepared this submission."
+  },
+  "limitations": "The trace is for the pure Id instantiation of the pinned EthLib Merkle climb lifted into a recording StateM oracle that appends each queried position; it accounts hash queries of one climb only, not siblings/path generation, node/root recomputation, WOTS+C chain hashes, or any concrete hash function, and it makes no collision-resistance or QROM advantage claim beyond the exact query positions, order and distinctness."
+}

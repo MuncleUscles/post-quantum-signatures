@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact alt_bn128 pairing-aggregation frontier for pinned EthLib: pairingCheck accepts iff the product of pairings is one (formal)",
+  "claim": "Anchored to the pinned EthLib alt_bn128 pairing entry EthLib.Cryptography.AltBn128.pairingCheck and pairing (EIP-197 optimal ate pairing, Miller loop plus final exponentiation), with zero self-definitions in the root statement. For every list of point pairs, with zero hypotheses: pairingCheck pairs = true if and only if the left fold of the individual pairings, starting from Fp12.one, equals Fp12.one. Pairs with a point at infinity on either side contribute exactly one to the product and are skipped by the Miller-loop fold, so the batched single-final-exponentiation check and the product of the individual pairings accept on exactly the same inputs, including the empty list and lists mixing affine and infinity pairs.",
+  "novelty": "First exact pairing-aggregation frontier for pinned EthLib alt_bn128: a fresh sweep on 2026-12-22 found zero AltBn128, BN254, pairingCheck, finalExponentiation or millerLoop hits in GitHub search in MuncleUscles/post-quantum-signatures, zero x25519-style slug collisions for this slug among the 1230 research submission slugs (slug free in artifacts and submissions), and zero AltBn128 hits among the 4417 bricks. The pinned upstream module EthLib.Cryptography.AltBn128.Pairing defines pairing and pairingCheck with a comment that one final exponentiation is valid since (a*b)^e = a^e*b^e, but states no theorem that the batched check accepts exactly when the product of pairings is one; upstream Proofs.AltBn128.FinalExponentiation proves finalExponentiation is a power and is multiplicative, which this submission lifts through the Miller-loop fold and the infinity cases to the exact acceptance iff. This is not a BLS aggregate or key-path frontier (different curve, hash-to-curve and key derivation, recently judged on this track), not a hash-round, codec or capacity classification, and not the secp256r1 verification frontier in review. The exact boundary is which batches of pairing equations the pinned aggregate verifier accepts, the operational frontier a pairing-based signature aggregation verifier must respect.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pinned EthLib.Cryptography.Proofs.AltBn128.FinalExponentiation finalExponentiation_mul and finalExponentiation_eq_pow (upstream, imported)",
+      "relationship": "Upstream proves the final exponentiation is the power (p^12-1)/q and is multiplicative for two factors. This submission proves the exact acceptance classification of the batched pairingCheck over arbitrary lists, including infinity pairs and the early product-equals-one branch; no such iff is stated upstream."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #3642 EthLib BLS aggregate exact frontier and closed PR #3482 EthLib BLS key-path exact frontier",
+      "relationship": "BLS12-381 aggregate verification first-failure decomposition and ERC-2334 key-path acceptance. Different curve and operations from alt_bn128 pairingCheck; no pairing product equation is classified there."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #3820 EthLib secp256r1 verify exact frontier",
+      "relationship": "P-256 ECDSA verification acceptance and rejection precedence. Disjoint scheme from BN254 pairing aggregation."
+    }
+  ],
+  "research_direction": "alt_bn128 pairing aggregation in pinned EthLib: exact acceptance of the batched pairingCheck as the product-of-pairings equation.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/AltBn128/Pairing.lean",
+        "title": "Exact alt_bn128 pairing-aggregation frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned pairing, pairingCheck, millerLoop, finalExponentiation and Fp12.one definitions (EIP-197), whose batched-check acceptance is classified exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@7e6e4b91 policy stack and compiled against the local EthLib oleans with Lean 4.36.0; imported module EthLib.Cryptography.Proofs.AltBn128.FinalExponentiation."
+      }
+    ],
+    "discovery_basis": "On 2026-12-22 swept GitHub search in the track repository (AltBn128 0, BN254 0, pairingCheck 0, finalExponentiation 0, millerLoop 0, theorem name 0, slug 0), the 1230 research submission slugs (slug free, artifacts and submissions both 404), and the live bricks index (4417 bricks, AltBn128 0; X25519 clamp/coordinate exactness was checked first and abandoned as already credited on pq-evm-blueprints #4175/#4304). BLS, hash-round, codec, AEAD and secp256r1 families were excluded as recently judged or in review. Pqsig policyHash 1a1c83a6, protocolCommit 89ed6956 and clientCommit da044c0f were refreshed from main .open-math before selecting; changelog latest 2026-12-21 with no pqsig rule change, track AGENTS.md read."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-altbn128-pairingcheck-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Proofs.AltBn128.FinalExponentiation] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream pairingCheck, pairing and Fp12.one."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the alt_bn128 pairing-aggregation frontier after dedup sweeps (research slugs, GitHub search, live bricks index) abandoning X25519 exactness as already credited and BLS/hash-round/codec families as recently judged, derived the Miller-loop fold identity finalExponentiation of the batched product equals the product of pairings including infinity pairs, and stated and proved the exact acceptance iff in Lean 4.36.0 anchored to pinned EthLib.Cryptography.AltBn128.Pairing."
+  },
+  "limitations": "Exactness is operational for the pinned verifier: it classifies acceptance of pairingCheck as the product-of-pairings equation, but does not prove bilinearity or non-degeneracy of the pairing, that honest aggregate signatures verify, subgroup membership of the input points, or security of BN254; points are arbitrary pinned Point/Point2 values, on-curve or not."
+}

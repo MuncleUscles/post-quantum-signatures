@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned VCVio Merkle-Damgard digest alone forges every length-extended message hash (formal)",
+  "claim": "Proves MerkleDamgardLengthExtension.result over the pinned VCVio Merkle-Damgard hash (no dependencies). Root theorem statement literally references the upstream declarations MerkleDamgard.hash and MerkleDamgard.chain. Length-extension escape: for every compression function h, initial value iv, length encoding encodeLen, message msg and suffix, the digest of the strictly longer message msg ++ [encodeLen msg.length] ++ suffix equals MerkleDamgard.chain started from the known digest hash msg absorbing only suffix ++ [encodeLen (msg.length + 1 + suffix.length)], so it is forgeable from the digest and the block length of msg alone, with no knowledge of iv, msg, or any preimage, at a cost of suffix.length + 1 compression calls. The extended message has block length msg.length + 1 + suffix.length, and the forgery transfers verbatim to every other message msg' with the same digest and the same block length. Significance: the pinned module proves this transform preserves collision resistance under length padding, but the digest remains a live chaining value, so the construction must never be used as a secret-prefix MAC or as an unforgeable commitment to an unextended message; MD strengthening does not stop length extension. No parameter set is proposed; 5-tuple not applicable (escape/forgery boundary, no signature-size or gas claim).",
+  "novelty": "Length-extension forgery for the pinned VCVio Merkle-Damgard hash, including digest-only transfer to every equal-length message with the same digest. Collision search 2026-12-22 over open/closed/merged PRs by operation name (MerkleDamgard: only closed #3250 on encodeLen injectivity iff collisionFinder extraction; MerkleDamgard.chain and MerkleDamgard.hash: no hits) and by title concept (Merkle Damgard length extension, extended message hash, digest forgery, Merkle Damgard extension: no relevant hits). Nearest neighbour #3250 is a necessity-and-sufficiency statement about when collisionFinder extracts a compression collision; it says nothing about forging digests of extended messages from a known digest. The pinned module itself proves only collision-resistance preservation. The new content is the escape: despite length padding, the digest is a live chaining value and every length-extended digest is computable from the digest and block length alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/MerkleDamgard.lean",
+      "relationship": "Pinned MerkleDamgard.chain/hash definitions (foldl absorption with an appended length block) quantified over here; its collision-extraction and collision-resistance theorems do not state the length-extension forgery or its digest-only transfer."
+    }
+  ],
+  "research_direction": "Merkle-Damgard length-extension digest forgery escape",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Schemes/MerkleDamgard.lean",
+        "title": "VCVio.Schemes.MerkleDamgard",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines MerkleDamgard.chain as foldl absorption and MerkleDamgard.hash as the chain of the message with an appended length block; this result shows the digest is a live chaining value from which every length-extended digest is forgeable.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, a Policy v7 library of this track."
+      }
+    ],
+    "discovery_basis": "Reading the pinned definitions: hash msg is the chaining value after absorbing msg and its length block, and chain absorbs a concatenation in two stages. Hence hashing msg ++ [encodeLen msg.length] ++ suffix first reproduces hash msg as an intermediate chaining value and then absorbs only suffix and the new length block, so the extended digest depends on msg only through its digest and block length."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-merkle-damgard-length-extension-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/vcvio-merkle-damgard-length-extension-forgery.json --lean (imports VCVio.Schemes.MerkleDamgard; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The length-extension forgery for the pinned Merkle-Damgard hash, its digest-and-length-only form, and the transfer to equal-length messages with the same digest are new here. Upstream VCVio definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Escape boundary for the pinned VCVio Merkle-Damgard hash only: every length-extended digest msg ++ [encodeLen msg.length] ++ suffix is computable from hash msg and msg.length alone, and transfers to equal-length messages with the same digest. It gives no collision, no preimage attack, and no statement about hashes that post-process the final chaining value or use a secret initial value with a non-extensible encoding; it shows only that this digest must not be treated as an unforgeable MAC tag for unextended messages."
+}

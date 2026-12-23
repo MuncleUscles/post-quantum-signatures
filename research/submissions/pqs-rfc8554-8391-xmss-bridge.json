@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS: exact resettable quorum capacity per verified leaf, RFC index policies and one-query WOTS+C replay",
+  "claim": "Frm.Pre.Lms.bridge proves a release criterion for the pinned 1556-byte signature and 32-byte public key. For any finite roster H, corrupt set C, resettable set R, b = |H ∩ (C ∪ R)| and k message/signature pairs, admission under one public key at slot j by k late quorums of size at least T is equivalent to (i) all k native EthLib XMSSChecks.leanVM verifications succeeding with decoded index j and (ii) k*(T-b) ≤ |H|-b, with natural subtraction. Admission uses the explicit index gate and local XmssSignerRun histories: stable holders must account for all participations in one run; resettable holders can start a fresh run per participation. This eliminates both the existential quorum assignment and local histories. For T ≤ |H|, uniformly over placements with |C| ≤ f, |R| ≤ e, two releases are excluded iff 2*T-|H| > f+e. This is unconditional for scheduling, and also holds for admission given any two successful native signings at j.\n\nThe proof identifies the RFC 8554-style checked and RFC 8391-style unchecked continuations on every wire signature and digest. At the actual Keccak message answer they equal the deployed verifier. Honest selected links and the serialized path reconstruct the tree root even before the target-sum test. Every successful native signing, including the counter search, has the right index and verifies. Separately, with just the truncated message hash answered by VCVio's lazy randomOracle at its leanXMSS byte input, one signing trial followed on success by a verifier query from the encoded packet returns none or two true verdicts with probability one from any cache. On a miss, issuance with both verdicts true has probability exactly 2431602111493789746437827710854208 / 2^128, also an upper bound for accepting any packet fixed before that miss. An entry containing the deployed answer gives both native verdicts deterministically.",
+  "novelty": "The source note supplies the two-index-policy distinction, chain/path reconstruction and replay argument, and the sharp two-set threshold. Here selection is reconstructed through the native WOTS+C gate, first successful randomizer, signature codecs and Keccak verifier, not a free predicate. A message-oracle miss has a measured cost in success probability; an always-signing model would give a different answer. The multi-release theorem goes beyond two-set intersection: it computes the exact packing constraint for every k and actual, possibly overlapping and off-roster exception sets, with a constructive converse using disjoint stable blocks and genuine persisted-counter runs. It connects a four-byte index decoded from accepted packets to those 64-bit releases without treating counter overflow protection as a lifetime check. The two-release result follows even when the budgets exceed the roster. I found no matching joint criterion among the local research records and open titles reviewed; this is not a claim of global priority.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000010-single-framework",
+      "relationship": "SelLms and LateExact motivate the continuations, replay and two-quorum statement. This proof specializes the selection interface and extends the release calculation, not the generic MPC realization of SelMain."
+    },
+    {
+      "reference": "RFC 8554 §5.4 (https://www.rfc-editor.org/rfc/rfc8554), RFC 8391 §4.1.10 (https://www.rfc-editor.org/rfc/rfc8391) and https://github.com/MuncleUscles/verified-ethereum/blob/17facc4563854e956bf983135f6137b8a1956159/research/submissions/leanxmss-conformance-audit.json",
+      "relationship": "The audit documents how leanXMSS differs from RFC 8391 in its encoding and algorithms. The comparison here concerns only the RFC conventions for the explicit leaf-index test, not equivalence of wire formats, domain separators or full algorithms."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2026/2142 — PRAWNS: Threshold Hash-Based Signatures from Threshold PRFs",
+      "relationship": "The no-reset intersection argument is prior work, as noted by the source framework. Here cardinality is tied to reachability of EthLib signer histories, not threshold PRF security."
+    },
+    {
+      "reference": "research/submissions/xmss-bft-quorum-leaf-safety-frontier.json and research/submissions/xmss-watermark-rollback-recovery.json",
+      "relationship": "The first gives 2q > n + f for two replica quorums with e = 0 and a separate liveness criterion. The second uses a per-slot watermark to prevent leaf reuse by one signer after rollback. Here resettable holders may start fresh runs without a recovery guard. The exact k-way packing law accounts for overlapping fault sets and local XmssSignerRun traces at the slot carried in verified signatures. No liveness conclusion is drawn."
+    },
+    {
+      "reference": "research/submissions/sp800-208-lms-xmss-sha256-verify-cost.json",
+      "relationship": "This compares SHA-256 compression counts for LMS and XMSS verification. We compare the verdicts with and without an explicit leaf-index test on the same leanXMSS bytes, not the cost of the two algorithms."
+    },
+    {
+      "reference": "research/submissions/leanxmss-decode-accept-count.json and research/submissions/leanxmss-leansphincs-signing-retry.json",
+      "relationship": "The digest count and first-hit search facts are prior. We use the pinned LeanXmss.Code library count, not a submitted proof. The new probability statement includes serialization, lazy replay and the verdicts of both root checks, as distinct from counting decodable digests or retry attempts."
+    },
+    {
+      "reference": "research/submissions/lv-xmss-correctness.json and research/submissions/leanxmss-rpm-correctness.json",
+      "relationship": "Deterministic signing correctness and a whole random-permutation game are established prior results. This bundle independently derives the selection factorization for the one-message-hash experiment and the admission theorem. Neither artifact is imported."
+    },
+    {
+      "reference": "research/submissions/leanxmss-tree-path-fold-root-law.json and research/submissions/leanxmss-signer-run-laws.json",
+      "relationship": "Path folding and the laws of one signer are prior results. The target here eliminates simultaneous assignments of a common verified slot to many signer histories, rather than analyzing one path or one counter in isolation."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures: verification and exact quorum isolation of one-time leanXMSS leaves under session resets",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000010-single-framework",
+        "title": "A Framework for Threshold Protocols with Linear Openings",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT OR CC0-1.0. Extends the selection and same-point arguments of lean/Frm/SelLms.lean and the sharp quorum count of LateExact.lean. SelMain.lean gives the wider context. The original notice is included. The native byte-level trial, exact fresh probability and k-way run packing are the extension.",
+        "priority_evidence": "Inspected read-only at revision a9d52cd52f439085d5bcb306a8c318cd258878e9, note 000010, Sections 4 and 6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/241",
+        "title": "Turning Hash-Based Signatures into Distributed Signatures and Threshold Signatures",
+        "authors": [
+          "John Kelsey",
+          "Nathalie Lang",
+          "Stefan Lucks"
+        ],
+        "relationship": "Underlying distributed one-time-key setting and quorum issue, §4. Also see https://eprint.iacr.org/2026/2142 for the no-reset case and RFCs 8554 and 8391 for the two index conventions; none is claimed as new.",
+        "priority_evidence": "IACR ePrint 2022/241, published in IACR Communications in Cryptology 2(2), 2025; cited in Section 6 of the framework."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss",
+        "title": "EthLib XMSS checks, leanVM conversion and signer histories; leanVM Statement.LeanXmss",
+        "authors": [
+          "EthLib contributors",
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Pinned key and signature bytes, XMSSChecks.leanVM, XmssSignerRun and its invariants, plus https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean for signing, verification, codecs and the associated LeanXmss.Code digit count.",
+        "priority_evidence": "Policy v7 EthLib 7e6e4b91 and leanVM b813e679 provide the imported definitions and library lemmas."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp",
+        "title": "VCVio lazy random oracle and uniform sampling semantics",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Supplies randomOracle, withCaching hit and miss rules, QueryCache and prEvent. The proof joins the two actual query steps via equality of the encoded leanXMSS message inputs.",
+        "priority_evidence": "Policy v7 VCVio de1c84d6, QueryTracking/RandomOracle/Basic and Constructions/SampleableType/Measure."
+      }
+    ],
+    "discovery_basis": "Extension of the cited techniques to the pinned stack. Compared against local research records and current open titles for quorum, reset, wire-index, signer-state and oracle results. No submission bundle is used as a Lean dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-rfc8554-8391-xmss-bridge.json",
+    "reproduce": "Run pnp check research/submissions/pqs-rfc8554-8391-xmss-bridge.json --lean with the Policy v7 post-quantum-signatures configuration and isolated Lean 4.36.0 image. The selected declaration is Frm.Pre.Lms.bridge."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty formalized and extended the cited Anthropic selection and quorum arguments onto pinned EthLib, leanVM and VCVio with AI assistance, including the native signing refinement, lazy trial law and exact multi-release scheduling proof."
+  },
+  "limitations": "Index-policy equivalence is for height-32 leanXMSS bytes, not arbitrary natural indices or full RFC interoperability. Native signing can return none. The separate classical one-trial experiment idealizes only the truncated message digest, with fixed Keccak chains and tree. The miss bound is a validity-gate ceiling, not a guarantee for cached answers, adaptive retries, whole-scheme unforgeability or quantum queries. Quorums describe the local release policy of one slot: resettable parties may restore a state for each participation, not merely crash and restart normally. This is not a shared-key construction, MPC simulation, proof that two native signings necessarily succeed, or an inference that a verified packet was logged. The test counts authorizations, including repeated requests, not distinct messages."
+}

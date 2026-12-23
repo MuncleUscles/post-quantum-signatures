@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "RFC 8391 XMSS and XMSS^MT: dynamic call isolation, shared ADRS and exact adaptive log replay",
+  "claim": "RfcExecution.execution_laws proves the equational contract for two interpretations of an RFC 8391 algorithm model. The contract fixes every primitive and recursive schedule by base and step equations: one interpretation uses immutable sites; the other threads a register and a call log. One input per effective F/H site suffices across key generation and all signing indices and messages under one key; each verification, even on arbitrary supplied fragments, has its own table. Repeated calls are allowed. A mutable register interpreter starting with arbitrary residue gives the same roots, fragments, decisions and signing history as independent value recursions. This covers XMSS (top = 0) and XMSS^MT (top + 1 layers). The public laws quantify over the effective operation and digit map at the reduced-signature boundary. The adaptive driver chooses each SHA-256 preimage from the index and preceding results. Supporting theorem dynamic_isolation instantiates the full layer programs with SHA2-256 masks, keys, message hash, randomizer and checksum digits using EthLib's Sha256.hash32. No trace or table is supplied to the verifier. For each run, the proof shows VCVio QueryLog.lookup? returns every recorded argument/answer at its site. Complete replay under another effective operation is equivalent to matching just these first lookups. For two adaptive sessions with the same key and geometry, the first session's cache suffices for every agreeing operation to reproduce the second session iff it covers all the second session's lookups. A session uses getNextXmssLeafIndex, signs exactly min(fuel, min(2^(h*d), 2^64-1) - i) messages from i (natural subtraction; h per layer), and advances accordingly. Actual log lengths are 2^t*w*len - 1 for aligned treeHash and sum_i(w-1-digit_i) + len-1 + h for rootFromSig; dynamic_isolation also proves the latter is at most w*len-1+h and tracks whole-session and verification costs. Two-step synthetic tests refute the one-input replacement property if the second hash address or just the mask update is omitted.",
+  "novelty": "The cited RFC formalization already has the one-input replacement direction, shared-address output equalities, omission examples and count formulas. This extension gives an operational converse for complete traces and a necessary-and-sufficient cross-session cache coverage test. An actual VCVio first lookup is proved equivalent to membership, not assumed unique. The proof composes an ADRS invariant with a canonical per-site argument, exact cost and answer-dependent continuations. It connects the resulting cache law to arbitrary history-dependent messages and EthLib's checked 64-bit leaf transition, including early stops. Counts are natural lengths of the very same traces, not modular evaluations using a counting hash. The earlier track results on static leanXMSS tweak fields and isolated L-tree schedules do not give this dynamic replay theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/theorems/Theorems/Rfc8391",
+      "relationship": "Calls.lean, Reference.lean (ByReference.Shared), Counts.lean: source for the replacement criterion, selector tests, mutable-address invariant and F/H work laws; extended with operational replay and counter sessions."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391.html",
+      "relationship": "Sections 2.5, 3, 4 and 5: address roles, WOTS+, XMSS and multi-tree algorithms, SHA2 instantiation and Table 3/5 cost context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/693a624eb06f196f7692a99f568f3b658f8a0923/research/submissions/leanxmss-tweak-address-exact.json",
+      "relationship": "Merged leanxmss-tweak-address-exact concerns static leanXMSS byte fields, not dynamic RFC calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/eae362b5b6946f8549f02cf0608e8f6db900222a/research/submissions/wots-plus-ltree-compression-law.json",
+      "relationship": "Merged wots-plus-ltree-compression-law counts the odd-promotion reduction alone. Here the row argument is reproved within the shared execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/6f43a1db55408773ea096cadd0857f92c06b2dee/research/submissions/xmss-wots-plus-ltree-execution-binding.json",
+      "relationship": "Merged xmss-wots-plus-ltree-execution-binding compares two L-tree executions, not cache coverage across key generation and signing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/blob/d21a273714b060f5865a3555d4a424e09b0c6be0/research/submissions/leanxmss-conformance-audit.json",
+      "relationship": "Merged VE leanxmss-conformance-audit distinguishes leanXMSS from RFC 8391. Only the checked counter is reused from Xmss."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography",
+      "relationship": "Pinned EthLib supplies the checked counter and SHA-256 implementation, not an RFC verifier."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryLog.lean",
+      "relationship": "Pinned VCVio defines first-answer lookup. Here its agreement with all occurrences is proved for the executions."
+    }
+  ],
+  "research_direction": "XMSS and XMSS^MT: dynamic RFC 8391 call isolation and shared ADRS equivalence for checked signing sessions",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/theorems/Theorems/Rfc8391",
+        "title": "Standards theorems for RFC 8391: Calls, Reference, Counts",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT / CC0-1.0. The single-input functions, two negative tests, address-state proof idea and counts are prior art. The program interpreter, exact cache characterization and checked adaptive lift are new here.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9, note 000014-standards."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391.html",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Andreas Hülsing",
+          "Denis Butin",
+          "Stefan-Lukas Gazdag",
+          "Joost Rijneveld",
+          "Aziz Mohaisen"
+        ],
+        "relationship": "Normative algorithm schedules, key and mask selectors, checksum and address structure. Based on Buchmann, Dahmen and Hülsing, XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions, PQCrypto 2011, LNCS 7071.",
+        "priority_evidence": "IETF RFC 8391, May 2018, DOI 10.17487/RFC8391."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography",
+        "title": "EthLib.Cryptography.Xmss and Hash.Sha256",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The execution calls getNextXmssLeafIndex and Sha256.hash32 directly.",
+        "priority_evidence": "Policy v7 pin 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryLog.lean",
+        "title": "VCVio OracleComp QueryTracking QueryLog",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "QueryLog.lookup?, its cons rule and membership implication underlie the coverage equivalence.",
+        "priority_evidence": "Policy v7 pin de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      }
+    ],
+    "discovery_basis": "The cited material motivates the argument functions. This independent Lean development uses a mutable command interpreter and value specification, adding cross-run first-lookup completeness and adaptive counter exhaustion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-rfc8391-xmss-mt-dynamic-call-isolation-and-shared-adrs.json",
+    "reproduce": "Run pnp check research/submissions/pqs-rfc8391-xmss-mt-dynamic-call-isolation-and-shared-adrs.json --lean with the pinned Policy v7 tools and image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty formalized and extended the cited RFC results with AI assistance, connecting dynamic logs to EthLib and VCVio and proving the adaptive replay criterion.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Algorithm-level model with structured keys and signatures, supplied WOTS secrets, aligned recursive subtrees and natural-number ADRS fields. The common mutable register carries the effective site and final selector; key and mask reads within a call are grouped. No byte-parser, field-fitting, stack implementation, RNG or persistence theorem. Use RFC-sized fields and valid shapes for the standard interpretation. The concrete backend is SHA2-256 (w=16, len=67); individual cost lemmas are parametric. The cache converse is for full answer-bearing traces and arbitrary replacement operations, not just final output equality or concrete SHA alternatives. F/H counts exclude PRF and message hashing and are not the rounded table entries. No leanXMSS equivalence, signature security or acceptance theorem is claimed."
+}

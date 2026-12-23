@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned EthLib Merkle multiproof verifier padding defect: extra opened/helper values never change the rebuilt root",
+  "claim": "Contribution.result, imports [EthLib.Cryptography.Merkle.Multiproof] (pinned EthLib 7e6e4b91). For every monad, value type, position-keyed hash, tree height h (in particular the leanXMSS height-32 hypertree), opened positions, and value lists at least as long as the opened positions and the helper positions helpers h opened respectively, appending arbitrary extra values to either list leaves EthLib.Cryptography.Merkle.verify unchanged: verify hash h opened (values ++ extraValues) (helperValues ++ extraHelpers) = verify hash h opened values helperValues. The supported multiproof entry point zips positions with values, so trailing supplied values are silently ignored and never bound to the rebuilt root; an accepted aggregated opening can be padded to any larger length with arbitrary values, and the pinned verifier imposes no exact multiproof length, so any length/calldata bound must be enforced outside it. This is a verifier-entry defect statement, not a new signature parameter set, so no (sig_bytes, verifier_hashes, gas, signing_hashes, q_s) tuple or FORS predicate is claimed; the 1556-byte leanXMSS signature format is unchanged.",
+  "novelty": "First padding-invariance statement for the pinned EthLib Merkle multiproof verifier on this track: authenticated GitHub search 2026-12-23 gives research-branch contents 404 for this slug's submission and artifact paths, 'multiproof verify padding invariance' 0 records, and no record that appending extra opened/helper values leaves Merkle.verify unchanged. Nearest neighbours are cut against in prior_art: layer-lift transplant, cut/Kraft law, helper-count size bounds, claim-set duplicate-entry padding (a different verifier), and a C13 parser trailing-byte invariance (a different entry point). The leaf-counter past-height-32 defect was checked and avoided as occupied by open #4237 and closed #1873/#2273/#3096.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3887",
+      "relationship": "Open: EthLib Merkle multiproof layer-lift transplant under a level-blind hash. That moves a whole proof to a taller tree; here the height, opened positions and helpers are fixed and only trailing values beyond the zipped positions are shown to be ignored by verify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2409",
+      "relationship": "Open: multiproof cut law, opened antichain plus helpers is a complete cut with Kraft equality. That characterizes which positions determine the root; here no antichain or completeness hypothesis is made and the statement is the verifier's exact insensitivity to padded value lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4066",
+      "relationship": "Open: two-sided size frontier for the helper list length. That bounds how many helpers a multiproof needs; here the helper positions are whatever helpers computes and the defect is that extra supplied helper values beyond that count are accepted silently."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Closed: claim-set aggregate proofs have accepted sizes 1620*n with duplicate-entry padding, for EthLib XMSSChecks.claimSet. Different verifier and encoding (1620-byte claim entries); here the entry point is Merkle.verify over opened/helper position lists, with no claim entries or signature bytes involved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3300",
+      "relationship": "Closed: C13 concrete signature parser trailing-byte verify invariance. That is a SPHINCS- signature parser accepting trailing bytes; here the pinned EthLib Merkle multiproof verifier ignores trailing opened/helper values at every height and for every hash and monad."
+    }
+  ],
+  "research_direction": "Hash-based signature aggregation: exact entry-point behaviour of the pinned EthLib Merkle multiproof verifier for hypertree openings.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib.Cryptography.Merkle.Multiproof: helpers, rebuild and verify (verify zips opened with values and helpers with helperValues)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream declarations the root theorem is anchored at; imported as EthLib.Cryptography.Merkle.Multiproof, whose only dependency is EthLib.Cryptography.Merkle.Tree.",
+        "priority_evidence": "Pinned in track .open-math/open-policy.json (EthLib 7e6e4b91, Policy v7)."
+      }
+    ],
+    "discovery_basis": "Collision scan 2026-12-23: authenticated GitHub search on MuncleUscles/post-quantum-signatures; slug submission+artifact contents 404x2; 'multiproof verify padding invariance' 0, 'Merkle verify zip truncation' 0, 'helpers zip helperValues' 0; leaf-counter defect family found occupied (open #4237, closed #1873/#2273/#3096) and avoided; nearest neighbours #3887/#2409/#4066 open and #1448/#3300 closed cited and cut against in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-multiproof-verify-padding-invariance-defect.json",
+    "reproduce": "Compile the artifact source in verifier-assembled form (import Init, import EthLib.Cryptography.Merkle.Multiproof, bundle namespace, source) with Lean 4.36.0 against the real pinned EthLib@7e6e4b91 modules EthLib.Cryptography.Merkle.Tree and .Multiproof built from pinned source (the chain has no Mathlib/VCVio dependency); audit Contribution.result. Locally verified 2026-12-23: exit 0 under --trust=0, axioms propext and Quot.sound only, no sorry/native_decide/bv_decide/decide in the proof."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x76951a21c4665Cd1eaF95A4a5fA0Eb031aD887cb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized the exact padding-invariance defect of the pinned EthLib Merkle multiproof verifier (extra opened/helper values never change the rebuilt root) for post-quantum-signatures."
+  },
+  "limitations": "Statement is about the pinned verifier entry point Merkle.verify for arbitrary monad, value type and position-keyed hash; it does not claim a forgery, since padding cannot change an accepted root into a different one, and a caller that checks exact list lengths before calling verify is unaffected. The concrete consequence is malleability and the absence of an exact multiproof length/calldata bound inside the verifier, plus trailing values that are never bound to the root. No signature parameter set, gas figure or security reduction is claimed."
+}

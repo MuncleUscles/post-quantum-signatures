@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "PRF-derived GXMSS: adaptive strong soundness across retry budgets B and B+D",
+  "claim": "Theorem result compares two caps for complete binary GXMSS with N = 2^h epochs, v indexed chains of radix 2^w, a fallible global incomparable encoding and arbitrary chain, leaf and node hashes. The key, public seed, digest and randomizer types are finite and nonempty. A deterministic policy sees the public seed and root, the remaining round index and the first-answer history. Repeats use a round without signing. The first exhaustion stops the session. The final candidate depends on the public key and history.\n\nFor every material z (seed and starts), epoch, message and cap b, exhaustion consumes the whole tape. Success records a positive attempt i <= b, consumes exactly the first i entries, comes from a signing draw and is unchanged including its trace by any appended tape. For independent uniform draws, let d be the one-draw rejection fraction and p = 1 - d. Exhaustion has mass d^b. Mean consumed length is the sum of d^j for j < b, equal to (1 - d^b)/p and at most 1/p if p > 0. Every word gives the honest endpoints by suffix walking, and the honest path has length h and reconstructs the root.\n\nOn any history whose successful entries are honest signing outputs, verification with strong freshness implies the following union for an encoded candidate with path length h: a different endpoint vector or path opening the same root, a successful indexed merge search in some chain, or a canonical signature with either no successful entry at its epoch, an equal word from a different message and randomizer pair, or a strictly earlier digit than a recorded word.\n\nSuppose d <= delta everywhere with delta rational in [0,1]. Put L(n) = 1 - (1 - delta^B)^n. The short test scores exhaustion or a verified strongly fresh pair. The long test scores the binding union only on completion. For fixed z and any such history with u unused epochs, the short ideal score over t rounds is at most the nonnegative long ideal score plus L(min(t,u)). Ideal tests draw fresh uniform rows. Write S and C for the respective scores from empty history over q rounds and uniform z, at B and B+D. Write R for the short score under uniform keys deriving z and retry draws indexed by seed, epoch, message and attempt. Then S <= C + L(min(q,N)) and R <= |R - S| + C + L(min(q,N)).",
+  "novelty": "The transfer compares two different retry budgets even when the next epoch and message depend on prior signatures. A uniform long tape splits into the common short row and an independent extension. Whenever the short row succeeds, both executions record exactly the same signature. A fresh record removes one available epoch, while a repeated request only decreases the round count. Averaging the resulting recursion gives the multiplicative loss L(min(t,u)) rather than charging every request a full exhaustion term. The proof runs this comparison against an explicit long-session binding event derived from the pinned chain, encoding, history and Merkle operations. The earlier merged leanSig GXMSS extraction at c7867acf33a62d5040816ad362afec2cba75d78b handles a deterministic target-sum verifier with sparse padding. The merged indexed-search dichotomy already gives deterministic extension stability. Neither step alone compares adaptive session probabilities. The prefix proof here is independent and is used inside the probability induction.",
+  "limitations": "This is a finite classical specification for hash-based signatures. It uses VCVio primitives directly, not a theorem about a packaged HashSig.GXMSS module or a deployed implementation. Policies are deterministic functions of the stated view. The score stops at the first exhaustion and includes it on the short side, so this is not the continuing synchronized game. The long score is a union probability, not separate primitive security estimates. Its opening term compares the endpoint vector and path as a pair. Its chain term uses findMerge, and its canonical term includes unsigned epochs. The keyed derivations are arbitrary functions of the same key. The PRF term is the actual absolute acceptance gap of this one short test between keyed and independent material and rows. The last additive step is the triangle inequality, not an independent estimate of that gap. No independence is assumed for keyed retries. Small numerical error requires small gap, binding probability and retry loss. The work law counts consumed draws, not eager derivation calls. No parameter profile or FORS predicate is proposed. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (not modeled, not modeled, not modeled, not modeled, q) for arbitrary q including 2^16 and 2^20.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/FirstSuccess/Basic.lean",
+      "relationship": "Defines indexed search and Result. The proof uses the pure successor and observation laws for the recorded prefix and attempt."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/IncomparableEncoding/Basic.lean",
+      "relationship": "Provides the fallible encoding interface and the strict coordinate comparison between distinct successful words."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/IncomparableEncoding/Retry/Measure.lean",
+      "relationship": "Already proves a power law for the monadic exhaustion mass. Here rational averages of actual indexed tapes also track consumed length and allow a shared prefix across budgets."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SyncSignatureAlg/Unforgeability.lean",
+      "relationship": "Supplies History, record, strongFresh and the successful-history invariant. The new experiment scores the first exhaustion separately instead of continuing past it."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/IndexedChain/Witnesses.lean",
+      "relationship": "The indexed chain search locates merging suffixes. The proof applies findMerge_isSome after comparing recovered endpoints at a candidate digit."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed.lean",
+      "relationship": "Uses the complete tree root, authentication path, climb and honest path laws for addressed nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/21b7c0b898131792186030a4bd5813f0442798cf/research/submissions/vcvio-first-success-exact-dichotomy.json",
+      "relationship": "Prior deterministic indexed search and extension result. The present proof rederives the needed stability and uses it to transfer adaptive history scores."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/21b7c0b898131792186030a4bd5813f0442798cf/research/submissions/xmss-retry-pooling-exact-law.json",
+      "relationship": "Analyzes shared attempts for identical jobs. Here the caps remain per epoch, and the policy can select later inputs from the first-answer history."
+    }
+  ],
+  "research_direction": "Adaptive soundness and signer retry accounting for Ethereum hash-based one-time chains in generalized XMSS",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The pinned library separates indexed retries, incomparable encodings, Merkle paths and synchronized histories. I used the number of still available epochs and the common retry prefix to compare two session budgets without assuming independent requests."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-gxmss-prf-retry-adaptive-soundness-bound.json",
+    "reproduce": "Run pnp check research/submissions/pqs-gxmss-prf-retry-adaptive-soundness-bound.json --lean with the pinned Policy v7 verifier. The single exported theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the paired retry experiments and the remaining-epoch induction. Formalized the tape laws, honest reconstruction, binding classification and adaptive transfer in Lean with AI assistance.",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "pi"
+    }
+  }
+}

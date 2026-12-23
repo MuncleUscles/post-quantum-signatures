@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash-signature ring selectors: exact two-block size frontier and GF(2^128) soundness for XMSS and SPHINCS key checks",
+  "research_direction": "Hash-based ring signatures and algebraic constraint soundness",
+  "claim": "Theorem result exhibits a nonempty 2^26-row grid at (75,46;3,2). For positive weights a,b, R rows fit injectively in two constant-weight bitmaps of total length at most B iff R ≤ binom(x,a) binom(B−x,b), x=floor(a(B+1)/(a+b)). At 2^26 rows the minimum bit counts for (3,2), (2,2), (3,3), (4,4) are 120, 258, 76, 46. The optimal split given by the formula at (3,2) is 72+48. The little-endian encoding of 32 bytes as two BF128Ghash words is injective.\n\nThe final conjunct, SelectorLaws on that encoding, states the following over GF(2^128). For every binary position j and exponent S the coefficient of X^(2^j) in (1+X)^S is bit j of S. For k-bit chunks, N chunks, an in-range first input and independent defect coefficients, the combined defect vanishes iff all effective two-bit carries are correct. With Fits and zero defect, the computed second value encodes an integer below 2^(kN) that balances the two outputs plus net against the inputs.\n\nFor every grid, ringPoly and txPoly combine the linear and elementary-symmetric checks with separate multipliers and shared selector challenges; txPoly also checks the carry defect. Let d be the largest prescribed weight of an overweight block across the relevant inputs, or zero if none. Each polynomial has total degree at most d+2, exactly d+2 if d>0. Correct addressed ring membership gives the zero polynomial. So does a balanced transaction under Fits and defect independence. False claims pass uniform evaluation with probability at most (d+2)/2^128; transaction soundness additionally requires independent value coefficients. Balance includes both line checks, zero-valued dummies, correct carries and integer balance. For either Keccak verifier, acceptance on every challenge is equivalent to successful signature verification and a matching addressed row in the original byte registry. Failure of that conjunction has the same active-degree error bound.\n\nFor every grid of the exhibited shape and every byte registry, RingP1 gives completeness at each row, error at most 5/2^128 for false membership, and a degree-five witness for each packed key. TxP1 supplies a table, encodings, addresses and carries for 7+5=8+3+1 with both (k,N)=(1,52) and (2,26). The honest instance accepts every challenge. Replacing 8 by any other 52-bit output and choosing any new carries preserves Fits, breaks balance and has error at most 2/2^128.",
+  "novelty": "Anthropic's relation lemma supplies the shared-randomness selectors, membership and binary carry construction, P1 shape and example. This extension derives an exact allocation theorem by moving one bit across blocks, including the converse for all splits and a one-bit improvement at the cited weights. It replaces a shape-only soundness numerator by the largest active overweight block plus two and proves this challenge-degree formula sharp by projecting the highest homogeneous component and isolating a multiplier. This works for both inputs together without assuming distinct challenge vectors. It replaces the bounded Lucas table by a digit induction. It also gives an injective little-endian bridge from 32-byte keys to CompPoly's concrete field and composes addressed membership with both pinned Keccak-backed signature verifiers under VCVio sampling of the full challenge vector. The transaction family varies the first output across its full range rather than just testing 9. These are claims about the mathematical relation and encoding, not a new signing algorithm.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/keys/hash-ring-signature",
+      "relationship": "Anthropic, CheckCombination.lean and Instances.lean: the relation, carry and independence arguments, and original P1 examples. Adapted under CC0-1.0 from the MIT/CC0-1.0 release."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/1336",
+      "relationship": "Chou's fixed-weight selector technique, credited by the relation note. Here the allocation over two blocks is optimized exactly."
+    },
+    {
+      "reference": "https://doi.org/10.1145/322217.322225",
+      "relationship": "Schwartz's polynomial identity testing bound underlies the uniform evaluation theorem. The active degree and the equality proof are specific to these constraints."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+      "relationship": "Pinned 32-byte XMSSPubkey and XMSSSignature. The signature is passed to the matching pinned concrete verifier."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement",
+      "relationship": "LeanXmss and LeanSphincs define the two verifyWithKeccak functions and the fixed formats, not the selector layer."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/Constructions/SampleableType/SchwartzZippel.lean",
+      "relationship": "The pinned uniform evaluation inequality supplies the probability step for each full challenge polynomial."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/tree/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Fields/Binary/BF128Ghash",
+      "relationship": "Concrete binary extension field with polynomial-basis word equivalence. The key packing proof uses the library's little-endian byte codec."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/PolyFun/blob/7f64d8b21a0e52d5f84b1a9477e9e65e44edf429/PolyFun/Control/Monad/Measure/Event.lean",
+      "relationship": "The prEvent_mono rule available via VCVio transports error bounds through a deterministic signature gate."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/keys/hash-ring-signature",
+        "title": "Lean proofs for the hash-based ring signature",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Source of the constraint design and P1 example. The carry calculations, basis-coefficient construction and embedding proof adapt the Lean code under CC0-1.0 (dual MIT/CC0-1.0).",
+        "priority_evidence": "The cited commit contains CheckCombination.lean, Instances.lean and the theorem guide for relation Lemma 2(a,b)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/1336",
+        "title": "Constant-weight selector construction, IACR ePrint 2025/1336",
+        "authors": [
+          "Chou"
+        ],
+        "relationship": "Academic antecedent for using subset products rather than one-hot selectors. The two-block size converse is proved here.",
+        "priority_evidence": "IACR ePrint report 2025/1336, cited under Selecting a row in the source note."
+      },
+      {
+        "reference": "https://doi.org/10.1145/322217.322225",
+        "title": "Fast Probabilistic Algorithms for Verification of Polynomial Identities",
+        "authors": [
+          "Jacob T. Schwartz"
+        ],
+        "relationship": "Classical degree-over-field-size principle, invoked via VCVio after verifying nonvanishing and the degree bound.",
+        "priority_evidence": "Journal of the ACM 27(4), 1980, pp. 701–717."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+        "title": "EthLib XMSS types",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides the exact XMSS byte types. The extension uses the pinned Statement verifiers, CompPoly field and VCVio sampler identified in prior art to verify the additional ring check.",
+        "priority_evidence": "Policy v7 EthLib pin 7e6e4b91, Cryptography/Xmss/Types.lean."
+      }
+    ],
+    "discovery_basis": "The cited note proves completeness and shape-based soundness, with a bounded Lucas computation. Starting from those checks, this work derives exact capacity and active degree, and verifies concrete byte, signature and uniform-sampling interfaces on the pinned libraries. No priority is claimed for the underlying combination or selector techniques."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-hash-ring-signature-gf128-selector-completeness-soundness.json",
+    "reproduce": "Run pnp check research/submissions/pqs-hash-ring-signature-gf128-selector-completeness-soundness.json --lean with the pinned Policy v7 image. Inspect result and unfold its final conjunct SelectorLaws. The local bindings Ledger and tx share the adder and transaction expressions. The check predicate states degree, completeness and soundness together. The last conjunct contains RingP1 and both TxP1 widths."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty extended Anthropic's relation proof with AI assistance. The extension formalizes the selector allocation converse, active degree equality, arbitrary-width adder, key encoding, signature gates and uniform evaluation bounds on the pinned libraries. Anthropic supplied the original relation and Lean carry proof."
+  },
+  "limitations": "The size minima count two raw bitmaps at fixed weights, not signature bytes or arbitrary encodings. The concrete P1 instances use 75+46, not the optimizing split. The exported checks use BF128Ghash and two field coordinates per row. The registry, ticket and supports are explicit; duplicate keys are allowed. The signature gates test the pinned Boolean verifiers, not their unforgeability. The transaction is an algebraic relation, not an Ethereum state transition. Fits requires positive chunk count, bounded values and the specified public encoding of net. Only the low two bits of internal carries are checked. Coefficient independence is required separately on each indicated range. The changed-output bound fixes the supplied table, encodings, addresses, other values and public parameters. Inputs are fixed before uniform challenge sampling. Sharpness concerns formal challenge degree, not equality in the error bound. Anonymity, hash assumptions, commitment openings, Fiat–Shamir and signing costs are outside scope."
+}

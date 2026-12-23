@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS forward queries: sharp 515-call budget, partial replay and the EthLib keccakF bridge",
+  "claim": "For every pinned leanSPHINCS public key, message and signature, result proves that Verification.verify queryPermutation uses only forward queries. For any lawful monad and handler A, simulateQ gives exactly the verifier run directly with F(x) = A(.inr (.forward x)). Handlers agreeing on those calls give equal computations, including state effects. If an Option handler returns some b and A gives pure y on each forward entry x with recorded answer y, simulation under A gives pure b. In particular every extension of a partial forward table preserves each successful verdict, true or false.\n\nThe lane map reads vector position i into EthLib field i. It intertwines each indexed round. LeanVM keccakF1600 equals packing, applying EthLib keccakF and reading the 25 lanes back. EthLib signature verification equals Id.run of the verifier with this function K. If all defined entries of a partial table agree with K, a successful run returns the deployed verdict.\n\nFor each stage below, the same simulation and forward-only properties hold and IsQueryBoundP for forward calls at budget b holds iff n ≤ b. There is an output a such that any budget b for the stage followed by any Unit-valued oracle continuation k covers n and leaves a valid budget b - n for k a. The costs n are: absorbWith on j whole blocks, j + 1. keccakHash on r bytes, floor(r/136) + 1. addressedHash on r payload bytes, floor((48 + r)/136) + 1. An addressed foldPath of h levels, h. A chain at digit x, 3 - x. An OTS leaf, 73. Message digest, 2. FORS recovery, 24*(1 + 10) + 4. For verifyLayers at any depth d ≤ 3, L(d) is the sum over j < d of 1 + 64 + 8 plus path height 10 for j = 0 and 8 otherwise. L(3) = 245. The whole verifier has n = 2 + 24*(1 + 10) + 4 + L(3) = 515. The distinguished output can be the state with all bytes AA for absorption, a decodable digest after truncation for keccakHash and directly for addressedHash, and a present digest for an OTS leaf or positive-depth walk. The pinned signature has 7740 bytes.",
+  "novelty": "EthLib already counts at most 515 permutation calls, and the merged work spectrum identifies early return costs. A count for a fixed function does not establish the least VCVio budget over every reply path for each fixed input. Here a continuation bound keeps a full-cost output available across binds. A final block response with every two-bit digit equal to 2 supplies the required sum 128, so the proof composes through both optional exits without assuming a successful encoding. The resulting contract also transports the actual verifier to arbitrary lawful handlers. Unlike replay against restrictions of one fixed function, it transfers each completed partial run to every extension. The proof relates this interface to EthLib keccakF by comparing the two lane representations round by round, including rotation by zero, then folding the constant schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "The pinned Lean proof counts verification in Counted. This proof uses its byte lengths, digit sum and remaining steps lemmas and layers_cost, and proves the exact budget in OracleComp."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Hash/Keccak/Rounds.lean",
+      "relationship": "The Lean theorem keccakF_eq_rounds supplies the EthLib side of the fold comparison. The new equality relates it to the function used by leanSPHINCS."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines the polymorphic verifier, ordered layer walk and verifyWithKeccak used through the EthLib signature interface. These are the actual Lean programs being measured."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Fast/Keccak.lean",
+      "relationship": "Uses the Lean proof round_eq_roundLanes to compare each vector round with the corresponding EthLib record round."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryBound/Simulation.lean",
+      "relationship": "The general AllQueriesSatisfy simulation congruence supplies handler equality once the signature-specific forward predicate is established."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/b761204d0442df774499920f39926b009a28cd35/research/artifacts/hashsig-verify-work-spectrum.json",
+      "relationship": "Classifies costs of individual Counted runs, including early returns. The new iff concerns the budget for the entire branching verifier, not a new set of runtime counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/a8a4f4c19964fb70022d96adb314323564e08e09/research/artifacts/leansphincs-exact-batch-replay-support.json",
+      "relationship": "Finds the least set of inputs for faithful batch replay of one function. Here each partial forward table may have arbitrary values and the cost counts calls including repeats."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/92ed766056aef796d70dc64f6953aa495711b4d3/research/artifacts/leansphincs-correctness-rpm.json",
+      "relationship": "Transports signing correctness to the lazy permutation game. This theorem concerns verification on arbitrary inputs, the sharp forward budget and simulation in any lawful monad."
+    }
+  ],
+  "research_direction": "Sound replay and exact forward permutation budgets for Ethereum hash-based signature verification.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the pinned Lean verifier, EthLib permutation counts and VCVio query bounds with the merged count, replay and correctness records. Developed a joint simulation and continuation proof for this verifier and a lane conversion proof for its deployed permutation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-leansphincs-forward-query-soundness.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-leansphincs-forward-query-soundness.json --lean with the pinned Policy v7 Lean 4.36.0 image. The selected theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization of the simulation, sharp continuation budgets, table replay and permutation correspondence, with local Lean verification and submission preparation."
+  },
+  "limitations": "The pinned scheme has 16-byte digests and layer heights 8, 8 and 10. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (7740, 515 forward permutation calls as a worst-case budget, not modeled, not modeled, unrestricted for this pointwise statement). No signing count enters, including at 2^16 or 2^20. Neither FORS risk predicate is used. Calls are not distinct states or counts of complete hashes. Sharpness is over arbitrary replies in the query tree, not a claim that every Keccak run reaches 515 or accepts. A partial run must return some verdict for replay, and the effectful transfer requires pure answers on defined forward entries. The result concerns the formal verifier, not a runtime implementation or a probabilistic security bound."
+}

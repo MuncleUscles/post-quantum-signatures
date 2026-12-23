@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight AI-QROM salted XMSS SUF-CMA security, r-salt PK.seed floor, and 1-layer SPHINCS+ (XMSS + PORS+FP) composition (formal)",
+  "claim": "Proves `AiQromXmss.result` (1 direct dependency `pr-3927-54c35e3fe6cb-e4deb5c547a9`, 0 self-defs in statement, Policy v7 `semantics()` 32,007 B, `IntakeProbe` 6 QuantumFoundations + 11 VCVio decls, `truncated: false`, `fallen: 0`, 6/6 independent kernels PASS) over pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`.\n\nEstablishes three end-to-end Auxiliary-Input QROM (AI-QROM) theorems for domain-separated salted height-`h` XMSS (WOTS+C with injective constant-sum encoding `enc : Msg -> Fin L_w -> Fin (w + 1)` and position-addressed Merkle tree) and 1-layer salted SPHINCS+ (`XMSS + PORS+FP` predicate-grinding) under arbitrary classical advice `α(H) ∈ Adv` and `Q`-query quantum adversaries:\n\n1. **Tight AI-QROM Salted XMSS SUF-CMA Upper Bound**: For every `q <= 2^h`, `1 <= k <= |Salt|`, `1 <= m`, and every `Q`-query quantum adversary with classical advice `α(H) ∈ Adv` given `(s, pkRoot, (sig_0, ..., sig_{q-1}))`:\n`Avg_{H, s, sk} Pr[xWin(H, s, sk, out)] <= min 1 (min 1 (ofReal ((k - 1)/|Salt| + |Adv|^(1/k) * 48 * (Q + w*L_w + h + 2)^2 / |Y|)) + ∑_{c ∈ Fin (2^h) × Fin L_w, rv(c) > 0} (ofReal ((2^(rv(c)-1) - 1) / m!) + m^(rv(c)-1) * min 1 (ofReal ((k - 1)/|Salt| + |Adv|^(1/k) * 48 * (Q + rv(c))^2 / |Y|))))`,\nwhere `rv(i, ℓ) = enc(msgs i, ℓ)` for `i < q` and `w` otherwise. Achieves quadratic `48 * (Q + w*L_w + h + 2)^2 / |Y|` target-collision scaling with zero `2^h` tree-size query blowup, zero `k Q^3` cubic blowup, and only `Q + (rv(c) - 1)` queries per chain-preimage term.\n2. **Exact 0-Query `r`-Salt `PK.seed` XMSS SUF-CMA Forgery Floor**: For every `1 <= q <= 2^h`, `r <= |Salt|`, and `AdvR := Fin r -> Y -> Y`, there exists a 0-query adversary with `r`-salt advice winning XMSS SUF-CMA with probability at least `(r / |Salt|) * (1 - (1 - 1/|Y|)^{|Y| - 1})`.\n3. **Joint-Advice Two-Oracle AI-QROM 1-Layer Salted SPHINCS+ (`XMSS + PORS+FP`) Composition & Dominance**: For joint classical advice `α(H_x, H_m) ∈ Adv` over independent salted XMSS oracle `H_x` and PORS+FP message-digest+grinding oracle `H_m`, `q_s` uniform honest digests, and predicate `G_ok`, combines the XMSS SUF-CMA bound with `#3927`'s PORS+FP grinding ITSR bound (`pCov h N k_p q_s`) and Harris/FKG dominance `pCov h (k_p * 2^a) k_p q_s <= KeyedHash.Covering.targetCoverBound h a k_p q_s`.",
+  "novelty": "First machine-checked end-to-end AI-QROM (arbitrary classical advice `α(H) ∈ Adv`) tight SUF-CMA security proof for full salted height-`h` XMSS (WOTS+C + position-addressed Merkle tree), matching exact 0-query `r`-salt `PK.seed` forgery floor, and joint-advice two-oracle 1-layer salted SPHINCS+ (`XMSS + PORS+FP` predicate-grinding) composition in Lean 4 over VCVio.\n\nChecked 2026-12-23 against `MuncleUscles/post-quantum-signatures`: #3927 (`pr-3927-54c35e3fe6cb-e4deb5c547a9`, merged) proved salted SMDT/Merkle 2nd-preimage and PORS+FP grinding ITSR + Harris/FKG dominance without WOTS+C, XMSS SUF-CMA, a `PK.seed` floor, or SPHINCS+ composition; #3891/#3908 (merged) treat non-AI QROM without preprocessing advice; #3559/#3974 (merged) treat QRPM sponges without preprocessing advice. Key new proof steps: (i) salted XMSS formalization and top-down forgery dichotomy (`xmss_forge_dichotomy`) splitting every valid fresh forgery into a target-collision on an honest node (Case 1) or a chain-preimage on some `(c_0, j_0)` (Case 2) via WOTS+C constant-sum incomparability; (ii) exact uniform oracle reparametrization `xPatch` (`avg_xPatch`) replacing all `2^h` honest tree/chain outputs with independent uniform values so the classical forgery tracer `xForgeExtractComp` uses only `w*L_w + 1 + h` queries (zero `2^h` blowup) and invokes `#3927`'s `wrapPatchSim` + `ai_qrom_salted_pred_upper` for quadratic `48*(Q+w*L_w+h+2)^2/|Y|` scaling; (iii) partial patching `xPatchA` above `(c_0, j_0)` plus a `j_0`-step fiber-tail bound (`fiber_bounded_owf_to_preimage`) with only `Q+j_0` queries; (iv) explicit 0-query `r`-salt `PK.seed` floor; and (v) joint-advice conditioning fixing `H_m` / `H_x` to compose 1-layer salted SPHINCS+ from `#3927`'s `P.result`.",
+  "research_direction": "Auxiliary-Input QROM (AI-QROM) tight salted XMSS SUF-CMA security, PK.seed floors, and 1-layer SPHINCS+ (XMSS + PORS+FP) composition",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34",
+      "relationship": "Imported unchanged (`KeyedHash.Covering`, `Quantum.Comp.TotalQueryBound`, `Quantum.Oracle.Compressed.{Equivalence,Phase,Size}`): compressed-oracle runtime, query bounds, and `targetCoverBound`."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #3927, #3891, #3908, #3974, #3559",
+      "relationship": "#3927 (`pr-3927-54c35e3fe6cb-e4deb5c547a9`, imported directly) provides the AI-QROM salted compressed-oracle predicate upper bound (`P.y6`), exact oracle-patching simulator (`wrapPatchSim`), salted PORS+FP grinding ITSR (`P.result.2.2.1`), and Harris/FKG dominance (`P.result.2.2.2.1`). #3891/#3908 work in non-AI QROM without preprocessing advice; #3974/#3559 work in single-permutation QRPM without preprocessing advice. Here we lift #3927 to full salted XMSS SUF-CMA, an exact 0-query r-salt PK.seed floor, and joint-advice 1-layer salted SPHINCS+ composition."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1191",
+      "relationship": "Chung-Guo-Liu-Qian (FOCS 2020) presampling / salted AI-QROM framework (`(k-1)/|Salt| + |Adv|^(1/k) * ...`) combined here with compressed-oracle patching for XMSS and 1-layer SPHINCS+."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Hülsing-Kudinov multi-target tweaked XMSS/SPHINCS+ security reduction methodology, lifted here to salted AI-QROM with classical advice."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2020/1191",
+        "title": "Tight Quantum Time-Space Tradeoffs for Function Inversion",
+        "authors": [
+          "Kai-Min Chung",
+          "Siyao Guo",
+          "Qipeng Liu",
+          "Luowen Qian"
+        ],
+        "relationship": "Salted AI-QROM presampling / moment-method framework extended here via #3927 to full domain-separated salted XMSS SUF-CMA and 1-layer salted SPHINCS+ composition.",
+        "priority_evidence": "FOCS 2020 / IACR ePrint 2020/1191."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the Tight Security Proof of SPHINCS+",
+        "authors": [
+          "Andreas Hülsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "Multi-target tweaked XMSS and SPHINCS+ reduction structure lifted here to salted AI-QROM with exact 0-query r-salt PK.seed floor.",
+        "priority_evidence": "IACR ePrint 2022/346."
+      }
+    ],
+    "discovery_basis": "Direct follow-up brick building on merged #3927 (`pr-3927-54c35e3fe6cb-e4deb5c547a9`): survey of merged and open records on `MuncleUscles/post-quantum-signatures` found no formal AI-QROM salted XMSS SUF-CMA theorem, `PK.seed` forgery floor, or joint-advice salted SPHINCS+ (`XMSS + PORS+FP`) composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ai-qrom-salted-xmss-sphincs-tight.json",
+    "reproduce": "Run `pnp check research/submissions/ai-qrom-salted-xmss-sphincs-tight.json --lean` (Policy v7, `lean4:4.36.0`, `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`, direct dep `pr-3927-54c35e3fe6cb-e4deb5c547a9`). Local: `lean --trust=0 -DwarningAsError=true` (17.6s), axioms `['Classical.choice', 'Quot.sound', 'propext']`, `proof_body_uses` `['pr-3927-54c35e3fe6cb-e4deb5c547a9']`, `leanexport` 287.04 MB / 5,625,392 lines, `bundle_hash` `0ffce413192e2963b586ee7fe5b740fea5ee48d7b2aa25a59005ffe746b19c8b`, `statement_hash` `f6204e048ac6d99496411eb348688d691b03498522281fcdc2fe199b6694db2a`, `IntakeProbe` `VCVio: 11, QuantumFoundations: 6, truncated: false, fallen: 0`, kernels (272.3s total): `leanchecker` 48.84s, `leanchecker-paranoid` 57.64s, `lean4lean` 61.33s, `nanoda_bin` 15.19s, `con-leche` 40.23s, `con-ron` 49.07s."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3927-54c35e3fe6cb-e4deb5c547a9",
+      "use": "Invokes `B_7c02b16d...P.result` directly in `AiQromXmss.result`: consumes `P.result.2.2.1` (salted AI-QROM PORS+FP grinding ITSR) in Part III (`ai_qrom_sphincs1_composition`) and `P.result.2.2.2.1` (Harris/FKG dominance over `KeyedHash.Covering.targetCoverBound`) in Part IIIb, and reuses #3927's salted compressed-oracle predicate bound (`P.y6`) and exact oracle-patching simulator (`P.wz`/`zn`/`yd`) in Parts I and III.",
+      "importance": "Essential foundation: supplies the salted AI-QROM compressed-oracle machinery, exact oracle-patching simulator, PORS+FP grinding ITSR, and Harris/FKG dominance on which this XMSS SUF-CMA and 1-layer SPHINCS+ composition theorem is built."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `AiQromXmss.result` importing `pr-3927-54c35e3fe6cb-e4deb5c547a9` and ran the Policy v7 export, audit_driver, IntakeProbe, and all 6 independent kernel checks."
+  },
+  "limitations": "Models non-adaptive known-message XMSS signing (`msgs : Fin q -> Msg` fixed before querying) with a single-layer height-`h` XMSS tree (`d = 1`) and ideal salted random functions (`Salt × XIn -> Y`, `Salt × MsgM -> Y_d × G`) over finite `[AddCommGroup]` codomains with classical (non-quantum) preprocessing advice `α(H) ∈ Adv`. The Case 2 chain-preimage sum retains a union bound over all `2^h * L_w` chains and an explicit `m^{rv(c)-1}` fiber-multiplicity factor (with tail `(2^{rv(c)-1} - 1)/m!`) for chains of depth `rv(c) > 1`; multi-layer `d > 1` hypertrees, adaptive chosen-message queries, and quantum advice states remain future extensions."
+}

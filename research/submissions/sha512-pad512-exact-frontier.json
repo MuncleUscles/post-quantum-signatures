@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SHA-512 pad512 exact frontier: byte law, 111/112 threshold dichotomy, u64be injectivity, checked-domain iff",
+  "claim": "Over the pinned VCVio.Algorithms.Sha2 (VCVio@de1c84d6, the SHA-2 engine the FIPS 205 SLH-DSA SHA2 instantiations select), the exact SHA-512 padding frontier for every message, with no hypotheses: (1) the padded byte list is exactly the message bytes, then 0x80, then (112+128-(len+1)%128)%128 zero bytes, then the 16-byte big-endian bit length natToBytesBE (8*len) 16; (2) the padded size is exactly len+1+zeros+16, is a multiple of 128, and lies between len+17 and len+144; (3) the block threshold is sharp: if len%128 <= 111 the padded size is len-len%128+128 (one final block), and if len%128 >= 112 it is len-len%128+256 (an extra block is forced); (4) the checked domains are exact: sha512Checked is ok iff len < 2^125 and otherwise the exact messageTooLong error, and sha256Checked is ok iff len < 2^61 and otherwise its exact error; (5) the 64-bit big-endian word serialization u64be has size 8 and is injective: u64be x = u64be y iff x = y. This pins exactly when an SLH-DSA-SHA512 input crosses into an extra compression block and where its length field sits.",
+  "novelty": "First pad512 classification on this track: credited research submissions (1299 slugs) give zero hits for hmac, ipad, opad and key-normalization slugs and no pad512 slug; live bricks (1234) give zero matches for the symbols Sha2.pad, pad512, u32be, u64be, hmacKey0 and xorConst; GitHub PR search gives zero for pad512, u64be, sha3Digest256 and Keccak.absorb. Upstream Sha2.lean proves only digest size simp lemmas (sha256_size, sha512_size, stateBytes sizes); it states no padding byte law, no size formula, no 111/112 threshold dichotomy and no checked-domain iff. The open MGF1 frontier PR #4076 classifies mgf1 expansion and its checked mask bound, not pad512; the EthLib SHA-256 pad frontier (#3702 credited) is the 64-byte-block, 64-bit-length analogue in a different pinned library, with no 128-byte block, 128-bit length field or 111/112 threshold. The new step is the exact three-zone byte law of pad512 with its sharp extra-block dichotomy, proved by foldl-push list accounting, plus u64be injectivity by byte reconstruction.",
+  "prior_art": [
+    {
+      "reference": "VCVio VCVio/Algorithms/Sha2.lean (pinned de1c84d6): pad512, u64be, sha512Checked, sha256Checked, Encoding.natToBytesBE",
+      "relationship": "Pinned upstream definitions classified here; upstream proves digest-size simp lemmas only, no padding byte law, threshold dichotomy, checked iff or u64be injectivity."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4076 Exact MGF1 expansion frontier of pinned VCVio SHA-2 (open)",
+      "relationship": "Classifies mgf1/mgf1Sha512 expansion, counter wrap and mgf1 checked bounds in the same module; does not mention pad512, the 111/112 threshold or sha512Checked."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited EthLib SHA-256 pad frontier (#3702)",
+      "relationship": "64-byte block SHA-256 padding in EthLib with 55-byte threshold and 64-bit length; different pinned library, no SHA-512 128-byte block or 128-bit length field."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4018 Exact EthLib HMAC IPAD/OPAD separation (open)",
+      "relationship": "EthLib HMAC key normalization; this result is VCVio SHA-512 message padding and checked input domain, no HMAC key schedule."
+    }
+  ],
+  "research_direction": "Exact SHA-512 padding, extra-block threshold and checked-domain classification for SLH-DSA-SHA2 inputs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Sha2.lean",
+        "title": "VCVio.Algorithms.Sha2 (pinned VCVio@de1c84d6)",
+        "authors": [
+          "Verified-zkEVM/VCVio contributors"
+        ],
+        "relationship": "Pinned upstream Sha2 declarations the theorem classifies; no upstream proof is imported beyond the pinned module.",
+        "priority_evidence": "Three-gate sweep 2026-12-23: credited slugs 1299 zero hmac/ipad/opad slugs; live bricks 1234 zero Sha2.pad/pad512/u32be/u64be/hmacKey0/xorConst symbol matches; GitHub PR search pad512/u64be/sha3Digest256 zero hits. Neighbours #4076 (MGF1, open), #3702 (EthLib SHA-256 pad, credited), #4018 (EthLib HMAC, open) checked and distinguished."
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-23 as in priority_evidence; nearest neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sha512-pad512-exact-frontier.json",
+    "reproduce": "With Lean 4.36.0 and Mathlib cache at fc4f59e5, compile pinned VCVio Algorithms/Encoding.lean and Algorithms/Sha2.lean to oleans, then lean --trust=0 on import+source (exit 0, axioms exactly propext, Classical.choice, Quot.sound); run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1455b43Fd2dA385053E53D9438fA2A60E168ee6b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formalization and proof over pinned VCVio Sha2 declarations, locally compiled with Lean 4.36.0 (lean --trust=0, axioms propext/Classical.choice/Quot.sound)."
+  },
+  "limitations": "Padding and checked-domain classification only: no compression-function, message-schedule or digest collision statement, and the 128-bit length field is stated in the pinned natToBytesBE (8*len) 16 form rather than as a separate u128be codec. Inputs at or beyond 2^125 bytes are classified by the checked iff, not padded."
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact WOTS+C chain/WOTS-leaf length frontier: hashed iff digit below w-1, overshoot digits pass chain values unhashed into the leaf hash",
+  "claim": "Over the pinned HashSig WOTS+C layer shared by leanXMSS and leanSPHINCS (HashSig.chain, HashSig.wotsLeaf, HashSig.th, HashSig.address), with zero custom definitions in the statement: (1) for every public parameter P, layer/tree/leaf/chain index, value and start/stop positions, chain P layer tree leaf i value start stop is exactly the input value when stop <= start, and has length exactly 20 (the pinned valueBytes, th truncating Keccak-256 to 20 bytes) when start < stop; so a chain walk hashes iff it takes at least one step, with no range hypothesis. (2) If every digit x_i of a WOTS+C encoding satisfies w-1 <= x_i, then wotsLeaf P layer tree leaf w x values equals th P (address layer tree 1 leaf) values.flatten exactly: overshoot digits pass every chain value unhashed into the WOTS_PK leaf hash, so the leaf hash input is the raw concatenation of the supplied values. (3) If every supplied chain value has length 20, the flattened chain-end input to the leaf hash has length exactly 20 * values.length for arbitrary digits x and arbitrary w: hashed ends contribute 20 bytes by (1) and overshoot ends contribute their supplied 20 bytes, so the exact leaf-hash input length frontier is digit-independent precisely on 20-byte chain values. Together: the pinned verifier's WOTS+C leaf computation is length-exact on canonical values, and its only unhashed-input regime is the overshoot-digit regime x_i >= w-1, classified exactly. No signature-size/gas 5-tuple is claimed; this is the chain/leaf length frontier underneath both schemes' verifiers (leanXMSS w=4, 80 chains; leanSPHINCS w=16, 40 chains).",
+  "novelty": "Collision sweep 2026-12-23: slug submissions+artifacts contents 404 on research; local merged index (703 slugs) has no wotsLeaf/chain-length result (nearest slugs pinned-leanxmss-walkchain-overshoot-collapse-3-4 and leanxmss-foldpath-overshoot-defect are about the previous Statement.* walkChain/foldPath monadic layer, where overshoot discards the value for pure 0 / hashes a zero sibling -- the opposite regime from the current pinned HashSig.chain, where overshoot passes the value through unhashed); GitHub PR search on this track: 'wotsLeaf chain digit' 0, 'HashSig.address' 0, 'forsKey layerRoot sphincs' 0, 'multiproofRoot' 0, 'LeanXmss.verify' 0, 'EncodesLeafOn' 0 (the HashSig/Spec surface entered the verifier pin da044c0 on 2026-12-20 and is unmined); 'address fiber tweakable hash' hits are ADRS-omission/hasherInput fibers on the old surface, not chain/leaf lengths. Own credited results (pq-theory chi, blueprints) cover neither mechanism.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged slug pinned-leanxmss-walkchain-overshoot-collapse-3-4",
+      "relationship": "Previous Statement.* walkChain overshoot discards the walked value for pure 0. Here the current pinned HashSig.chain overshoot (stop <= start) is the identity on the value, and the result classifies the resulting unhashed pass-through into wotsLeaf plus the exact 20-byte length frontier; different pinned declarations, opposite overshoot behaviour."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged slug wots-chain-overshoot-period-law",
+      "relationship": "Abstract Winternitz chain overshoot acceptance iff endpoint periodicity, core-only. Here no periodicity/acceptance claim: exact length dichotomy of the pinned HashSig.chain and exact wotsLeaf leaf-hash input length/pass-through over pinned declarations."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2706 (merged): EthLib Merkle multiproof rebuild value frontier",
+      "relationship": "Merkle multiproof rebuild first-entry shadow. Different mechanism (WOTS+C chains/leaf hash, not Merkle rebuild); disclosed as nearest defect-style frontier on this track."
+    }
+  ],
+  "research_direction": "WOTS+C chain/leaf exact length frontier and overshoot-digit unhashed pass-through boundary in the pinned HashSig layer shared by leanXMSS/leanSPHINCS",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/9e2be15fa108cebd2b374f20e7e5955af6cacdbf/formal/Spec/Schemes/HashSignatures.lean",
+        "title": "Spec.Schemes.HashSignatures (HashSig.chain/wotsLeaf/th/address)",
+        "relationship": "Pinned HashSig.chain, HashSig.wotsLeaf, HashSig.th and HashSig.address are the declarations in the root statement; the file defines them but proves no length or pass-through frontier.",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Verifier pin da044c0 (2026-12-20) builds Spec at leanVM 9e2be15f; root statement directly contains HashSig.chain and HashSig.wotsLeaf."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Xmss/Verify.lean",
+        "title": "EthLib.Cryptography.Xmss.Verify (pinned EthLib in verifier)",
+        "relationship": "EthLib's leanXMSS verifier entry point over the same HashSig layer; imported so the pinned declarations resolve in the verifier stack.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Verifier Dockerfile at protocol pin da044c0 fetches EthLib e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Pin-diff screening 2026-12-23 after sunflower merit rejection #3867: da044c0 verifier diff vs e6e2db8 shows EthLib e01e5968 + leanVM Spec surface (HashSig.chain/wotsLeaf, Xmss.Verify, multiproofRoot rename) entering the stack; GitHub PR search wotsLeaf chain digit 0, HashSig.address 0, LeanXmss.verify 0; slug submissions+artifacts 404; nearest walkChain/foldPath overshoot slugs disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-chain-wotsleaf-exact-length-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wotsc-chain-wotsleaf-exact-length-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb77a532c41D155bD011cFb56ea8Aeee11994D1A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact WOTS+C chain/leaf length frontier over pinned HashSig declarations: chain is the identity iff stop <= start and has length exactly 20 iff start < stop; overshoot digits (all x_i >= w-1) make wotsLeaf hash the raw flattened supplied values with no chain hashing; on 20-byte chain values the flattened chain-end leaf-hash input has length exactly 20 * values.length for arbitrary digits and w."
+  },
+  "limitations": "Length/pass-through frontier of the pinned chain and leaf-hash input only: no unforgeability, digit-distribution, or concrete parameter-set security claim, and no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple. Canonical verifiers feed digits x_i <= w-1 and 20-byte values, where part (3) is the operative exact length; the overshoot regime in part (2) is a boundary classification of the pinned functions, not a claim that deployed verifiers reach it."
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact query budgets and cache replay for EthLib Merkle builds after a leaf update",
+  "claim": "Theorem result holds for any digest type R, leaves L from natural indices to R, total table g on positions and ordered child pairs, and partial cache c. With pure leaf reads and queryNode, IsTotalQueryBound holds at budget b exactly when b is at least the following threshold. At any position p of level l, build and node each need 2^l - 1 calls. A climb from any value needs the length of its sibling list. Computing n siblings needs 2^(l+n) - 2^l - n calls.\n\nSay c covers p when it returns the answer of g at each positive-level descendant of p, including p if internal, on the two child values computed using g and L. Partial replay of build returns exactly the stored tree from evalWithAnswerFn on g if and only if c covers p. For c agreeing with g on its entries, replay of node returns a given value exactly when c covers p and total evaluation gives that value. Under the same agreement, replay of any climb returns a given value exactly when total evaluation gives it and c returns the answer of g at every step. Step i queries the parent of ancestor i. The parity of that ancestor places the value after i steps and sibling i in left and right order.\n\nReplace leaf j by v. The entire stored tree at p is unchanged exactly when L(j) = v or p is not an ancestor of that leaf. At any height h, take the old path saved in the build at (h, floor(j/2^h)). It equals the path computed with the new leaves. Climbing from v with it reaches the new top value, and every step uses precisely the parent position and ordered children of the updated tree. If c agrees with g and replays the old build there, it replays the updated build if and only if replay of this climb on the saved path returns the new top value.",
+  "novelty": "The cache test for a stored build needs no agreement outside the queried cells. Equality of stored trees determines both subtrees at each constructor, so it forces the answer at every required input. This yields a reuse criterion for a signer: once an agreeing cache can replay the old build, replaying one climb on its saved path is necessary and sufficient for replaying the whole replacement build. The proof identifies each required input on that branch and transfers every other cell unchanged. The budget equivalences concern each fixed queryNode program, including build, rather than the least uniform charge across a family of programs.",
+  "limitations": "These are structural call counts with fixed leaves, not counts of distinct cached inputs, runtime or a full signature cost. The sibling upper bound in EthLib QueryBound allows n more calls than the exact threshold here. VCVio evalWithAnswerFn is total. Partial replay means simulateQ with c.toPartialImpl. For a general cache the build test compares its output with a specified total tree, not just success. Scalar replay and the reuse criterion assume every present answer agrees with g. That condition alone supplies no entries. Reuse also assumes the old build succeeds. A changed stored tree need not have a changed top digest. The height h ancestor is the index-zero root only for j < 2^h.",
+  "research_direction": "Correctness and oracle costs of cached Merkle authentication paths for Ethereum hash-based signatures",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Build.lean",
+      "relationship": "The Lean proofs relate a build to its top and its saved paths for one set of leaves. Here the saved path is used with a different leaf value and a partial cache."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Completeness.lean",
+      "relationship": "The Lean proofs of climb_siblings, ordered_sibling and climb_path give the pure prefix and endpoint identities used to identify the new oracle inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Basic.lean",
+      "relationship": "Defines queryNode and proves total evaluation for node and climb plus consequences of successful partial reads. The new tests characterize coverage in both directions and include the whole stored build."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/QueryBound.lean",
+      "relationship": "Provides Lean upper bounds by charging leaves and hashes. Here each continuation has an exact threshold, which gives necessity for the fixed programs as well."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/d4c1e49e866b2ed63abd666f661bdb47236b03af/research/artifacts/ethlib-merkle-charge-budget-frontier.json",
+      "relationship": "Already derives the saving of one hash per sibling subtree in a least uniform charge bound. Here the lower bounds hold for each particular queryNode program and leaf function, with no choice of extremal oracle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/09db543f3cf50dd28d86deed1894b303da926184/research/artifacts/ethlib-merkle-node-hash-trace-exact.json",
+      "relationship": "Classifies the positions in a node trace. Cache coverage here additionally uses the ordered child values and the answer at each position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/463b5777e7f0a22a51d4c64e921a5b5013a4a927/research/artifacts/ethlib-built-leaf-edits.json",
+      "relationship": "Proves a batched edit procedure equals a rebuild. The single edit here gives an equality converse for stored trees and a partial replay test for the rebuild."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/3a1ff9eaf12a9241ebb850ba9d52f381e87796c9/research/artifacts/xmss-path-refresh.json",
+      "relationship": "Proves stability of the edited leaf path and refresh of another in-range path. Here a path read from a stored build at any ancestor determines the exact branch inputs and certifies cache reuse."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Separating the stored tree from its scalar projection gives a coverage converse by constructor equality. Splitting the internal positions into ancestors of the edited leaf and all other positions then reduces a second build replay to one climb."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-merkle-build-completeness-eval-law.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-merkle-build-completeness-eval-law.json --lean with the pinned PQS Lean 4.36.0 image. The exported theorem is result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the fixed program budget proofs, cache coverage converses, saved path reuse criterion and Lean verification with AI assistance."
+  }
+}

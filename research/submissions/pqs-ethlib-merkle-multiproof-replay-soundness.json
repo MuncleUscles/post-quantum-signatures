@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle multiproofs: exact partial replay, sharp query budgets and binding on the shared walk",
+  "claim": "MultiproofReplay.result fixes any type R with decidable equality and any full table g on NodeInput R, the triple of parent position and ordered child values. For every VCVio program over this oracle returning Option R, answering by g and appending each query gives an output r and log t independent of the initial log, which is preserved as a prefix. Every IsTotalQueryBound is at least the length of t. Fix any Option implementation and predicate Q such that each defined answer on t equals the g answer and its input satisfies Q. Simulation returns some v if and only if v = r and every input x on t has answer some (g x) and satisfies Q. This includes r = none.\n\nFor EthLib rebuild.go with queryNode at any level and index on any n entries, the instrumented simulation equals the recordingHash rebuild as a state computation. It appends the empty-start log and returns the pure nodeHash g result. The same replay and budget lower bounds hold, and n - 1 is a total query bound with natural subtraction. On a determined node, log length plus one is at most n, with equality exactly when every entry lies in the starting subtree and no two list entries have comparable positions, including equality. For verify at any height with a nonempty list of distinct, mutually incomparable openings inside the tree and exact value and helper lengths, the full result is populated. With n the opening count plus the helper count, the log has length n - 1 and a budget b is valid exactly when n - 1 ≤ b.\n\nTake any two entry lists at one start. Suppose one partial implementation agrees with g wherever defined on their two logs and both simulations return some (some v) for the same v. Then findMultiproofCollision returns none exactly when every position in the starting subtree with no supplied strict ancestor in that subtree on either side rebuilds to a common value under g. For every collision returned, Collision.Valid holds, each ordered pair at its position occurs in its own log, and both inputs receive the same defined answer from the partial implementation, namely g on the first input.",
+  "novelty": "The replay test uses only the full run log. Agreement where defined on that log suffices, and coverage of every logged input is both necessary and sufficient. The proof identifies the VCVio state simulation with the EthLib recorder, so one log supports both the partial replay test and a lower bound on every total query budget. On arbitrary successful rebuilds, the converse count classifies exactly when the n - 1 ceiling is attained. It accounts for the right partition receiving all entries outside the left subtree. For two different lists the binding criterion compares subtree values throughout their common walk, including a node supplied on one side and computed on the other. This goes beyond comparing only shared supplied entries. The same logs locate both partial table answers for each returned collision.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Multiproof.lean",
+      "relationship": "EthLib proves isQueryBoundP_rebuild_go, used here for the upper bound, and rebuild_go_of_replay, a forward implication under a step condition. Here trace-local agreement yields an equivalence including the converse and the cost lower bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Trace.lean",
+      "relationship": "The pinned Lean recorder, rebuild_go_recording, findMultiproofCollision_recorded and swap symmetry supply the trace interface. The imported Multiproof/Binding.lean defines the search and proves validity. This proof relates both sides to actual oracle simulation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/42ba8968ce14a09d0fb2f2c9ca77a7e3115dbb94/research/artifacts/ethlib-multiproof-hash-conservation.json",
+      "relationship": "Counts calls on an antichain with helpers. Here the equality criterion runs both ways on arbitrary successful entry lists and gives the least VCVio budget for well-formed verify calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/510836e6b4e7002d3b6c3f12664dcb0900f91bc7/research/artifacts/merkle-verifier-trace-frontier.json",
+      "relationship": "Characterizes which inputs a pure rebuild records by position and traversal conditions. Here those records specify partial simulation and constrain the oracle budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/0d52e4ba02f64c87b2a32f0d7c90664138728521/research/artifacts/ethlib-merkle-multiproof-rom-binding-birthday-law.json",
+      "relationship": "Uses cache replay and upper bounds in a probability theorem for one fixed antichain. Here the result is a deterministic replay equivalence and a shared walk criterion for different lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/e8be38cbf3188c5c666f27a63120817a42a19b20/research/artifacts/ethlib-merkle-multiproof-binding-dichotomy-exact.json",
+      "relationship": "Relates search silence to equality of the two input lists of values and helpers for one antichain. Here the two lists may describe different cuts and the comparison includes internal results."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/4f35a85f2f162b9769e7946e18e8d840678a1610/research/artifacts/ethlib-merkle-multiproof-cross-set-binding.json",
+      "relationship": "Compares shared opened positions across two antichains and bounds the collision position. This result instead proves an equivalence on every jointly reached position, with partial table evidence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/66ce97876f3d769410c00df020fce42e53ce7957/research/artifacts/ethlib-merkle-multiproof-transcript-collision-exact.json",
+      "relationship": "Relates search success to existence of a valid collision in two pure traces. Here silence is characterized by common subtree values and the returned inputs have equal answers in the replay implementation."
+    }
+  ],
+  "research_direction": "Replay and binding of Merkle batch authentication for XMSS and FORS style hash-based signatures in Ethereum.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the pinned EthLib Merkle proofs with the merged work on traces, query costs and shared openings. Derived the log criterion by induction on OracleComp, the count converse by partitioning the frontier and the binding equivalence by descent through the two rebuilds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-merkle-multiproof-replay-soundness.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-merkle-multiproof-replay-soundness.json --lean with the pinned Policy v7 image and Lean 4.36.0. The selected theorem is MultiproofReplay.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted statement design, Lean proofs, separate concrete checks and submission preparation. The proof uses the pinned EthLib and VCVio interfaces through one EthLib import. The merged artifacts are comparison points only."
+  },
+  "limitations": "This is deterministic verifier soundness for the Merkle component. The oracle takes structured triples and the replay table is read only. Agreement with g and Q for defined answers on the log is assumed. The equivalence proves coverage on completed replay, not that arbitrary answers agree. The outer Option tracks completion and the inner Option tracks reconstruction. The count converse requires successful reconstruction. The shared walk stops at the first supplied node on either side, and lookup uses the first entry at duplicate keys. The search is evaluated with g, with both returned inputs certified in the partial table. No probability law, concrete encoding or complete signature scheme is claimed. The signature tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is not applicable. Only Merkle oracle calls are counted, with no FORS risk predicate."
+}

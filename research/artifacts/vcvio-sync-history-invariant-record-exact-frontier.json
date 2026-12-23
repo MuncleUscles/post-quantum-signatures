@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability"
+  ],
+  "source": "namespace Contribution\n\ntheorem result :\n    ∀ {E M S : Type} [DecidableEq E] (P : E → M → S → Prop)\n      (history : SyncSignatureAlg.History E M S) (ep : E) (msg : M)\n      (answer : Option S),\n      SyncSignatureAlg.SuccessfulHistorySatisfies P\n          (SyncSignatureAlg.record history ep msg answer) ↔\n        SyncSignatureAlg.SuccessfulHistorySatisfies P history ∧\n          (history ep = none → ∀ sig, answer = some sig → P ep msg sig) := by\n  intro E M S _ P history ep msg answer\n  constructor\n  · intro h\n    constructor\n    · intro ep' msg' sig' hentry\n      apply h ep' msg' sig'\n      by_cases hu : history ep = none\n      · by_cases heq : ep' = ep\n        · subst ep'\n          rw [hu] at hentry\n          cases hentry\n        · rw [SyncSignatureAlg.record_other history ep ep' msg answer heq]\n          exact hentry\n      · rw [SyncSignatureAlg.record_used history ep msg answer hu]\n        exact hentry\n    · intro hu sig hans\n      apply h ep msg sig\n      rw [SyncSignatureAlg.record_unused history ep msg answer hu, hans]\n  · rintro ⟨hP, hnew⟩\n    by_cases hu : history ep = none\n    · exact hP.record ep msg answer (hnew hu)\n    · rw [SyncSignatureAlg.record_used history ep msg answer hu]\n      exact hP\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib X25519 frontier: clamped scalar in [2^254,2^255), 16-fold key aliasing, ladder high-bit erasure, zero-u collapse (formal)",
+  "claim": "X25519Frontier.result proves, anchored to the pinned upstream EthLib declarations EthLib.Cryptography.X25519.decodeScalar, decodeUCoordinate, ladder and x25519 in the root statement (import EthLib.Cryptography.X25519, EthLib commit 7e6e4b91), the exact clamp, aliasing and degenerate-input frontier of the RFC 7748 scalar encoding that hybrid post-quantum key establishment and one-time scalar encodings consume. (1) Every clamped scalar is a multiple of 8 (the Curve25519 cofactor) and lies in [2^254, 2^255): bit 254 is always set and bit 255 always clear, so the effective scalar entropy is at most 251 bits, not 256. (2) The clamp erases exactly the low three bits of byte 0 and bit 7 of byte 31: changing either leaves decodeScalar unchanged, and flipping bit 7 of byte 31 also leaves decodeUCoordinate unchanged, so at least 16 distinct 32-byte keys decode to one scalar and two distinct u-encodings decode to one coordinate; key fingerprints over raw bytes therefore overcount distinct scalars by a factor of 16. (3) The ladder reads only scalar bits 0 to 254: ladder (s + 2^255) u = ladder s u for every s and u, so any scalar material above bit 254 is silently discarded. (4) The zero coordinate and its top-bit alias encoding 2^255 both collapse the shared secret to the all-zero key for every scalar key: x25519 k (toLE 32 0) = toLE 32 0 and x25519 k (toLE 32 (2^255)) = toLE 32 0. A contributory-behaviour check that only rejects the literal all-zero encoding therefore misses an alias that yields the same predictable secret; the check must be on the decoded coordinate or the output, exactly as the upstream module warns. Together these pin the scalar range, the aliasing factor, the ladder truncation and the small-order collapse a signer or key-establishment layer must enforce.",
+  "novelty": "Three-gate duplicate check 2026-12-23: (1) credited/research-branch submission slugs (1328 refreshed, untruncated) for x25519, decodeScalar and ladder return zero; (2) bricks index (1136 bricks) x25519, decodeScalar, ladderStep, conditionalSwap and decodeUCoordinate zero; (3) GitHub PR search in post-quantum-signatures for x25519, decodeScalar and ladderStep returns zero PRs. The Poly1305 clamp frontier (#4105) concerns the RFC 8439 one-time authenticator multiplier clampR over a different pinned module, not the RFC 7748 scalar clamp, ladder truncation or zero-coordinate collapse proved here. No local definitions occur in the root statement.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc7748",
+      "relationship": "RFC 7748 section 5 defines the scalar clamp, the u-coordinate masking and the 255-bit ladder, and warns that protocols must check for the all-zero output; the exact [2^254,2^255) range, cofactor divisibility, 16-fold key aliasing, top-bit u aliasing, ladder high-bit erasure and the two-encoding zero collapse are proved here, not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4105",
+      "relationship": "Open: Poly1305 clamp/accumulator frontier for the RFC 8439 one-time authenticator over EthLib.Cryptography.ChaCha20Poly1305. This work is the RFC 7748 X25519 scalar clamp, ladder and zero-coordinate frontier over EthLib.Cryptography.X25519, different pinned declarations."
+    }
+  ],
+  "research_direction": "EthLib X25519: clamped scalar range, 16-fold key aliasing, ladder truncation, zero-u collapse",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned EthLib.Cryptography.X25519 module (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c): decodeScalar masks byte 0 with 248 and byte 31 with 127 then sets bit 6, decodeUCoordinate masks byte 31 with 127, ladder folds 255 steps reading bits 254 down to 0, and x25519 inverts the final z2. Three-gate duplicate check 2026-12-23 as in novelty: refreshed research slugs, bricks index, and GitHub PR search. Anchoring: the root statement directly uses upstream decodeScalar, decodeUCoordinate, ladder and x25519 (non-standard-library EthLib declarations) with no self-written definitions. Formalized from scratch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-x25519-clamp-ladder-zero-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-x25519-clamp-ladder-zero-frontier.json; locally the artifact source with its EthLib.Cryptography.X25519 import compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 against the pinned EthLib X25519/Bytes/ByteOrder modules, no sorry/native_decide/bv_decide, and #print axioms X25519Frontier.result reports exactly propext, Classical.choice and Quot.sound. The theorem is X25519Frontier.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: duplicate check against post-quantum-signatures records and EthLib-anchored formalization of the X25519 clamp, ladder and zero-coordinate frontier."
+  },
+  "limitations": "The frontier is about the clamp range, encoding aliasing, ladder truncation and zero-coordinate collapse of the pinned EthLib declarations, not a Diffie-Hellman security proof, not a small-order classification beyond the zero coordinate and its top-bit alias, and not constant time. The aliasing factor is proved as invariance under the four erased bits (at least 16 keys per scalar), not as an exact fiber count over all keys."
+}

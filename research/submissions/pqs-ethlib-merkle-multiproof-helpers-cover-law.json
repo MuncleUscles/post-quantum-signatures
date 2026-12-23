@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leaf gaps, helper updates and verification lengths for EthLib Merkle multiproofs",
+  "claim": "HelperCover.result works for every pure position-dependent hash. For any table and position r, rebuild.go at r returns a value iff each leaf below r has a table key on its path up to and including r.\n\nFor any height h and list A of positions in the tree rooted at (h,0), let H = helpers h A and F = A ++ H. Leaf j has an ancestor in F iff A is nonempty and j < 2^h. For any permutation B of A, helpers h B is a permutation of H. For q in H and any descendant r of q, including q itself, helpers h (r :: B) is a permutation of H with q erased plus the siblings along pathTo q.level r. Its length plus one equals |H| + q.level - r.level.\n\nNow assume A is a duplicate-free antichain. Distinct slots in F share no leaf, so each in-tree leaf has exactly one ancestor there when A is nonempty. Write w(p) = 2^p.level. The sums of w on A and H add to 2^h for nonempty A and zero otherwise. For any key list K drawn from F, the uncovered leaf indices below 2^h are, up to permutation, the concatenated intervals of the missing positions p in F, each starting at p.index * w(p) with length w(p). Their count is the sum of the missing weights. For empty A the gaps are all 2^h indices instead. There are no gaps iff A is nonempty and K contains all of F. Thus removing just one helper q uncovers exactly its w(q) leaves.\n\nH is empty iff A is empty or A covers every leaf. With n = |A|, |H| + 2 * (n - 1) is at most the concatenated path length, which is at most h * n. Here subtraction is natural. |H| equals the sum of h - p.level over A iff n is at most one, and equals h * n iff A is empty or a single leaf.\n\nFor any table keyed within F, rebuild.go at the root returns none iff its keys leave a gap. If all entries agree with a Consistent tree, it returns that root when there are no gaps and none otherwise. For arbitrary value lists, verify returns none iff A is empty, the opening list has fewer than n values or the helper list has fewer than |H| values.",
+  "novelty": "The proof identifies the full list of missing leaf indices up to permutation, not only whether the root can be rebuilt. It applies to any selection of opening and helper keys, with repeats allowed in the retained table. It also describes the exact local change to the helper list when one opens anywhere under a helper. Opening that helper removes one slot. Opening deeper replaces the slot by one sibling per new level. Applying this update to successive mixed-level openings gives a saving of at least two slots per opening after the first relative to the separate paths. The proof derives coverage from EthLib completeness by proving a subtree criterion in both directions. It then connects disjoint coverage to the two independent length checks for the actual zipped verifier. The individual Kraft bound, permutation invariance, single-helper necessity and singleton counts have prior treatments credited below.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+      "relationship": "Pinned Lean proofs of helper membership, disjointness, singleton structure, rebuild induction, agreement and verify_isSome. The proof uses these to derive a leaf criterion and an exact interval description for partial tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/22cef612b44a2a8a5fb9edea221ea9ab95379773/research/submissions/ethlib-merkle-antichain-kraft-cut-frontier.json",
+      "relationship": "Proves the Kraft inequality and the full coverage equality case for general antichains. Here the positions come from the actual helper computation and the interval law tracks every partial selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/eba88436933ebbb2c2ccf4010f097a6f48267f14/research/submissions/ethlib-merkle-multiproof-helper-necessity-frontier.json",
+      "relationship": "Classifies helper deletion for consistent values even with comparable openings. The partial table law here assumes an antichain but includes missing openings, repeated keys, arbitrary values and the exact locations of the gaps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/42ba8968ce14a09d0fb2f2c9ca77a7e3115dbb94/research/submissions/ethlib-multiproof-hash-conservation.json",
+      "relationship": "Relates the number of supplied nodes to the hash trace and proves single-helper necessity. This proof measures missing leaves and compares the helper count with the sum of separate path lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/8757c7e81b2c8918fc9838f8bb7c8ae6b989881a/research/submissions/merkle-multiproof-verify-exact-fiber.json",
+      "relationship": "Gives a recursive cut criterion for arbitrary tables. The present criterion quantifies over leaf indices and yields exact length thresholds for each of the two lists on antichains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/3b928b8343d4ed54a2999c8e16bfb0dd1168aa7f/research/submissions/ethlib-merkle-multiproof-order-frontier-exact.json",
+      "relationship": "Proves ordered helper equality for the same opening support. Here permutation transport is part of the formula for replacing a helper by a path of siblings below it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/c1afb6c5d4f2afd9f8b10fc0a04dbe20e1600199/research/submissions/ethlib-merkle-helpers-membership-antichain-frontier.json",
+      "relationship": "Bounds the number of helpers by height times list length without hypotheses. The antichain bound here deducts at least twice the number of additional openings from the total path length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/23de8a7e0b270b72280b2c466ba1016676578aa0/research/submissions/ethlib-merkle-helpers-dead-root-singleton.json",
+      "relationship": "Computes the singleton count h minus the opening level. Here two equality tests classify attainment across all in-tree duplicate-free antichains, including the empty list."
+    }
+  ],
+  "research_direction": "Merkle authentication data for batches of hash-based signatures in Ethereum, including exact helper costs and partial verification tables.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Studying the pinned EthLib helper computation and the two zips in verify led to the question of which leaves a partial table still covers. The same leaf partition locates the helper subtree affected by a new opening."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-merkle-multiproof-helpers-cover-law.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-merkle-multiproof-helpers-cover-law.json --lean with the pinned PQS configuration and Lean 4.36.0 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the leaf interval and helper update laws, formalized the proof and checked the submission with AI assistance."
+  },
+  "limitations": "The verifier at this pin is Merkle.verify. Paths are the concatenation of pathTo lists. The helper update is up to permutation, not an instruction to append values in wire order. The gap and length laws require an in-tree duplicate-free antichain. The empty opening has no helpers and no coverage. A single internal opening needs h minus its level in helpers, not h. The key restriction excludes substitute positions outside F from the partial table law. The general subtree criterion has no such restriction. Consistency and entry agreement are required only to identify the returned value. Presence alone says nothing about that value. The proof concerns pure Merkle computations and does not give a signature parameter set, a hash trace, or a gas estimate."
+}

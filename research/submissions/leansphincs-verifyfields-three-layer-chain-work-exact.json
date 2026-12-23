@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS verifyFields exact three-layer chain work: acceptance forces digitSum 128 and 64 remaining steps at every layer, 192 total (formal)",
+  "claim": "For the pinned leanSPHINCS verifier Sphincs.Verification.verifyFields (EthLib.Cryptography.Proofs.HashSignatures, EthLib@7e6e4b91), acceptance is never a one-layer event: for every Keccak permutation, public-key fields, message and signature fields, if verifyFields returns true then there are a hypertree index and layer encodings such that at every one of the three hypertree layers, the encoding is returned by Sphincs.Verification.encode at that layer's treeOfIndex/leafOfIndex key for the index and the signature's own layer counter, every such encoding has HashSig.digitSum exactly Sphincs.targetSum = 128, and the verifier's total remaining WOTS+C chain work over the three layers, the sum over layers and chains of 3 minus the encoding digit, is exactly 192 (64 per layer). No accepted signature can shift chain work between layers or trade a non-codeword layer against the root check: the 128/64/192 split is forced at every layer of every accepting run.",
+  "novelty": "Fresh GitHub search 2026-12-23 on post-quantum-signatures: 'Sphincs.Verification.verifyFields' 1 PR (closed #2483 masking), 'verifyLayers 192' 2 PRs (neither a chain-work invariant), 'digitSum enc' 0, 'verifier remaining chain work' nearest open #3489 (single-layer 64), otsLeaf 42 PRs with nearest open #4188/#4047 (single-layer counter gate). The quantified delta over those neighbours is from one layer's gate/work (128 digit sum, 64 remaining steps) to the deployed top-level verifier: acceptance of verifyFields forces the gate at all three hypertree layers simultaneously, at the digestIndex-selected keys and the signature's own counters, with total remaining chain work exactly 192 and no inter-layer slack transfer. No searched PR states the three-layer acceptance invariant or the 192 total.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures open PR #3489 leanSPHINCS WOTS+C exact frontier: verifier remaining chain work is 64, valid layer is an antichain",
+      "relationship": "Single valid layer: remaining work 64 for one encoding. Here the subject is the top-level verifyFields acceptance, which forces that 64 at each of layers 0, 1 and 2 simultaneously, total exactly 192, with the encodings tied to digestIndex, treeOfIndex/leafOfIndex and the signature counters."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #4188 and #4047 leanSPHINCS otsLeaf counter-gate dichotomy",
+      "relationship": "One otsLeaf call fails iff its counter does not encode. Here three otsLeaf gates inside verifyLayers are extracted from a true verifyFields run, so a non-codeword layer anywhere is incompatible with acceptance, and the digit-sum/slack numbers are pinned per layer."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #2483 pinned leanSPHINCS/leanXMSS verifier masking; closed #1078 target-sum code decodeDigest characterization and exact verifier chain steps",
+      "relationship": "Masking and single-encoding decode/chain-step characterizations. Neither extracts all three layer encodings from verifyFields acceptance at the digest-selected index nor states the 192 total-work invariant."
+    },
+    {
+      "reference": "post-quantum-signatures closed PRs #514/#692 leanXMSS verifier permutation spectrum {1,100} and leanSPHINCS {271,352,433,515}",
+      "relationship": "Keccak permutation counts of whole verifiers. This result is the WOTS+C chain-step decomposition inside leanSPHINCS acceptance (128 opened + 64 remaining per layer), not a permutation count, and it identifies the exact encodings the verifier must have used."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1231 leanSPHINCS message digest uses exactly 266 of 272 bits, fiber 64; closed #3570 leanXMSS otsLeaf codeword-gate dichotomy",
+      "relationship": "Digest-bit accounting and the leanXMSS one-layer gate. Here the digestIndex selected by that digest is the index at which all three leanSPHINCS layer encodings are forced, a different scheme, entry point and invariant."
+    }
+  ],
+  "research_direction": "Exact acceptance invariants of the pinned leanSPHINCS verifier: per-layer digit sum and remaining chain work.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-23 on post-quantum-signatures (see novelty): verifyFields/verifyLayers/otsLeaf/digitSum function-name searches over open and closed PRs. Proof extracts the three otsLeaf encodings from verifyLayers inside verifyFields in the Id monad over an arbitrary Keccak permutation, identifies each encoding's digitSum via TargetSum.decodeDigest, and computes remaining chain steps as 3*64-128=64 per layer. Compiled against the real pinned EthLib HashSignatures module in verifier assembled form (B-namespace wrapped), lean --trust=0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-verifyfields-three-layer-chain-work-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-verifyfields-three-layer-chain-work-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection by fresh dedup search against the saturated verifyFields/otsLeaf neighbourhood, extraction of the three-layer acceptance invariant with exact 128/64/192 numbers, Lean formalization with the pinned verifyFields/encode/digestIndex declarations as the statement subject and no self-defined notions in the root statement, local kernel verification against the real pinned library, and submission packaging. AI-assisted throughout."
+  },
+  "limitations": "The theorem is a necessity invariant of accepting runs: it does not claim the converse (digit-sum conditions alone do not imply the FORS/hypertree roots match), does not count Keccak permutations or FORS/path hash calls, and is stated for the deterministic Id evaluation over an arbitrary permutation, which is the deployed verifyWithKeccak shape. The middle and top layer messages are existential (the roots recovered from below), as in the verifier itself."
+}

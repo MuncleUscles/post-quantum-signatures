@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 call isolation in leanSPHINCS: all signatures under one table, verifier replay and sharp base_2b word widths",
+  "claim": "Isolation.result proves an execution property of the pinned VCVio byte-hash programs FORS.Crate.keygen, Crate.sign and Concrete.verify for every FORS.Params and deterministic hash answer function f. A single ADRS-to-payload table q, chosen before the message, covers key generation and every sign call under one seed. Each individual verification has its own strict table, even on rejection. At FIPS types 0–6 there is one payload per address, not necessarily one invocation. WOTS+C adds type 7: the signer has one message per encoding address with the four counter bytes appended; the verifier has one complete payload there too. The 44/84/93-byte non-addressed formats are held fixed. Every replacement agreeing there and on the permitted framed inputs preserves the full return value and ordered query/answer log. Indeed for any VCVio hash computation this replay property is equivalent to coverage of every actually queried input. A strict table can force both truncated outputs at an address exactly when the two payloads coincide (excluding lengths 36 and 45 that overlap the non-addressed formats). Under the zero answer function no strict table replays even one full signing run. The proof transports the value statements through schemeHashOverPermutation to Sphincs keygen, sign and verify on bytes, for arbitrary deterministic permutation-oracle answers. For base_2b the exact width needed at digit j of positive width b, uniformly over buffers containing it, is 8*ceil((j+1)*b/8)-j*b. Thus b+7 suffices and b+6 fails for b=3 on FF FF. For all pinned digest-call outputs and WOTS+C digests respectively, the simultaneous minima are 16 and 8 bits; a successful WOTS+C decode still gives 64 remaining steps with the byte accumulator. Context tuple (unchanged, not a new cost bound): 7740 signature bytes, 491 accepted verification hashes (515 permutations), 309600 EIP-7623 gas at the 40/byte floor, 470574 + sum of three counters successful signing hashes (481329 + that sum permutations), q_s=1182000000 in the deployment statement. Plain 24-tree FORS, no compressed FORS+C risk predicate; the isolation quantifier has no request-count limit.",
+  "novelty": "The reference's one-input argument is about sensitivity of SLH-DSA outputs. Here the invariant is on actual ordered VCVio executions, with an iff for universal replay. The proof follows shrinking Merkle rows, chain positions, the FORS openings and the option-valued layer thread of the crate signer. It derives the type-7 message from the WOTS key even across different requests, and proves why counter suffixes cannot simply be discarded from the execution model. On verification the dictionary is rebuilt from the candidate itself, not an honest signing witness. Static ADRS injectivity alone cannot determine the intermediate payloads; permutation-input cache support also does not say which messages may share an address. The width proof replaces a uniform margin by an exact per-cursor lower and upper bound, then checks the two different pinned decoders and ties the word-based chain work to EthLib. These are functional properties, not changes to the scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/theorems/Theorems/Fips205",
+      "relationship": "In Calls.lean, one_input_sign, one_input_verify and not_two_inputs motivate the quantifiers. In Numbers.lean, base_2b_width and narrow_word supply the uniform margin and example. Extended to pinned query logs, WOTS+C trials and exact digit thresholds."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #508: leansphincs-adrs-domain-hypertree-spec",
+      "relationship": "Layer and domain coordinates, not the payloads computed along a signing or verification execution."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #2988: leansphincs-address-tobytes-exact-frontier",
+      "relationship": "Characterizes the 32-byte representation. The new invariant constrains calls at the same address."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #2741: leansphincs-adrs-type-word-exact-partition",
+      "relationship": "Partitions type words; type 7 requires a separate dynamic trial rule here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #1422: fips205-hypertree-layer-address-omission",
+      "relationship": "Studies omission of the layer coordinate. Here the layer stays intact and the signer threads the computed root."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #1341: fips205-wots-prf-address-omission",
+      "relationship": "Studies omitted PRF fields. This proof tracks the unchanged PRF and every subsequent chain payload."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #600: leansphincs-exact-batch-replay-support",
+      "relationship": "Minimal permutation-input support for batch verification, versus full byte-hash logs and one address dictionary across all signing requests."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #1527: pq-sphincs-base2b-digit-permutation",
+      "relationship": "Compares digit orders. This result concerns finite accumulator widths, including non-byte-aligned FORS digits."
+    }
+  ],
+  "research_direction": "SLH-DSA / FIPS 205 execution-level oracle isolation and exact base_2b accumulator requirements in pinned leanSPHINCS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000014-standards/theorems/Theorems/Fips205",
+        "title": "FIPS 205 theorems: Calls.lean and Numbers.lean (MIT / CC0-1.0)",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "Source of the per-key versus per-verification input tables, off-table variation argument, b+7 margin and b=3 example. The new proofs use VCVio's logged computations and FORS graph and crate semantics, with a counter-sensitive rule and an exact width theorem.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9, note 000014, Theorems/Fips205."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "ADRS conventions in section 4.2 and the Algorithm 4 and 19 bit order. The pinned variant adds WOTS+C encoding trials.",
+        "priority_evidence": "Published August 2024."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2019/1086",
+        "title": "The SPHINCS+ Signature Framework",
+        "authors": [
+          "Daniel J. Bernstein",
+          "Andreas Hülsing",
+          "Stefan Kölbl",
+          "Ruben Niederhagen",
+          "Joost Rijneveld",
+          "Peter Schwabe"
+        ],
+        "relationship": "Underlying tweakable-hash, FORS and hypertree design; the log characterization is not attributed to the paper.",
+        "priority_evidence": "ACM CCS 2019, IACR ePrint 2019/1086."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+        "title": "Policy v7 leanSPHINCS: EthLib HashSignatures facade, LeanVM scheme and VCVio semantics",
+        "authors": [
+          "EthLib contributors",
+          "leanEthereum contributors",
+          "VCVio contributors"
+        ],
+        "relationship": "Uses the graph and Crate evaluation lemmas from LeanVM, Sphincs.Model and CrateSim transports, and VCVio withLogging, evalWithAnswerFn and simulateQ. EthLib's digitSum_of_decodeDigest and sum_remainingSteps transfer the fixed work identity to word-computed digits. The log invariant and exact widths are proved here. Context counts follow merged leansphincs-verifier-keccak-permutation-count and leansphincs-keygen-sign-keccak-permutation-count: removing extra blocks subtracts 3 + 3*7 and 3 + 1536*7, respectively.",
+        "priority_evidence": "EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c; pinned programs https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs and logging https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp."
+      }
+    ],
+    "discovery_basis": "Compared the reference tables against the actual crate query sites. The variable counter at one encoding address requires a refined table. The nonuniform byte cursor also suggests a stronger width criterion than a single worst-case buffer example."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-fips205-slh-dsa-dynamic-call-isolation-and-base2b-sharpness.json",
+    "reproduce": "Run pnp check research/submissions/pqs-fips205-slh-dsa-dynamic-call-isolation-and-base2b-sharpness.json --lean with the Policy v7 post-quantum-signatures tools and Lean 4.36.0. Selected theorem: Isolation.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty extended the cited input table and word width arguments to pinned leanSPHINCS with AI assistance, formalized the query log converse, counter exception and exact digit thresholds, and prepared the Lean verification bundle."
+  },
+  "limitations": "This is the pinned leanSPHINCS variant and its admissible FORS.Params family, not all NIST parameter sets or compressed SHA-2 addresses. The result concerns deterministic executions at the byte-hash interface. It neither asserts one Keccak permutation call per address nor identifies logs across different interfaces. The transport proves equality of outputs under the pinned simulation. Agreement on the table is sufficient; unused entries need not be necessary. Tables may depend on the original answers. The verifier table is per input, not shared across arbitrary signatures. The zero-function witness is a deterministic oracle, not a statement about deployed Keccak. Word size concerns the total register of the specified shift-and-append reader, not a lower bound on all implementations or on cursor storage. No security probability or new gas estimate is proved."
+}

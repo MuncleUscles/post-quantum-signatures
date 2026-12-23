@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib SafeGcd frontier: candidate reads only low 256 bits of modulus and input, check gate is exact inverse or Euclidean fallback (formal)",
+  "claim": "SafeGcdFrontier.result proves, anchored to the pinned upstream EthLib declarations EthLib.Cryptography.SafeGcd.candidate, check and inverseFin in the root statement (import EthLib.Cryptography.SafeGcd, EthLib commit 7e6e4b91), the exact truncation and acceptance frontier of the Bernstein-Yang divstep modular inverse that ECDSA and BLS signing consume for nonce and secret-key inversion. The upstream module warns that an even modulus, a modulus not below 2^256, or an input not below it may give a wrong candidate, and that a check keeps a candidate only when it is the inverse; this pins both warnings exactly. (1) Zero is a fixed point: inverseFin sends 0 to 0 in every Fin m. (2) The candidate reads only the low 256 bits of the modulus: for a nonzero input a, candidate (m + 2^256) a = candidate m a for every m, so two distinct moduli above the 256-bit bound silently share one candidate computation. (3) Symmetrically it reads only the low 256 bits of the input: candidate m (a + 2^256) = candidate m a for every nonzero a, so an oversized secret or nonce scalar is truncated before inversion rather than rejected. (4) Every candidate value that is produced lies below 2^256. (5) The acceptance gate is exact: check (some v) a returns v when v < m and v * a = 1 mod m, and returns the Euclidean Fin.inverse a in every other case, with no third outcome. Consequently inverseFin a is always either the Euclidean inverse or a value whose product with a is 1 mod m: the divstep loop can waste the fallback but can never install a wrong inverse. Together these give the precise input bound a signer must enforce (modulus and input below 2^256) and the exact reason the checked construction is safe outside it.",
+  "novelty": "Three-gate duplicate check 2026-12-23: (1) credited/research-branch submission slugs (1332 refreshed, untruncated) for safegcd, divstep and inverseFin return zero; (2) bricks index (1136 bricks) safegcd, divstep, inverseFin, negInverseWord and jumpBlocks zero; (3) GitHub PR search in post-quantum-signatures for SafeGcd, inverseFin, negInverseWord, divsteps and jumpBlocks returns zero PRs. The open Euclidean inverse frontier (#4228) concerns Fin.inverse itself (Bezout-gcd identity, inverse iff coprime); here Fin.inverse appears only as the fallback value of the SafeGcd check gate, and the headline is the divstep candidate truncation and gate dichotomy over EthLib.Cryptography.SafeGcd. No local definitions occur in the root statement.",
+  "prior_art": [
+    {
+      "reference": "https://gcd.cr.yp.to/safegcd-20190413.pdf",
+      "relationship": "Bernstein and Yang define the divstep algorithm and its jump formulation; the exact low-256-bit truncation of modulus and input in the pinned EthLib candidate, the candidate output bound, and the check-gate dichotomy against the Euclidean fallback are proved here, not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4228",
+      "relationship": "Open: EthLib Euclidean inverse exact frontier over EthLib.Cryptography.Fin.inverse (Bezout-gcd identity, inverse iff coprime, zero fiber). This work is the SafeGcd divstep candidate truncation and acceptance gate over EthLib.Cryptography.SafeGcd; Fin.inverse is only the fallback value, and no Bezout or coprimality statement is reproved."
+    }
+  ],
+  "research_direction": "EthLib SafeGcd: candidate 256-bit truncation of modulus and input, exact check gate, inverseFin dichotomy",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the pinned EthLib.Cryptography.SafeGcd module (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c): candidate feeds rawOfNat m and rawOfNat a (four 64-bit words) and negInverseWord m.toUInt64 into thirteen divstep jumps, its docstring warns an even or oversized modulus or input may give a wrong candidate, and check accepts a candidate only below m with product 1 mod m, else the Euclidean inverse. Three-gate duplicate check 2026-12-23 as in novelty: refreshed research slugs, bricks index, and GitHub PR search. Anchoring: the root statement directly uses upstream candidate, check and inverseFin (non-standard-library EthLib declarations) with no self-written definitions. Formalized from scratch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-safegcd-candidate-truncation-check-frontier.json",
+    "reproduce": "pnp check research/submissions/ethlib-safegcd-candidate-truncation-check-frontier.json; locally the artifact source with its EthLib.Cryptography.SafeGcd import compiles under Lean 4.36.0 --trust=0 -DwarningAsError=true exit 0 against the pinned EthLib SafeGcd/Inverse/Word64 modules, no sorry/native_decide/bv_decide, and #print axioms SafeGcdFrontier.result reports exactly propext, Classical.choice and Quot.sound. The theorem is SafeGcdFrontier.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7D1A8F6d88F83E46AFd42fFfE9b44C6cDb04958a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: duplicate check against post-quantum-signatures records and EthLib-anchored formalization of the SafeGcd candidate truncation and check-gate frontier."
+  },
+  "limitations": "The frontier is about candidate truncation, the candidate output bound, the zero fixed point and the exact acceptance gate of the pinned EthLib declarations, not a correctness proof of the divstep loop for in-range inputs, not a constant-time claim (the upstream loop stops early and makes none), and not a Bezout/coprimality statement about the Euclidean fallback."
+}

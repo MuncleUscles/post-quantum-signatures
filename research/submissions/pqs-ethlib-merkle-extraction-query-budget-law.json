@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle authentication paths: extraction cutoffs, exact verifier queries and cache growth in EthLib commitOpen",
+  "claim": "Theorem result holds for every digest type R with decidable equality and height h. For any commitment cache c and root r, the extended cardinality of extractionTargets c r is at most 2|c| + 1. Let d extend c and have no collision. Consider any climb from position p and digest b with sibling list t that reaches position (h,0) and replays to r in d. There is a cut K from 0 through t.length. At every level i from the start through the top, extraction in d gives the digest from replaying the first i steps. Below the top it also gives t[i] at the sibling. The ordered pair is cached in d with the extracted parent as answer, and invert returns that pair. At these positions c gives the same values for i >= K and none below K. Replaying the climb in c gives r for K = 0 and none otherwise. For K > 0 the edge at K - 1 is absent from c and its parent is already extracted in c and belongs to extractionTargets c r.\n\nEach opening accepted by replay in d has index below 2^h, h siblings, this path property and a unique opening at its index among accepted replays. DisagreesWithExtraction in c is equivalent both to a missing extracted leaf and to verifier replay returning none in c. It implies LateInversion c r d.\n\nA climb makes exactly t.length queries. An opening fits if it has h siblings and index below 2^h. Verification makes exactly h queries if it fits and zero otherwise, always at most h. For a list os with m fitting entries, the exact count and a query bound are m*h. The bound os.length*h is exact when all fit. Every successful list replay preserves os under first projection. Use queryNode and suppose each leaf computation costs at most L calls. Write V(l) = 2^l*(L+1) and C(l) = V(l)-1. Both node and build at level l have budget C(l). Computing k siblings has budget V(l+k)-V(l), and computing the node then those siblings has budget C(l+k).\n\nFor sampleable R, let commit have budget B and the producer of n openings have budget q in every state. Then openPhase has budget q+n*h and the combined oracle program has budget B+(q+n*h). On each supported commitOpen transcript, the n recorded openings replay with their verdicts in the final cache d. It extends the committed cache c, with |c| <= B, at most 2B+1 targets and |d| <= |c|+q+m*h for the recorded list. If d has no collision, each recorded acceptance has the opening guarantees above. These phase and transcript laws also hold for committing the root and retaining the tree from build at (h,0), with B = C(h).",
+  "novelty": "The pinned Lean proofs read values from a single replay and bound verification by the size of the whole batch. Here one integer describes what the earlier cache reads on both sides of every edge of a later replay. A positive cutoff locates a specific new query whose answer was already readable. This yields two tests for disagreement on accepted openings, including a test using only the earlier leaf. For the same commitOpen transcript, the proof recovers the actual list from the verdicts and charges cache growth from the observed commitment cache using just the entries that pass the shape checks. It also certifies the number of calls on each verifier branch separately from cache growth. The build specialization derives the commitment budget rather than assuming it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Extraction.lean",
+      "relationship": "Provides the Lean extractor, replay lemmas, LateInversion implication for changed reads, target ceiling, verification bounds and commitOpen. The two-cache cutoff and exact shape counts concern these definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Collision.lean",
+      "relationship": "Defines Collision across all distinct cached inputs. The consistency conclusions use its negation on the larger cache."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/QueryBound.lean",
+      "relationship": "Supplies the node, build and siblings bounds. The proof composes the node and siblings programs and uses build as the actual root and state computation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/RandomOracleFromCache.lean",
+      "relationship": "Bounds cache growth from an arbitrary starting cache. The proof applies the bound separately to producing and verifying the vector."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/QueryBound/Exact.lean",
+      "relationship": "Defines ExactQueryCount and proves its bind and map rules. The verifier counts use this structural certificate."
+    },
+    {
+      "reference": "Alessandro Chiesa and Eylon Yogev, Building Cryptographic Proofs from Hash Functions, Lemma 18.5.1, https://snargsbook.org/",
+      "relationship": "Background for straight-line Merkle extraction as cited by EthLib. The formal statement uses the position and digest conventions in EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/60236bc7ebf082e0cac1f9c1f62dd52f1eeba1ab/research/artifacts/ethlib-merkle-extract-opening-frontier.json",
+      "relationship": "MerkleExtractOpeningFrontier.result relates extracted values to existence of an opening in one cache. Here the same path is compared level by level across an extension. No proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/d4c1e49e866b2ed63abd666f661bdb47236b03af/research/artifacts/ethlib-merkle-charge-budget-frontier.json",
+      "relationship": "MerkleChargeBudgetFrontier.result proves least uniform charges for subtree and path operations. This proof retains the upstream sibling ceiling and counts verification on the recorded list. No proof dependency."
+    }
+  ],
+  "research_direction": "Classical random-oracle accounting for Merkle authentication of one-time signing keys in Ethereum hash-based signature trees.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived a two-cache induction by comparing the parent read with the cached ordered pair. Separating the opening producer from verification exposes the actual vector for the cache bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-merkle-extraction-query-budget-law.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-merkle-extraction-query-budget-law.json --lean with the pinned PQS image and inspect theorem result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the path cutoff induction, opening equivalences, structural verifier counts, supported transcript bounds and build specialization in Lean with AI assistance."
+  },
+  "limitations": "The model uses a classical random oracle on a position and two digests. Leaves are already digests. Cache consistency requires extension and no collision in the final cache. A replay assumption does not guarantee that every index has an opening. Query budgets are upper bounds. Only the structural climb and verifier counts assert exact calls, including repeats. The phase budgets count the right summand, excluding private uniform sampling. The general game assumes the two input budgets and the build case assumes a uniform leaf budget and the producer budget. The target bound is an upper bound, not equality for every cache. This is an authentication component, not a signature parameter set or a probability theorem. The signature tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) and FORS predicates do not apply."
+}

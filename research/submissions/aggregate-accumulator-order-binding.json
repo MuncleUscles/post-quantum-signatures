@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Incremental hash accumulator aggregate: ordered binding, splice law, exact tamper dichotomies, count and work",
+  "claim": "AggAcc.result models an incremental (accumulation/IVC-style) aggregate for a block of signatures: leaves x1..xn are signature digests over a type alpha (each digest binds pk+msg+sig and signature validity is checked per leaf before folding), the step is acc := H(acc, x) with H injective on ordered pairs (ideal hash), starting from an initial value a0, and the final aggregate is the pair (acc, n) with a length tag. Proved as one conjunction, all both-directions where stated: (1) Injectivity across all lengths: two leaf sequences have equal final aggregates iff the sequences are equal, so the aggregate determines the ordered leaf sequence uniquely (length tag plus same-length accumulator injectivity). (2) Prefix/splice law: acc(p++s) equals folding suffix s onto acc(p); splicing a common suffix onto equal-length prefixes p, q yields equal final accumulator, and equal final aggregate, iff p = q. (3) Adjacent swap: swapping adjacent leaves x, y anywhere in the sequence preserves the aggregate iff x = y. (4) Substitution: replacing a leaf x by y at any position preserves the aggregate iff y = x. (5) Deletion/insertion: deleting or inserting a leaf always changes the final aggregate (length tag); the accumulator digest alone after deleting x between prefix p and suffix s equals the original digest iff foldFrom (H (acc p) x) s = foldFrom (acc p) s, and for deletion at the end iff H (acc p) x = acc p. (6) Count: for finite alpha, the number of distinct aggregates of length-n sequences is exactly |alpha|^n (card of the image of Fin n -> alpha under the aggregate map). (7) Work/state: folding n leaves costs exactly n H-evaluations (cost defined recursively mirroring the fold, proved equal to the length), and the carried state is one digest plus the counter.",
+  "novelty": "First accumulation / incrementally-verifiable-computation style incremental aggregate result on this track: searches for 'accumulation scheme', 'incrementally verifiable' and 'outsourced verification' returned 0 hits on 2026-12-20. Neighbouring aggregate work is different in kind: Freivalds random-linear batch verification (#3148) is randomized and probabilistic (nonzero error detected by exactly half of all coefficients), whereas this accumulator is deterministic and order-binding with exact iff dichotomies; the aggregate soundness call-set result (#3175) equates aggregate and single-signature soundness but gives no incremental state, splice law or tamper dichotomies; LtHash aggregate rosters (#2356, closed) are order-insensitive multiset aggregates, so swaps and reorderings are invisible there by design, while here an adjacent swap preserves the aggregate iff the leaves are equal. New here: ordered sequence binding across all lengths via the (digest, length) pair, the prefix/splice law with its iff, exact swap/substitution/deletion-insertion dichotomies, the exact |alpha|^n distinct-aggregate count, and exact n-hash work with 1-digest-plus-counter state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3148",
+      "relationship": "Open Freivalds random-linear XMSS batch verification exact frontier: randomized linear batching, nonzero error detected by exactly half of all coefficients. Probabilistic and coefficient-based; the present accumulator is deterministic, incremental and order-binding, with exact iff tamper dichotomies and no error probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3175",
+      "relationship": "Open EthLib leanXMSS claim-set soundness equivalence: aggregate soundness iff single-signature soundness. A soundness equivalence for claim sets; it does not model an incremental accumulator state, splice law, swap/substitution/deletion dichotomies, count or work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2356",
+      "relationship": "Closed LtHash over leanXMSS aggregate rosters: exact transfer frontier for XMSSPubkey multisets. LtHash is an order-insensitive multiset aggregate, so reordering is undetectable by design; the present ordered fold detects every adjacent swap of distinct leaves and binds the full sequence."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "XMSS specification (RFC 8391): hash-based signatures whose digests are the leaves folded here; the incremental aggregate accumulator and all laws proved here are new."
+    }
+  ],
+  "research_direction": "Incremental/accumulation-style aggregate verification for hash-based signature blocks: ordered accumulator binding, splice laws, and exact tamper dichotomies",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Hash-based signature scheme whose per-signature digests (binding pk+msg+sig, validity checked per leaf) are the leaves folded into the accumulator.",
+        "priority_evidence": "Published IETF RFC 8391, May 2018."
+      }
+    ],
+    "discovery_basis": "Surveyed the track for accumulation/IVC-style work (0 hits for 'accumulation scheme', 'incrementally verifiable', 'outsourced verification' on 2026-12-20), then derived the ordered-binding, splice, swap/substitution/deletion dichotomies, exact count and exact work from first principles; proved all parts in Lean 4.36.0 with no sorry, no native_decide, and no external submission dependencies. Small cases (121 sequences over a 3-letter alphabet, lengths <= 4) brute-force checked in Python with an ideal pair-injective H."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregate-accumulator-order-binding.json",
+    "reproduce": "Run pnp check research/submissions/aggregate-accumulator-order-binding.json on the pinned verifier, and pnp preflight on the PR for the hosted 6-checker run. Selected theorem: AggAcc.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the incremental hash-accumulator aggregate model and proved ordered sequence binding, the splice law, exact swap/substitution/deletion dichotomies, the |alpha|^n count and exact n-hash work in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Ideal-hash model: H is injective on ordered pairs, so this is an exact combinatorial binding result, not a collision-resistance claim for any real hash function; a real instantiation inherits only computational binding from collision resistance of H. Leaves are abstract digests: the model assumes each leaf digest binds pk+msg+sig and that signature validity is checked per leaf before folding; it does not prove signature unforgeability, digest binding, or that a prover actually performed the per-leaf checks. The length tag is essential for cross-length injectivity and for the deletion/insertion dichotomy: the digest alone can in principle collide after deletion exactly when foldFrom (H (acc p) x) s = foldFrom (acc p) s, which the theorem states rather than excludes. No succinctness or zero-knowledge claim: the verifier who recomputes the fold does n hash evaluations; the result bounds state (1 digest + counter) and update work (1 hash per appended leaf), not proof size. Randomized batch verification (Freivalds), multiset aggregates (LtHash), Merkle-tree batching, byte/gas accounting and QROM are out of scope."
+}

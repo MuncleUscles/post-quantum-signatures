@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle signature trees: one cached witness for both searches and a linear bound for all replayable openings",
+  "claim": "Theorem result holds for every fixed leaf function L, height h and sampleable digest type R with decidable equality and N = Nat.card R. The classical random oracle takes the position and both ordered children. At any start position, findCollision compares a candidate climb to the honest climb of the same length. Its result is exactly findSecondPreimage mapped to the candidate and honest child pairs at the returned position. The honest node with its honest path gives none. If a cache replays the honest ancestor and the candidate climb, it replays findSecondPreimage with the result of every agreeing table, even when the two endpoints differ.\n\nBuilding any node preserves HonestKeys. Root construction uses at most d = 2^h - 1 calls. For every supported root and cache (r,c0) built from empty, c0 has honest keys, has at most d entries and replays r and the honest path for every j < 2^h. Suppose an extension c replays a climb to r at such a j with a different leaf or length-h path. Then HitsHonest L c0 c and a cache collision hold. The search replays from c with one witness valid under every agreeing table. Its position is an ancestor of the leaf parent at level at most h. The honest input is in c0. The candidate input is absent there and has the same answer in c.\n\nFrom each such c0, for any computation with at most Q+h oracle calls, the probability that the final cache replays any such disagreement is at most Pr[HitsHonest], which is at most (Q+h)/N. From empty, q total calls give a q^2/N ceiling on cache collisions and on any output event whose supported occurrences admit such a root cache, extension and disagreement.\n\nIn secondPreimageGame the algorithm receives r and all honest paths and makes at most Q oracle calls on every input. Every supported true result admits that replay certificate. The whole game uses at most B = d + 2^h*d + Q + h + d calls. The probability of true is at most both (Q+h)/N and B^2/N. All clauses specialize to Vector UInt8 32 with N = 2^256. There, ordering two linear ceilings is equivalent to ordering Q+h, ordering two quadratic ceilings is equivalent to ordering the total budgets, and the linear ceiling is at most the quadratic one exactly when Q+h <= q^2.",
+  "novelty": "EthLib already proves the single-output game bound and birthday bounds for covered searches. The new replay identity shows that the cache needs no extra queries for findSecondPreimage once it can replay the honest ancestor and the climb. A second identity matches the full optional witness to findCollision against the honest path. Together they give a single witness independent of table completion and locate both inputs across the two caches. The probability statement after a fixed root draw covers the existence of any replayable disagreement, irrespective of which opening the computation returns. The proof also derives coverage and a total query budget for the actual EthLib game, so both accounting methods apply to the same output event.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/SecondPreimage.lean",
+      "relationship": "The pinned Lean proof supplies HonestKeys, cached_of_findSecondPreimage, the fresh HitsHonest estimate and the linear game bound. We reuse its ancestor and freshness reasoning to relate the initial and final cache entries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Collision.lean",
+      "relationship": "The Lean file proves the cache and covered-search birthday bounds, collision_of_partial_findSecondPreimage and card_bytes32. We supply the two covered searches from replay rather than assume coverage of their answers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Binding/SecondPreimage.lean",
+      "relationship": "The Lean lemmas climb_binding_node, findSecondPreimage_valid and findSecondPreimage_honest give deterministic binding, location and honest behavior. We relate this search to a partial cache and to the two-climb search."
+    },
+    {
+      "reference": "Bernstein et al., The SPHINCS+ Signature Framework, CCS 2019, section 2, https://eprint.iacr.org/2019/1086",
+      "relationship": "Tweakable hashing motivates including the position in the node input. The formal result concerns one EthLib signature tree."
+    }
+  ],
+  "research_direction": "Classical random oracle bounds for position-tweaked Merkle authentication paths in hash-based signatures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Comparing the two pinned EthLib search recursions suggested a shared optional witness. Tracking which partial computations the root and climb already supply led to the replay theorem and the bound over all cached disagreements."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-ethlib-merkle-second-preimage-cache-sound.json",
+    "reproduce": "Run pnp check research/submissions/pqs-ethlib-merkle-second-preimage-cache-sound.json --lean with the pinned Policy v7 image and inspect theorem result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the search correspondence, replay certificate, cache event comparison and whole-game query accounting in Lean with AI assistance, using the pinned EthLib and VCVio proofs."
+  },
+  "limitations": "One classical random oracle and one tree with fixed leaves. Leaf hashing, other trees, quantum queries and concrete hash implementations are outside the model. The 32-byte instance fixes the range only. Private uniform samples do not count as oracle calls. The linear continuation bound starts at a supported root cache. The generic output event bound requires a replayable disagreement on each supported occurrence. The game proves this premise rather than assuming it. The quadratic budget counts repeated calls including honest path computations, so B is an upper bound, not a minimum. The order equivalences concern numerical ceilings rather than actual probabilities. This is a tree lemma, not a signature parameter set. Signature bytes, verifier hashes, EIP-7623 gas, signing hashes, q_s and FORS predicates do not apply."
+}

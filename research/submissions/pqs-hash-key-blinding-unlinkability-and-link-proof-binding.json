@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Blinded XMSS rosters with leanSPHINCS certificates: link binding, EUF-CMA event transfer and selective-opening unlinkability",
+  "claim": "BlindLink.result quantifies over every tree height h, salt width w in bytes, ticket budget t and challenge type D. A slot commits with Keccak-256 to its XMSS key bytes, salt and index. A leanSPHINCS key certifies the EthLib Merkle root. A private link checks the XMSS signature on m, the certificate on the root recovered from one opening and path, and a passing ticket at that root. No roster enters either verifier.\n\nFor fixed h,w the three byte frames are injective and disjoint. Equal leaf hashes at different inputs give a Keccak collision on those frames. Two paths to one root at one slot agree in opening and siblings, or give a leaf collision or a node collision returned by EthLib.findCollision on those paths. Honest reconstruction is exact. Release with the first passing ticket is equivalent to both component verifications and some passing trial. Against any roster, an accepted link certifies a different root, yields a localized collision, or uses the exact registered opening and path with both verifications and the ticket valid.\n\nFor any VCVio outcome distribution and transcript predicates, a valid leanSPHINCS attestation on the framed hash of a registered root and globally unrequested message implies one of three events: no checked submission authorized that digest; a digest-matching checked submission exhibits distinct envelope inputs or a localized leaf/path collision; or a matching submission uses the exact enrolled opening and path and supplies an accepted XMSS signature on a message fresh for that key. Both the pointwise implication and the bound by the sum of these three probabilities are proved.\n\nSeparately, in a uniform typed leaf oracle, compare any two hidden profiles (each slot a key or independent digest), with arbitrary fixed exposed openings. The absolute output probability gap for any adaptive Boolean reader is at most the ideal-run mean of 1 minus the product of per-slot untouched salt fractions, itself at most the mean number of distinct compatible slot/salt guesses divided by the salt-space size. This gives q/|S| for q distinct ideal queries even given root, both pinned signers' optional outputs, first ticket and exposed paths. For independent uniform t-trial rows over finite D with B rejected symbols, exact exhaustion is B^t/|D|^t. The probability any of q adaptive root queries encounters exhaustion, or loses honest release despite both verifications, is at most q times this ratio.",
+  "novelty": "The construction separates the private XMSS check from a publicly attestable authorization. It composes the EthLib byte verifier, actual Merkle path operations and leanSPHINCS verifier with a three-domain Keccak framing. The log reduction tracks the precise enrolled path, accounts for repeated public keys, and restricts every collision alternative to the two inputs or climbs under comparison. The verifier never receives a reference tree.\n\nThe privacy proof swaps all hidden cells at once and compares both profiles against the same ideal adaptive VCVio execution. Projecting the union of relevant queries onto distinct slot/salt pairs makes two candidate keys with the same salt guess cost only once. Counting the complement gives a product bound before linearization, without a two-hybrid factor or a roster-size multiplier. This is a different primitive from the cited interactive key proofs: private checking plus a separate attester, with a public root-indexed admission test. Neither the merged input-fiber calculation nor the canonical signer theorem supplies these joint link and disclosure guarantees.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/keys/hash-key-blinding",
+      "relationship": "Anthropic's existing Lean proofs and accompanying note motivate the split key/link relation, collision binding, simulator comparison and retry accounting. The present account primitive and its event model are different."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/1193",
+      "relationship": "Bellebaum's commitment approach to key blinding, cited by the note. Here a salted leaf commits to a pinned XMSS verification key."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/650",
+      "relationship": "Chen et al. link device and host proofs through a commitment. Here the public mode uses an explicit signature from a separate checking authority."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography",
+      "relationship": "Uses XMSSChecks.leanVM, HashSignatures.Sphincs.verify, Hash.Keccak.keccak256 and Merkle completeness and collision localization. The generic climb result alone does not connect signer logs to blinded leaves."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp",
+      "relationship": "Uses the adaptive fixed-table evaluator, fresh keys, logged queries and fresh-query probability theorem. Related hidden-seed hybrids motivate charging only relevant queries."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Provides the actual leanSPHINCS signer and Keccak verifier re-exported by the pinned EthLib bridge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/084a01716b9a481d16ba8d2e72ba228fa01b5292/research/submissions/hashsig-hasher-input-exact-fiber.json",
+      "relationship": "Merged hashsig-hasher-input-exact-fiber distinguishes what framing and fixed boundaries bind. We prove the tagged leaf, node and attestation cases and lift those equalities to verification events."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/1ff7e9574f8dc5e06d6d87f0c0dbcec3ce40123f/research/submissions/leansphincs-canonical-ots-signer.json",
+      "relationship": "Merged leansphincs-canonical-ots-signer proves per-key signer canonicity. We treat the full pinned signer as a public-view computation and handle a separate first-success admission rule."
+    }
+  ],
+  "research_direction": "Hash-based key blinding, unlinkability, and link-proof soundness for PQ accounts",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000012-pq-zcash/lean/keys/hash-key-blinding",
+        "title": "Hash-based key blinding, linked to a hidden policy: Lean formalization and companion note",
+        "authors": [
+          "Anthropic"
+        ],
+        "relationship": "MIT / CC0-1.0 reference. KeyProofInstance, NonceSearch, ChainLink, BinderLink and LeafHiding supply the conceptual proof goals; the new proofs concern signature-certified Merkle rosters, VCVio query sets and a separate attested view, not the reference circuits.",
+        "priority_evidence": "Commit a9d52cd52f439085d5bcb306a8c318cd258878e9 contains the existing Lean development and its theorem guide."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/1193",
+        "title": "Key blinding by commitment, IACR ePrint 2025/1193",
+        "authors": [
+          "Bellebaum"
+        ],
+        "relationship": "Underlying commitment technique credited in section 10 of the companion note, alongside the device/host linkage of Chen et al. (https://eprint.iacr.org/2024/650). We give a distinct signature-based trust split.",
+        "priority_evidence": "IACR ePrint 2025/1193, as cited by the reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography",
+        "title": "EthLib Cryptography: XMSS, HashSignatures, Merkle and Keccak",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned verifier, hashes and climb theorems used directly alongside the LeanVM@b813e679 Statement.LeanSphincs signer for the disclosure view.",
+        "priority_evidence": "Policy v7 EthLib pin 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp",
+        "title": "VCVio OracleComp and random-oracle query tracking",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Existing execution and sampling laws underpin the new two-profile coupling and signing-log bound.",
+        "priority_evidence": "Policy v7 VCVio pin de1c84d6."
+      }
+    ],
+    "discovery_basis": "Compared the reference theorem guide and Lean statements with the pinned XMSS, SPHINCS and Merkle interfaces and searched the merged signature records for framing, signer and hidden-seed results. The extension is the explicit logged link composition and simultaneous selective-opening calculation, not a priority claim for hash commitments or random-oracle programming."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-hash-key-blinding-unlinkability-and-link-proof-binding.json",
+    "reproduce": "Run pnp check research/submissions/pqs-hash-key-blinding-unlinkability-and-link-proof-binding.json --lean with the post-quantum-signatures Policy v7 verifier and Lean 4.36.0 to verify BlindLink.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "playfaculty designed the certified roster extension and formalized and checked its binding, event transfer, disclosure and retry proofs with AI assistance."
+  },
+  "limitations": "This is an EUF-CMA event transfer in the same experiment, not an independent numerical security bound. The submission and key/message request predicates can encode adaptive histories but are arbitrary outcome data; no signing oracle is constructed for this transfer. Global freshness already implies freshness for each key, including repeated keys. No key generation, XMSS state discipline, base correctness, time bound or collision probability is inferred. Release requires both verifiers to pass. Public verification uses the registered root and attester, not the submitted tree. Only checked submissions count as authorizations; security requires faithful logs and a dedicated attester issuing only after private validation. The theorem does not enforce these operational assumptions.\n\nThe private verifier sees the opening and XMSS signature. Privacy is for hidden slots in the disclosed view, not for an opened key, the private checker, or secret-dependent approval decisions. The mask, message, public openings, signer keys and ticket function are fixed across comparisons; the candidate signatures include refusal. The stronger full-leaf reader bound already covers deterministic disclosure. The product is exact for salt exposure, not necessarily for distinguishing. The leaf table is uniform on typed inputs, not a proof that concrete Keccak is random. Enumeration and equality instances are arbitrary on intrinsically finite types and unique up to equality. Ticket rows use a separate uniform model with a whole row per query, not internal signer retries. Both oracle arguments are classical. For example h=2, w=32, t=4, Boolean challenges rejecting one value and two queries give nontrivial parameters. No cost or deployment claim."
+}

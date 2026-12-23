@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.VectorCommitment.Completeness"
+  ],
+  "source": "/-!\n# Deterministic vector commitments: exact perfect-completeness frontier\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen OracleComp OracleSpec\n\nvariable {X Y Msg Cm Td Pf : Type} {ℓ : ℕ}\n\n/-- Exact perfect-completeness frontier for a deterministic vector\ncommitment: pointwise completeness against every fixed oracle function\nholds if and only if the embedded general scheme is perfectly complete\nagainst every fixed oracle function. No fixed oracle, message or opening\nset can separate the deterministic scheme from its general form: one\nhonest commitment outcome whose deterministic check rejects is exactly\na rejecting outcome of the general completeness experiment, and conversely. -/\ntheorem detVectorCommitment_perfectCompleteness_exact\n    (vc : DetVectorCommitment X Y Msg Cm Td Pf ℓ) :\n    vc.PerfectlyComplete ↔\n      vc.toVectorCommitment.PerfectlyCompleteForAll := by\n  constructor\n  · intro h\n    exact h.perfectlyCompleteForAll\n  · intro h H m Q z hz\n    apply h H m Q\n    rw [VectorCommitment.completenessExp, simulateQ_bind]\n    refine (mem_support_bind_iff _ _ _).2 ⟨z, hz, ?_⟩\n    show _ ∈ support (simulateQ (VectorCommitment.fixedOracleImpl H)\n      (liftComp (pure (vc.opening Q z.2)) (unifSpec + (X →ₒ Y)) >>=\n        fun pf => liftComp (vc.check z.1 (PartialVec.restrict m Q) pf)\n          (unifSpec + (X →ₒ Y))))\n    rw [simulateQ_bind, liftComp_pure, simulateQ_pure, pure_bind,\n      VectorCommitment.simulateQ_fixedOracleImpl_liftComp]\n    simp\n\nend Contribution\n",
+  "theorem": "Contribution.detVectorCommitment_perfectCompleteness_exact",
+  "dependencies": []
+}

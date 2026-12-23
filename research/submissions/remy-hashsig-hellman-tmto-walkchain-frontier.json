@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hellman time-memory frontier over HashSig walkChain endpoints: exact coverage, hit count, storage/online dichotomy",
+  "claim": "Contribution.result (Lean 4.36, imports [EthLib.Cryptography.Proofs.HashSignatures], dependencies []) prices offline Hellman time-memory precomputation against endpoints of the pinned HashSig chain walk HashSig.OverPermutation.walkChain, with HashSig.Digest = BitVec 128. Model: step : Fin s -> Digest -> Id Digest is the position-indexed chain step, S i the start of precomputed chain i, c the hashes per segment, and the attacker stores m pairs (S i, walkChain step 0 (t*c) (S i)). Covered points are p < m*t, p = i*t + j covering walkChain step 0 ((j+1)*c) (S i), encoded by BitVec.toNat into a universe of size 2^128; covCnt counts covered values and C is bound to it by explicit equality. The theorem proves for all s, step, S, m, t, v, c, C: (1) coverage C <= m*t; (2) C = m*t exactly under pairwise-distinct covered endpoints, so merges are the only coverage loss and the bound is sharp; (3) exact multi-target count hit C (2^128) v + (2^128 - C)^v = (2^128)^v over ordered v-tuples of endpoints; (4) exact online recovery through the pinned walk itself: for a covered point p with 0 < t and t*c <= s, walkChain step ((p%t+1)*c) ((t-1-p%t)*c) applied to the covered endpoint equals the stored endpoint walkChain step 0 (t*c) (S (p/t)), via a proved walkChain composition law, and segment counts satisfy (t-1-p%t)*c + (p%t)*c = (t-1)*c; (5) 67-target frontier: if (2^128)^67 <= 2*hit C (2^128) 67 (at least half of endpoint 67-tuples hit), then either storage 32*m bytes (16-byte start plus 16-byte endpoint per stored pair) exceeds 2^65 bytes, or online segments t-1 >= 2^60. Equivalently m*t > 2^120 is necessary. Hellman trade-off is classical and conceded; the increment is exact sharp coverage, exact tuple counts, walkChain-native recovery, and the priced dichotomy in one statement over the pinned declarations.",
+  "novelty": "Hellman time-memory trade-off is classical and conceded, as are multi-target preimage bounds. Increment: offline-storage/online-work frontier stated directly over HashSig.OverPermutation.walkChain endpoints with exact sharp coverage, exact 67-tuple hit/miss counts, and a proved walkChain composition/recovery law. Search 2026-12-23: 'hellman' 0 in credited research submissions and 0 open PRs on this track. Closest credited work prices online ROM queries for chain inversion, online QROM multi-target queries, honest-signer checkpoint storage, or preimage-ball grinding; none states m*t coverage with distinctness sharpness, hit+miss = M^v, or a storage-bytes versus online-segments dichotomy for a Hellman table over walkChain endpoints. This replaces own PR 3858, invalid at intake under the new target rule (standalone Nat model, no upstream declaration), with the same frontier rebuilt over the pinned HashSig declarations.",
+  "prior_art": [
+    {
+      "reference": "leanXMSS one-step chain inversion in the ROM, over all chains of a key: exact optimum 1-(1-(q+1)/N)(1-1/N)^(q+1), N = 2^128, attained by an attack (formal) (credited)",
+      "relationship": "Closest credited chain-inversion result. It prices online ROM queries only; this submission prices offline stored pairs against online chain steps, with exact coverage sharpness and tuple counts."
+    },
+    {
+      "reference": "QROM multi-target one-wayness of address-separated hashes: (2q+1)^2 (1/|Y| + 1/|M|) for any number of hidden targets (FORS leaves, WOTS chains) (credited)",
+      "relationship": "Online quantum-query multi-target bound. No precomputation table, storage bytes, or classical coverage count."
+    },
+    {
+      "reference": "Exact Winternitz hash-chain checkpoint tradeoff: k stored values give optimal worst-case ceil((L+1)/(k+1))-1 steps, with dual threshold (credited)",
+      "relationship": "Honest-signer checkpoint storage within a single chain. This submission is the attacker-side analogue across all 67 chain endpoints, with a different exact frontier."
+    },
+    {
+      "reference": "Exact balanced query allocation across identical reused WOTS+C leaves: spreading forgery queries is optimal (credited)",
+      "relationship": "Online query allocation over reused leaves. No offline coverage or storage term."
+    }
+  ],
+  "research_direction": "Hellman table inversion of HashSig walkChain endpoints: exact coverage, multi-target hit counts, storage/online frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/HashSignatures.lean",
+        "title": "HashSig declarations: Digest, walkChain (re-exported by EthLib.Cryptography.Proofs.HashSignatures)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned upstream declarations the root statement is over: HashSig.Digest (BitVec 128) and HashSig.OverPermutation.walkChain. Step function remains universally quantified; no hash distribution is assumed.",
+        "priority_evidence": "Pinned in Policy v7 stack per track AGENTS.md (EthLib@7e6e4b91, LeanVM@b813e679)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3858",
+        "title": "Own attempt 5: Hellman frontier over abstract Nat chain step (invalid at intake)",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Own predecessor, terminated invalid before merit review under the intake target rule. This submission rebuilds the frontier over walkChain endpoints at 128-bit digest size; coverage/hit machinery generalized from it.",
+        "priority_evidence": "PR 3858 invalid 2026-12-23, intake-target, no merit decision."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions and open PRs for hellman/time-memory on 2026-12-14 and rechecked 2026-12-23: 0 credited, 0 open. Read closest credited chain-inversion, QROM multi-target and checkpoint titles to delimit increment. Classical Hellman core conceded; formalization mode."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-hashsig-hellman-tmto-walkchain-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-hashsig-hellman-tmto-walkchain-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent scouted novelty, designed Hellman coverage model over HashSig walkChain endpoints, proved walkChain composition/recovery, exact coverage sharpness, hit/miss identity and 67-target storage/online dichotomy, verified against verbatim mirror HashSig definitions with Lean 4.36 (axioms propext, Classical.choice, Quot.sound), and wrote this record. Human direction: Newton approved fix-and-resubmit under the new target rule on 2026-12-23."
+  },
+  "limitations": "step is universally quantified over Fin s -> Digest -> Id Digest: no concrete hash, random-oracle distribution, ADRS/tweak separation or signer/verifier code is modelled, and recovery needs t*c <= s so the walk stays inside the step table (past it walkChain returns 0 by definition). Hit/miss counts ordered endpoint tuples exactly; reading as success probability assumes uniform independent endpoints, stated not proved. Coverage sharpness needs distinct covered endpoints; merges, false alarms, rainbow/distinguished-point refinements, indexing overhead beyond 32 bytes per pair and precomputation cost m*t*c hashes are not formalized as separate conjuncts. The 2^65-byte / 2^60-segment dichotomy is a necessary condition for hitting half of endpoint 67-tuples, not attainability. One inverted chain to full forgery (checksum argument) is not formalized."
+}

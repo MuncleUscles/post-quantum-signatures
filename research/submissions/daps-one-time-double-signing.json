@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Signing twice under one hash-based one-time key hands out a third signature, and two differing bit positions is the exact threshold (formal)",
+  "claim": "Proves Daps.suf_double_signing_yields_third_signature in Lean 4.36.0 over the pinned Common.SufCma (leanEthereum/leanVM, random-permutation model). Statement definitions: dapsScheme a ell, the bitwise one-time scheme at address a in the pinned game — ell bit positions, each publishing the two pinned Keccak-256 digests of its two preimages, the address entering every preimage's tag; a signing request is a payload and the signer releases the preimage of each payload bit; a forgery is a payload and a claimed signature, and the winning condition is the game's own fresh (message, signature) pair. Statement: for any query implementation answering the permutation oracle by a fixed perm and distinguishing pure true from pure false, if the pinned scheme's own verifier accepts two signatures under one key on payloads m1 and m2 that differ at two distinct bit positions j1, j2, then that same verifier accepts a signature on a third payload, distinct from both. The witness is crossover m1 m2 c with c excluding j1, signed by extract, which reads only the two accepted signatures and no secret. Also proved: accepts_sig (honest signatures are accepted); accepts_extract (every crossover of two accepted payloads is accepted); crossover_trivial_of_single_difference, the sharp converse — at one differing position every crossover is one of the two payloads, so two is the exact threshold; sim_verify and sim_scheme_verify, the bridge from the oracle verifier to the acceptance predicate under any fixed permutation; sim_pkOracle, that the keys are the ones the scheme generates; and hypotheses_reachable, a real double signing under a generated key satisfying every hypothesis. Axioms propext / Classical.choice / Quot.sound, dependencies [], rendered statement 23,852 bytes, no sorries, clean compile with empty stderr. Stock-tactic controls: grind, simp_all, aesop, and grind after unfolding dapsScheme and verifyOracle all fail on the selected statement, as does naming m1 itself as the witness.",
+  "novelty": "First machine-checked double-authentication-preventing result for a hash-based scheme in this game: signing twice under one one-time key does not merely become detectable, it transfers signing power. Checked merged submissions and open PR titles on 2026-12-23 for double-signing, DAPS, extraction and equivalents: the equivocation and extraction results on record (leanxmss-leaf-equivocation, leansphincs-leaf-equivocation, ethlib-same-index-equivocation-rom-law, leanxmss-forgery-extraction, leansig-gxmss-forgery-extraction, xmss-slashing-audit-dual, lamport-two-signature-forgeable-count) conclude in collisions, counts or audit structure, none in a signature the pinned verifier accepts on a payload the signer never signed. The second half is what makes it sharp rather than folklore: at one differing bit position nothing outside the two payloads is reachable, so the threshold is exactly two, and the accountability the first half gives is not available for the single-bit double signing a careless signer is most likely to commit.\n\nWhy this is the gap and not a side question: the pinned leanXMSS game excludes reuse by fiat. In LeanXmss/Vcv.lean the winning condition of sufCmaSchemeVcv is decide (NoLeafIndexReusedVcv log and not SignerReturnedForgery ...), and NoLeafIndexReusedVcv is (log.map fun e => e.1.leafIndex).Nodup, so a transcript that asks twice at one leaf index can never win and LeanXmssStronglyUnforgeableVcv says nothing at all about it. The pinned bound therefore leaves exactly this case open, and this filing answers it for the bitwise one-time structure: under reuse the verifier itself accepts a payload the signer never signed, and only from two differing positions upward.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-leaf-equivocation.json",
+      "relationship": "The equivocation result at one leaf: two openings of one leaf yield a collision in the pinned hash. It stops at the collision; this result continues to a signature the pinned verifier accepts, and adds the threshold at which that is possible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/lamport-two-signature-forgeable-count.json",
+      "relationship": "Counts the payloads a two-signature transcript makes forgeable. This states the security consequence in the pinned game instead of the count, exhibits the extractor, and proves the single-difference case yields none."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/buff-non-resignability.json",
+      "relationship": "The BUFF properties: message binding and non-resignability for a transform. Double-signing accountability is a different objective, about what two honest-looking signatures at one address give an outsider."
+    }
+  ],
+  "research_direction": "Double-authentication-preventing signing for the pinned SUF-CMA game: what a second signature at one address hands out",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/main/formal/common/Common/SufCma.lean",
+        "title": "Common.SufCma, the SUF-CMA game in VCVio",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The pinned Scheme record, its verifier and the forgery game this result is stated in.",
+        "priority_evidence": "Pinned by the track's protocol commit."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/main/formal/Statement/Keccak.lean",
+        "title": "The pinned Keccak-256 sponge",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "The hash the scheme's commitments and this proof's bridge are built on.",
+        "priority_evidence": "Pinned by the track's protocol commit."
+      }
+    ],
+    "discovery_basis": "Grouped the 43 merged SUF/EUF-CMA submissions by the property each proves and found every generic transform taken but no accountability objective: the record holds unforgeability, leakage, threshold, hybrid, sanitizable, proxy and BUFF results, and equivocation results that stop at a hash collision. Asked what a second signature at one address of a bitwise one-time scheme actually gives an outsider, which is a signature on any payload agreeing with both wherever they agree — and at one differing position that set is just the two payloads."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized double-signing accountability for a bitwise hash-based one-time key in the pinned game: the scheme instance, the crossover payload and the extractor, the acceptance predicate and its bridge to the pinned oracle verifier under any fixed permutation, correctness of honest signing, the extraction theorem, the headline statement through the scheme's own verifier, the sharp converse at one differing position, the key generation bridge, and the non-vacuity witness. The sponge-under-a-fixed-permutation lemmas are inlined rather than imported, so the artifact stands alone with no dependency claim.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/daps-one-time-double-signing.json",
+    "reproduce": "pnp check research/submissions/daps-one-time-double-signing.json for format, then open the PR against research and run pnp preflight PR --wait for the pinned checker; the artifact imports Statement.SufCma, Statement.Keccak and the VCVio random-permutation conditioning module, and the selected theorem is Daps.suf_double_signing_yields_third_signature."
+  },
+  "limitations": "The scheme is an instance of the pinned Common.SufCma.Scheme built for this question - the bitwise one-time structure, with the address carried in every preimage tag - and not leanXMSS or leanSPHINCS themselves. It shows what signing twice under one such key gives. A key per address rather than one key is a relabelling of the same statement and is not separately filed. The corresponding statement for WOTS+C chains with their checksum, and a hypertree instantiation carrying the address down to a leaf, are not proved here; the connection to leanXMSS drawn in the novelty is that its pinned game excludes reuse, not that this theorem applies to its chains.\n\nThe result is an extraction and acceptance statement, not a probability bound: it says that a third accepted signature exists and exhibits it, not that an adversary which has not seen two signatures can find one. Nothing here weakens the scheme's one-time unforgeability, which the pinned game states.\n\nAcceptance is proved against the pinned verifier under an implementation that answers the permutation oracle by a fixed permutation and tells pure true from pure false; the first holds for every sampled permutation of the game, the second for the game's own monad and for Id.\n\nThe address and bit position occupy one byte each in the preimage tag, so the statements about honest key generation and signing are for schemes within those bounds. The headline is stated for any public key and does not depend on it.\n\nClassical adversaries only, as in the pinned model; Keccak-f[1600] is modelled as a random permutation."
+}

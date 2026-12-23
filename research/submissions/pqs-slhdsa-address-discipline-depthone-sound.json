@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SLH-DSA at depth one: XMSS signing and root reconstruction partition the full ADRS log",
+  "claim": "Contribution.result uses the FIPS 205 depth-one hypertree schedule with structured ADRS and the pinned VCVio chain and Merkle traversals. It quantifies over every value type Y, deterministic callback F from address and list of values to Y, natural height h, chain count n, maximum digit w, leaf i < 2^h and digit function into 0 through w. Each call logs the full address and argument list. Type 5 records a provider read with empty list.\n\nThe compatibility signer computes the sibling path and WOTS+ prefixes. The general one-layer signer returns its singleton signature, with ordered log exactly the compatibility log followed by reconstruction on that signature. The reconstructed root equals the independently generated root. The general log is a permutation of the root generation log even with every payload retained. Its addresses have no repetitions. For both the general log and the root generation log, the length plus one is 2^h times (n times (w+1) plus 2). For any pair of signature vectors of lengths n and h, reconstruction takes h+1 plus the sum of w minus digit(j) over j < n calls.\n\nIn field order (layer, tree, type, x, y, z), the legal addresses have layer and tree zero. At each x < 2^h they include type 5 with y < n and z = 0, type 0 with y < n and z < w, and type 1 with y = z = 0. They also include type 2 with x = 0, 1 ≤ y ≤ h and z < 2^(h-y). Root generation visits each legal address once and no others. Every predicate on addresses holds throughout general signing if and only if it holds on this entire domain.\n\nFor every signature pair, reconstruction visits exactly once the type 0 steps at x = i with digit(y) ≤ z < w, the type 1 address at i and the type 2 ancestors with z = floor(i/2^y), within the stated domain. All other counts are zero. Compatibility signing visits each legal address outside this reconstruction set once and nothing else.",
+  "novelty": "The pinned HashSig Lean proofs already give a sufficient address-type rule and identify the discarded reconstruction in Algorithm 12. They do not identify that suffix as the exact complement of signing in the full XMSS root computation. Here the proof rejoins every split chain, interchanges two vector passes, and recombines each sibling subtree with the authenticated child in parity order. This proves equality of call multisets including ordered child arguments, not merely equality of roots or total work. Counting each structured address separately then gives a necessary and sufficient predicate test and fixes the reconstruction footprint even for arbitrary signature contents. This separates the calls an Ethereum single-tree hash-signature implementation can omit when it needs only the signature from the calls that reconstruct its root.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/AddressDiscipline.lean",
+      "relationship": "The Lean predicate lemmas propagate sufficient callback conditions by address type. The present iff concerns exact visited fields in the one-layer writer interpretation."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/DepthOneCompatibility.lean",
+      "relationship": "The Lean theorem signM_toOneLayer_eq specifies the extra discarded reconstruction. The output comparison under deterministic interpretation is prior work. The new comparison is with the entire root generation log."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Wots.lean",
+      "relationship": "The Lean definitions of wotsSkAdrs, wotsChainAdrs and wotsPkAdrs and the three vector passes specify the WOTS+ roles represented by tuples and calls in result."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Xmss.lean",
+      "relationship": "The Lean callbacks xmssSignWith and xmssPkFromSigWith give the path-first and leaf-first schedules used here. The underlying traversals are imported directly."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/IndexedChain/Basic.lean",
+      "relationship": "Imported chainM and chainM_add supply the ordered single-chain factorization. The proof combines all chain cuts while retaining argument lists."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Monadic.lean",
+      "relationship": "The imported merkleRootM, intrinsicAuthPathM and climbM determine traversal order and subtree indices. The proof compares their writer logs."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Addressed/NatIndexed/Option.lean",
+      "relationship": "The directly imported climbM_concat lemma exposes the last oriented hash for induction on height."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/a1092074c8b1e68075e4def23f6bf38bdc548b7b/research/submissions/vcvio-addressed-merkle-opening-query-frontier.json",
+      "relationship": "This merged result counts and distinguishes internal addresses of an opening. Here the comparison also includes the sibling subtrees, provider calls, WOTS+ chain cuts and complete call payloads."
+    }
+  ],
+  "research_direction": "Exact ADRS separation and work accounting for single-tree hash-signature implementations in the Ethereum PQ stack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Comparing the pinned address predicate with the depth-one signing schedule suggested testing whether the discarded computation supplies every missing call of independent root generation. I derived the partition by following the actual VCVio traversals, then counted the type-dependent words to obtain the converse predicate rule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqs-slhdsa-address-discipline-depthone-sound.json",
+    "reproduce": "Run pnp check research/submissions/pqs-slhdsa-address-discipline-depthone-sound.json --lean with the pinned Policy v7 image. The exported Lean theorem is Contribution.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted derivation of the payload-preserving partition and exact ADRS counts, Lean proof over the pinned VCVio primitives, verification and submission preparation."
+  },
+  "limitations": "This is the d = 1 specialization of the FIPS 205 hypertree schedule, not an approved parameter set or a full SLH-DSA scheme. HashSig.SLHDSA is a separate Lean import root outside the pinned verifier allowlist. Its callback schedule and structured address fields are written explicitly in result over VCVio, not linked by a Lean refinement theorem to that root. The singleton return and ordered concatenation follow directly from this schedule. The root and payload comparison uses the independently recursive merkleRootM. F includes fixed seed context and represents all roles. It is deterministic and has no mutable state. The permutation assertion does not identify chronological order with root generation. The signature contents are arbitrary only for reconstruction counts and length. The root equality uses the generated signature. Fields are natural numbers without byte serialization. Digits are inputs, not a checksum derivation. Here n means chain count and w means radix minus one. The scope excludes FORS, message processing, multiple layers and security bounds. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is not applicable to a component log counting provider reads and hash callbacks. No FORS risk predicate or deployment cost is asserted."
+}

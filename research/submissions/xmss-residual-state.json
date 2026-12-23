@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Minimal resumable state for EthLib XMSS claim decoding even with delayed whole-entry output",
+  "claim": "For every byte prefix x the incremental parser drain emits complete EthLib XMSS entries in order and carries a suffix shorter than claimEntrySize (1620). Output count times entry size plus carry length equals input length. For every continuation y, draining x ++ y is exactly appending the entries from draining carry ++ y to the previous output and retaining the new carry. Finalization via the pinned decodeClaimEntries on carry ++ y reproduces the one-shot result including none. Conversely take any state type S, prefix-state function, list of already emitted whole entries and continuation decoder. Suppose that for every prefix and continuation, prepending that output to the continuation result via Option.map gives the pinned one-shot decoder. Equal states then force byte-for-byte equal carries, even if the implementation defers complete entries. This identifies the least information a correct decoder in this model must retain across chunks.",
+  "novelty": "The lower bound quantifies over arbitrary state representations and variable output delays, with no assumption that the competing decoder already emits all available entries. Different carry lengths have different finalization behavior. For equal lengths, two single-entry completions force a nonempty continuation output on the chosen completion. Its last entry identifies the carry independently of any delayed output. The upper bound and the necessity statement use the same carry function at arbitrary prefixes. Fixed-width codec identities and entry-by-entry decoding are prior work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Defines the pinned one-entry and whole-stream decoders that serve as the specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2655",
+      "relationship": "Characterizes codec fibres and entry-wise decoding. I independently prove injectivity on a full block as a lemma. The new result forces state separation for arbitrary prefix-output policies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3075",
+      "relationship": "Establishes codec round trips and success lengths. Here the input can pause at any byte and the output delay can depend on the entire prefix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+      "relationship": "Shows that byte boundaries disappear under merging. This proof determines the information needed at a boundary to reproduce decoding for every continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3309",
+      "relationship": "Our ordered cut theorem concerns whole-entry slots. Here cuts can be inside entries and there are no slot constraints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1975",
+      "relationship": "Our streaming verifier result concerns the memory of claim acceptance. Here we recover decoded entries from arbitrary bytes before any verification."
+    }
+  ],
+  "research_direction": "Correct incremental decoding of fragmented XMSS claim-set proof streams",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "relationship": "Defines the pinned one-entry and whole-stream decoders that serve as the specification.",
+        "title": "EthLib XMSS ClaimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2655",
+        "relationship": "Characterizes codec fibres and entry-wise decoding. I independently prove injectivity on a full block as a lemma. The new result forces state separation for arbitrary prefix-output policies.",
+        "title": "Exact leanXMSS claim-entry codec frontier: injective 1,620-byte entries, decoder accepts iff length multiple, sharp decoder fibres",
+        "authors": [
+          "sribasbabu19-rgb"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3075",
+        "relationship": "Establishes codec round trips and success lengths. Here the input can pause at any byte and the output delay can depend on the entire prefix.",
+        "title": "Exact XMSS claim-entry codec frontier: 1620-byte entries, decode iff length multiple, roundtrip",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2858",
+        "relationship": "Shows that byte boundaries disappear under merging. This proof determines the information needed at a boundary to reproduce decoding for every continuation.",
+        "title": "EthLib leanXMSS claim-set merge boundary exact: part boundaries invisible, split entry accepted, per-part acceptance not necessary",
+        "authors": [
+          "tahiyamabmud-creator"
+        ],
+        "priority_evidence": "Published before this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed the upstream ClaimSet codec, research tree, ledger and recent PR titles plus the nearest codec PR statements. Derived the completion argument independently. No global priority claim for streaming or fixed-length codes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-residual-state.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-residual-state.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa developed and proved the incremental parser, arbitrary-state lower bound and completion argument, and checked a separate reference model."
+  },
+  "limitations": "A deterministic model with append-only whole-entry output and an optional final list. On failure Option.map discards all output. A caller exposing provisional entries must handle that failure. No partial-field writes, rereading the prefix from external storage, claim validation, cryptographic security, peak heap or runtime claim. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). No FORS predicate or signing budget at 2^16 or 2^20 is assumed."
+}

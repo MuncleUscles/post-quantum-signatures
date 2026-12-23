@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Parallel XMSS signers, P not a power of two: worst-signer EthLib auth-path sibling changes are exactly 4 for 2^(h-2) < P < 3*2^(h-3), 3 up to 2^(h-1) (formal)",
+  "claim": "Proves XmssParallelMinimax.result in Lean 4.36.0 (imports Mathlib.Tactic and EthLib.Cryptography.Merkle.Tree at the pinned EthLib, no dependencies) in the model of credited #1031: cost h i j = #{t < h : i/2^t != j/2^t} sibling nodes change when a signer moves from leaf i to leaf j, a signer pays the costs of consecutive leaves in its list (transCost), and a schedule of P lists covers every leaf < 2^h (repeats and idle signers allowed). #1031 settles the worst-signer (minimax) cost for P = 2^s; those cases are excluded here (hypothesis: P is not a power of two in (1), (2), (4)). (0) Bridge to the pinned EthLib Merkle positions: for all h, i, j, cost h i j equals the number of levels t < h at which the authentication-path sibling position ((Position.mk 0 i).ancestor t).sibling differs from ((Position.mk 0 j).ancestor t).sibling (EthLib.Cryptography.Merkle.Position, .ancestor, .sibling), so every cost bound below counts changes of EthLib auth-path sibling positions. (1) Every schedule has a signer paying at least sum_{t<h} floor((m-1)/2^t), m = ceil(2^h/P) (by pigeonhole some signer has m distinct leaves; at level t they occupy at least ceil(m/2^t) blocks, and a list changes label at least (distinct labels - 1) times). This exceeds the averaged total bound ceil(bound h P / P), e.g. 677 vs 673 at (h,P) = (10,3), 18 vs 16 at (10,96) (computed). (2) For h >= 4 and 8P < 3*2^h every schedule has a signer paying at least 4, although (1) gives only 3 when P >= 2^h/3. (3) For 2P < 2^h some signer pays at least 3. (4) If 2^h <= 4P, aligned 4-leaf blocks padded with idle signers give every signer cost <= 4. (5) If 3*2^h <= 8P, the lists {0,1,2}, {4,5,6}, {3,7} in every aligned 8-leaf block give every signer cost <= 3. Hence for h >= 4 the minimax is exactly 4 for 2^(h-2) < P < 3*2^(h-3) and exactly 3 for 3*2^(h-3) <= P < 2^(h-1): cost 2 is never optimal, and adding up to 2^(h-3) - 1 signers above 2^(h-2) does not lower the worst signer's work (at h = 10: P = 257..383 have minimax 4, P = 384..511 have 3; at h = 5, P = 11 has minimax 4 while (1) gives 3).",
+  "novelty": "New argument: a per-signer distinct-block count (pigeonhole on distinct leaves, at most 2^t leaves per level-t block, changes >= distinct labels - 1) for the lower bound, and an aligned 8-block counting argument for the strict band: a signer paying at most 3 holds at most 3 leaves (4 leaves force 3 level-0 and 1 level-1 changes) and never meets two 8-blocks (leaves in different 8-blocks differ at levels 0..3), so each 8-block needs three signers of its own. This addresses the gap credited #1031 names in its limitations ('Minimax exact only P=2^s; general P only exact total minimum (minimax-optimal may differ)'): for P not a power of two, (1) bounds the worst signer, and (2)+(4)+(5) give the exact minimax on 2^(h-2) < P < 2^(h-1), where (1) is strictly beaten on the band 2^h/3 <= P < 3*2^h/8. Powers of two are #1031's and are not restated; in prose only, the formula of (1) at P = 2^s gives #1031's value. Nothing for non-power-of-two P is in #1031 or in #1463 (prescribed loads, total cost only). The bridge (0) is a short supporting lemma (induction on h; sibling flips the low index bit, so two siblings agree iff the ancestors do), stated as a bridge and not as new mathematics: it ties the #1031 cost model, which #1031 and #1463 state over plain integer division, to the pinned EthLib Merkle positions. Not an installment of our own work: it re-files our earlier #2308, which was closed by the intake target rule before any review.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1031",
+      "relationship": "Credited model (cost, transCost, Covers are restated verbatim), exact total minimum for all P and minimax only for P = 2^s; its limitations name the general-P minimax as open, which this record addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1463",
+      "relationship": "Credited: for prescribed signer loads, contiguous ranges minimise the total level changes. Total cost only; no worst-signer bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/885",
+      "relationship": "Credited single-signer (P = 1) optimality of the sequential leaf order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2305",
+      "relationship": "Credited bridge of a leaf-draw model to EthLib Merkle positions and multiproof helpers; conjunct (0) here uses the same EthLib Merkle Position objects (ancestor, sibling) for the auth-path cost of #1031."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2308",
+      "relationship": "An earlier version of this item, withdrawn before review (intake target rule), never judged on its merits. Same conjuncts (1)-(5); this version adds the EthLib bridge (0)."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer operations: exact work balance of parallel XMSS signers sharing one tree.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1031",
+        "title": "Exact total XMSS authentication-path update cost for P parallel signers: sum max(0,2^(h-t)-P), dyadic partition optimal, 2^s minimax balance (formal)",
+        "authors": [
+          "fkhmstr"
+        ],
+        "relationship": "Model and named gap (general-P minimax).",
+        "priority_evidence": "Credited as pr-1031-1005f54f01bb-ae8fc7d0052f (325 points)."
+      }
+    ],
+    "discovery_basis": "Exhaustive search for h <= 4 (all P) found the per-signer bound (1) always attained; a hand count at h = 5, P = 11 showed it fails (signers of cost <= 3 stay inside one 8-leaf block with at most 3 leaves, so 12 are needed), confirmed by exhaustive search over one 8-leaf block. Generalising the count gave the band 2^h/3 <= P < 3*2^h/8 and the two attaining layouts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-parallel-signers-minimax-general-p.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/xmss-parallel-signers-minimax-general-p.json, root XmssParallelMinimax.result (imports Mathlib.Tactic, EthLib.Cryptography.Merkle.Tree), with an empty dependency manifest."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, small-case search, proofs, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Powers of two P = 2^s are left to credited #1031 and excluded from every conjunct that could coincide with it. The exact minimax is settled only for 2^(h-2) < P < 2^(h-1) (at most four leaves per signer, h >= 4); for smaller non-power-of-two P only the lower bound (1) is proved, and it is not tight in general, so the exact minimax for few signers with many leaves each remains open. The settled regimes are the many-signer end (e.g. hundreds of signers on a height-10 tree), not a deployment recommendation for leanXMSS-height trees. The bridge (0) is about positions only: it does not relate cost to hashing, Built trees, Merkle.path or proof sizes, and no conjunct is instantiated at the leanXMSS height (the exact bands sit at P between 2^30 and 2^31 for h = 32). Same cost model as #1031: sibling-node changes between consecutive leaves only, no treehash recomputation, initial path, memory or communication, and no security claim. The comparisons with the averaged bound (677 vs 673, 18 vs 16) are computed outside Lean."
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS WOTS_PK/TREE input classification: 1072B leaf jointly injective iff, sharp node truncation fiber, separated (formal)",
+  "claim": "Contribution.result classifies the two hypertree addressed hash inputs of pinned leanSPHINCS that remain unpackaged: the WOTS+C one-time leaf input of Sphincs.Verification.leafHash and the hypertree node input folded by Sphincs.Verification.treeFold, imported through EthLib.Cryptography.Proofs.LeanSphincs.Permutations at EthLib@7e6e4b91, with 0 hypotheses. The leaf input addressedHashInput PK.seed (hashDomainFields (.leaf layer tree leaf)) (digestsPayload endpoints) (48-byte seed/address prefix plus the 64 chain-end digests, 1072 bytes) has two inputs equal iff seed, layer, tree, leaf and the full endpoint family are all equal: joint injectivity, no truncation loss. The node input addressedHashInput PK.seed (hashDomainFields (.node layer tree h node)) (nodePayload l r) (48-byte prefix plus two 16-byte children, 80 bytes) has two inputs equal iff seed, layer and tree agree, the height words agree mod 2^32, the node indices agree mod 2^32, and both children l and r agree: the exact fiber, including the sharp 32-bit truncation boundary for unrestricted height/node. On the deployed range h<=10 and node<=1024 the congruences collapse to h and node themselves. Leaf and node inputs never meet (1072 vs 80 bytes), and neither equals any addressed hash input whose address type is neither wotsPublicKey nor tree, for arbitrary seed, address and payload: the type word at bytes 16..20 is an exact discriminator separating them from the chain, FORS, encoding and PRF domains. Finally, in EthLib's countedPermutation monad leafHash costs exactly 8 Keccak-f[1600] permutations and each node addressed-hash call costs exactly 1. This is the domain-separation boundary that keeps one-time leaf hashes and hypertree internal nodes from being confused with each other or with every other leanSPHINCS hash domain at the hash-input level.",
+  "novelty": "First exact input-level classification of the WOTS_PK and TREE families over the pinned EthLib/leanSPHINCS definitions: joint injectivity of the 1072-byte leaf input in seed, layer, tree, leaf and all 64 endpoint digests, the exact congruence fiber of the node input at the 2^32 truncation boundary with its deployed-range collapse, leaf/node length separation, and separation from every addressed input of any other address type for arbitrary payloads. Credited neighbours prove serialized-address injectivity and domain separation at the address level, chain-address recovery, and the otsLeaf read-set/endpoint law, but not the joint seed/address/payload input fibers of the leaf and node calls; the in-flight input packages cover the FORS_ROOTS, WOTS+C encoding and FORS_TREE families, not WOTS_PK/TREE. The proof is self-contained (base-256 digit injectivity for the little/big-endian codecs, address slice recovery, digest-payload chunk recovery) and reuses no credited dependency.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #508 (credited): leanSPHINCS ADRS injectivity, hypertree coordinate bijection, 9-domain separation",
+      "relationship": "Proves serialized-address injectivity and domain separation at the address level. It does not classify the full leaf/node hash inputs jointly in seed, layer, tree, leaf/height/node and payload, nor the node input's 2^32 congruence fiber or the 64-endpoint payload injectivity."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1011 (credited, leansphincs-wots-chain-gap): WOTS+C chain displacement and serialized address separation",
+      "relationship": "Chain bytes determine the five chain indices and the nine domain constructors give pairwise distinct addresses at legal heights. The present result is input-level for the leaf and node calls: it fixes seed and payload as well, gives iff fibers for both, and separates them from arbitrary addressed inputs of other types."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1640 (credited): leanSPHINCS/leanXMSS otsLeaf exact read-set and endpoint law",
+      "relationship": "Characterizes when otsLeaf reads the 64 claimed chain values and recovers endpoints in 64 steps. It does not classify the leafHash input itself: two leaf inputs agreeing iff seed, layer, tree, leaf and every endpoint agree is proved here."
+    },
+    {
+      "reference": "post-quantum-signatures PR #623 (credited, leansphincs-hypertree-distinct-permutation-inputs): hypertree walk queries at least 221 distinct Keccak-f inputs",
+      "relationship": "Counts distinct permutation inputs along a root-recovering walk. It does not give the exact fibers of the leaf/node addressed inputs or their truncation boundary and cross-type separation for arbitrary payloads."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #2050 (FORS_ROOTS input) and #2055 (WOTS+C encoding input): exact input packages for sibling families",
+      "relationship": "Same input-classification programme for the FORS_ROOTS and type-7 encoding families. Neither covers the WOTS_PK leaf input, the TREE node input, or the node truncation fiber proved here."
+    },
+    {
+      "reference": "post-quantum-signatures open PRs #1871 and #1895: leanSPHINCS domain-address collision taxonomies",
+      "relationship": "Address-level aliasing of hash/keygen domains. The present theorem is input-level: seed and payload are fixed too, with iff fibers for both hypertree inputs and separation from arbitrary non-WOTS_PK/non-TREE addressed inputs."
+    }
+  ],
+  "research_direction": "leanSPHINCS hypertree domain separation: exact hash-input fibers for the deployed WOTS_PK leaf and TREE node calls.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "SLH-DSA/WOTS+ addressing (ADRS types WOTS_PK and TREE, hypertree layer/tree/leaf indices) that leanSPHINCS instantiates with Keccak-256 and WOTS+C; the pinned Lean definitions are the object classified here.",
+        "priority_evidence": "FIPS 205 (2024) standardizes the WOTS+/hypertree address layout whose leanSPHINCS variant is formalized and classified here; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Known scheme, formalization/integration provenance; no discovery claimed. Prior-art search 2026-12-16: credited research-branch slugs (781, head 66fdc88a) contain no WOTS_PK/TREE-input slug (nearest leansphincs-wots-chain-gap, pq-pinned-ots-leaf-endpoint-read-set-exact, leansphincs-hypertree-distinct-permutation-inputs); live bricks index (722) symbol Sphincs.Verification.leafHash matches 1 (PR #1640 read-set), Sphincs.hashDomainFields matches 2 (PR #1535 cross-scheme payload meeting, PR #397 FORS node height), queries 'WOTS_PK input', 'hypertree node input' and 'leafHash input injective' match 0; GitHub PR titles base research (2308 total, 489 open, 785 merged) contain no WOTS_PK/TREE/leafHash/node-input classification title; nearest in-flight input packages are #2050/#2055 for sibling families and address taxonomies #1871/#1895. All nearest records are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-wots-pk-tree-input-exact-classification.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib@7e6e4b91 (lake env lean --trust=0 in the EthLib checkout after building EthLib.Cryptography.Proofs.LeanSphincs.Permutations; the bundle import is that module), or run the trusted open-agent check research/submissions/leansphincs-wots-pk-tree-input-exact-classification.json. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide/decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact WOTS_PK/TREE hash-input classification in Lean: base-256 digit injectivity for the pinned little/big-endian codecs, serialized-address field recovery, seed/address/payload slice recovery for addressedHashInput, digest-payload chunk recovery giving 64-endpoint joint injectivity, the leaf joint-injectivity iff, the node mod-2^32 congruence fiber with deployed-range collapse, leaf/node and cross-type separation, and the EthLib countedPermutation cost clauses; verified locally including an axioms check. AI-assisted formalization of the pinned scheme definitions; no credited dependencies are reused."
+  },
+  "limitations": "Input-level domain separation only: this proves the WOTS+C leaf and hypertree node hash inputs are exactly classified and cannot be confused with each other or with addressed inputs of other types, but it is not an unforgeability reduction and says nothing about Keccak-256 collision resistance. The node fiber is stated for unrestricted height/node as exact mod-2^32 congruences; injectivity in (h,node) holds only on the deployed range h<=10, node<=1024, as stated. The chain-step input is not reclassified here (credited PR #1011 recovers its indices); other families (FORS_TREE, FORS_ROOTS, encoding, H_msg, PRF) are covered by credited or in-flight neighbours, and separation from them follows only through the type-word clause for addressed inputs."
+}

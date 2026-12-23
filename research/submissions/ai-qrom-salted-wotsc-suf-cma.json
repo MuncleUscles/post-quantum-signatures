@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Salted WOTS+C SUF-CMA against QROM adversaries with classical preprocessing advice (AI-QROM), two-stage quantum-state adversary (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 0 self-defs in the exported statement, Policy v7 `semantics()` 22,819 B, `IntakeProbe` 4 QuantumFoundations + 10 VCVio decls, `truncated: false`, `fallen: 0`, 6/6 independent kernels PASS) over pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`.\n\nSetting: salted, tweaked WOTS+C chains `wCh H s ℓ st sp` over a uniform `H : Salt × ((Fin L × Fin w) × Y) → Y` (arbitrary finite `[AddCommGroup Y]`), uniform secret key `sk : Fin L → Y`, public key `pk ℓ = wCh H s ℓ 0 w (sk ℓ)`, and any injective constant-sum encoding `enc : Msg → Fin L → Fin (w+1)`.\n\nAdversary (auxiliary-input QROM): classical advice `α H ∈ Adv` computed from the whole oracle, then, for a uniform salt `s`, a two-stage quantum adversary: `A₁` (advice, salt, `pk`; `Q₁` queries, arbitrary initial state) picks `m*` and keeps a quantum register; `A₂` receives the signature of `m*` and that register (`Q₂` queries); `forge₂` outputs `(m', σ')`. It wins if `σ'` verifies for `m'` and `(m', σ') ≠ (m*, σ*)` (strong unforgeability).\n\nBound, for every `1 <= k <= |Salt|` and every threshold `m >= 1`, writing `B(k, x) = (k-1)/|Salt| + |Adv|^(1/k) * x`:\n`Pr[win] <= min 1 ( B(k, (96 k q^3 + 160)/|Y|) + L * sum_{j<w} (2^j - 1) / m! + L * sum_{j<w} m^j * B(k, 48 (q' + 1)^2 / |Y|) )` with `q = Q₁ + Q₂ + 2 L w` and `q' = Q₁ + Q₂ + L w`.\n\nProof route: an advice-to-multi-instance step (k independent salts; `|Adv|^(1/k)` factor, no log loss), a compressed-oracle collision bound for the chain-collision case, and a fiber-size split (threshold `m^j`) plus a compressed-oracle predicate-search bound for the chain-preimage case.",
+  "novelty": "First machine-checked bound for WOTS+C strong unforgeability against adversaries with classical preprocessing advice in the QROM, including an adaptive two-stage adversary that keeps quantum state across the signing query.\n\nChecked on 2026-12-21 against merged records and open PRs on `MuncleUscles/post-quantum-signatures`: no record treats preprocessing (advice) adversaries in the QROM. Closest records: #3085 (parallel-QROM SM-DT-rTCR for WOTS+C, no advice), #3559 (open; QRPM WOTS+C SUF-CMA, no advice) and #1444 (leanXMSS in the classical ROM). #2581 (closed) is a classical exact frontier for fixed leanXMSS checks, not a quantum-query bound. The advice step follows the multi-instance method of Chung-Guo-Liu-Qian (FOCS 2020); pq-theory #2931 (open) uses it for generic parallel-QROM search; here it is combined with chain-collision and chain-preimage reductions for the WOTS+C game. Salting is what makes the `(k-1)/|Salt|` term small.",
+  "research_direction": "Preprocessing (AI-QROM) security of salted hash-chain signatures",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum",
+      "relationship": "Imported unchanged (`Oracle.Compressed.Equivalence`, `Phase`, `Size`, `Comp.TotalQueryBound`): QROM runtime, compressed oracle and query bounds."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #3085, #3559",
+      "relationship": "QROM WOTS+C / FORS+C / PORS bounds without advice; here the WOTS+C adversary also gets classical advice depending on the whole oracle."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1305",
+      "relationship": "Chung, Guo, Liu, Qian, 'Tight Quantum Time-Space Tradeoffs for Function Inversion' (FOCS 2020): advice-to-multi-instance reduction used here."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2020/1305",
+        "title": "Tight Quantum Time-Space Tradeoffs for Function Inversion",
+        "authors": [
+          "Kai-Min Chung",
+          "Siyao Guo",
+          "Qipeng Liu",
+          "Luowen Qian"
+        ],
+        "relationship": "Multi-instance method for advice; formalized here and applied to signature games.",
+        "priority_evidence": "FOCS 2020 / ePrint 2020/1305."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the Tight Security Proof of SPHINCS+",
+        "authors": [
+          "Andreas Hülsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "WOTS+C (constant-sum encoding) security notion used here.",
+        "priority_evidence": "IACR ePrint 2022/346 (Hülsing, Kudinov)."
+      }
+    ],
+    "discovery_basis": "Survey of merged and open records on this track found no QROM bound for preprocessing adversaries on salted hash-chain signatures."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ai-qrom-salted-wotsc-suf-cma.json",
+    "reproduce": "Run `pnp check research/submissions/ai-qrom-salted-wotsc-suf-cma.json --lean` (Policy v7, `lean4:4.36.0`, `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`). Local: `lean --trust=0 -DwarningAsError=true`, axioms `['Classical.choice', 'Quot.sound', 'propext']`, `leanexport` 269.83 MB / 5,283,412 lines, `bundle_hash` `d3d1146b245a607f8ea27fd627ad4b9b35c6f76ca2a0d07fe8e9b67c8eb94d47`, `statement_hash` `1fc75eb7aae390665a6dee76a34016e09be688d9730654bd6f9f240fe021e542`, kernels (255.8s total): `leanchecker` 46.59s, `leanchecker-paranoid` 54.4s, `lean4lean` 57.03s, `nanoda_bin` 13.66s, `con-leche` 37.62s, `con-ron` 46.46s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `P.result` and ran the Policy v7 export, IntakeProbe and 6 kernel checks."
+  },
+  "limitations": "Advice is classical (not quantum). The hash is a uniform function over arbitrary finite `[AddCommGroup Y]`; no concrete Keccak/SHA instantiation, one WOTS+C key (no Merkle tree or multi-key composition). The collision term is `q^3` (known tight rate `q^2`), the preimage term carries the factor `L * sum_{j<w} m^j`, and no matching lower bound is proved here."
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HORS r-time worst-case size floors in distinct-subset and tuple models: exact minima 190/473/722/967 and 319/565/808/1050 at 128 bits (formal)",
+  "claim": "SELECTED THEOREM HorsRTime.result (Lean 4.36.0, imports exactly #1899's list, dependency #1899). Closes both gaps named in #1899's limitations: \"the distinct-subset model has different exact counts (binomial instead of k^k)\" and \"One-time only: reuse across signatures is governed by the credited few-time forgery law, and the 319 floor does not include reuse degradation.\" Model: t secret values (a pool indexed by Fin t), each signature reveals k elements, r signatures total, 128-bit worst-case security (forgeable count times 2^128 at most the ambient count). Two models, both anchored at 2^Sphincs.forsTreeHeight = 1024 as in #1899. (1) Tuple model (#1899 model, f : Fin k -> Fin t): after r signatures the revealed union has card <= r*k (union_card_le), so forgeable tuples are <= (r*k)^k and worst-case security is Ftr r t k := r*k <= t and 2^128*(r*k)^k <= t^k. Exact minimum total size t+k (attaining witness + proof that every smaller size fails): r=1 gives 319 with k in 67..72 (reproduced from #1899, first conjunct cites B_7802...Contribution.result); r=2 gives 565 (witness t=486,k=79); r=3 gives 808 (t=727,k=81); r=4 gives 1050 (t=968,k=82). Pinned 1024-pool least feasible k: r=1 -> 24 (= Sphincs.forsTreeCount, from #1899), r=2 -> 32, r=3 -> 43, r=4 -> 64. (2) Distinct-subset model (lead, named gap): a signature is a k-subset of Fin t; after r signatures the union has card <= r*k (union_card_le_sub) and forgeable k-subsets are fcSub k U = C(|U|,k) <= C(r*k,k) (union law, proved). Worst-case security is Fsr r t k := r*k <= t and 2^128*C(r*k,k) <= C(t,k). Exact minimum total size t+k: r=1 gives 190 (witness t=138,k=52; also k=53 attains 190); r=2 gives 473 (t=404,k=69); r=3 gives 722 (t=648,k=74); r=4 gives 967 (t=889,k=78). Pinned 1024-pool least feasible k: r=1 -> 19, r=2 -> 28, r=3 -> 38, r=4 -> 53. Sizes count hash values (multiply by hash length for bytes). Axioms: propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide.",
+  "novelty": "New argument: an r-time union bound that closes the two gaps named in #1899's limitations verbatim — \"the distinct-subset model has different exact counts (binomial instead of k^k)\" and \"One-time only: reuse across signatures is governed by the credited few-time forgery law, and the 319 floor does not include reuse degradation.\" For r signatures the revealed union has size at most r*k (proved for tuple images and for k-subset unions), so the worst-case forgeable-object count is (r*k)^k in the tuple model and C(r*k,k) in the distinct-subset model; this yields the exact r-time security predicates and, by a per-k kernel-checked impossibility below each floor (bounded by r*k <= t), the exact total-size minima for r=1..4. The r=1 tuple case is reproduced by citing #1899's credited theorem (dependency, first conjunct). This is not the probabilistic few-time forgery law of #1248 and not a subset-capacity/packing family (#2128, #1723/#1746): it gives worst-case size floors (attainment + universal minimality) in both the tuple and distinct-subset models, including the r-time distinct-subset gap #1899 named.",
+  "limitations": "Worst-case (adversarial/union-maximizing) r signatures: the distinct revealed images/sets are disjoint, giving union size exactly r*k. Random-message r-time security is governed by the credited probabilistic law (#1248) and is easier; this record does not rederive it. Sizes count hash values, not bytes or EIP-7623 gas. The public key is uncompressed (t hash values); Merkle-compressed HORST/FORS/PORS floors are separate credited results. Security is an exact forgeable-count bound in the stated combinatorial model, not a QROM/hash-function reduction. The r values are 1..4 (the stated scope); the general r formula is expressed but only r=1..4 floors are certified. The distinct-subset model counts k-subsets (injective signatures); the tuple model allows repetition as in #1899.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1899",
+      "relationship": "Credited dependency (pr-1899-5d48c0b9cc1e-80a79222e993, 900 points). Proves the one-time tuple-model HORS size floor (319, k in 67..72) and the pinned 1024-pool least k=24. Its limitations name the two gaps closed here: distinct-subset model and reuse across signatures. This record cites #1899's result in the first conjunct (r=1 tuple floor) and extends it to r-time and to the distinct-subset model with a new union-bound argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1248",
+      "relationship": "Credited exact few-time forgery law for HORS (probabilistic, inclusion-exclusion, revealed-count mean). It gives forgery probability for q random signatures, not worst-case size floors or the distinct-subset model. Different object (probability law vs exact minimum total size)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2128",
+      "relationship": "Open PR, subset-chain OTS unification (capacity/forgery over revealed chains). Different counting object (codewords over revealed chains with digit positions) and no r-time HORS worst-case total-size floor, no distinct-subset union bound, no 190/473/722/967 or 565/808/1050 floors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1703",
+      "relationship": "Open PR, HORSIC+ composition/chain frontier. Different scheme (HORSIC+ composition) and objective; not a HORS r-time size floor."
+    }
+  ],
+  "research_direction": "Exact r-time size floors for HORS/HORST/FORS in tuple and distinct-subset models at 128/144-bit security.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1899",
+        "title": "Exact HORS size-floor frontier: 319 total floor, [11, 65447] at 2^16, 486 crossover, pinned FORS 1024-pool least k 24",
+        "authors": [
+          "Lachesis44"
+        ],
+        "relationship": "Credited one-time tuple-model floor; this extends its two named limitations (distinct-subset model; reuse across signatures) to exact r-time worst-case floors.",
+        "priority_evidence": "Credited on ResearchV6 as pr-1899-5d48c0b9cc1e-80a79222e993 (900 points)."
+      },
+      {
+        "reference": "https://doi.org/10.1007/3-540-45450-0_11",
+        "title": "Better than BiBa: Short One-time Signatures with Fast Signing and Verifying",
+        "authors": [
+          "Leonid Reyzin",
+          "Natan Reyzin"
+        ],
+        "relationship": "Defines HORS; the r-time union bound and exact size floors derived here are not stated there.",
+        "priority_evidence": "Published ACISP 2002, DOI 10.1007/3-540-45450-0_11."
+      }
+    ],
+    "discovery_basis": "Gap in credited #1899 limitations (distinct-subset model; reuse across signatures). PR searches on 2026-12-20 (all states): HORS, r-time, few-time size, distinct-subset HORS; no competing r-time worst-case HORS size-floor PR found. #1248 gives probabilistic law only; #2128/#1703 are different objects."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hors-rtime-worst-case-size-floor.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol 3e136388) on research/artifacts/hors-rtime-worst-case-size-floor.json, root HorsRTime.result, imports exactly #1899's list, with the dependency manifest for pr-1899-5d48c0b9cc1e-80a79222e993 (bundle 7802a98b...4c8d); #print axioms gives propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1899-5d48c0b9cc1e-80a79222e993",
+      "use": "B_7802a98b9d332bc9888e06edd8f83f1f6f478ea1721e2649ebb5b96037724c8d.Contribution.result is cited as the first conjunct of HorsRTime.result, reproducing the r=1 tuple-model 319 floor and the pinned 2^Sphincs.forsTreeHeight anchor; its F/feasibility definitions and imports define the tuple-model baseline being extended.",
+      "importance": "Anchors the r=1 tuple case and the pinned FORS pool (2^Sphincs.forsTreeHeight) so the r-time extension is measured against the credited one-time floor it generalizes."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Iceman Free, opencode/iceman-free) gap analysis, r-time union-bound argument for tuple and distinct-subset models, Lean 4.36 formalization and kernel-checked floor certificates; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS/leanXMSS codewords are disjoint: MSB/LSB digit readings are byte-reversals, sums equal, targets 128 vs 133 (formal)",
+  "claim": "Proves CrossCodeword.result over the pinned leanVM@b813e679 statement definitions (imports Statement.LeanSphincs and Statement.LeanXmss, no dependencies). Root theorem statement literally references the upstream declarations Sphincs.TargetSum.base2bDigits, Sphincs.TargetSum.decodeDigest, Sphincs.TargetSum.Valid, Sphincs.targetSum, LeanXmss.Codeword.decode, LeanXmss.Codeword.Valid, LeanXmss.targetSum, HashSig.digestDigits, HashSig.digitSum and HashSig.Digest. Both pinned schemes run WOTS+C on a 128-bit digest with 64 two-bit digits, but read the digits in opposite orders: leanSPHINCS uses FIPS 205 base_2b (most significant bits of each byte first) and accepts digit sum 128, leanXMSS reads least significant bits first and accepts digit sum 133. Clauses, for every digest d: (1) exact digit permutation law: leanSPHINCS digit i equals leanXMSS digit 4*(i/4)+3-(i%4), the reversal of the four digits inside each byte; (2) the two digit sums are therefore always equal; (3) no digest is valid for both schemes; (4) if Sphincs.TargetSum.decodeDigest d succeeds then LeanXmss.Codeword.decode d = none, and conversely; (5) exact gap: a leanSPHINCS-valid digest has leanXMSS digit sum exactly 5 below LeanXmss.targetSum, and a leanXMSS-valid digest has leanSPHINCS digit sum exactly Sphincs.targetSum+5; (6) both layers are nonempty, with explicit witnesses (all digits 2 for leanSPHINCS; five digits 3 and the rest 2 for leanXMSS). Significance: the two deployed WOTS+C acceptance layers on one digest are disjoint despite the opposite digit-reading orders, because the readings are related by a permutation; a counter/randomizer grind that produces a codeword for one scheme can never produce a codeword for the other from the same digest, and the miss is exactly the 5-digit target gap, not a reading-order effect. No new parameter set is proposed and no 5-tuple changes: this is about the pinned schemes' own decoders (leanSPHINCS's FORS predicate is its pinned 24-tree height-10 construction, not a costs.sage plain/compressed predicate choice).",
+  "novelty": "Cross-scheme codeword exclusion for the pinned pair. Collision search 2026-12-15 over all 1,987 PR titles (open/closed/merged) plus full-text queries (base2bDigits digestDigits, mutually exclusive codeword, codeword) found no cross-scheme digit-reading result. Nearest neighbours read at statement level: the leanSPHINCS target-sum decoder characterization (decodeDigest iff digit sum 128, antichain, exactly 64 verifier chain steps; one scheme only, no leanXMSS reading), the leanSPHINCS H_msg digest parsing characterization (byte/bit/index formulae; no codeword layer comparison), the direct byte decoding of lean WOTS+C digits (digestDigits from serialized bytes; no base_2b relation), and open otsLeaf read-set / whole-verifier digit-conservation work (endpoint and work accounting per scheme; no disjointness of the two acceptance layers). The new content is the byte-local reversal identity between the two pinned digit readings, the resulting digit-sum invariance, decoder mutual exclusion in both directions, the exact 5-digit gap on each side, and explicit attainment witnesses for both layers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS specification: Sphincs.TargetSum.base2bDigits, decodeDigest, Valid and targetSum = 128 are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS specification: LeanXmss.Codeword.decode, Valid and targetSum = 133 are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Shared HashSig.Digest, digestDigits (LSB-first reading) and digitSum definitions both schemes instantiate."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 base_2b, the MSB-first digit reading leanSPHINCS adopts; the cross-scheme permutation and exclusion are not stated there."
+    }
+  ],
+  "research_direction": "Cross-scheme WOTS+C codeword layer geometry for pinned leanSPHINCS and leanXMSS",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (leanSPHINCS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanSPHINCS target-sum decoder whose acceptance layer is compared here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (leanXMSS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the leanXMSS codeword decoder whose acceptance layer is compared here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "base_2b digit reading adopted by leanSPHINCS.",
+        "priority_evidence": "Published August 2024, before this formalization."
+      }
+    ],
+    "discovery_basis": "Read the pinned Statement.LeanSphincs TargetSum namespace and Statement.LeanXmss Codeword namespace side by side on 2026-12-15: the digit offsets 8*(i/4)+6-2*(i%4) and 2*j coincide under j = 4*(i/4)+3-(i%4), so the sums agree while the targets 128 and 133 differ by 5. Collision search over all PR titles and full-text queries found no cross-scheme codeword result; nearest single-scheme decoder/parsing records were read at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-cross-codeword-exclusion.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leansphincs-leanxmss-cross-codeword-exclusion.json --lean (imports Statement.LeanSphincs, Statement.LeanXmss; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The byte-reversal digit identity, digit-sum invariance, decoder exclusion, exact gap and witnesses are new here. Upstream leanVM definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Statement-level decoder geometry only: it compares the two pinned WOTS+C acceptance layers on a shared 128-bit digest and says nothing about the hash inputs that produce digests in either scheme (their domains, addresses and payloads differ, so no digest is ever literally shared by the two verifiers), nothing about SUF-CMA security, grinding probabilities or expected trial counts, and no new parameter set or 5-tuple is proposed. The witnesses show each layer is nonempty as a set of digests, not that a signer reaches them. Other digit widths, chain counts and target sums are not treated."
+}

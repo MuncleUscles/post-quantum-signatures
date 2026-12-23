@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanXMSS treeNode is periodic with period 2^32 at every level: height 32+k reuses each one-time key exactly 2^k times (formal)",
+  "claim": "Proves XmssTreePeriod.result over the pinned leanVM@b813e679 statement definitions and EthLib@7e6e4b91 (imports Statement.LeanXmss and EthLib.Cryptography.Xmss.Types, no dependencies). Root theorem statement literally references the upstream declarations LeanXmss.KeyGenerationAndSigning.treeNode, LeanXmss.lifetime, LeanXmss.LeafIndex, LeanXmss.chainCount, LeanXmss.logLifetime and EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. Clauses: (1) for every permutation oracle, public parameter, seed, level, index and multiple t, treeNode at index + t*lifetime equals treeNode at index: the leaf key is read modulo lifetime = 2^32 and every node address carries its index in a 32-bit field, so the whole tree construction is periodic in the node index with period 2^32 at every level; (2) exact fiber count jointly with the exact EthLib signature size: among the 2^(32+k) leaves below a height-(32+k) tree each one-time key occurs exactly 2^k times, and XMSS_SIGNATURE_SIZE is exactly 4 + 16*(1 + chainCount + logLifetime) = 1556 bytes, the height-32 layout, stated as one quantified law (fiber card plus signature size equals 2^k plus the layout count); (3) at every level treeNode is Function.Periodic with period lifetime; (4) shifting by t*lifetime + lifetime also changes nothing. Significance: the pinned tree builder cannot be stretched past height 32 by calling it at a taller level or a larger node index: past the lifetime it silently rebuilds the same tree over the same one-time keys, each reused exactly 2^k times at height 32+k, so any capacity extension needs a new address layout, not a bigger index. No new parameter set is proposed.",
+  "novelty": "Lifetime periodicity of the pinned leanXMSS tree builder. Collision search 2026-12-15 over the credited+open corpus (736 credited + 842 open full-text records) plus title-concept queries (treeNode period, treeNode lifetime, leaf wrap) found no periodicity result. Nearest neighbours read at statement level: the Merkle path reconstruction record proves foldPath of sibling subtrees equals the buildTree root inside the honest height, without index shifts past the lifetime; the keygen hash-count record counts Keccak calls of the honest height-32 key generation; the leaf-counter records characterize the EthLib counter releasing indices past 2^32 and their aliasing in the 4-byte signature field, which is about the signer counter, not the tree builder's own index periodicity at every level or the exact 2^k reuse fiber. The new content is the all-levels period law for treeNode itself plus the exact reuse multiplicity above height 32.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS specification: LeanXmss.KeyGenerationAndSigning.treeNode, lifetime = 2^32, logLifetime = 32 and chainCount = 64 are quantified over here; no theorem of theirs is reused."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+      "relationship": "EthLib leanXMSS signature size constant XMSS_SIGNATURE_SIZE = 1556, matched here against the height-32 layout formula."
+    }
+  ],
+  "research_direction": "Lifetime boundaries of the pinned leanXMSS Merkle tree construction",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM Statement.LeanXmss (leanXMSS specification)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the tree builder whose index periodicity is characterized here.",
+        "priority_evidence": "Pinned leanVM commit b813e679, a Policy v7 library of this track."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+        "title": "EthLib Cryptography.Xmss.Types",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the EthLib leanXMSS signature size constant.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91, a Policy v7 library of this track."
+      }
+    ],
+    "discovery_basis": "Read the pinned Statement.LeanXmss treeNode definition on 2026-12-15: its leaf reads the key as nodeIndex % lifetime and its node tweak address stores the node index in a 32-bit field, so shifting any node index by a multiple of 2^32 leaves every hash input unchanged at every level. Corpus collision search found honest-height path reconstruction and counter-alias records but no tree-builder periodicity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-treenode-lifetime-period.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-treenode-lifetime-period.json --lean (imports Statement.LeanXmss, EthLib.Cryptography.Xmss.Types; no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2Bfd15650682e957701CdC2F6a5D55CBe6F5c686",
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet. The periodicity and reuse-fiber characterization is new here. Upstream leanVM and EthLib definitions are imported, not copied.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Tree-builder statement only: the honest scheme builds exactly the height-32 tree over distinct one-time keys and is unaffected; the periodicity describes what the pinned definition computes if called past its lifetime, not a forgery against the deployed scheme. It says nothing about hash collisions or SUF-CMA security, does not treat signer leaf-counter management, and proposes no parameter change."
+}

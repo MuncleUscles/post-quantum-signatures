@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Sort-free level ordering for pinned EthLib Merkle helper positions",
+  "claim": "For every height and list of public opened positions, collecting the native raw helpers into level buckets returns exactly the list computed by pinned EthLib Merkle.helpers. The ordering pass uses zero calls to the position order comparator.",
+  "novelty": "The unsorted native traversal visits helper indices in increasing order when restricted to a level. An executable pass prepends to each level bucket and concatenates them from low to high, with exact native list equality including duplicate, mixed-level and out-of-tree openings.",
+  "limitations": "Only the public position ordering pass changes. Bucket storage is proportional to height for two or more helpers. A single opening at height 20 was about 13% slower in the Stage 01 run. The measured speedups apply to the specified separated-leaf workloads in Lean on arm64. Heap bytes, gas, hash work and end-to-end verification time were not measured. In the independent Stage 02 timing replay, the single opening remained 11.3% slower. The 16- and 128-separated-leaf cases took 29.0% and 39.6% less time than the native helper call, respectively.",
+  "research_direction": "Proof-friendly public position processing in Merkle-based signature aggregation",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2788",
+      "relationship": "Proves properties of the canonical sorted helper list. The present result exploits raw traversal order to remove the comparison sort."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2239",
+      "relationship": "Characterizes helper membership. This replacement preserves the exact ordered list and targets ordering cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2478",
+      "relationship": "Optimizes signer placement and helper-count tails. The present result fixes the openings and preserves the helper count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2338",
+      "relationship": "Quantifies a roster-shape cost gap. The present result preserves the native tree shape and all helper positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2780",
+      "relationship": "Reduces live digest slots in a later phase. This replacement processes public positions only."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "Pinned EthLib Merkle multiproofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides the raw DFS traversal and the ordered native reference.",
+        "priority_evidence": "The active Signatures Policy v7 pins this exact EthLib revision."
+      }
+    ],
+    "discovery_basis": "At any given level the child intervals are disjoint and increasing, and single-side helper emission is above its recursive results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-helper-level-order.json",
+    "reproduce": "Verify C64.helpersByLevel_eq in the pinned Policy v7 image using the exact version-two bundle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Research direction, Lean proof and independent verification developed with Codex."
+  }
+}

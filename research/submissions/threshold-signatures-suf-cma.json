@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "t-of-n threshold signatures keep SUF-CMA in leanVM's random-permutation game for every scheme: static corruption of C costs a factor n - |C| (formal)",
+  "claim": "Thr.result (Lean 4.36.0, Policy v7, imports Statement.SufCma of leanVM@b813e679 and three VCVio modules, no dependencies). thrScheme S n C t msgReq msgF is the t-of-n concatenation threshold scheme over any pinned SufCma.Scheme S, itself a pinned Scheme: n members with independent key pairs; the public key is every member's public key together with the secret keys of the statically corrupted set C; a signing request (i, r) is answered by member i; a forgery is a message m with components (i, sigma_i), accepted when every component verifies under member i's key; it wins when it has at least t distinct members, every component is on m, and fewer than t members are corrupted or were asked to sign m (|C union asked(m)| < t). Theorem: if fresh messages win for S (a forgery on a never-requested message satisfies S's winning condition), S's key generation and signing cost at most KG and SG permutation calls, and S is StronglyUnforgeable for N signatures with slack and bits, then every adversary of the pinned game on thrScheme that makes at most q permutation calls and N signing requests to all members together wins with probability at most (n - |C|) ((q + (n-1) KG + N SG) + slack) 2^-bits. Proof: distinct counting gives a witness, a member of the forgery neither corrupted nor asked on m. For each uncorrupted i, a reduction B_i embeds the challenge key as member i, makes the other n-1 keys, signs for them itself, reveals C's keys, forwards member i's requests, and outputs i's component; under every fixed permutation its SUF-CMA run is the threshold run seen from member i (keys reordered in distribution, signing log projected to member i exactly), so the witnessed wins are bounded by B_i's SUF-CMA advantage, and a union bound over the n - |C| uncorrupted members finishes. Check: the bundle compiles against leanVM b813e679; #print axioms Thr.result lists propext, Classical.choice, Quot.sound; every declaration lives in Thr; no library equation lemma is reachable; the verifier's statement renderer, rebuilt locally, gives 29,489 B.",
+  "novelty": "Credited #971 settles the counting layer of t-of-n aggregation (entry counting collapses to one signer, distinct counting is sound) and states its own gap: it assumes every component already carries an individually verified signature, so it does not prove 'a full threshold SUF-CMA reduction'. This bundle is that reduction, in the pinned random-permutation game, for every base scheme, with static corruption and the counting rule that #971 shows is necessary. Checked 2026-12-13 against all post-quantum-signatures PR titles for threshold, t-of-n, k-of-n, quorum, committee, corrupt, multisignature and aggregate. #1069 (open) is a plain n-of-n multisignature with no corruption and existential freshness: every member signs every request, so there is no threshold and no corrupted member. #532 (multi-key SUF-CMA, factor N) has N independent keys and no corruption, threshold or counting. #836 and #876 are quorum-intersection and false-quorum counting bounds, not unforgeability reductions; #143, #161, #213 and #561 price k-of-n committee witnesses and take the signer set as given. Our #1030 (Merkle from one-time), #1045 (coin leakage) and #1090 (key leakage) transform one scheme and have no committee. This is the first machine-checked threshold unforgeability theorem on the track, and the corruption is modelled inside the pinned game (C's secret keys are part of the public key), so the pinned StronglyUnforgeable and costs apply unchanged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme, StronglyUnforgeable and adversary costs, used unchanged for the base scheme and for the threshold scheme."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/971",
+      "relationship": "Counting dichotomy for t-of-n aggregation; its limitations leave the full threshold SUF-CMA reduction open, which this bundle supplies with distinct counting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1069",
+      "relationship": "Plain n-of-n multisignatures (open): no corruption and no threshold; every member signs each request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "Multi-key SUF-CMA with a factor N: independent keys, no corruption, no threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "Our Merkle-from-one-time reduction; its fixed-permutation averaging lemmas are reused (copied, via the #1045 bundle) in the Thr.Lk namespace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1045",
+      "relationship": "Our coin-leakage bundle; its Perm and cost lemmas are copied into Thr.Lk. Different result (no committee)."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned SUF-CMA game: t-of-n threshold signatures with static corruption from any base scheme.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/971",
+        "title": "Threshold aggregation soundness is exactly distinct-signer counting",
+        "authors": [
+          "chuanqili77"
+        ],
+        "relationship": "States the open gap (no full threshold SUF-CMA reduction) closed here.",
+        "priority_evidence": "Merged and credited on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Ethereum committees aggregate t-of-n hash-based signatures (k-of-n committee PRs #143, #213, #561); the credited counting result #971 names the missing unforgeability reduction. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/threshold-signatures-suf-cma.json",
+    "reproduce": "pnp check research/submissions/threshold-signatures-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Thr.result). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; several coordinated sessions) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "Static corruption: C is fixed before key generation (the bound holds for every C); adaptive corruption during the attack is not covered. The threshold signature is the concatenation of member signatures with distinct counting, not a compact aggregate. The win is message-level (fewer than t members corrupted or asked on m), and the base scheme must make never-requested messages winning (true for the pinned SUF-CMA winning conditions). The factor n - |C| comes from the union over uncorrupted members and is not shown tight."
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib tagged lazy permutation: exact tag provenance - inverse law, fwd/inv step laws, reachability, immutability, overlay bridge (formal)",
+  "claim": "Over pinned EthLib@7e6e4b91 (Cryptography.Proofs.TaggedLazyPermutation and ProgrammedPermutation), TaggedProvenance.result proves the exact provenance law of the tags of taggedLazyPermOracle fwd inv, the lazy random permutation that tags each pair with the direction of the query that first answered it (the Fersch-Kiltz-Poettering forward/inverse and programmed/relayed lists). For every finite A and all tags fwd, inv (with O the oracle, T = unifSpec.passthrough + O and sw the cache with each pair swapped): (1) inverse lookup law: after an inverse query of b answered a, the tagged lookup of b in sw c' returns a with b's old tag, or inv if b was new (upstream covers forward queries only). (2)-(3) exact one-step laws from a cache whose erased cache is a partial bijection: a forward query of a yields (b, c') iff the cache maps a to b and c' = c, or a and b are both fresh and c' = ((a, b), fwd) :: c; an inverse query of b yields (a, c') iff b is cached with preimage a and c' = c, or both are fresh and c' = ((a, b), inv) :: c. So fwd marks exactly the pairs created by fresh forward queries, inv exactly those created by fresh inverse queries, and cached answers never retag. (4) exact reachability: from a partial bijection c, c' is the final cache of a run of some computation under T iff c' arises from c by finitely many steps each prepending a pair with fresh point and fresh answer tagged fwd or inv (Relation.ReflTransGen); every such chain is realised. (5) tag immutability along any run: the final cache is new ++ c with every new pair tagged fwd or inv, it is a partial bijection, and every pair that the tagged lookup of c finds is found afterwards with the same answer and tag both by the forward lookup of its point and by the lookup of its answer in sw c'. (6) bridge: for every ProgrammedCache c (= TaggedCache A Bool), the run of any computation through unifSpec.passthrough + overlayLazyOracle from (c, untag c) has exactly the distribution of the tagged oracle with both tags false (relayed), paired with the erased final cache; (7) with no programmed pairs, ProgrammedCache.relayed is the whole erased cache. No self-defined constants.",
+  "novelty": "Searched 2026-12-21 over the research branch and all open PR heads for TaggedLazyPermutation, taggedLazyPermOracle, lookupTagged, TaggedCache, tagged lazy and tag provenance: no PR states anything about the tags of EthLib's tagged lazy permutation. The only credited use of TaggedCache, ethlib-programmed-permutation-exact-conflict, prices one overlay conflict via relayed/untag and has no tag law. Upstream proves only the forward lookup of the queried point, the suffix shape of runs and erasure to the untagged oracle. New: the inverse tagged lookup law, exact one-step laws with the tag fixed by the direction of the fresh query, the exact reachable set of tagged caches over arbitrary computations, persistence of tags along every run, and the overlay/tagged-oracle identity. Untagged analogues over leanVM Statement.RandomPermutation (partial-bijection-exact, iterated-log-frontier, #2862) concern another model, carry no tags and do not quantify over computations.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b91 TaggedLazyPermutation: TaggedCache, untag, lookupTagged, taggedLazyPermOracle, lookup_of_mem_support_taggedLazyPermOracle_forward, suffix_of_mem_support_simulateQ_taggedLazyPermOracle, map_run_simulateQ_taggedLazyPermOracle",
+      "relationship": "Upstream definitions and forward, suffix and erasure lemmas; extended here by the inverse law, exact step laws, exact reachability and tag immutability."
+    },
+    {
+      "reference": "EthLib@7e6e4b91 ProgrammedPermutation: ProgrammedCache, relayed, overlayLazyOracle",
+      "relationship": "FKP game G2 overlay; identified here with the tagged oracle tagging relayed, from (c, untag c)."
+    },
+    {
+      "reference": "merged ethlib-programmed-permutation-exact-conflict",
+      "relationship": "Overlay conflict probability via relayed/untag; no tag provenance."
+    },
+    {
+      "reference": "merged pinned-lazy-permutation-partial-bijection-exact, pinned-lazy-permutation-iterated-log-frontier, #2862 lookup fibre, #3177 cache compatibility",
+      "relationship": "Untagged lazy-permutation laws (leanVM model or untagged PermCache); no tags, no reachability over computations."
+    },
+    {
+      "reference": "Fersch, Kiltz, Poettering, CCS 2016, proofs of Theorems 1 and 2",
+      "relationship": "The forward/inverse and programmed/relayed lists that the tags encode."
+    }
+  ],
+  "research_direction": "Random-permutation-model reductions for hash-based signatures (FKP SUF-CMA games): exact laws of EthLib's tagged lazy permutation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Upstream TaggedLazyPermutation characterises only the forward lookup of the queried point. FKP reductions read the forward/inverse and programmed/relayed lists in both directions, so the inverse law, the persistence of tags and the exact set of reachable tagged caches are what a reduction needs; the overlay bridge links the tagged oracle to the programmed-permutation game G2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-tagged-lazy-permutation-provenance.json",
+    "reproduce": "pnp check, then hosted 6-checker Lean 4.36.0 verification (Policy v7). Theorem TaggedProvenance.result over pinned EthLib@7e6e4b91 (import EthLib.Cryptography.Proofs.ProgrammedPermutation); axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted: statement, proof, and duplicate and upstream checks."
+  },
+  "limitations": "Classical lazy permutation on a finite type; support-level and distribution-identity statements only, no probability bounds. The one-step laws, bidirectional consistency, reachability and persistence assume the erased starting cache is a partial bijection (true for the empty cache and preserved by runs); the inverse lookup law and tag naturality need no hypothesis. Reachability quantifies over computations in Type; it does not count queries, so the number of fwd- (inv-) tagged new pairs equals the number of fresh forward (inverse) steps of the chain, not a query bound. The overlay bridge is stated from (c, untag c); with programmed pairs present this differs from the game invariant (c, relayed c), and the two coincide exactly when c has no programmed pairs (clause 9). No QROM, concrete-hash or scheme-level claim; this reports no defect."
+}

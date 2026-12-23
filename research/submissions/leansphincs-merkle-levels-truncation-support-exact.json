@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "Chose the anchored family after credited/bricks/open collision scans, wrote the masking and probe-sharpness proof and packaged the submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2"
+  },
+  "claim": "Lean 4.36 formalization over the pinned leanSPHINCS level builder (Statement.LeanSphincs, leanVM b813e679): Sphincs.KeyGenerationAndSigning.merkleLevels / merkleLevelsFrom with HashSig.OverPermutation.nodePayload and levelNode. For an arbitrary node function, a leaf list of length n and r levels, one theorem proves: (1) the top level has exactly n / 2^r nodes; (2) masking: the top level depends only on the first 2^r * (n / 2^r) leaves, and the leaf count matters only through the quotient n / 2^r, so the trailing n % 2^r leaves dropped by the builder's odd-node truncation are never read; (3) sharpness: every supported leaf i < 2^r * (n / 2^r) can matter, witnessed by a probe node function forwarding the low byte of the child on leaf i's ancestor path, making levelNode at the top above i read that byte, with two leaf lists differing only at i giving different top levels; (4) the top level is a singleton iff 2^r <= n < 2^(r+1), and empty iff n < 2^r. The builder's exact support is therefore the initial segment of length n - n % 2^r.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-merkle-levels-truncation-support-exact.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/leansphincs-merkle-levels-truncation-support-exact.json; local lean --trust=0 on the artifact source against Statement.LeanSphincs (axioms propext/Classical.choice/Quot.sound)"
+  },
+  "kind": "lemma",
+  "limitations": "Statement is over the builder in the Id monad with an arbitrary node function Nat -> Nat -> HashInput -> Digest, which is how the pinned signer instantiates it up to the hash; sharpness is existential over node functions, so a specific hash node function could in principle ignore a supported leaf. No claim about hash collisions, proof size or verifier gas.",
+  "novelty": "Credited signer-level work (#963) proves the level shape, padding and buildTree identity at the signer's power-of-two leaf counts; it does not classify dependence. No credited, brick or open item states which leaves the pinned builder's top level can depend on for arbitrary n and arbitrary node function: GitHub search 2026-12-16 for merkleLevelsFrom returns 1 unrelated closed PR, bricks queries 'truncation support Merkle' / 'merkle levels truncation support' return 0 of 721, and the slug search returns 0. The new step is the exact support frontier with both directions: masking past 2^r * (n / 2^r) and a probe-node sharpness witness at every supported leaf, plus the singleton/empty dichotomy. This is the audit a signer variant needs before feeding non-power-of-two leaf lists to the pinned builder: exactly the trailing n % 2^r leaves are silently inert, no more and no fewer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/963",
+      "relationship": "Credited leanSPHINCS signer Merkle levels: exact shape, padding, buildTree identity and verifier fold bridge at signer leaf counts. It states level lengths and node recursion, not dependence support for arbitrary n/node: no masking past 2^r*(n/2^r), no sharpness witness, no singleton/empty dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2243",
+      "relationship": "Closed EthLib Merkle subtree leaf-support frontier: a subtree node commits to its dyadic leaf interval. Different object (EthLib Merkle subtree, dyadic interval) from the pinned leanSPHINCS level-list builder, whose support is an initial segment cut by odd-node truncation at every level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2219",
+      "relationship": "Open leanXMSS chain-walk locality: walks depend on exactly the visited step positions. Same locality genre but a different pinned declaration (walkChain steps) and quantity; no Merkle level builder, truncation or leaf support statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2175",
+      "relationship": "Closed leanSPHINCS FORS opening exact law: root/FORS key leaf-choice independence and sibling path. It is about openings of built FORS trees, not about which leaves the level builder reads when the leaf count is not a multiple of 2^r."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Slot refill after #1828 invalid (target rule, imports []): screened pinned Statement.LeanXmss/LeanSphincs/HashSignatures declarations against GitHub PR search and bricks on 2026-12-16. Saturated/occupied faces avoided (digestDigits #1480, walkChain #2034/#2219, foldPath #1539, address taxonomy #1393/#1895, hypertree index #1884). merkleLevelsFrom search returned 1 unrelated closed PR; bricks 'truncation support Merkle' 0 of 721; nearest credited #963 distinguished in prior_art. Small cases (n=5,r=2 support 4; n=3,r=1 support 2) checked by hand before the general proof.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "priority_evidence": "Pinned leanVM Statement code predates this submission; no prior credited or open item states the truncation-support classification (search evidence in discovery_basis).",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "Pinned Statement.LeanSphincs declarations imported and proved over directly; the support-frontier theorem, probe node function and proof are original to this record.",
+        "title": "Pinned leanSPHINCS merkleLevelsFrom/merkleLevels/levelNode declarations (Policy v7 LeanVM pin)"
+      }
+    ]
+  },
+  "research_direction": "leanSPHINCS signer tree construction: exact dependence support of the pinned Merkle level builder under odd-node truncation.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS Merkle levels exact truncation support: top reads first 2^r*(n/2^r) leaves, every one sharp (formal)"
+}

@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle siblings exact kernel and overshoot frontier: leaf kernel iff, position/depth kernel, own-subtree blindness, phantom entries past the root",
+  "claim": "Contribution.result proves the exact kernel and overshoot frontier of the pinned EthLib Merkle sibling reader (EthLib.Cryptography.Merkle.Tree: siblings, node, Position.ancestor/sibling, pure Id evaluation, import EthLib.Cryptography.Merkle.Tree), the authentication-path generator of the XMSS/FORS/SPHINCS-style trees. Write sib(p,k) for (p.ancestor k).sibling and range(q) for the leaf interval [q.index*2^q.level, (q.index+1)*2^q.level). (1) Leaf kernel iff: for leaf functions lv, lv' : Nat -> List Nat, (forall hash, siblings hash lv p n = siblings hash lv' p n) iff lv and lv' agree on range(sib(p,k)) for every k < n: the sibling list reads exactly the union of the sibling subtrees, every leaf there sharp (length-prefixed pair-encoding hash separates), no leaf outside ever read. (2) Position/depth kernel: (forall value type, hash and leaves, (siblings hash leaves p n).toList = (siblings hash leaves p' n').toList) iff n = n' and (n = 0 or p = p'): the reader's output determines its depth always and its start position exactly when the depth is positive (recording-hash witness). (3) Own-subtree blindness at every position: if lv and lv' agree outside range(p), then siblings hash lv p n = siblings hash lv' p n for every hash: a position's own subtree leaves are never read by its sibling list, generalising the leaf case. (4) Overshoot trichotomy past the root: for p in a height-H tree (p.level <= H, p.index < 2^(H-p.level)), every entry k < H-p.level has range(sib(p,k)) inside [0,2^H); every entry k >= H-p.level is exactly node at (p.level+k, 1), the root's sibling subtree over leaves [2^(p.level+k), 2^(p.level+k+1)) disjoint from the tree; and all entries stay in-tree iff n <= H-p.level. Together these pin exactly what the pinned path generator depends on and where it silently leaves the tree: the sibling-subtree leaf union, the start position and depth, blindness to the own subtree, and the sharp in-tree depth H-p.level with phantom entries beyond it.",
+  "novelty": "First kernel/overshoot classification of the pinned EthLib siblings reader itself. The credited built-path frontier proves the entry census (entry i is the node at sib(p,i)) and the build/path identities, but no kernel: it does not state which leaves the sibling list depends on, that the output determines (p,n), or what entries past the root read. The credited Built.path frontier classifies a different reader (prebuilt-tree path with leaf-replication overshoot); the credited wrong-opening and climb-split frontiers are verifier-side (collision extraction from a wrong opening; climb composition over produced lists); the open node read-set PR classifies the read set of a single node and that a leaf's path ignores the leaf itself; the closed siblings segment spec proves the entry formula and split law. None states a sibling-list leaf kernel at arbitrary start position and depth, a position/depth kernel, or a height-H overshoot classification. This submission proves both directions for the reader: the leaf kernel iff over the sibling-subtree union (invariance outside, sharpness inside via a separating pair-encoding hash), the position/depth kernel with its sharp n=0 boundary, own-subtree blindness at every position, and the exact overshoot trichotomy: in-tree entries exactly below depth H-p.level, phantom entries node(p.level+k,1) at and beyond it. These are the exact dependency boundaries a prover or verifier generating authentication paths with the pinned reader must respect: leaves outside the sibling subtrees and inside the own subtree provably cannot change the path, every sibling-subtree leaf provably can, and reading past depth H-p.level silently hashes phantom subtrees outside the committed tree.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-built-path-siblings-frontier.json",
+      "relationship": "Credited EthLib built-path frontier: build value/recursion, siblings append law and entry census (entry i is node at sib(p,i)), Built.path frontier at read depth equal to the build level. It states which node values the reader emits but no kernel: no iff for which leaves the sibling list depends on, no position/depth determination, no overshoot classification past the root. This submission proves exactly those three missing boundaries for the siblings reader itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2352",
+      "relationship": "Open PR: exact read set of the pinned EthLib Merkle node (subtree leaves and internal hash positions, each sharp) and that a leaf's authentication path never reads the leaf itself. Node-centric and leaf-start only: it states no sibling-list kernel at arbitrary start position p and depth n, no position/depth kernel, and no overshoot trichotomy. This submission classifies the full sibling list at every (p,n), including the sharp n=0 boundary of the position kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2517",
+      "relationship": "Closed PR (proof/bundle check failed 2026-12-18, no merit verdict): EthLib Merkle siblings/path exact segment spec (entry i is node at sib(p,i), split at every cut, path entry formula, empty iff n=0). It closes which node values are emitted and where segment boundaries sit, but proves no dependency kernel and no in-tree/overshoot dichotomy relative to a tree height. This submission adds the leaf and position kernels and the exact height-H overshoot frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2454",
+      "relationship": "Credited (475 pts, 2026-12-18): EthLib Merkle Built.path exact frontier at every depth (subtree siblings, leaf-replication overshoot, kernel and true-path iff for the built-tree reader). Different function: Built.path reads a prebuilt tree and overshoots by replicating the selected leaf value; the siblings reader recomputes nodes from leaf functions and overshoots into phantom subtrees node(p.level+k,1). This submission classifies the siblings reader, not Built.path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-covers-helper-order-climb-root.json",
+      "relationship": "Credited EthLib covers/order/climb classification: covers iff IsAncestor, sibling/ancestor algebra, helperBefore total preorder, pathTo length/membership, and climb with the sibling path reconstructs the ancestor node. It classifies positions and the climb, not the sibling reader's dependency kernel or overshoot. This submission uses the same Position algebra to classify what the reader depends on and emits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2656",
+      "relationship": "Credited (325 pts): EthLib Merkle wrong opening locates a last-divergence hash collision with rigid suffix. Verifier-side: a wrong opening against a committed root yields a collision. It does not classify the siblings generator's leaf/position dependency or its past-root entries. This submission is generator-side: which leaves can change the sibling list, and exactly which entries leave the committed tree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2490",
+      "relationship": "Credited (225 pts): pinned EthLib Merkle climb split exact (ordered swaps iff odd, climb over concatenated siblings splits at the cut). Verifier-side climb composition over already-produced sibling lists; it states no kernel for the siblings generator and no overshoot frontier. This submission classifies the generator whose output the climb consumes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2707",
+      "relationship": "Open PR (provisionally accepted): EthLib Merkle Position LCA exact frontier (parent fiber {p, sibling}, common ancestors are exactly ancestors of the LCA). Pure position geometry; it states nothing about the siblings reader's outputs or dependencies. This submission classifies the reader built on those positions: its leaf kernel, its position/depth kernel, and its phantom overshoot entries."
+    }
+  ],
+  "research_direction": "Exact dependency kernels and overshoot frontiers for the pinned EthLib Merkle authentication-path reader (siblings/node).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Tree.lean",
+        "title": "EthLib Cryptography.Merkle.Tree (pinned commit 7e6e4b91)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned Position algebra, node, siblings and path whose exact leaf kernel, position/depth kernel, own-subtree blindness and overshoot frontier are proved here. The kernel iffs, sharpness witnesses and phantom-entry classification are proved in this submission, not taken from the source.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy v7 toolchain."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-17: queried the local novelty index (records+postings over all tracks) for siblings/kernel/overshoot/read-set terms and read the nearest credited cards in full (ethlib-merkle-built-path-siblings-frontier, ethlib-merkle-covers-helper-order-climb-root, merkle-multiproof-verify-exact-fiber); searched all 470 open PRs of the track by title and read the nearest open statements in full (#2352 node exact read set, #2517 siblings segment spec, #2359 climb frontier, #2317 Position LCA, #2454 Built.path frontier). No credited or open work classifies the siblings reader's leaf kernel, position/depth kernel, own-subtree blindness at arbitrary positions, or its phantom entries past the root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-siblings-overshoot-kernel-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-merkle-siblings-overshoot-kernel-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the EthLib siblings kernel/overshoot frontier after three-way dedup against the credited ledger, the novelty index and all open PRs; proved the four-part exact frontier in Lean 4.36.0 over the pinned EthLib.Cryptography.Merkle.Tree definitions; verified locally with lean --trust=0 (exit 0, axioms within propext/Classical.choice/Quot.sound) and by bundle reconstruction."
+  },
+  "limitations": "Pure Id evaluation of the pinned monadic definitions (hash : Position -> alpha -> alpha -> Id alpha), matching the credited EthLib Merkle frontiers' model. The leaf kernel iff is stated for leaf functions into List Nat, where the length-prefixed pair-encoding hash separates every subtree leaf; for a fixed colliding hash distinct read leaves can of course give equal sibling lists, and the iff is exactly the all-hashes dependency boundary. The position/depth kernel quantifies over every value type, hash and leaf function; its n=0 boundary is sharp because the empty list determines no start position. The overshoot trichotomy assumes p lies in the height-H tree (p.level <= H and p.index < 2^(H-p.level)); for positions outside the tree the entry ranges are still the sibling-subtree ranges of the leaf kernel, but the in-tree/phantom split is stated for in-tree positions. No claim is made about concrete hash instantiations' collision behavior."
+}

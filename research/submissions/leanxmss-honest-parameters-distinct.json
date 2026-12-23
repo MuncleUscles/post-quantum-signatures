@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Honestly generated leanXMSS public parameters are distinct in leanVM's random-permutation model: exact birthday law under any interleaved work (formal)",
+  "claim": "Proves LeanXmssHonestParams.result in Lean 4.36.0 (imports Statement.LeanXmss, Common.Codec, Mathlib.Data.List.GetD; leanVM@b813e679; no dependencies) about leanXMSS key generation as pinned in leanVM (Statement/LeanXmss.lean: sampleSecretKey, schemeSeedOf, publicParameterOf) in the track's random-permutation model (Statement/RandomPermutation.lean, runWithRandomPermutation: pi and pi^-1 lazily sampled over Keccak-f[1600] states). Game honestKeys work N: N keys are generated one after another over one pi, each a uniform 32-byte S_0, S = schemeSeedOf pi S_0 = H(\"leanXMSS\" || S_0) and P = publicParameterOf pi S = Th(0, A_param, S || LE32(0) || LE32(2^32-1)). After each key, work runs on all keys so far, secret keys included: any computation with QueryCostAtMost Q permutationCallCost, such as the rest of key generation (the tree), signing, or an adversary's own pi/pi^-1 calls. parameterCollision work N is the probability that two of the N parameters are equal. (1) It is at most C(N,2)(2^1472 + (Q+2)2^1345)/(2^1600 - N(Q+2)). (2) For N <= 2^64 and Q <= 2^63 it is at most C(N,2)(2^1472 + 2^1410)/2^1600 = C(N,2)(2^-128 + 2^-190). (3) For N <= 2^64 and Q <= 2^63 it is at least 1 - prod_{n<N}(1 - (n(2^1472 - (Q+2)2^1346) - 1)/2^1600). The per-key rates of (2) and (3) agree within a factor 1 + 2^-60, so the law is exact. (4) Distinct parameters, indexed by key, form an injective map: the hypothesis Function.Injective params of credited #548. Proof: both derivations hash one padded block (40 and 72 bytes), so each is one call of pi on a state that determines S_0, respectively S. The two inputs never coincide (their lengths differ). A parameter is lanes 0-1 of pi's answer (2^1472 states per value), a seed lanes 0-3 (2^1344). A key repeats an earlier parameter only if (a) its seed input is already in the log E (<= |E|/2^256), (b) its fresh seed makes its parameter input one already in the log (<= |E| 2^1344/(2^1600 - |E|)), or (c) its fresh parameter answer, uniform outside the used range, truncates to one of the n earlier parameters (<= n 2^1472/(2^1600 - |E| - 1)). Work with at most Q calls adds at most Q edges, so |E| <= n(Q+2), and induction sums the per-key bounds. The lower bound multiplies the matching fresh-path probabilities, with exact fibre counts. Checked with the official scripts/verify_full_lean.py at protocol 27216811, Policy v7 image ba418ed1: pass, production_verified, all six kernels, axioms propext/Classical.choice/Quot.sound, no sorry, dependencies [], formal_statement 24,217 bytes.",
+  "novelty": "Closes the gap that credited #548 (leanxmss-multikey-message-hash-exact) names in its limitations: \"that honestly generated parameters are distinct (they are 128-bit hashes of the seed) is not proved\". The new argument is a three-event analysis of the dependent two-call derivation S_0 -> S -> P under the lazy permutation, together with a log-growth invariant (|E| <= n(Q+2)) that lets arbitrary bounded work, including the full tree and an adversary that knows every earlier secret key, run between key generations. #548 analyzes only adversary message-hash calls against fixed parameters and takes distinctness as a hypothesis. With the injectivity conjunct (4), #548's m = 1 case (no loss in N) holds for honestly generated keys outside an event of probability at most C(N,2) 2^-128 (1 + 2^-62). The matching lower bound shows that this event is real: P has 128 bits, so honest parameters collide at the birthday rate, and #548's no-loss-in-N regime ends near 2^64 keys. Not an installment of #548: it is a different object (key generation, not the message hash) and a different argument (seed and parameter fibres, a dependent two-step derivation, log growth under bounded work). It has no dependency and uses none of #548's theorems or proof bodies; only its CC0 byte and sampling helpers are reused.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Defines sampleSecretKey, schemeSeedOf (S = H(\"leanXMSS\" || S_0)), publicParameterOf and keygenFields. The game calls the first three unchanged over queryPermutation."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean",
+      "relationship": "The lazily sampled permutation (lazyRandomPermutation, uniformAvoiding), QueryCostAtMost, permutationCallCost and runWithRandomPermutation, used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/548",
+      "relationship": "Credited multi-key message-hash law for leanXMSS (misaka-eth). Its limitations name the distinctness of honest parameters as unproved; this record proves it, and conjunct (4) gives its Function.Injective params hypothesis. Byte and sampling helpers adapted from its CC0/MIT/Apache source; its theorem is not used."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2015/1256",
+      "relationship": "Hulsing, Rijneveld, Song (PKC 2016): keyed, parameter-prefixed hashing against multi-target attacks. Its multi-user argument needs a distinct public parameter per key, which this record quantifies for leanXMSS."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2004/331",
+      "relationship": "Bellare and Rogaway, code-based game-playing proofs: the lazily sampled random permutation and its birthday analysis, which the per-key bounds instantiate for the pinned two-call derivation."
+    }
+  ],
+  "research_direction": "Multi-user security of leanXMSS in leanVM's random-permutation model: honest key generation and the hypotheses of multi-key bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2004/331",
+        "title": "The Security of Triple Encryption and a Framework for Code-Based Game-Playing Proofs",
+        "authors": [
+          "Mihir Bellare",
+          "Phillip Rogaway"
+        ],
+        "relationship": "Lazy sampling of a random permutation and the birthday bound for its outputs, here extended to the dependent seed-then-parameter derivation with fibres of truncated outputs and interleaved work.",
+        "priority_evidence": "Published at EUROCRYPT 2006, LNCS 4004, pp. 409-426; IACR ePrint 2004/331."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2015/1256",
+        "title": "Mitigating Multi-Target Attacks in Hash-based Signatures",
+        "authors": [
+          "Andreas Hulsing",
+          "Joost Rijneveld",
+          "Fang Song"
+        ],
+        "relationship": "Motivates per-key public parameters in hash-based signatures; the record proves that leanXMSS's honestly derived parameters are distinct.",
+        "priority_evidence": "Published at PKC 2016, LNCS 9614; IACR ePrint 2015/1256."
+      }
+    ],
+    "discovery_basis": "Credited #548 lists distinctness of honest parameters as an open hypothesis. Searches of open and merged PRs (\"parameter distinct honest keys\", \"distinct public parameters\", \"honestly generated parameters\", \"keygen parameter collision\") found no record proving it. The pinned derivation hashes one block twice, so the generic lazy-permutation birthday analysis applies once seed and parameter inputs are shown injective and separated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-honest-parameters-distinct.json",
+    "reproduce": "scripts/verify_full_lean.py at protocol 27216811 with the track policy (sha256 1a1c83a6...), the Policy v7 image ba418ed1 and an empty dependency manifest; theorem LeanXmssHonestParams.result, bundle_hash cfe5da70ac211a4b1fa224fea331c4681055cf7aabadb4a0da520307b79a321f. Or pnp check research/submissions/leanxmss-honest-parameters-distinct.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "An AI agent session (Claude Code, claude-opus-5-5) did the work for the contributor, who set the goal. It wrote the game, the one-block unfolding of both derivations, the seed and parameter input injectivity and separation, the 4-lane fibre bound, the three-event per-key bounds from above and below, the log-growth lemma for bounded work, both inductions, the statement and this record. Byte and lazy-permutation helpers follow credited #548 (CC0/MIT/Apache)."
+  },
+  "limitations": "Key generation is modeled up to the parameter: honestKeys runs the pinned sampleSecretKey, schemeSeedOf and publicParameterOf, and the tree that keygenFields builds next is covered only as part of work, whose query count Q must be supplied as a QueryCostAtMost bound (the honest tree needs about 2^41 calls, far below 2^63, but that count is not proved here). Keys are generated one after another from an empty log, and work runs after each key, not before the first. The corollary (2) and the lower bound (3) assume N <= 2^64 and Q <= 2^63. Classical random-permutation model over all 2^1600 states, not the fixed Keccak-f[1600], and not the QROM. The composition with #548 goes through the injectivity conjunct; there is no single combined multi-user theorem. Seeds are not shown distinct beyond what the parameter argument needs."
+}

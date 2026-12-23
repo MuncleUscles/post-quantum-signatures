@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Hash-then-sign keeps SUF-CMA for leaf-indexed (stateful) schemes such as leanXMSS: Keccak-256 prehashing costs only hashing and a collision term (formal)",
+  "claim": "Xph.result (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.Keccak and Statement.LeanXmss of leanVM@b813e679, one VCVio module and Mathlib.Tactic.IntervalCases, no dependencies). A Shape I Msg BReq BF Sig describes a base scheme whose requests carry an index: req i m, with idx and msg reading them back, and forgeries mkF m s. xphScheme S sh toMsg L is a pinned SufCma.Scheme: request (i, M) with |M| <= L is answered by S's signer on req i (toMsg (Keccak-256 M)), Keccak-256 computed over the model's own permutation; a forgery (M, s) is accepted when S verifies mkF (toMsg (Keccak-256 M)) s; it wins when the transcript's indices are distinct and the signer did not return s for M (leanXMSS's pinned win, NoLeafIndexReused and not SignerReturnedForgery, as Booleans: distinct, returned). Theorem: for every S whose win on mkF m s is distinct indices and not returned, every injective toMsg, laws idx (req i m) = i and msg (req i m) = m, key generation, signing and verification within K, SG, V permutation calls, and S StronglyUnforgeable for N signatures with slack and bits, every adversary with q permutation calls and N requests wins with probability at most (q + (N+1) hc L + slack) 2^-bits + T (T+1) 2^-256, hc L = L/136 + 1, T = K + q + N (hc L + SG) + hc L + V. The bundle also proves Xph.xmss_instance: the same bound for the pinned leanXMSS (sufCmaScheme, 2^32 signatures, slack 2^10, 127 bits) from its end statement LeanXmssStronglyUnforgeable, with its shape (SigningRequest.mk, leafIndex, message, Forgery.mk) and its pinned winning condition shown equal to the Boolean form. Proof: the reduction hashes each admissible request itself and forwards req i (toMsg d), keeping the index; it hashes the forgery's message. Under a fixed permutation its run is the hashed run with the log mapped entrywise; inadmissible requests are dropped, so the base index list is a sublist of the hashed one and distinctness transfers; a base 'returned' on toMsg (Keccak-256 M) gives an admissible hashed entry (i, M') answered s with equal digests, so M' = M (no hashed win) or a Keccak-256 collision in the trace, priced T (T+1) 2^-256 by the lazy-permutation collision lemmas of #1030 (restated in Xph.Mo). Check: the bundle compiles against leanVM b813e679; #print axioms Xph.result lists propext, Classical.choice, Quot.sound; every declaration lives in Xph; no library equation lemma is reachable from the theorem; the verifier's statement renderer, rebuilt locally, gives 25,432 B.",
+  "novelty": "Credited #534 proves hash-then-sign only for schemes whose win is exactly 'the signer did not return the forgery', and says so: 'leanXMSS's requests carry a leaf index and are not covered by this statement'; credited #867 repeats it ('leanXMSS requests carry a leaf index and are not covered'). The obstruction is the transcript discipline, not the hashing: (1) leanXMSS's pinned win is a conjunction, NoLeafIndexReused and not SignerReturnedForgery, so #534's hypothesis is false for it and its theorem gives nothing; (2) the forgery carries no index (the signature does), so the reduction's forgery is built from a message and a signature, not a request; (3) the base transcript must keep the hashed transcript's indices exactly while replacing messages by digests, and requests the reduction refuses are absent from it, so index distinctness must be transferred along a sublist. This bundle states the index-carrying shape abstractly, proves the transfer for every such base scheme, and instantiates it for the pinned leanXMSS, so leanXMSS signs arbitrary-length messages; #620 (indexed Merkle batch) and #567 state that arbitrary-length messages need hash-then-sign first. Checked 2026-12-13 against all post-quantum-signatures PR titles for hash-then, prehash, pre-hash, arbitrary-length, message length, stateful and leaf index: #534 and #867 are stateless; #620 needs 32-byte digests; #512 is same-message re-signing; #1096 (open) is a Joux multicollision attack on hash-then-sign, not a reduction; #1131 (open) is XMSS index truncation. Our #1150 is one key with FIPS 205 modes and contexts, no indices; our #1030, #1045, #1090, #1129 are other transforms.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme, SignerReturnedForgery, StronglyUnforgeable and costs, used unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "leanXMSS's pinned scheme, winning condition (NoLeafIndexReused and not SignerReturnedForgery) and end statement LeanXmssStronglyUnforgeable, used for Xph.xmss_instance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+      "relationship": "Stateless Keccak-256 hash-then-sign; its limitations leave leaf-indexed (leanXMSS) requests open, closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/867",
+      "relationship": "Salted stateless hash-then-sign; same stated limitation for leanXMSS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/620",
+      "relationship": "Indexed Merkle batch signing for leanXMSS; needs 32-byte digests and points to hash-then-sign for arbitrary-length messages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "Our Merkle-from-one-time bundle; its lazy/fixed permutation coupling and Keccak collision lemmas are restated in Xph.Mo."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1150",
+      "relationship": "Our FIPS 205 domain-separation bundle (open): one key, modes and contexts, no indices; the gap argument here is adapted from it."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned SUF-CMA game: hash-then-sign for leaf-indexed (stateful) schemes, leanXMSS included.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game both schemes are judged in.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/534",
+        "title": "Hash-then-sign keeps SUF-CMA in the random-permutation game",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "States the open gap (leaf-indexed requests, leanXMSS) closed here.",
+        "priority_evidence": "Merged and credited before 2026-12-13."
+      }
+    ],
+    "discovery_basis": "leanXMSS signs 32-byte messages with leaf-indexed requests; credited #534 and #867 name the missing indexed hash-then-sign. PR titles checked on 2026-12-13."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/stateful-hash-then-sign-suf-cma.json",
+    "reproduce": "pnp check research/submissions/stateful-hash-then-sign-suf-cma.json for format; then pnp preflight PR --wait (Policy v7; theorem Xph.result). Locally the source compiles against leanVM b813e679; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; several coordinated sessions) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "Unsalted prehash (birthday term T (T+1) 2^-256); the salted linear variant of #867 for indexed schemes is not done. Messages are bounded by L bytes; toMsg must be injective (32-byte digest to 32-byte message for leanXMSS). The base scheme's costs K, SG, V are hypotheses: leanXMSS's are not computed here (its specification signer rebuilds its tree per signature), so xmss_instance is stated for any K, SG, V that bound them. The index discipline is the base's (distinct indices in the transcript, as the pinned game encodes NoLeafIndexReused); index allocation by a real signer is not modelled. Classical adversaries only, as in the pinned model."
+}

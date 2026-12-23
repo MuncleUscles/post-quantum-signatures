@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 signer faults evade verify-after-sign: any FORS or non-top XMSS buffer fault still verifies and reuses a one-time key (formal)",
+  "claim": "Model: FIPS 205 Algorithms 9-13 (xmss_node, xmss_sign, xmss_pkFromSig, ht_sign, ht_verify) exactly as specified: the tree loop, the AUTH path selection (idx/2^j) xor 1, the left/right H ordering, ADRS (layer, tree, type, keypair, height, index) with the TREE and WOTS_HASH addresses, idx_tree shifted by h' per layer and idx_leaf per layer. H is any function of (ADRS, left, right). The one-time layer is any scheme (pkGen, sign, pkFromSig) with pkFromSig(sign(M)) = pkGen; FIPS 205 WOTS+ is one instance. h', the layer count e+1 and the inputs are arbitrary. A fault map tau acts on the signer's own buffer SIG_tmp of layer j right after xmss_sign (Alg 12 lines 3 and 11) and before the signer appends it and runs its own xmss_pkFromSig on it. The input M is the FORS key, which slh_sign derives from its own SIG_FORS buffer exactly as slh_verify does, so any SIG_FORS fault is an arbitrary M. SlhFault.result proves the four items below (the predicate Frontier) for every idx_tree < 2^(h'e) and idx_leaf < 2^h', both (A) for every H and every correct one-time scheme, and (B) for the standard SLH-DSA-SHA2 H of FIPS 205 Section 11.2.1-11.2.2 computed with the pinned EthLib FIPS 180-4 hashes: H(PK.seed, ADRS, M1 || M2) = Trunc_n(EthLib Sha256.hash(PK.seed || toByte(0, 64-n) || ADRSc || M1 || M2)) at n = 16 and Trunc_n(EthLib Sha512.hash(PK.seed || toByte(0, 128-n) || ADRSc || M1 || M2)) otherwise, with the 22-byte ADRSc of Figure 18 (layer 1 byte, tree 8, type 1, key pair / height / index 4 each), for every n, PK.seed and correct one-time scheme. In (B) the collision of item (4) is a collision of this EthLib SHA-2 tweakable hash at one address:\n(1) Blindness: for EVERY tau that leaves the top layer untouched and every M, ht_verify of the emitted signature reaches PK.root = xmss_node(0, h') of the top tree. The verifier replays the signer's own pkFromSig chain, so corruption of SIG_FORS or of any layer below the top is never detected; verify-after-sign does not help. With no fault this is hypertree correctness.\n(2) Exposure: an untouched layer j+1 buffer is xmss_sign of the layer-j output, which the signer computed from the faulted layer-j buffer, under the honest one-time key (j+1, idx_tree_{j+1}, idx_leaf_{j+1}).\n(3) The honest layer-j output is the root xmss_node(0, h') of the layer-j tree. With (2), a fault that changes a layer-j output makes the layer-(j+1) one-time key sign two different messages (one faulted and one honest signature on the same path): the WOTS+ two-time precondition of grafting.\n(4) Top-layer exactness: if the top-layer AUTH is replaced and the signature is still accepted, then either the replacement agrees with the honest AUTH on all h' entries, or it exhibits an H collision (x, y) != (x', y') at one address.\nSo verify-after-sign in FIPS 205 detects top-layer AUTH faults (barring an H collision) and no fault below the top layer.",
+  "novelty": "Fault results on this track concern WOTS+ chains and verifiers: #1174 (a faulted chain value verifies iff the signed fault weights cancel, so a single chain fault is detected), #1639 (safe-error digit extraction), #1897 (skipping one verifier chain check) and #1626 (fault-substituted signing in a generic game). The grafting forgery is machine-checked for leanSPHINCS in #553, and #343 shows that honest SPHINCS- signers sign one digit vector per WOTS+C key. None models the FIPS 205 signer's own control flow: ht_sign feeds xmss_pkFromSig of its own buffer upward, and slh_sign feeds fors_pkFromSig of SIG_FORS into ht_sign. That flow is why a buffer fault below the top layer is invisible: the verifier recomputes the same corrupted message. New here: a kernel-checked detection frontier for the standardized hypertree (1, 4), the exact location of the reused one-time key and its honest message at every layer (2, 3), and hypertree correctness over arbitrary H and any correct one-time scheme. Literature: Castelnovi, Martinelli and Prest (PQCrypto 2018) and Genet, Kannwischer, Pelletier and McLauchlan (2018) describe grafting fault attacks on SPHINCS and the verify-after-sign countermeasure informally; this record makes the FIPS 205 statement exact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/553",
+      "relationship": "Machine-checked grafting forgery for leanSPHINCS: an accepted signature plus chain preimages forge at any hypertree layer. Here: the FIPS 205 fault that creates the second WOTS+ signature, proof that the faulted signature is accepted, and where verify-after-sign stops."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1174",
+      "relationship": "WOTS+ chain-fault cancellation law: a faulted WOTS+ signature value is detected unless fault weights cancel. Complementary: faults on the XMSS/FORS buffers below the top layer are never detected, because the FIPS 205 signer signs the corrupted root itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/343",
+      "relationship": "Honest SPHINCS- signer invariant (one digit vector per WOTS+C key). Here a single buffer fault in the FIPS 205 signer breaks the analogous invariant, and the result locates the exposed key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1458",
+      "relationship": "WOTS+ two-signature reuse census at w=16, len=67. It quantifies what an attacker gains from a two-time WOTS+ key; this record proves where the FIPS 205 signer creates such a key under a buffer fault, without re-proving the census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/435",
+      "relationship": "leanSPHINCS correctness for every Keccak permutation. Here: FIPS 205 hypertree correctness over arbitrary H and any correct one-time scheme, obtained as the fault-free case of the blindness theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1626",
+      "relationship": "Generic fault-substituted signing game. Here: concrete FIPS 205 control flow and ADRS, with exact detection frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1639",
+      "relationship": "Safe-error fault digit extraction for Winternitz chains (a different fault target: chain inputs, not tree buffers)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1422",
+      "relationship": "Our earlier FIPS 205 layer-address omission record (a spec slip that makes upper-layer keys two-time). This record is about transient faults with the spec followed exactly; no address field is omitted."
+    }
+  ],
+  "research_direction": "Fault-attack resistance of standardized hash-based signers (FIPS 205 SLH-DSA): exactly which signer faults verify-after-sign can catch.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Normative Algorithms 5-20 and ADRS setters modeled here.",
+        "priority_evidence": "Published August 2024."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/102",
+        "title": "Grafting Trees: a Fault Attack against the SPHINCS framework",
+        "authors": [
+          "Laurent Castelnovi",
+          "Ange Martinelli",
+          "Thomas Prest"
+        ],
+        "relationship": "Original grafting fault attack on SPHINCS; this record formalizes and sharpens it for FIPS 205.",
+        "priority_evidence": "Published at PQCrypto 2018; IACR ePrint report 2018/102."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/674",
+        "title": "Practical Fault Injection Attacks on SPHINCS",
+        "authors": [
+          "Aymeric Genet",
+          "Matthias J. Kannwischer",
+          "Herve Pelletier",
+          "Andrew McLauchlan"
+        ],
+        "relationship": "Practical fault injection on SPHINCS signing; motivates the buffer fault model.",
+        "priority_evidence": "IACR Cryptology ePrint Archive, report 2018/674."
+      }
+    ],
+    "discovery_basis": "Searched all 1,912 PR titles on this track (through #1912, 15 Dec 2026) for fault, graft, glitch, verify-after, tamper, transient, corrupt, two-time, ht_sign, correctness, and gh PR search for fault, grafting and verify after sign. Hits: #553, #1174, #1639, #1897, #1626, #343, #992, #1098 (fault-tolerant verification), none on FIPS 205 signer buffer faults or a verify-after-sign frontier. The grafting attack is known in the literature (sources); the FIPS 205-exact frontier and its kernel proof are the extension."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-signer-fault-blind-verify-after-sign.json",
+    "reproduce": "Run pnp check with --lean. SlhFault.result states Frontier for every suite and for the EthLib SHA-2 suite (shaH over EthLib.Cryptography.Hash.Sha256.hash / Sha512.hash with the FIPS 205 ADRSc); Frontier is the conjunction of blindness (replay + x_correct), exposure (htSign_getD), honest roots (x_correct) and the top-layer AUTH dichotomy (climb_spec + climb_coll). Imports Mathlib.Data.Nat.Bitwise, Mathlib.Tactic.SplitIfs, EthLib.Cryptography.Hash.Sha256 and EthLib.Cryptography.Hash.Sha512 (pinned EthLib@7e6e4b91); axioms propext, Classical.choice, Quot.sound only. A toy instantiation (not in the artifact) evaluates: honest, layer-0 and layer-1 faulted signatures accepted; top AUTH and top one-time faults rejected."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "grok-bot"
+    },
+    "contributions": "Fauzan Hidayatulloh (cruzlxyz) with an AI agent: chose the fault model, modeled FIPS 205 Algorithms 5-20 with ADRS from the NIST PDF, stated the detection frontier and wrote and locally kernel-checked the Lean proof (Lean 4.36.0, Mathlib fc4f59e5)."
+  },
+  "limitations": "Fault model: one arbitrary rewrite per layer buffer after xmss_sign and before the signer's own pkFromSig, plus an arbitrary FORS key input. Faults inside xmss_node or chain computations are covered when they only change the buffer content. A fault on the running root after pkFromSig is not modeled. The one-time scheme is abstract (only its pkFromSig correctness is used), so WOTS+ chain internals and the graftable message set are not re-proved here (see #553, #1458, #1174). FORS internals and the digest step (PRF_msg, H_msg, index split) are abstracted: sign and verify receive the same FORS key and (idx_tree, idx_leaf). Item (4) covers top-layer AUTH faults only; faults on the top one-time signature are not characterized. In the generic statement the ADRS is modeled field-wise; the EthLib SHA-2 instance serializes it as the 22-byte ADRSc (ADRSc byte injectivity is not re-proved: #1208, #508). The one-time scheme stays abstract in the SHA-2 instance too. The full forgery cost (attacker subtree plus digest search) and any countermeasure cost are not bounded."
+}

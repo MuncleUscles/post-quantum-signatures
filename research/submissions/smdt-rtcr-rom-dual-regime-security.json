@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Dual-regime tight adaptive random-oracle security for VCVio's SM-DT-rTCR (WOTS+C / target-sum hash-based signatures) (formal)",
+  "claim": "Proves `R.result` (zero dependencies, 33 upstream VCVio declarations in IntakeProbe, canonical Policy v7 semantics 32,729 B <= 32,768 B) against pinned VCVio `de1c84d6`, importing `VCVio.CryptoFoundations.HardnessAssumptions.TweakableHash.SMDTRTCR` unchanged.\n\nGame (`R.gm`). Over `R.Sp = unifSpec + ((D →ₒ Y) + SM_DT_RTCR_challengeSpec Tweak M R Y)` with `D = PkSeed × Tweak × M × R`, the adversary gets private randomness, direct access to a shared lazy random oracle `H` (`R.ro`), and VCVio's `SM-DT-rTCR` challenge oracle (`R.ch`): on `(t, m)`, if `numTargets ≤ s.2.length ∨ TweakReserved Prod.fst s.2 t` it returns `none`; otherwise `R.rs` runs up to `numRetries` attempts sampling `ρ ← $ᵗ R`, querying `y ← H(pk, t, m, ρ)`, accepting the first `y` with `prop y = true`, and appending `(t, m, res.map Prod.snd)` to `SM_DT_RTCR_State`. After `adv` outputs `(j, m*, ρ*)`, `R.gm` evaluates `H(pk, t_j, m*, ρ*)` on the lazy RO and checks pinned `TweakableHash.SM_DT_RTCR_IsCollision (R.pr pk d cache') pk qs out`.\n\nExported target (`R.result`): for arbitrary `PkSeed, Tweak, M`, finite `[SampleableType]` `R, Y`, every public seed `pk`, arbitrary `prop : Y → Bool`, `numTargets`, `numRetries`, filler `d : Y`, and any adaptive adversary `adv` making at most `q` direct RO queries (`OracleComp.IsQueryBoundP R.qR q`),\n`Pr{let b ← R.gm pk prop numTargets numRetries d adv}[b = true] ≤ min (((numRetries * q : ℕ) : ℝ≥0∞) / Fintype.card R) (((q * (q - 1) / 2 : ℕ) : ℝ≥0∞) / Fintype.card Y) + (((numRetries + 1) * q + 1 : ℕ) : ℝ≥0∞) / Fintype.card Y`.\nThis simultaneously proves (1) the linear-in-`q` bound `(numRetries * q) / |R| + ((numRetries + 1) * q + 1) / |Y|` eliminating the `q^2 / |Y|` birthday barrier, and (2) the randomness-free birthday bound `(q * (q - 1) / 2 + (numRetries + 1) * q + 1) / |Y|` tight even at `|R| = 1`, both independent of `numTargets` and `prop`.\n\nCompanion theorems verified in the same `lean --trust=0` module: `R.result_seedGen` (averaged over arbitrary `seedGen : ProbComp PkSeed`), `R.result_zero_retries` (`numRetries = 0 → Pr[Win] = 0`), `R.det_instantiation_eq_SM_DT_RTCR_Experiment` (exact faithfulness to pinned `SM_DT_RTCR_Experiment` & `SM_DT_RTCR_Advantage`), `R.rom_sharpness_q0` (exact `1 / |Y|` witness at `q = 0`), and `R.rom_sharpness_birthday_cardR_eq_one` (exact `1 - Nat.descFactorial |Y| k / |Y|^k` birthday separation whenever `|R| = 1`).",
+  "novelty": "Pinned VCVio (`VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean`) defines the `SM-DT-rTCR` game, its challenge oracle, and basic unfolding lemmas, explicitly noting the security proof as unproved. `SM-DT-rTCR` is the core tweakable-hash assumption underlying Ethereum's WOTS+C / target-sum Winternitz hash-based signatures (Drake–Khovratovich–Kudinov–Wagner, ePrint 2025/055 §3.1 Def. 6 & Supplementary Material C).\n\nChecked on 2026-12-18 against all merged records in `research/submissions/` and open PRs on `MuncleUscles/post-quantum-signatures`. Prior merged VCVio formalizations target distinct assumptions: `itsr-query-bounded-random-oracle-randomized-keys` (#1932) bounds `KeyedHash.ITSR` for SLH-DSA's `H_msg`, `sm-dt-openpre-le-dspr-plus-3tcr-coupling` (#1876) proves `SM-DT-OpenPRE ≤ DSPR + 3 TCR`, and `hash-chain-undetectability-hybrid-w-minus-two-exact` (#1830) proves the WOTS `w - 2` undetectability hybrid. Open unclaimed PR #2564 addresses `SM-DT-rTCR` with a linear-only bound `(q_h+1)/|Y| + q_h*K*acc/|R|` that becomes vacuous for small `|R|` (e.g., `|R|=1`). No merged submission addresses `TweakableHash.SMDTRTCR`.\n\nKnown mathematics: randomized target-collision resistance (`SM-DT-rTCR`) and its linear-in-`q` ROM bound `O(q K / |R| + q / |Y|)` appear in Drake–Khovratovich–Kudinov–Wagner (ePrint 2025/055, Supplementary Material C) and related multi-target TCR analyses. New here: a machine-checked Lean 4 proof over VCVio's `SMDTRTCR` establishing the pointwise dual-regime adaptive ROM bound (`R.result`) directly against `TweakableHash.SM_DT_RTCR_IsCollision` for arbitrary retry predicate `prop` and target count `numTargets`—simultaneously capturing both the linear-in-`q` randomized regime and the randomness-free `q(q-1)/(2|Y|)` birthday regime—together with seed-averaged, zero-retry, deterministic faithfulness to `SM_DT_RTCR_Experiment`, and exact `q=0` and `|R|=1` birthday sharpness witnesses in the same module.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+      "relationship": "Upstream, imported unchanged: defines `SM_DT_RTCR_Problem`, `SM_DT_RTCR_State`, `SM_DT_RTCR_challengeSpec`, `SM_DT_RTCR_Experiment`, and `SM_DT_RTCR_Advantage`, with no ROM security proof. This record proves the dual-regime adaptive ROM bounds, deterministic faithfulness bridge, and exact sharpness witnesses over it."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "J. Drake, D. Khovratovich, M. Kudinov, B. Wagner, Hash-Based Multi-Signatures for Post-Quantum Ethereum (§3.1 Def. 6 & Supplementary Material C): introduces SM-DT-rTCR for WOTS+C / target-sum Winternitz and analyzes its classical ROM bound; formalized and sharpened with both regimes and exact witnesses here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1932",
+      "relationship": "Credited VCVio ROM formalization for SLH-DSA `KeyedHash.ITSR` (`itsr-query-bounded-random-oracle-randomized-keys`). Disjoint assumption (`KeyedHash/ITSR` vs `TweakableHash/SMDTRTCR`); not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1876",
+      "relationship": "Credited VCVio standard-model coupling for `TweakableHash.OpenPREFromTCRDSPR`. Disjoint assumption; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1830",
+      "relationship": "Credited VCVio WOTS chain undetectability hybrid. Disjoint assumption; not imported."
+    }
+  ],
+  "research_direction": "Random-oracle security foundations for Ethereum's hash-based signatures: tight dual-regime security and sharpness for VCVio's SM-DT-rTCR (WOTS+C / leanSig)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+        "title": "VCVio's SM-DT-rTCR hardness assumption (TweakableHash/SMDTRTCR.lean)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged. Extended with dual-regime adaptive ROM security bounds, deterministic faithfulness to `SM_DT_RTCR_Experiment`/`SM_DT_RTCR_Advantage`, zero-retry impossibility, and exact sharpness/separation witnesses.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at pinned commit de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Defines SM-DT-rTCR (§3.1 Def. 6) and its randomized-retry ROM security intuition (Supplementary Material C); formalized in Lean 4 over VCVio with both linear and birthday regimes and exact sharpness witnesses.",
+        "priority_evidence": "IACR ePrint 2025/055."
+      }
+    ],
+    "discovery_basis": "Identified while auditing VCVio's pinned `TweakableHash/` modules for unproved security assumptions relevant to Ethereum's hash-based signatures: `SMDTRTCR.lean` defined the game without any ROM security theorem, and no merged submission on `MuncleUscles/post-quantum-signatures` proves a dual-regime ROM bound for `SMDTRTCR`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/smdt-rtcr-rom-dual-regime-security.json",
+    "reproduce": "Run `pnp check research/submissions/smdt-rtcr-rom-dual-regime-security.json --lean` on Policy v7 (`lean4:4.36.0`, pinned VCVio `de1c84d6`). Locally verified: `lean --trust=0 -DwarningAsError=true` (~5s, axioms `[propext, Classical.choice, Quot.sound]`), `export.py` `semantics()` 32,729 B <= 32,768 B (`bundle_hash` `d7aab8e2a09c4454b789b3ab474c9bf42286eb0fab95970a24216f61bf480b48`, `statement_hash` `46c702a8d81e42acaf4424fdffe94fb77fab086c13ddacfab9fed6dc8c7e3cea`), `IntakeProbe` 33 VCVio declarations (`truncated: false`, `fallen: 0`), and all 6/6 independent kernels PASS in 60s total (`nanoda_bin` 3s, `con-leche` 9s, `con-ron` 13s, `lean4lean` 12s, `leanchecker` 11s, `leanchecker-paranoid` 12s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formulated the dual-regime adaptive ROM security theorem `R.result` against VCVio's `SM_DT_RTCR_IsCollision`, proved the ghost-Finset supermartingale upper bounds plus seed-averaged, zero-retry, faithfulness, and exact sharpness companion theorems in Lean 4, and verified Policy v7 export, IntakeProbe, and 6/6 independent kernels."
+  },
+  "limitations": "Classical random-oracle model only (no QROM / compressed-oracle bound). The adversary query budget `q` counts direct RO queries (including repeated queries) via `OracleComp.IsQueryBoundP`; challenge oracle queries are unrestricted (`numTargets` can be arbitrary) because both upper bounds are independent of `numTargets` and `prop`. In the linear bound, the `((numRetries + 1) * q + 1) / |Y|` term includes a factor `numRetries + 1` covering accidental collisions during challenge retries when `prop` rejects earlier attempts; when `numRetries = 1` this simplifies to `(2 * q + 1) / |Y| + q / |R|`. Full WOTS+C / leanSig signature-scheme composition reducing EUF-CMA to `SM-DT-rTCR` is outside this bundle."
+}

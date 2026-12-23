@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight parallel-QROM (MAXDEPTH) adaptive s-stage interleaved-target subset resilience (ITSR) for FORS / SLH-DSA with sqrt(s) reprogramming (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 18 VCVio + 15 QuantumFoundations decls in IntakeProbe, Policy v7 semantics 29,380 B <= 32,768 B, all 6/6 kernels PASS in 244.7s) against pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`, importing `VCVio.Quantum.Comp.Hybrid`, `TotalQueryBound`, `Oracle.Model`, and `KeyedHash.Covering` unchanged.\n\nParallel-QROM (`MAXDEPTH`) model (`P.pSpec`, `P.runP`, `P.bd`). Port `w : ℕ` executes `w` parallel queries via `U_H^{⊗ w}` on `(Fin w → X) × (Fin w → Y)`. `P.bd x d Q` enforces BOTH adaptive quantum depth `≤ d` (`IsTotalQueryBound d`, i.e., `MAXDEPTH`) and total parallel query width `≤ Q` (`IFreeM.IsChargeBound` charging `w` per width-`w` call).\n\nExported target (`P.result`): for arbitrary finite `Rand, Msg, Y` (`[Nonempty Rand]`, `[AddCommGroup Y]`), arbitrary FORS/SLH-DSA parameters `h, a, k, s : ℕ`, any digest bijection `e : Y ≃ KeyedHash.Covering.Digest h a k`, any local signature `L` with CPTNI interpreter `I`, any mixed initial state `ρ : SubState A` (`ρ.matrix.trace.re ≤ 1`), and any adaptive `s`-stage parallel-QROM ITSR adversary `(sg, fn)` with per-stage depths `d_s i`, widths `Q_s i`, and final `(d_f, Q_f)`, averaged uniformly over `(H : Rand × Msg → Y, r : Fin s → Rand)` where stage `i` receives `(r i, m_i, H (r i, m_i))` and `P.win` requires pair freshness plus pinned `KeyedHash.Covering.Covered h a k` on the `s` exposed digests:\n`pWin^(1/2) ≤ (1 + 2 * ((ds + d_f) * (Qs + Q_f))^(1/2)) * (targetCoverBound h a k s)^(1/2) + (4 * ds * Qs * s / |Rand|)^(1/2) + (s * (s - 1) / (2 * |Rand|))^(1/2)`,\nwhere `ds = ∑ i, d_s i` and `Qs = ∑ i, Q_s i`.\n\nImprovements over sequential QROM bounds: (1) replaces sequential `(1 + 2 Q)` search and `Q` reprogramming factors with NIST `MAXDEPTH` depth-times-width `√(d Q)` scaling; (2) achieves tight `√s` reprogramming `(4 * ds * Qs * s / |Rand|)^(1/2)` (matching Grilo–Hövelmanns–Hülsing–Majenz instead of linear `O(q s / √|Rand|)`); and (3) proves exact binomial `s(s-1)/(2|Rand|)` randomizer collision loss.\n\nCompanion theorems verified in the same `lean --trust=0` module: `P.parallel_qrom_search_bound` (universal parallel-QROM multi-target search `(Pr[P])^(1/2) ≤ (1 + 2 √(d Q)) * p^(1/2)`, directly invoked inside `P.result` and verified by all 6 kernels), `P.parallel_qrom_fors_transcript_bound` (non-adaptive random-transcript FORS/SLH-DSA coverage `≤ (1 + 2 √(d Q))^2 * targetCoverBound h a k qs`), and `P.par_one_round_exact_witness` (exact 1-round `k`-parallel witness with `Tr(ρ) = 1`, depth `1`, width `k`, hit probability `1 - (1 - p)^k`, and `k * p ≤ 1 → k * p / 2 ≤ 1 - (1 - p)^k` showing linear `d * Q = k` parallel speedup).",
+  "novelty": "First machine-checked Parallel-QROM (`MAXDEPTH`) adaptive interleaved-target subset resilience (`ITSR`) security proof on `MuncleUscles/post-quantum-signatures` directly over pinned `VCVio@de1c84d6` density-matrix `QuantumComp`/`DSubInstrument` and `KeyedHash.Covering.targetCoverBound`.\n\nChecked on 2026-12-18 against all merged records in `research/submissions/` and open PRs on `MuncleUscles/post-quantum-signatures`. Prior QROM FORS/ITSR/SLH-DSA records on this ledger are strictly sequential (`d = Q = q`, width 1 per round) and/or have weaker reprogramming dependence:\n- `forsc-adaptive-chosen-message-qrom-target-bound`: pure-state sequential QROM in a bespoke `Amp` model with `(2q+1)^2 p` search loss, linear-in-`q_s` reprogramming `2 q q_s / sqrt(|R|)`, and `q_s^2 / |R|` collision loss; no `MAXDEPTH` parallel queries, no `VCVio.Quantum`, and no tightness witness.\n- `itsr-query-bounded-random-oracle-randomized-keys` (#1932): classical ROM only against `targetCoverBound`.\n- `qrom-fors-transcript` (#475): sequential non-adaptive QROM over fixed signing inputs.\n- `leansphincs-upstream-adaptive-qrom-suf`: sequential QROM (`q^2` scaling) for fixed `LeanVM@b813e679` parameters.\n\nKnown mathematics: ITSR for SLH-DSA is due to Hülsing–Kudinov (ePrint 2022/346), tight `√s` adaptive reprogramming to Grilo–Hövelmanns–Hülsing–Majenz (ePrint 2020/1361), and `O(d Q)` parallel-QROM (`MAXDEPTH`) search scaling is standard. New here: a self-contained Lean 4 proof over pinned `VCVio@de1c84d6` (predating `VCVio.Quantum.Oracle.Parallel`) unifying parallel-QROM multi-target search, Cauchy–Schwarz depth-times-width hybrid reprogramming with `√s` stage dependence and exact `s(s-1)/(2|Rand|)` collision separation, mixed-state CPTNI adaptive `s`-stage ITSR against `KeyedHash.Covering.targetCoverBound`, and an exact 1-round `k`-parallel witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+      "relationship": "Upstream, imported unchanged: defines `Digest`, `Covered`, and `targetCoverBound h a k s` for FORS/SLH-DSA. Composed here with mixed-state parallel-QROM (`MAXDEPTH`) adaptive ITSR."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum",
+      "relationship": "Upstream, imported unchanged (`Comp.Hybrid`, `Comp.TotalQueryBound`, `Oracle.Model`): provides mixed-state `QuantumComp`, `QuantumComp₂`, `QuantumRuntime`, and `TotalQueryBound` over `QuantumFoundations@5ecbeec2`. Extended here with width-`w` parallel oracle runtime `pSpec`/`runP` and width-charge bound `P.bd`."
+    },
+    {
+      "reference": "research/submissions/forsc-adaptive-chosen-message-qrom-target-bound.json",
+      "relationship": "Closest prior adaptive QROM FORS record: pure-state sequential QROM (`(2q+1)^2 p`), linear-in-`q_s` reprogramming `2 q q_s / sqrt(|R|)`, and `q_s^2 / |R|` collision loss in a bespoke model. This submission upgrades all three terms to mixed-state parallel-QROM (`MAXDEPTH`) with `√(d Q)` scaling, `√s` reprogramming, and `s(s-1)/(2|Rand|)` over VCVio."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1932",
+      "relationship": "Credited classical ROM ITSR bound (`itsr-query-bounded-random-oracle-randomized-keys`) over VCVio's `KeyedHash.Covering.targetCoverBound`. Classical only; here generalized to adaptive parallel QROM (`MAXDEPTH`)."
+    },
+    {
+      "reference": "research/submissions/qrom-fors-transcript.json",
+      "relationship": "Credited sequential non-adaptive QROM FORS transcript bound (#475). Non-adaptive and sequential; superseded in generality by adaptive parallel-QROM ITSR (`P.result`) and non-adaptive parallel companion `P.parallel_qrom_fors_transcript_bound`."
+    },
+    {
+      "reference": "research/submissions/leansphincs-upstream-adaptive-qrom-suf.json",
+      "relationship": "Credited end-to-end sequential QROM SUF-CMA proof for fixed `LeanVM@b813e679` parameters (`q^2` scaling). Disjoint focus: fixed-parameter sequential SUF-CMA vs general-parameter parallel-QROM (`MAXDEPTH`) ITSR."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "A. Hülsing, M. Kudinov, Recovering the Tight Security Proof of SPHINCS+: introduces ITSR and its `targetCoverBound` analysis; formalized here in the parallel QROM (`MAXDEPTH`)."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1361",
+      "relationship": "A. B. Grilo, K. Hövelmanns, A. Hülsing, C. Majenz, Tight Adaptive Reprogramming in the QROM: establishes tight `O(√(q s / |R|))` adaptive reprogramming; generalized here to parallel-QROM `√(4 (∑ d_i)(∑ Q_i) s / |Rand|)`."
+    }
+  ],
+  "research_direction": "Parallel-QROM (MAXDEPTH) security for FORS / SLH-DSA: tight adaptive ITSR with sqrt(s) reprogramming and exact k-parallel witness",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+        "title": "VCVio FORS/SLH-DSA Covering and targetCoverBound",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged; composed with parallel-QROM adaptive ITSR and random-transcript bounds.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the Tight Security Proof of SPHINCS+",
+        "authors": [
+          "Andreas Hülsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "Defines ITSR for FORS/SLH-DSA; proved here in mixed-state parallel QROM (`MAXDEPTH`).",
+        "priority_evidence": "IACR ePrint 2022/346."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1361",
+        "title": "Tight Adaptive Reprogramming in the QROM",
+        "authors": [
+          "Alex B. Grilo",
+          "Kathrin Hövelmanns",
+          "Andreas Hülsing",
+          "Christian Majenz"
+        ],
+        "relationship": "Source of the `√s` adaptive reprogramming scaling generalized here to parallel depth-times-width `√(4 (∑ d_i)(∑ Q_i) s / |Rand|)`.",
+        "priority_evidence": "IACR ePrint 2020/1361."
+      }
+    ],
+    "discovery_basis": "Auditing merged QROM FORS/SLH-DSA submissions on `MuncleUscles/post-quantum-signatures` showed that all existing QROM proofs are strictly sequential (`O(Q^2)`) and the closest adaptive FORS QROM record (`forsc-adaptive-chosen-message-qrom-target-bound`) incurs linear-in-`s` reprogramming loss `2 q s / √|R|`. We built a self-contained parallel-QROM (`MAXDEPTH`) hybrid engine over pinned `VCVio@de1c84d6` and proved adaptive `s`-stage ITSR with tight `√(d Q)` and `√s` scaling plus exact 1-round `k`-parallel witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-maxdepth-fors-itsr-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-maxdepth-fors-itsr-tight.json --lean` on Policy v7 (`lean4:4.36.0`, pinned `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`). Locally verified: `lean --trust=0 -DwarningAsError=true` (16.1s, axioms `[Classical.choice, Quot.sound, propext]`), `leanexport` 264.28 MB / 5,158,141 lines, `audit_driver` `semantics()` 29,380 B <= 32,768 B (`bundle_hash` `b69405d889cac84376b8f61886a9ad6a7cea249fab031ed5b5049418116fffe7`, `statement_hash` `2aa2bc2caef0ac6d0fec676472d96aa7cc52134b4339937a549602909c9e013c`), `IntakeProbe` (18 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`), and all 6/6 independent kernels PASS in 244.7s total (`leanchecker` 44.8s, `leanchecker-paranoid` 52.6s, `lean4lean` 53.7s, `nanoda_bin` 13.4s, `con-leche` 35.2s, `con-ron` 45.0s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the parallel-QROM (`MAXDEPTH`) oracle spec and width-charge bound over pinned VCVio, proved the Cauchy-Schwarz depth-times-width hybrid and adaptive `s`-stage ITSR theorem `P.result` together with companion search, random-transcript FORS, and exact 1-round `k`-parallel witness theorems in Lean 4, and verified Policy v7 export, IntakeProbe, and all 6/6 independent kernels."
+  },
+  "limitations": "Bounds the message-hash / FORS interleaved-target subset resilience (`ITSR`) subgame in the parallel Quantum Random Oracle Model (`MAXDEPTH`) rather than full end-to-end SLH-DSA / leanSPHINCS EUF-CMA (WOTS+C, hypertree, and PRF_msg instantiations are outside this bundle). The randomizer `r : Fin s → Rand` is sampled uniformly per signing stage rather than derived from a concrete PRF; the digest map `e : Y ≃ Digest h a k` is modeled as a bijection (uniform digests, plain FORS without forced-zero grinding). The `s`-stage adversary runs a fixed number `s` of interleaved signing stages with deterministic per-stage depth/width budgets `(d_s i, Q_s i)` and final `(d_f, Q_f)` (adaptive per-stage query widths `w` within each stage may depend arbitrarily on intermediate measurement outcomes subject to total path depth `d` and width `Q`). The exact 1-round `k`-parallel sharpness witness (`P.par_one_round_exact_witness`), non-adaptive FORS transcript bound (`P.parallel_qrom_fors_transcript_bound`), and universal search bound (`P.parallel_qrom_search_bound`) are proved in the same `lean --trust=0` module, with `P.result` exporting the adaptive `s`-stage ITSR bound to keep canonical `semantics()` under the 32,768 B Policy v7 cap."
+}

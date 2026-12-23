@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Forward-secure signatures from a Keccak-256 seed ratchet over any scheme of leanVM's SUF-CMA game: adaptive break-ins cost tau+1 bits (formal)",
+  "claim": "FsRatchet.result (Lean 4.36.0, Policy v7; leanVM@b813e679's Statement.SufCma game used unchanged; one dependency, #1036). Forward-secure signatures from a hash ratchet, for every scheme of the pinned game: fs B T turns any scheme B of the SUF-CMA game in the random-permutation model, with 256-bit seeds, into a key-evolving scheme with T periods. Period t has ratchet seed s_t; its key pair is B's key generation on k_t = prf(s_t, 0), and s_{t+1} = prf(s_t, 1), where prf(s, c) is #1036's keyed single-block Keccak-256 (the digest of keccak256 of the 32 seed bytes and the byte c, over the game's permutation). The game is the pinned forgeryGame: request (t, some m) asks for B's signature of m at period t; (t, none) is a break-in at period t and returns only s_t (every later seed and key follows from it; earlier ones are erased). A forgery (t, f) wins if f verifies under period t's key, no break-in at a period <= t was made at any time, and B's winning condition holds on period t's own signing transcript.\n\nTheorem: if T <= 2^tau, bits + tau <= 254, B's seed sampler is uniform on Fin (2^256), B is StronglyUnforgeable for N signatures with slack and bits, and B's key generation, signing and verification make at most K, S and V permutation calls, then fs B T is StronglyUnforgeable for N requests (signatures and break-ins together) with slack + T(K+2) + N*S + V + 2 and bits - tau - 1. So an adversary making q calls of the permutation and its inverse forges at a period before its break-ins with probability at most (q + slack + T(K+2) + N*S + V + 2) * 2^-(bits - tau - 1). The adversary is adaptive: it may break in at any time, several times, and keep signing afterwards.\n\nProof: split by the forged period t (factor T); answer break-ins at periods <= t by a constant (the event excludes them); t+1 hybrid hops replace (k_i, s_{i+1}), i <= t, by uniform values, each bounded by #1036's Derand.prf (qD 2^-256 + (qD+2)(qD+3) 2^-510 with qD = q + T(K+2) + N*S + V); then a reduction plants B's challenge key at period t, simulates the other periods and forwards period t's requests. The T(T+1)/2 hops are absorbed into one bit.",
+  "novelty": "New:\n1. The first security reduction for forward-secure signatures on this track. Credited #950 (forward-secure dyadic state law) states in its limitations: 'no PRF/hash security reduction'. This record gives one: a Keccak-256 ratchet of one stored seed makes every scheme of the pinned game forward secure, with loss tau + 1 bits.\n2. The key-evolving game inside the pinned forgeryGame (break-in as a request, a period-restricted win), so the conclusion is the pinned StronglyUnforgeable predicate and later records can compose with it.\n3. A finding on the construction (observed on paper, not in Lean): the ratchet seed must not be B's seed. The form that uses s_t as B's seed with s_{t+1} = keccak256(s_t ++ [tag]) is false: a secure B whose public key commits to keccak256(s ++ [tag]) is broken by one break-in at the next period. Domain-separated derivation fixes it.\nReused: #1036's PRF theorem and its fixed-permutation averaging and cost lemmas, by name; the guess-and-plant pattern of #532 and #1030. #1141 (closed unjudged) used independently sampled period keys, with no hash ratchet.",
+  "limitations": "(1) B's seeds must be uniform on Fin (2^256) (hypothesis B.sampleSeed = unif). (2) Classical adversaries in the random-permutation model; no quantum statement. (3) The theorem is the absorbed form, for bits + tau <= 254; the explicit per-period bound is an intermediate step of the proof, not a separate theorem. (4) Erasure is modelled, not implemented: the secret key holds every period's seed and key, key generation computes all T periods at once (its T(K+2) calls are in the slack), and the game reveals only what a break-in returns. (5) No instantiation with leanXMSS or leanSPHINCS: the pinned leanXMSS keeps one secret seed for all leaves and is not of this form. (6) The factor T from guessing the period is not shown necessary. (7) The ratchet is a linear chain; #950's dyadic tree of node seeds is not covered (it would need tree-shaped PRF hops).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/950",
+      "relationship": "Rudramalik, credited: the forward-secure dyadic state law (which node seeds a forward-secure signer stores). Its limitation 'no PRF/hash security reduction' is the gap this record closes for a one-seed linear ratchet; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+      "relationship": "PowerVANO, credited: derandomized signing, with the theorem that keyed single-block Keccak-256 is a PRF in the random-permutation model (Derand.prf). Declared dependency: prf, its real and ideal games and its averaging and cost lemmas are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "misaka-eth, credited: multi-key SUF-CMA for every SufCma.Scheme with a loss N by guessing the key. The period guess here follows the same pattern; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "PowerVANO, credited: Merkle signatures from one-time keys, a guess-and-plant reduction in the same game. Its pattern (plant at a guessed index, couple under fixed permutations) is followed; no code is copied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1141",
+      "relationship": "gqzy999, closed without judgement (verification stopped at a checker limit): forward security with independently sampled period keys and #532. Different construction: no ratchet, no hash reduction, the signer stores every future key."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game (Scheme, forgeryGame, StronglyUnforgeable) and Statement/RandomPermutation.lean, used unchanged."
+    },
+    {
+      "reference": "M. Bellare, S. Miner, A forward-secure digital signature scheme, CRYPTO 1999; H. Krawczyk, Simple forward-secure signatures from any signature scheme, CCS 2000; M. Bellare, B. Yee, Forward-security in private-key cryptography, CT-RSA 2003",
+      "relationship": "The forward-security notion, the generic key-evolving construction, and the PRG-ratchet hybrid argument that this record proves in Lean for the pinned game."
+    }
+  ],
+  "research_direction": "Security reductions for stateful hash-based signer state: forward security and compromise of signer keys in leanVM's SUF-CMA game",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/950",
+        "title": "Exact forward-secure hash-based signer state law: dyadic future cover has popcount(2^H-t) node seeds and is optimal",
+        "authors": [
+          "Rudramalik"
+        ],
+        "relationship": "Its stated limitation (no PRF/hash security reduction) is the gap closed, for a one-seed linear ratchet.",
+        "priority_evidence": "Credited record forward-secure-dyadic-state-law on research."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+        "title": "Derandomized signing keeps SUF-CMA in leanVM's random-permutation game",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Its PRF theorem bounds each hybrid hop.",
+        "priority_evidence": "Credited record pr-1036-7db71c1d83f2-d2854ba9cb27, artifact b51ef1cdfe6e5750d814524155744f5ff5e8b0009a74316e11c53c66d4f15c76."
+      }
+    ],
+    "discovery_basis": "#950's limitation leaves the hash reduction open, and no credited record or PR states forward security with a ratchet. Checking a first draft against a malicious base scheme showed that the seed must be domain-separated from the next ratchet seed. Credited records and PR titles and bodies of every state up to #2955 were searched on 2026-12-19 for forward secure, key-evolving, break-in, ratchet and #950."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forward-secure-keccak-seed-ratchet-suf-cma.json",
+    "reproduce": "Run pnp check research/submissions/forward-secure-keccak-seed-ratchet-suf-cma.json --lean on the pinned Policy v7 verifier. The selected theorem is FsRatchet.result; its steps are split_period, mask_eq, real_eq, link_eq, chain, final_le, Dg_cost, red_cost and absorb."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1036-7db71c1d83f2-d2854ba9cb27",
+      "use": "Its Derand.realBlock is the ratchet's PRF in the statement, and Derand.prf bounds each of the t+1 hybrid hops; its run_avg, permImpl, ideal-block and qc_ cost lemmas are used in the proofs.",
+      "importance": "Essential: the PRF security of keyed Keccak-256 is the hash reduction this record adds; without it each hop would need a new random-permutation argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Construction, statement and Lean proof made with Claude (Anthropic). The PRF theorem is PowerVANO's #1036; the guess-and-plant pattern follows misaka-eth's #532 and PowerVANO's #1030."
+  }
+}

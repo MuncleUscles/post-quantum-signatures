@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Truncated auth-path verifier-work frontier: optimal work W - trailing, size floor 5057 bits at 2^64",
+  "claim": "Contribution.result proves the exact verifier-work frontier for Merkle authentication paths whose sibling at level i is stored truncated to b i of n bits. Completions are tuples tau with tau i = s i (mod 2^(b i)); write u i = n - b i, S = sum u i, pref i = sum_{j<=i} u j, W = sum_i 2^(pref i), and trailing = #{i : u j = 0 for all j > i}. (1) Counting: the memoized partial inputs (level-tagged restrictions of completions) number exactly W. (2) Verifier frontier: in the memoized chain-evaluation model (a verifier evaluates a predecessor-closed set Q of partial inputs and must evaluate the top input of every non-valid tuple), every such Q satisfies |Q| >= W - trailing, and the set of all partial inputs minus the valid tuple's trailing inputs is predecessor-closed, evaluates every non-valid top input, and has |Q| = W - trailing: optimal deterministic verifier work is exactly W - trailing, the trailing inputs of the valid tuple being exactly those a verifier may skip. (3) Joint floor: under per-level multi-target security constraints lambda + i + 1 <= b i (caps u i <= n - (lambda+i+1)), total truncation S is feasible at verifier-work budget kappa iff wk(S) <= kappa, where wk(S) = W(topfill S) - trailing(topfill S) for the top-filled exchange-optimal profile; wk is monotone in S, so the maximal feasible S gives the exact signature-size floor h*n - S, attained by a secure profile with total truncation S. (4) Concrete n=256, h=20, lambda=128: for every S, wk(S) <= 2^64 = 18446744073709551616 iff 5057 <= 5120 - S (5120 = 20*256), i.e. at verifier budget 2^64 the maximal feasible total truncation is S=63 and the exact size floor is 5057 bits: the verifier budget caps truncation at 63 of the 2350 security-allowed bits. (5) Pinned-verifier anchor: HashSig's foldPath, fed the buildTree siblings of leaf i, computes exactly the buildTree ancestor of i at every height, so the level-by-level partial inputs priced above are the node inputs of the pinned XMSS/SPHINCS path folder.",
+  "novelty": "First exact verifier-work frontier for truncated authentication-path siblings and first joint security/verifier-work size floor for hash-based signatures. Credited truncation results price codec parsing fibers, WOTS checksum digit cuts, Merkle cap-node storage, or Merkle built-path length overshoot; none prices the verifier's search over sibling completions. The nearest reconstruction-side neighbour (uniform t-byte node truncation, unique-lift fibers, reconstruction dichotomy, EthLib Bytes32 packing) is open PR #2548, the revision of #1894 which closed on bundle checks without a merit verdict; #2548 has no signed claim, its limitations state that the lift census does not claim a verifier must enumerate completions or that enumeration is cheapest, and it excludes non-uniform per-level profiles and multi-target effects. The nearest verifier-work neighbour, open PR #2471, counts hash calls for climbing a supplied full-sibling path (h hashes) versus recomputing sibling subtrees (2^h-h-1); it has no truncation and no completion search. The nearest security-side neighbour (level-truncated XMSS paths priced by the multi-target forgery exponent) closed unjudged at the open-submission cap. This submission instead prices non-uniform per-level bit truncation b i in the memoized verifier model and proves the exact W - trailing optimum plus the joint multi-target-cap/work-budget classification, anchored in the pinned HashSig foldPath/buildTree path folder: the fold fed buildTree siblings computes the buildTree ancestor at every height, so the priced partial inputs are the pinned verifier's own node inputs. The exchange/top-fill optimality (moving one truncation unit up never increases W - trailing) and the security-vs-verifier crossover (63 of 2350 security-allowed bits survive a 2^64 verifier budget) are new structural content for this track's size-floor core.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1595",
+      "relationship": "Nearest security-side neighbour (closed at the open-submission cap, never claimed or merit-judged): level-truncated XMSS authentication paths priced only by the multi-target forgery exponent b_i-(i+1), with the unique security profile b_i=lambda+i+1. It never prices verifier work: no completion search, no memoized class count W, no W - trailing optimum, no joint floor. This submission proves exactly that verifier-work frontier and shows the security profile needs about 2^2350 verifier work at n=256,h=20,lambda=128, so the binding constraint is verifier budget, not forgery exponent."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1721",
+      "relationship": "Truncated WOTS chain values (closed at the open-submission cap, never claimed or merit-judged): verifier completion search over a single hash chain with a balanced byte-allocation frontier (256^(n-t) fibers per chain value). Single-chain, full-endpoint checking; no authentication path, no cross-level memoized partial inputs, no trailing-class saving, no joint security/work floor. This submission prices the auth-path search where partial inputs are shared across completions (W = sum 2^(pref i)) and the optimum is W - trailing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/merkle-cap-truncation-frontier.json",
+      "relationship": "Credited Merkle cap-node truncation frontier: storing truncated cap nodes, with soundness/isolation and amortized break-even. Different object (cap nodes stored in the key, not per-signature auth-path siblings) and no verifier completion search or work budget. This submission truncates the siblings inside each signature's authentication path and prices the verifier's search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/hashsig-codec-truncation-exact.json",
+      "relationship": "Credited codec truncation: exact parsing fibers of truncateHash in the signature codec. A codec injectivity/fiber result; no auth-path search, no verifier work, no size floor under a work budget. This submission is about verifier search complexity over completions, not codec parsing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/wots-checksum-truncation-forgery-law.json",
+      "relationship": "Credited WOTS checksum truncation forgery law: cutting checksum digits (FIPS 205 w=16 witness) and its forgery effect. Checksum-digit truncation inside WOTS, not sibling truncation in Merkle paths; no verifier-work accounting. This submission prices sibling truncation and the verifier's memoized search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-built-path-overshoot-frontier.json",
+      "relationship": "Credited EthLib Merkle built-path overshoot frontier (475 points): how much longer built authentication paths are than the optimal path length in EthLib tree construction. A path-length quantity in tree building; siblings are stored in full, there is no sibling truncation, no completion search, and no verifier-work budget. This submission keeps the path length fixed, truncates the siblings, and prices the verifier's memoized search over completions with its exact W - trailing optimum."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2471",
+      "relationship": "Open EthLib Merkle verifier-work neighbour (no valid signed claim, no merit verdict): with full siblings supplied, climbing records the ancestor chain in exactly h hashes while recomputing sibling subtrees costs 2^h-h-1 hashes. Siblings there are stored in full and the work counted is hash calls of a supplied-path climb or subtree recomputation; there is no sibling truncation, no completion search, and no size floor under a work budget. This submission truncates the siblings themselves and prices the verifier's memoized search over completions, with optimal work W - trailing and the joint security/work classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2548",
+      "relationship": "Closest reconstruction-side neighbour (open revision of #1894, closed on bundle checks pre-merit; #2548 unclaimed, no verdict): uniform t-byte XMSS auth-path node truncation, unique-lift fiber iff, reconstruction/decoder dichotomy, EthLib Bytes32 packing vs the 1556-byte signature size, lift/birthday census. Uniform across levels, no multi-target per-level caps; its limitations state the lift census does not claim a verifier must enumerate completions or that enumeration is cheapest, and its novelty sweep distinguishes the verifier-work frontier (#2446) as work accounting it does not provide. This submission uses non-uniform per-level bit widths b i, counts memoized partial inputs W, proves optimal verifier work exactly W - trailing (lower bound plus attaining set), and classifies joint feasibility under caps u i <= n-(lambda+i+1) and a work budget via monotone top-fill wk(S): 5057-bit floor at n=256,h=20,lambda=128,kappa=2^64."
+    }
+  ],
+  "research_direction": "Exact size floors and budget frontiers for hash-based signatures (XMSS/SPHINCS-/FORS authentication paths) under verifier-work budgets at 128-bit security.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1007/978-3-662-53018-4_4",
+        "title": "XMSS - A Practical Forward Secure Signature Scheme Based on Minimal Security Assumptions",
+        "authors": [
+          "Johannes Buchmann",
+          "Erik Dahmen",
+          "Andreas Huelsing"
+        ],
+        "relationship": "Defines XMSS Merkle authentication paths whose siblings this submission truncates. The verifier-work frontier W - trailing, the top-fill exchange optimality, and the joint security/work size floors are proved here, not taken from the source.",
+        "priority_evidence": "Published PQCrypto 2011 proceedings, DOI 10.1007/978-3-662-53018-4_4."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-19 (four-way): credited ledger + local novelty index (3,213 merged records) + open PR rescan + closed terminal scan. Nearest neighbours #1595 (forgery-exponent profile) and #1721 (single-chain completion search) closed at the open-submission cap without claims or merit verdicts; #1894 (uniform lift-fiber census) closed on bundle checks (target/triviality) before merit review and explicitly disclaims any verifier-work claim; no closed merit-rejected submission shares this verifier-work core. Credited neighbours distinguished item by item in prior_art (Merkle built-path overshoot, cap-node truncation, codec fibers, checksum-digit cuts, subtree-root cuts). No credited, open, or closed-rejected work prices memoized verifier search over truncated auth-path siblings, proves the W - trailing optimum, or classifies the joint security/work floor."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/truncated-authpath-verifier-work-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/truncated-authpath-verifier-work-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the truncated-authpath verifier-work family after four-way prior-art checks (credited ledger, novelty index, open PRs, closed terminal verdicts); derived the W - trailing optimum, the top-fill exchange argument, and the joint security/work classification; anchored the model in the pinned HashSig foldPath/buildTree path folder; verified locally with lean --trust=0 (exit 0, axioms within propext/Classical.choice/Quot.sound), by bundle reconstruction, a basic-tactic triviality battery over all four root parts (0 closable), canonical render measurement, and real-caliber evidence estimation."
+  },
+  "limitations": "Verifier model: memoized deterministic chain evaluation where evaluating a partial input requires its predecessor, the valid tuple is unique (injective chain abstraction), and work counts distinct evaluated partial inputs; randomized or non-memoized verifiers and hash-collision effects are outside the model. Security constraints are the per-level multi-target bounds lambda+i+1 <= b i; tighter multi-target analyses could shift caps by small constants. Sizes count bits of sibling storage; leaf/message hashing costs are not counted. The HashSig anchor identifies the model's level partial inputs with the pinned foldPath/buildTree node inputs in the pure reading; monadic hashing costs are not counted."
+}

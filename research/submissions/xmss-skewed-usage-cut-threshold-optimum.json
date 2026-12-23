@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS verifier cut under skewed usage: the threshold cut is the exact optimum, closing #1431's gap, with the separation at the pinned leanXMSS height (formal)",
+  "claim": "XmssSkewedCut.result, core Lean 4.36.0 plus three Mathlib modules and Statement.LeanXmss (leanVM statement package), no dependencies. Model of credited #1431: a height-H XMSS/LMS tree whose verifier key is an antichain cut of stored subtree roots; a signature at a leaf whose stored root has height r carries an r-node authentication path. Here leaf usage is arbitrary: leaf x is verified q x times, and a cut costs sigma per stored root plus pi per carried path node (#1431's amortized cost B + q*L is sigma = pi = 1 with uniform usage). A cut is read top-down from any split predicate s (split block (h, b) of leaves [b, b + 2^h)), so the theorem quantifies over every cut. For every sigma, pi, q, H and block start b: (1) the threshold cut, which splits a block iff pi * usage > sigma, costs at most every cut; (2) its exact cost: OPT + sum over internal blocks u of max(0, pi * usage(u) - sigma) = sigma + pi * H * usage(root); (3) it is a storage Pareto point: for pi > 0 no cut with at most as many stored roots carries fewer path nodes; (4) if no internal block has pi * usage = sigma, every optimal cut covers every leaf by a stored root of the same height as the threshold cut (the optimum is unique); (5) for one hot leaf verified n times with sigma * 2^H <= pi * n, the optimum costs at most sigma * (H + 1) (the root path split), while every level cut of #1431 costs at least sigma * 2^H: uniform-depth cuts can be exponentially worse under skew. Pinned instances over the upstream leanXMSS statement: (6) is (5) at H = LeanXmss.logLifetime (= 32) for every hot leaf x : LeanXmss.LeafIndex, with threshold sigma * LeanXmss.lifetime <= pi * n: the threshold cut costs at most 33 sigma while every level cut costs at least sigma * 2^32; (7) is (1) on the pinned leanXMSS tree for every usage profile u : LeanXmss.LeafIndex -> Nat (zero outside the tree). (6) and (7) are one-line instances of the general theorems, stated so the result is tied to the pinned parameters; they add no new mathematics. Axioms: propext, Classical.choice, Quot.sound. Node counts convert to bytes at the scheme's node size.",
+  "novelty": "The proof is a Lagrangian threshold argument applied to #1431's cut model. Splitting a block saves exactly pi * usage(block) path cost for one extra stored root, and block usage only decreases going down a root path, so the set of blocks with pi * usage > sigma is ancestor-closed and is itself a cut; an induction over the tree then shows that no cut beats it, with the saving sum giving the exact optimum and a strict version giving uniqueness. Penalized subtree selection of this kind is classical (cost-complexity pruning, Breiman et al. 1984); what this record adds is its application to the verifier-key/path trade-off, the closed-form optimum, the Pareto and uniqueness statements, and their formalization. It closes the gap credited #1431 names in its limitations: 'skewed leaf-usage distributions can favour uneven cuts beyond the uniform optimum characterized here' and 'a full uneven-cut amortized optimum under skewed usage is not claimed'. #1431 proves bounds over uneven cuts and the optimum among level cuts for uniform usage; this record gives the exact optimum over all cuts for every usage profile, and conjunct (5) proves the uneven optimum can beat every level cut by a factor 2^H / (H + 1), which (6) states at the pinned leanXMSS height (2^32 / 33). It is not an installment of #1431: #1431's proofs are Kraft/length-list counting over positionless height lists, while usage skew needs positional blocks and the exchange/threshold argument above; nothing of #1431 is reused or cited in Lean.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2520",
+      "relationship": "An earlier version of this item, withdrawn before review (intake target rule), never judged on its merits. Same mathematics; this version adds the pinned leanXMSS instances (6) and (7)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1431",
+      "relationship": "Credited XMSS verifier subtree-root cut frontier (worst/average bounds, level-cut amortized optimum for uniform usage). Its limitations name the skewed-usage uneven-cut optimum as not claimed; this record proves it. Not a Lean dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1309",
+      "relationship": "Credited consecutive-leaf auth-path delta cache law: a verifier-side cache of the previous path, not stored subtree roots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1349",
+      "relationship": "Credited Merkle-cap truncation frontier: uniform depth-c caps only, a special case of the cuts optimized here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/768",
+      "relationship": "Closed, unjudged PR on weighted split cuts for repeated leanXMSS batches; not credited and not used."
+    },
+    {
+      "reference": "Breiman, Friedman, Olshen, Stone, Classification and Regression Trees (1984), cost-complexity pruning",
+      "relationship": "Classical source of the method: penalized (cost-complexity) subtree selection by a per-leaf price. The threshold argument here is that method; in this cut model the gain of each split is the block usage itself, which is monotone along root paths, so a single threshold gives the optimum in closed form."
+    }
+  ],
+  "research_direction": "Verifier-key storage versus authentication-path calldata for stateful hash-based signatures under realistic, skewed signing schedules.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1431",
+        "title": "XMSS verifier subtree-root cut frontier: stored roots versus path length, exact worst/average bounds and amortized optimum (formal)",
+        "authors": [
+          "orisade2"
+        ],
+        "relationship": "Defines the cut model and names the skewed-usage uneven-cut optimum as open; this record closes it.",
+        "priority_evidence": "Credited as pr-1431-1b64572fe3a6-ad1ae2d793b9 (475 points)."
+      }
+    ],
+    "discovery_basis": "Read #1431's limitations; wrote the cut cost as sigma * (1 + #splits) + pi * (H * usage(root) - sum of usage over split blocks), observed that usage is monotone down the tree so the threshold split set is ancestor-closed, and proved optimality by induction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-skewed-usage-cut-threshold-optimum.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/xmss-skewed-usage-cut-threshold-optimum.json, imports Mathlib.Algebra.BigOperators.Intervals, Mathlib.Tactic.Ring, Mathlib.Tactic.Linarith and Statement.LeanXmss, root XmssSkewedCut.result, with an empty dependency manifest."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, threshold argument, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Abstract cut model as in #1431: node values, hashing, WOTS/LMS one-time signatures and collision extraction are outside it; costs are linear (sigma per stored root, pi per carried node) and usage counts q are known in advance. The pinned conjuncts (6) and (7) fix only the leanXMSS tree height (LeanXmss.logLifetime) and leaf index type (LeanXmss.LeafIndex); they do not model leanXMSS signing, hashing or the on-chain verifier, and they are instances of (5) and (1), not separate results. Exact optimality is for the priced (Lagrangian) objective; the storage Pareto statement (3) gives the exact minimum path work only at the root counts that threshold cuts attain, not at every root budget (the budgeted frontier between two threshold points can be non-convex and is not characterized). Uniqueness (4) assumes no internal block has pi * usage exactly sigma; with ties several optimal cuts exist. The cut is static: re-keying when usage changes over time, and the cost of publishing or updating stored roots on chain (SSTORE versus calldata prices), are not modelled. Conjunct (5) is a separation example class (one hot leaf), not a distributional statement about real signing schedules."
+}

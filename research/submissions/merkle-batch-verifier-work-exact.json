@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact work and size of VCVio's pruned batch Merkle openings: queryCount = |union of selected root paths|, |α|^(queryCount+1-k) proofs (formal)",
+  "claim": "Theorem BatchMerkleWork.result (imports VCVio.CryptoFoundations.MerkleTree.Inductive.Batch.QueryBound and Mathlib; the statement uses only upstream declarations). Object: VCVio@de1c84d6's batch openings of inductive Merkle trees (InductiveMerkleTree.BatchProof). These are the path-pruned multi-openings used to open many leaves of one committed tree, e.g. many one-time keys or FORS leaves at once. The verifier recomputes the root from the selected values and one stored root per unselected subtree. Upstream defines its exact hash-query count BatchProof.queryCount (getPutativeBatchRoot and verifyBatchProof make at most that many queries) and proves only x.depth <= queryCount for each selected leaf x and queryCount <= leafCount - 1. For every skeleton s (any shape, not only perfect trees), selector sel and proof p : BatchProof alpha sel:\n(1) p.queryCount equals the number of internal nodes a : SkeletonInternalIndex s that are ancestors (IsAncestorOf) of some selected leaf, i.e. the size of the union of selected root paths.\n(2) Upper frontier: p.queryCount = s.leafCount - 1 iff every internal node has a selected leaf below it.\n(3) Lower frontier: for a selected leaf x0, p.queryCount = x0.depth iff every ancestor of every selected leaf is an ancestor of x0, i.e. all selected leaves hang directly off x0's root path.\n(4) Proof size: with k the number of selected leaves, the type BatchProof alpha sel has exactly |alpha|^(queryCount + 1 - k) elements (Nat.card, any digest type alpha). Every pruned proof therefore carries exactly queryCount + 1 - k digests, the SNARGs book's union of copaths minus union of paths, a count VCVio leaves unformalized (credited for other tree models in #312, #1066).\nSo the batch verifier's hash work is exactly the union-of-paths size, its proof size is exactly work + 1 - k, and both upstream bounds are tight with explicit equality conditions. Checking a pruned opening of k leaves never costs more than the distinct internal nodes it touches, and costs all leafCount - 1 exactly when the selection hits every internal node's subtree.\nCheck: verify_open.py at protocol 9bca3a63, pass/isolated/production_verified, six kernels, 67 s. Axioms propext, Classical.choice, Quot.sound. formal_statement 3,181 B. Intake probe: target VCVio/ToMathlib, 0/4 parts closed by automation.",
+  "novelty": "Upstream VCVio proves only the two bounds (BatchProof.depth_le_queryCount, BatchProof.queryCount_le_leafCount_sub_one). Its docstring marks a full compression/expansion account of path pruning as not formalized. New step: the exact value of VCVio's queryCount on every skeleton (1), the union of selected root paths, and, as corollaries of (1), the tightness of VCVio's two upstream bounds with their iff conditions (2)-(3). Part (4), the proof-space size |alpha|^(work + 1 - k), is not a new identity: it carries the credited conservation identity of #312 (blvckxbt: hashes + 1 = helpers + k on every full binary tree), #1066 (blvckxbt: authCost + |s| = hashCost + 1 on perfect trees) and #2157 (zuotu295: EthLib multiproof hash-call conservation) to VCVio's dependent BatchProof, stated as a proof-space cardinality. Other related credited work: #1525/#1346 give moments of the path-union size for random leaves in complete trees; #1439 gives path-union extremes for every leaf count. None is about VCVio's dependent BatchProof on arbitrary skeletons or characterizes when its upstream bounds are attained. A search of all 2,296 PR titles at 02:00Z (VCVio, BatchProof, queryCount, batch opening, pruned), repeated 2026-12-16 22:2xZ, finds no result on this object (open #2409 is an EthLib multiproof cut law).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Inductive/Batch/QueryBound.lean",
+      "relationship": "The object: BatchProof.queryCount and the two upstream bounds whose equality cases are characterized here."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Inductive/Batch/Defs.lean",
+      "relationship": "BatchProof (pruned multi-opening), generateBatchProof and getPutativeBatchRoot, the verifier whose work is counted."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/ToMathlib/Data/IndexedBinaryTree/Basic.lean",
+      "relationship": "Skeleton, SkeletonInternalIndex, SkeletonLeafIndex.depth and IsAncestorOf, in which the exact count is stated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/312",
+      "relationship": "blvckxbt (merged): exact compression identity hashes + 1 = helpers + k on every full binary tree (arbitrary shape); (4) here is this identity for VCVio's dependent BatchProof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1066",
+      "relationship": "blvckxbt (merged): node conservation authCost + |s| = hashCost + 1 on perfect trees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2157",
+      "relationship": "zuotu295 (merged): EthLib multiproof hash-call conservation (supplied frontier = verifier hashes + 1). A different object (EthLib position trees); no VCVio BatchProof work count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1525",
+      "relationship": "iamdudeGH (merged): moments of the multiproof path-union size for random leaves of complete trees. Distributional, complete trees only."
+    },
+    {
+      "reference": "https://snargsbook.org/",
+      "relationship": "Building Cryptographic Proofs from Hash Functions: the path-pruning optimization (union of copaths minus union of paths) that BatchProof encodes."
+    }
+  ],
+  "research_direction": "Exact verifier work of batched hash-based openings, toward tight multi-signature Merkle batch costs",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Inductive/Batch/QueryBound.lean",
+        "title": "VCVio inductive Merkle batch query bounds (de1c84d6)",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "The pinned batch proof type and query count whose exact value and bound equality cases are proved.",
+        "priority_evidence": "VCVio commit de1c84d6a948a3f7f6b379d94dd4358904188b34, pinned by Policy v7."
+      }
+    ],
+    "discovery_basis": "Read the pinned Batch/QueryBound.lean: queryCount is defined but only bounded. The recursion matches the union of root paths, so I proved it by induction on the proof, with Nat.card splittings over SkeletonInternalIndex, and derived both equality cases by strict cardinality monotonicity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-batch-verifier-work-exact.json",
+    "reproduce": "pnp check research/submissions/merkle-batch-verifier-work-exact.json --lean, or scripts/verify_open.py at protocol 9bca3a63 with the track policy (Policy v7, eight libraries) and an empty dependency manifest (Lean 4.36.0, six kernels). Theorem BatchMerkleWork.result, bundle_hash 38e4aaa3d07dae9869ee0bb3cfc432606940057e47a3a9b4665fe3cf8bda6a91, statement_hash e6c6d0080c579db7f6090516cb946cf0a51d3e75dad3e1b8c5637e100935177f."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formal Lean statement and proof (exact count, both frontiers), local six-kernel check and intake probe, written by the agent for the attribution wallet.",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    }
+  },
+  "limitations": "The theorem counts hash queries of the functional verifier (queryCount, which upstream ties to IsTotalQueryBound). Stored digests are counted through the cardinality of the proof type, not by a byte encoding. It says nothing about binding or extraction (upstream Batch.Uniqueness/Disagreement). The union-of-paths identity is classical for multiproofs; the contribution is that it holds exactly for this pinned dependent proof type on arbitrary skeletons, with the equality cases of the upstream bounds."
+}

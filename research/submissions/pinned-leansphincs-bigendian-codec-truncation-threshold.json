@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact big-endian word codec for pinned leanSPHINCS: roundtrip at every width, truncation iff and sharp length threshold (formal)",
+  "claim": "Contribution.result is stated over the pinned leanVM@b813e679 leanSPHINCS big-endian word codec (Sphincs.bigEndianBytes and Sphincs.ofBigEndianBytes, imports Statement.LeanSphincs and Statement.LeanXmss), with zero custom definitions in the statement and zero hypotheses. For every width n and every value v : BitVec (8*n) it proves the complete codec lifecycle: (1) bigEndianBytes n v has length exactly n, ofBigEndianBytes n decodes it back to v, byte i is exactly the base-256 digit (v.toNat / 256^(n-1-i)) % 256, and the big-endian fold of the bytes is v.toNat; (2) bigEndianBytes n is injective; (3) every byte list of length exactly n re-encodes to itself, so the codec is a bijection between BitVec (8*n) and length-n byte lists; (4) with no length hypothesis, two arbitrary byte lists decode equally under ofBigEndianBytes n if and only if their big-endian folds agree modulo 256^n, so decoding forgets exactly the part of the fold at or above 256^n; (5) the length threshold is sharp with attainment on both sides: at length n+1 decoding is not injective (1 followed by n zero bytes and n+1 zero bytes both decode to zero), while every list of length m < n decodes to a value below 256^m and the bound is attained up to one by m bytes of 255 decoding to exactly 256^m - 1; (6) the pinned uses recover exactly: the WOTS+C encoding counter is recovered from the last four bytes of the 20-byte encode payload littleEndianBytes 16 msg ++ bigEndianBytes 4 counter, and every serialized address Address.toBytes is exactly 32 bytes.",
+  "novelty": "Duplication scan 2026-12-15 of all 2,283 PRs in MuncleUscles/post-quantum-signatures found no big-endian codec law (only milestone #436 and hash-input separation #711 mention bigEndianBytes). The credited neighbours are distinct: #1268 proves the shared little-endian codec, digest-payload parsing and Truncate_16 fibers, not the big-endian codec or its arbitrary-length truncation threshold; #508 proves ADRS injectivity and domain separation using serialized addresses, without the word-codec roundtrip, byte formula or length threshold; #1051 proves the wire-format bijection for keys and signatures at fixed byte counts, without the every-width codec lifecycle; #1128 parses the H_msg digest fields, a different big-endian read. No credited or open record states the bigEndianBytes/ofBigEndianBytes roundtrip at every width, the modulo-256^n decoding iff for arbitrary-length inputs, or the sharp n versus n+1 and m < n length thresholds with attaining witnesses. Fresh recheck 2026-12-16: open PR #2337 (matian33, opened 2026-12-15) also studies this codec (every-width bijection, cross-width non-aliasing gate, last-n-bytes decoder fiber, reversal duality). This submission is differentiated by the parts #2337 does not state: the exact base-256 byte-digit formula, the fold value of the encoding, the arbitrary-length decoding iff modulo 256^n, the sharp length threshold with attainment witnesses on both sides (n+1 non-injectivity witness and the m < n bound attained at 256^m - 1), and the pinned counter-recovery and 32-byte address consequences.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1268",
+      "relationship": "Distinct credited HashSig codec: little-endian roundtrip, 16n digest-payload parsing and Truncate_16 fibers. This proves the big-endian codec lifecycle at every width, its arbitrary-length truncation iff and sharp length threshold, which the little-endian record does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+      "relationship": "Distinct ADRS injectivity, hypertree coordinate bijection and 9-domain separation over serialized addresses. This proves the underlying big-endian word codec itself and the exact 32-byte address length, with no domain-separation claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1051",
+      "relationship": "Distinct wire-format bijection for pinned leanXMSS and leanSPHINCS keys and signatures at fixed byte counts. This is the every-width big-endian word codec with truncation fibers and length thresholds, not a key or signature format law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1128",
+      "relationship": "Distinct H_msg digest parsing: truncation bytes, MSB-first bits and the big-endian index/FORS-leaf split of the 34-byte digest. This characterizes bigEndianBytes/ofBigEndianBytes word encoding and decoding, with no digest-field claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/436",
+      "relationship": "Distinct leanSPHINCS correctness milestone whose proof mentions bigEndianBytes internally. This isolates and proves the codec laws themselves, which correctness uses but does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2337",
+      "relationship": "Concurrent open claim on the same codec: every-width bijection, cross-width gate, last-n-bytes fiber, reversal duality. This submission adds the byte-digit formula, fold value, arbitrary-length modulo-256^n iff, sharp threshold attainment, and pinned counter/address consequences."
+    }
+  ],
+  "research_direction": "Hash-based signatures: exact big-endian word codec of pinned leanSPHINCS - roundtrip, truncation iff, sharp length threshold",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792/formal/Statement",
+        "title": "leanVM Statement: LeanSphincs, LeanXmss, HashSignatures (pinned b813e679)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines bigEndianBytes, ofBigEndianBytes, ofLittleEndianBytes, littleEndianBytes, EncodingCounter and Address.toBytes that the theorem characterizes; Policy v7 pins LeanVM@b813e679 for this track.",
+        "priority_evidence": "Checked 2026-12-15 against the local pinned checkout used for compile verification (Lean 4.36.0, --trust=0, -DwarningAsError=true)."
+      }
+    ],
+    "discovery_basis": "Inspection of the pinned leanSPHINCS/leanXMSS statement modules (Statement.LeanSphincs, Statement.LeanXmss) showed the big-endian word codec had no exact roundtrip/truncation characterization; the threshold law was then formalized directly against those pinned definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pinned-leansphincs-bigendian-codec-truncation-threshold.json",
+    "reproduce": "pnp preflight on the PR (hosted 6-checker Lean verification of research/artifacts/pinned-leansphincs-bigendian-codec-truncation-threshold.json, theorem Contribution.result, imports Statement.LeanSphincs and Statement.LeanXmss)"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: credited-record and duplication checks, pinned-module inspection, and authoring of the Lean big-endian codec proof."
+  },
+  "limitations": "Scope boundary: the lifecycle quantifies over every width, value and byte list of the pinned big-endian codec, with the counter-payload and address-length consequences stated for the pinned uses; hash-input separation, wire-format and digest-parsing consequences are those of the records that cite it."
+}

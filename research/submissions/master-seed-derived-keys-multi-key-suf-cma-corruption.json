@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Keys derived from one master seed by keyed Keccak-256 keep multi-key SUF-CMA in leanVM's game, with adaptive corruption of sibling keys (formal)",
+  "claim": "MasterKey.result (Lean 4.36.0, Policy v7; leanVM@b813e679's Statement.SufCma game used unchanged; one dependency, #1036). multi B N turns any scheme B of the SUF-CMA game in the random-permutation model, with 256-bit seeds, into an N-key scheme whose keys all come from one uniform 256-bit master seed m. Key i has seed k_i = digest of keccak256(the 32 little-endian bytes of m ++ be32 i) over the game's permutation (#1036's keyed single-block Keccak-256, Derand.realBlock) and key pair B.generateKeys k_i. In the pinned forgeryGame, request (i, some r) asks for B's signature of r under key i, and (i, none) corrupts key i and returns its seed k_i (never m). A forgery (i, f) wins if f verifies under key i, key i was never corrupted, and B's winning condition holds on key i's own signing transcript. The adversary is adaptive: it may corrupt any keys at any time and keep signing.\n\nTheorem: if N <= 2^tau, tau <= 32, bits + tau <= 254, B's seed sampler is uniform on Fin (2^256), B is StronglyUnforgeable for Q signatures with slack and bits, and B's key generation, signing and verification make at most K, S and V permutation calls, then multi B N is StronglyUnforgeable for Q requests (signatures and corruptions together) with slack + N(K+1) + Q*S + V and bits - tau - 1. So an adversary making q calls of the permutation and its inverse forges under an uncorrupted key with probability at most (q + slack + N(K+1) + Q*S + V) * 2^-(bits - tau - 1).\n\nProof: split by the forged key (factor N); answer its corruption by a constant (the event excludes it); one hop of #1036's Derand.prf makes the N derived seeds independent and uniform (the inputs be32 i are distinct as N <= 2^32); a reduction plants B's challenge key at the guessed index and answers other corruptions with seeds it drew itself.",
+  "novelty": "New:\n1. Correlated keys in the multi-key game. Credited #532 (multi-key SUF-CMA) states in its limitations: 'Keys are independent (one fresh seed each).' This record proves N-key strong unforgeability when all keys are derived from one master seed by keyed Keccak-256, the pattern of one backed-up seed for many validator keys (a hash-based analogue of EIP-2333), at a cost of tau + 1 bits.\n2. Adaptive corruption in the multi-key game: the adversary receives the derived seeds of any keys it chooses. No credited SUF-CMA reduction models it (#1129's threshold corruption is static, #117 is a finite-experiment law, not a reduction; #1203 was closed unjudged).\n3. #1186 lists PRF security as not modelled ('does not model PRF security'). Here the PRF step (#1036's theorem) makes key seeds derived by counter safe even when sibling seeds are revealed.\nReused: #1036's PRF theorem and its averaging and cost lemmas, by name; the game encoding, the corruption masking, the coupling and the cost lemmas are adapted from our #2961 (merged 2026-12-19; forward security from a seed ratchet: one live key per period, a hybrid chain of PRF hops), whose method this record follows.",
+  "limitations": "(1) B's seeds must be uniform on Fin (2^256) (hypothesis B.sampleSeed = unif). (2) Classical adversaries in the random-permutation model; no quantum statement. (3) The theorem is the absorbed form, for bits + tau <= 254 and at most 2^32 keys; the explicit bound is an intermediate step of the proof. (4) Key generation computes all N keys at once (their N(K+1) calls are in the slack), and corruptions count against the request budget Q. (5) One level of derivation; hierarchical (multi-level) derivation is not covered. (6) No instantiation with leanXMSS or leanSPHINCS, and pruned leanXMSS keys of one seed, which #532 also names, are not of this form. (7) The factor N from guessing the key is not shown necessary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+      "relationship": "misaka-eth, credited: multi-key SUF-CMA for every SufCma.Scheme with independent keys and no corruption. Its limitation 'Keys are independent (one fresh seed each)' is the gap this record closes for keyed Keccak-256 derivation; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+      "relationship": "PowerVANO, credited: derandomized signing, with the theorem that keyed single-block Keccak-256 is a PRF in the random-permutation model (Derand.prf). Declared dependency: realBlock, be32, prf and its averaging and cost lemmas are used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1186",
+      "relationship": "dwiky22, credited: exact counter frontier for seed expansion (call and counter counts). It names PRF security and seed entropy as not modelled; this record proves PRF-based derivation of key seeds secure. Nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2961",
+      "relationship": "Ours, merged 2026-12-19: forward security from a Keccak-256 seed ratchet over the same game and the same dependency. Its game encoding, masking, coupling and cost lemmas are adapted here; the construction (parallel derivation, N live keys, corruption of any key) and the single-hop reduction differ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1203",
+      "relationship": "ptc123456, closed without judgement: multi-key SUF-CMA with adaptive corruption of independently sampled keys. No derivation from a master seed, no hash reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/497",
+      "relationship": "acastellana, credited: bounds the secrets derived from one hidden seed in #460's QROM search model, with no corruption and no signing game. Different model and question; nothing of it is used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game (Scheme, forgeryGame, StronglyUnforgeable) and Statement/RandomPermutation.lean, used unchanged."
+    },
+    {
+      "reference": "M. Bellare, A. Boldyreva, S. Micali, Public-key encryption in a multi-user setting, EUROCRYPT 2000; EIP-2333, BLS12-381 key generation (2020)",
+      "relationship": "The multi-user setting with corruption, and the deployed derivation of many validator keys from one seed whose hash-based analogue this record proves secure."
+    }
+  ],
+  "research_direction": "Security reductions for correlated signer keys: many keys from one secret seed, with key compromise, in leanVM's SUF-CMA game",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/532",
+        "title": "Multi-key SUF-CMA from leanVM's one-key game: N keys lose at most a factor N in the random-permutation model, for every SufCma.Scheme (formal)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Its stated limitation (keys are independent) is the gap closed, for keyed Keccak-256 derivation.",
+        "priority_evidence": "Credited record multikey-sufcma-reduction on research."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1036",
+        "title": "Derandomized signing keeps SUF-CMA in leanVM's random-permutation game",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Its PRF theorem bounds the hop that makes the derived seeds independent.",
+        "priority_evidence": "Credited record pr-1036-7db71c1d83f2-d2854ba9cb27, artifact b51ef1cdfe6e5750d814524155744f5ff5e8b0009a74316e11c53c66d4f15c76."
+      }
+    ],
+    "discovery_basis": "#532's limitation leaves correlated keys open. No credited record or PR proves several signer keys derived from one seed secure in the SUF-CMA game. Credited #497 bounds the secrets derived from one hidden seed in #460's QROM search model, with no corruption and no signing game. Credited records and PR titles and bodies of every state up to #3000 were searched on 2026-12-19 for master seed, key derivation, derived keys, multi-key, corruption, mnemonic, EIP-2333, child key, sibling seed and related key."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/master-seed-derived-keys-multi-key-suf-cma-corruption.json",
+    "reproduce": "Run pnp check research/submissions/master-seed-derived-keys-multi-key-suf-cma-corruption.json --lean on the pinned Policy v7 verifier. The selected theorem is MasterKey.result; its steps are split_key, mask_eq, real_eq, final_le, Dg_cost, red_cost and absorb."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1036-7db71c1d83f2-d2854ba9cb27",
+      "use": "Its Derand.realBlock and be32 define the key derivation in the statement, and Derand.prf bounds the hop to independent seeds; its run_avg, permImpl, ideal-block and qc_ cost lemmas are used in the proofs.",
+      "importance": "Essential: the PRF security of keyed Keccak-256 is the hash reduction this record needs; without it the hop would need a new random-permutation argument."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Construction, statement and Lean proof made with Claude (Anthropic), adapting our #2961 (merged 2026-12-19). The PRF theorem is PowerVANO's #1036; the multi-key game follows misaka-eth's #532."
+  }
+}

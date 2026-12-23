@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact bit-window frontier of the pinned SLH-DSA base2b extractor: window formula, fixed-length kernel, constant tail, byte locality",
+  "claim": "Contribution.result gives the exact bit-window frontier of the pinned FIPS 205 extractor base2b for every input byte string x, digit width b and output length outLen, with no hypotheses (b = 0 and short inputs included). The HashSig module prefix is outside this track's pinned import set, so toInt, base2bFill, base2bGo and base2b are transcribed verbatim from VCVio HashSig/SLHDSA/Encoding.lean at de1c84d6 (Byte is UInt8) and tied to the pinned environment through VCVio.Algorithms.Encoding.natToBytesBE, which is SLHDSA.toByte. Window formula: digit i of base2b x b outLen is the genuine big-endian window (toInt x / 2^(8|x| - b(i+1))) mod 2^b while b(i+1) <= 8|x|, and the constant toInt x mod 2^b once the input is exhausted. Fixed-length kernel: for x, x' of equal length, base2b x b outLen = base2b x' b outLen iff, with g = min(outLen, 8|x|/b), the top windows agree, toInt x / 2^(8|x| - bg) = toInt x' / 2^(8|x| - bg), and either outLen <= 8|x|/b or the tails agree, toInt x mod 2^b = toInt x' mod 2^b. Constant tail: past the genuine range the output extends by repeating toInt x mod 2^b, and this is sharp: for every length and b > 0 some input has a nonzero tail digit, with all genuine digits zero whenever 8*len mod b is nonzero. Byte locality: when b*outLen <= 8|x| the output depends only on the first (b*outLen + 7)/8 bytes, and this prefix is minimal: for b*outLen > 0 two equal-length inputs agreeing on one byte less can still produce different outputs. toByte frontier: toInt (natToBytesBE x len) = x mod 256^len, so the roundtrip toInt (toByte x len) = x holds iff x < 256^len, and the digits of base2b (natToBytesBE x len) are the windows of x mod 256^len. The upstream sufficient-input law base2b_bigEndian is the special case where every requested digit is genuine; the kernel, tail, locality and roundtrip frontiers classify exactly what the extractor reads, repeats and identifies outside that regime.",
+  "novelty": "First exact classification of the pinned FIPS 205 base2b extractor outside the sufficient-input regime. The credited base_2b neighbours all concern a different function, Sphincs.TargetSum.base2bDigits, the fixed 128-bit digest to 64 base-4 digit map: its byte-reversal permutation, its bijectivity and decode counting, the decodeDigest characterization, and the otsLeaf read-set built on it. None of them classifies the generic FIPS 205 Algorithm 4 extractor over byte strings of arbitrary length, digit width and output length. Because the HashSig module prefix is outside this track's pinned import set, toInt/base2bFill/base2bGo/base2b are transcribed verbatim from VCVio HashSig/SLHDSA/Encoding.lean at de1c84d6 with line citations, and the transcription is anchored in the pinned environment by the toInt/toByte roundtrip frontier over VCVio.Algorithms.Encoding.natToBytesBE (SLHDSA.toByte): toInt (natToBytesBE x len) = x mod 256^len, roundtrip iff x < 256^len, digits of toByte outputs are the windows of x mod 256^len. On the transcribed extractor this submission proves, with no hypotheses: the digit window formula at every position including past exhaustion, the exact fixed-length kernel (two inputs collide iff their top bg-bit windows agree and, past the genuine range, their tails agree), the constant-tail extension law with a sharpness witness, and the byte-locality frontier with a minimality witness. The mechanism is a specification of the threaded (total, bits) buffer - each fill consumes a prefix and the threaded value is the prefix value - combined with the fact that base-2^b digits determine a bounded value. Closed unjudged competitor PRs #2086-#2095 stated a short-input digit/tail law with a forsIdx consequence but were cap-closed or preflight-failed before any claim; they contain no kernel characterization, no locality frontier and no roundtrip frontier, which are the classification content here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/pq-sphincs-base2b-digit-permutation.json",
+      "relationship": "Credited nearest neighbour by name: leanSPHINCS TargetSum.base2bDigits (128-bit digest to 64 base-4 digits) equals the little-endian digit map under a fixed-point-free byte reversal with 32 transpositions. It classifies a fixed-width digit permutation of Sphincs.TargetSum.base2bDigits, not SLHDSA.base2b: no arbitrary input length, digit width or output length, no kernel, no tail past exhaustion, no byte locality. This submission classifies the generic FIPS 205 extractor SLHDSA.base2b at every b, outLen and input length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sphincs-wots-target-sum-code.json",
+      "relationship": "Credited: TargetSum.base2bDigits digit formula at fixed parameters (digit i is d.toNat >>> (8*(i/4)+6-2*(i mod 4)) mod 4), decodeDigest characterization, antichain and verifier chain steps. Fixed 64-digit base-4 regime only; it never treats SLHDSA.base2b, short inputs, collisions at fixed length, or prefix locality. The window formula here is the arbitrary-b, arbitrary-length generalization for the SLH-DSA extractor, and the kernel/locality frontiers have no counterpart there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sphincs-counter-acceptance-rate.json",
+      "relationship": "Credited: TargetSum.base2bDigits is a bijection and exactly 23195210617839120199658819909693679 digests decode, with counter-search rates. A counting/bijection result at fixed parameters; it does not state which digits SLHDSA.base2b emits, when two inputs collide, what repeats past exhaustion, or which input bytes are read. Disjoint function and disjoint question (counting vs window/kernel/locality classification)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/pq-pinned-ots-leaf-endpoint-read-set-exact.json",
+      "relationship": "Credited: pinned otsLeaf exact read-set and endpoint law, using TargetSum.base2bDigits inside the encode path. It classifies which claimed chain values otsLeaf reads; it does not classify SLHDSA.base2b itself, its kernel, its tail, or its byte locality. This submission is about the extractor's own input-output frontier, not the leaf recovery read-set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/slh-dsa-hash-input-classification-law.json",
+      "relationship": "Credited SLH-DSA neighbour: exact classification of SLH-DSA tweakable hash input families (pairwise disjointness, type-byte discriminators, message-hash containment frontier). Different SLH-DSA component (hash inputs, not the base2b digit extractor); no statement about base2b digits, collisions, tails or locality. Included to delimit the SLH-DSA territory already covered."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2095",
+      "relationship": "Closed unjudged competitor PRs #2086-#2095 (cap-closed or preflight-failed, never claimed, no merit verdict): a short-input law stating the first floor(8|x|/b) genuine digits then the constant toInt x mod 2^b repeated, with a forsIdx collapse consequence and a numeric witness. Disclosed proactively: the digit/tail law overlaps the window-formula and tail-extension components here. This submission adds what those PRs do not contain: the exact fixed-length kernel iff (top-window agreement plus tail disjunction, both directions), the byte-locality frontier (b*outLen+7)/8 with a minimality witness, and the tail sharpness witness with vanishing genuine digits. The kernel sufficiency direction (window agreement implies output equality) and the locality minimality are new classification content, not restatements of the digit law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3383",
+      "relationship": "Our judging dual-digit-reading agreement frontier: leanXMSS little-endian vs leanSPHINCS big-endian digit readings of digests agree iff byte-palindromic, with censuses. It compares two fixed digest digit readers; it does not involve SLHDSA.base2b, arbitrary digit widths, kernels, tails or locality. Disjoint extractor and disjoint frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3286",
+      "relationship": "Open unjudged neighbour (read in full at claim-time rescan 2026-12-20): pinned leanSPHINCS/leanXMSS WOTS+C cross-scheme decode classification over Sphincs.TargetSum.decodeDigest and HashSig.digestDigits at fixed 128-bit digest / 64-chain parameters (digit word is the byte-block-reversed XMSS digit word, sum 128 vs 133). Distinct object and quantity: it relates two fixed-parameter digest decoders and never classifies the generic FIPS 205 base2b extractor over arbitrary byte-string length, digit width and output length; our window formula, fixed-length kernel iff, constant-tail frontier, byte-locality frontier and toByte roundtrip frontier are not stated or implied there."
+    }
+  ],
+  "research_direction": "Exact bit-window frontier of the pinned FIPS 205 SLH-DSA base2b extractor: window formula, fixed-length kernel, constant tail, byte locality.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Encoding.lean",
+        "title": "VCVio HashSig.SLHDSA.Encoding (pinned commit de1c84d6)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines the pinned FIPS 205 Algorithm 4 extractor SLHDSA.base2b with its threaded buffer base2bFill/base2bGo and the big-endian value SLHDSA.toInt over List Byte (Byte is UInt8, HashSig/SLHDSA/Params.lean line 35), plus the sufficient-input law base2b_bigEndian in HashSig.SLHDSA.EncodingLemmas. The HashSig module prefix is outside this track's pinned import set, so toInt, base2bFill, base2bGo and base2b are transcribed verbatim from lines 44-103 of this file into the bundle source with citations. The window formula at every position, the fixed-length kernel iff, the constant-tail extension and sharpness, the byte-locality frontier with minimality, and the toInt/toByte roundtrip frontier are proved in this submission, not taken from the source.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6a948a3f7f6b379d94dd4358904188b34 in the track Policy v7 stack."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Encoding.lean",
+        "title": "VCVio.Algorithms.Encoding.natToBytesBE (pinned commit de1c84d6)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines natToBytesBE, the fixed-width big-endian byte encoding that SLHDSA.toByte (FIPS 205 Algorithm 3) is defined as in HashSig/SLHDSA/Encoding.lean line 49. This pinned-environment definition anchors the transcription: the submission proves toInt (natToBytesBE x len) = x mod 256^len, the roundtrip frontier toInt (natToBytesBE x len) = x iff x < 256^len, and that base2b digits of natToBytesBE outputs are the windows of x mod 256^len.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6a948a3f7f6b379d94dd4358904188b34 in the track Policy v7 stack."
+      }
+    ],
+    "discovery_basis": "Four-gate dedup: credited neighbours read in full (pq-sphincs-base2b-digit-permutation, sphincs-wots-target-sum-code, sphincs-counter-acceptance-rate, pq-pinned-ots-leaf-endpoint-read-set-exact, slh-dsa-hash-input-classification-law - all TargetSum.base2bDigits or hash-input territory, none classifying the generic base2b extractor), novelty index (tokens base2bgo/base2bfill/bitwindow zero hits; base2b hits only the TargetSum neighbours), GitHub rescan (slug 404; open #3286/#3383 different digit readers), closed scan (competitor #2086-#2095 short-input PRs cap-closed/preflight-failed before any claim, no merit verdict; disclosed in prior_art with the kernel/locality/roundtrip increment). Import-prefix check: HashSig.* is outside the pinned V7 import prefixes, so toInt/base2bFill/base2bGo/base2b are transcribed verbatim from VCVio HashSig/SLHDSA/Encoding.lean at de1c84d6 with line citations and anchored via VCVio.Algorithms.Encoding.natToBytesBE. Proved in Lean 4.36.0: threaded-buffer fill specification, digit window formula, base-2^b digit determination, fixed-length kernel iff, constant-tail extension and sharpness, byte locality and minimality, toInt/toByte roundtrip frontier. Verified: lean --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound, reconstruction exit 0, canonical render plus transcribed-defs closure within pilot bound, closure outside_unstored=0, macro scan 0, triviality battery 0, slug 404."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-base2b-bitwindow-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slhdsa-base2b-bitwindow-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact bit-window frontier of the FIPS 205 base2b extractor (transcribed verbatim from pinned VCVio HashSig/SLHDSA/Encoding.lean, anchored via natToBytesBE): window formula for every b/outLen/input length, fixed-length kernel iff via top-window and tail agreement, constant-tail extension with sharpness witness, byte-locality frontier (b*outLen+7)/8 with minimality witness, toInt/toByte roundtrip frontier, all with no hypotheses."
+  },
+  "limitations": "Exact frontier for the FIPS 205 base2b/toInt definitions transcribed verbatim from VCVio HashSig/SLHDSA/Encoding.lean at de1c84d6 (the HashSig module prefix is outside this track's pinned import set; Byte is UInt8 per HashSig/SLHDSA/Params.lean line 35), anchored to the pinned environment via VCVio.Algorithms.Encoding.natToBytesBE, which is SLHDSA.toByte (Encoding.lean line 49). The kernel is stated at fixed input length (equal-length inputs); cross-length collisions are characterized only through the window formula. The locality prefix is (b*outLen + 7)/8 bytes under b*outLen <= 8|x|; past exhaustion the tail law governs instead. No statement about FORS index selection or scheme-level acceptance is made here; those follow by composing the window formula with the pinned forsIdx definition, which is outside this submission."
+}

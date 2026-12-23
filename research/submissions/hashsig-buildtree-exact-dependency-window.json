@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned HashSig buildTree exact dependency window: window agreement is sufficient, every window leaf sharp, same-level windows tile exactly",
+  "claim": "Over the pinned upstream declarations HashSig.OverPermutation.buildTree, nodePayload, Digest and HashInput (leanVM@b813e679 formal/Statement/HashSignatures.lean, re-exported by EthLib@7e6e4b91 EthLib.Cryptography.Proofs.HashSignatures), the Merkle build shared by leanXMSS and leanSPHINCS, with zero hypotheses and no custom definitions in the statement: (1) sufficiency -- for every level l, index, leaf functions leaf/leaf' and every node function, if leaf and leaf' agree on the window [index*2^l, (index+1)*2^l) then buildTree leaf node l index = buildTree leaf' node l index; (2) sharpness -- every position i in the window is essential: there are leaf/leaf' agreeing at every j != i and a node function with buildTree leaf node l index != buildTree leaf' node l index, so no smaller leaf set determines the node value in general; (3) exact tiling -- same-level windows of distinct indices are disjoint, and the windows of indices i < k cover [0, k*2^l) exactly. Together: the leaf dependency window of a pinned buildTree node is exactly [index*2^l, (index+1)*2^l), neither larger nor smaller.",
+  "novelty": "First exact dependency-window classification of the pinned HashSig buildTree itself. Credited and open work around it proves path reconstruction (foldPath of sibling subtrees equals the buildTree root), signer Merkle-level shape/padding identities, fold index aliasing (fold sees index mod 2^H), and node/path counts in a built tree; none states which leaves a buildTree node value depends on, for arbitrary leaf and node functions, with both directions: agreement on the window forces equality for every node function, and every single window position can flip the value. The sharpness direction is witnessed by an explicit {0,1}-XOR node function over the pinned nodePayload encoding, so the window is exact, not an upper bound. This is the dependency fact signer-cache, pruned-key and subtree-reuse arguments for leanXMSS/leanSPHINCS implicitly rely on, stated once over the pinned declaration with zero hypotheses.",
+  "prior_art": [
+    {
+      "reference": "pr-1539 Merkle path reconstruction is exact in both pinned schemes: foldPath of sibling subtrees is the buildTree root",
+      "relationship": "Proves a specific fold of sibling subtree values reconstructs the root; does not classify the leaf dependency window of a buildTree node for arbitrary leaf/node functions, nor sharpness of each window position."
+    },
+    {
+      "reference": "pr-963 Pinned leanSPHINCS signer Merkle levels: exact shape, padding, buildTree identity, verifier fold bridge",
+      "relationship": "Scheme-level signer identities at the pinned heights; not the general exact dependency window over all levels, indices, leaf and node functions."
+    },
+    {
+      "reference": "open pr-2085 Exact EthLib Merkle built-tree law: one build holds the node value, every leaf path, 2^(h+1)-1 nodes",
+      "relationship": "Counts nodes and paths in EthLib's built tree; no leaf-dependency window, no essentiality of individual window positions."
+    },
+    {
+      "reference": "open pr-2362 Pinned leanSPHINCS Merkle levels exact truncation support: top reads first 2^r*(n/2^r) leaves, every one sharp",
+      "relationship": "Truncation support of the leanSPHINCS signer's level computation at pinned parameters; not the dependency window of the shared HashSig buildTree node at arbitrary level/index."
+    },
+    {
+      "reference": "xmss-auth-path-index-aliasing-law (credited): fold sees only index mod 2^H",
+      "relationship": "Aliasing of the authentication-path fold in the leaf index; different function (foldPath, not buildTree) and different exactness (index fibers, not leaf dependency)."
+    },
+    {
+      "reference": "leanxmss-optimal-static-signer-cache / leanxmss-signer-cache-exact-rebuilds (credited)",
+      "relationship": "Cache sizing and rebuild counts for the leanXMSS signer, which presuppose subtree dependency structure; neither states the pinned buildTree window classification with sharpness."
+    }
+  ],
+  "research_direction": "Exact structural laws of the pinned leanXMSS/leanSPHINCS Merkle build (HashSig.buildTree): dependency windows for signer cache and subtree reuse.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-16: 780 credited slugs full scan, bricks buildTree/foldPath/digestDigits, open+merged PR title search. Nearest distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hashsig-buildtree-exact-dependency-window.json",
+    "reproduce": "Bundle imports EthLib.Cryptography.Proofs.HashSignatures (EthLib@7e6e4b91, re-exporting leanVM@b813e679 Statement.HashSignatures); theorem Contribution.result over HashSig.OverPermutation.buildTree/nodePayload, HashSig.Digest/HashInput, zero custom definitions in the statement. Locally verified with Lean 4.36.0 lean --trust=0 (exit 0, axioms [propext, Classical.choice, Quot.sound]) against verbatim mirror definitions of the pinned HashSig declarations; the proof uses only core Lean tactics and the definitional unfolding of buildTree/nodePayload, no unfold of upstream match internals."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8904c297421c32d38B3035061a5aC55d69a866ca",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection after three-gate dedup (780 credited slugs, bricks index, open+merged PR titles); exact dependency-window classification design (sufficiency for all node functions, per-position sharpness via an explicit {0,1}-XOR node over pinned nodePayload, exact tiling); full Lean proof over the pinned HashSig declarations with zero hypotheses."
+  },
+  "limitations": "Stated for the pure (Id) instantiation of the pinned monadic buildTree and arbitrary leaf/node functions; it classifies leaf dependence of the node value, not hash-call counts, gas, or security. Sharpness is existential over leaf/node functions (an explicit {0,1}-XOR node), so for a fixed cryptographic node function a window leaf could in principle be masked by collisions; the claim is that no smaller window works in general. It does not reprove path reconstruction or signer correctness."
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS layer-signature codec law: counter, 64 chain values and authentication path are a bijection with their byte block at every layer",
+  "claim": "Contribution.result, anchored directly on Statement.LeanSphincs and Statement.HashSignatures (leanVM@b813e679: Sphincs.LayerSignature.toBytes line 224, Sphincs.layerSignatureByteCount line 229, Sphincs.LayerSignature.ofBytes line 232, HashSig.digestsPayload/digestsOfPayload), proves as 16 quantified conjuncts with no ground census conjunct and a baseline-only root (only pinned declarations and core List operations, no candidate definition) the exact codec classification of every leanSPHINCS layer signature, the byte block SignatureFields.toBytes lays out layer by layer and Signature.fields reads back. At every layer: the block has length layerSignatureByteCount layer; bytes [0,4) are exactly the big-endian WOTS+C counter, bytes [4,4+16*chainCount) are exactly the 64 chain values at 16 little-endian bytes each, and the suffix is exactly the authentication path; reading the block back with LayerSignature.ofBytes recovers the layer signature exactly; two blocks are equal iff the layer signatures are equal, and each window separately determines exactly its own field (counter window iff counters equal, chain window iff chain values equal, path suffix iff paths equal, counter+chain prefix iff both fields equal); every byte list of length layerSignatureByteCount layer is the encoding of the layer signature read from it, so the encodings are exactly the byte lists of that length and the parser returns a given layer signature iff the bytes are its encoding; the block is 1156 bytes at the bottom and middle layers and 1188 bytes iff the layer is the top layer, and two layers' blocks have equal length iff the layers have equal height. This is the reusable parsing law that pins down why no field of a layer signature can shift another field's byte boundary in the 7740-byte signature.",
+  "novelty": "Collision scout 2026-12-19 via gh PR search on MuncleUscles/post-quantum-signatures, completed before building: 'LayerSignature.toBytes' and 'layerSignatureByteCount' returned only closed #2775 (parser truncation support, closed unmerged), closed #782 (whole-signature codec, closed unmerged) and own open #2622 (signature word-packing sizes); 'layer signature codec', 'signature fields codec', 'layer signature bytes bijection' and 'counter chain values authentication path bytes' returned 0 PRs; the slug is absent from the research-branch artifact list (1972 paths checked, no layer-signature codec record). Neighbouring pinned functions scouted the same day and avoided: digestsPayload/truncateHash (merged #1268 HashSig codec primitives - never composed into the layer-signature block), addressedHashInput/hasherInput (merged #2783), leafOfNat/forsLeafOfNat (merged #1622), PublicKeyFields codec (open #3052), bigEndianBytes codec (open #2337), layerSignatures/layerPath assembly (open #2908), layerSignatureOffset layout (open #2389), ForsTreeOpening codec (closed #2515, stopped at proof/bundle check before merit review, different structure). Nearest neighbours disclosed: closed #782 (7740-byte whole-signature roundtrip claim, closed unmerged 2026-12-15 - this record is the per-layer block classification with field-window iff laws at every layer), closed #2775 (ofBytes truncation support - which input bytes parsers read, not the exact-length bijection), open #2389 (offsets of layer blocks inside the signature, not the block codec), merged #1268 (little-endian/digest-payload primitives, not composed into this codec).",
+  "prior_art": [
+    {
+      "reference": "Pinned leanSPHINCS Statement/LeanSphincs.lean (leanVM@b813e679): LayerSignature (line 191), LayerSignature.toBytes (line 224), layerSignatureByteCount (line 229), LayerSignature.ofBytes (line 232); Statement/HashSignatures.lean: digestsPayload, digestsOfPayload, littleEndianBytes, ofLittleEndianBytes",
+      "relationship": "The byte layout is upstream semantics. This record proves its exact window, round-trip, injectivity and image classification, which the upstream files do not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1268 (merged): HashSig codec exact - little-endian roundtrip, 16n digest payload parsing, truncateHash",
+      "relationship": "Codec primitives only. This record composes them with the big-endian counter into the layer-signature block bijection and field-window iff classification at every layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2389 (open): leanSPHINCS layer signature layout - prefix offsets, disjoint covering intervals",
+      "relationship": "Where layer blocks sit inside the whole signature. This record classifies the contents of one layer block and its parser, offset-independently."
+    }
+  ],
+  "research_direction": "Exact codec classification of pinned leanSPHINCS layer-signature byte blocks",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: the layer-signature byte layout is upstream; the new step is the quantified proof that its three field windows are exact and non-overlapping, that LayerSignature.ofBytes is a two-sided inverse of LayerSignature.toBytes on byte lists of exactly layerSignatureByteCount layer bytes, that block equality and each window equality are equivalent to equality of the corresponding fields, and that the image is exactly the byte lists of that length (1156 bytes below the top layer, 1188 at it). Honest disclosure: the proof is codec arithmetic over the pinned definitions (little/big-endian inverses and digest-payload windows proved internally); the contribution is the reusable anchored classification every signature parser and serializer for this scheme relies on.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-layer-signature-codec-law.json",
+    "reproduce": "pnp format + pnp check research/submissions/leansphincs-layer-signature-codec-law.json at the current protocol pin, then hosted preflight / hosted Lean in the Policy v7 verifier. Locally the artifact source compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against a stub copying the pinned HashSig/Sphincs declarations (littleEndianBytes, ofLittleEndianBytes, digestsPayload, digestsOfPayload, bigEndianBytes, ofBigEndianBytes, LayerSignature, LayerSignature.toBytes, layerSignatureByteCount, LayerSignature.ofBytes) exactly as upstream, axioms [propext, Classical.choice, Quot.sound], no sorry; triviality self-test 0/16 root conjuncts closed by decide/rfl/omega/simp alone."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: codec classification, formalization, and duplicate check."
+  },
+  "limitations": "Classifies the layer-signature block at exactly layerSignatureByteCount layer bytes; it does not reprove the whole-signature layout or offsets, parser behaviour on over-long inputs, hash-domain separation, or any security statement. Hosted verifier must resolve the Statement.LeanSphincs pin; if the layout changed, re-verify before posting."
+}

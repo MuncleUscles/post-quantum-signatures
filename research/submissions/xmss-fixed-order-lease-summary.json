@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Three integers give the exact capacity of a fixed-order aligned XMSS lease batch",
+  "claim": "Contribution.result proves that a reusable nonempty batch of leases with positive widths dividing an occurring width M has an exact three-integer summary: M, the serial finish B at cursor zero, and a cutoff c computed by a reverse fold. For any starting cursor x the exclusive endpoint is B + M*(x/M + [x%M>c]). Calling the native EthLib counter at the final leaf index, one below the exclusive endpoint, returns that leaf and the predicted cursor when the endpoint is below 2^64. It returns overflow when the endpoint equals 2^64. Same-source companion proofs establish that the greedy serial placement attains the least feasible endpoint in the prescribed order.",
+  "novelty": "The key step is that one occurrence of the largest alignment collapses each period into two possible endpoints. The entire ordered batch, including smaller requests before and after that occurrence, can be summarized by a threshold and evaluated in fixed arithmetic per query. This turns repeated capacity checks for a reused lease shape into one initial forward and reverse pass and one short computation per cursor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/560",
+      "relationship": "Finds the least cache-local start and alignment loss for one lease. The present algorithm compiles a sequence of heterogeneous alignments into one reusable summary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1756",
+      "relationship": "Maintains a dyadic buddy arena and allows later arrivals to fill holes below earlier placements. The fixed-order high-water model here instead requires every next lease to start above the preceding endpoint, and answers exact capacity queries from arbitrary cursors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1375",
+      "relationship": "Studies dyadic subtree allocation using a Kraft bound and fragmentation. The present result fixes order and varies the starting cursor inside the tree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2372",
+      "relationship": "Characterizes drawable native counter histories and their capacity. The present result solves the aligned, fixed-order placement calculation beforehand."
+    },
+    {
+      "reference": "https://cs61.seas.harvard.edu/site/2026/Datarep/",
+      "relationship": "Discusses alignment and padding in sequential data layout. Rounding to aligned boundaries is standard, and is the serial baseline of the present calculation."
+    }
+  ],
+  "research_direction": "Exact planning and capacity checks for aligned hash-based signature leaf leases",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "Pinned EthLib leanXMSS leaf counter",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the checked transition used at the final leaf of the exact predicted batch endpoint.",
+        "priority_evidence": "This immutable revision is the active Signatures policy EthLib pin."
+      }
+    ],
+    "discovery_basis": "Compared public Signatures work on aligned single leases, dyadic capacity and drawable counter histories. Developed the period and cutoff summary from the serial round-up recurrence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fixed-order-lease-summary.json",
+    "reproduce": "Select Contribution.result in the Policy v7 bundle. Replay Contribution.greedy_placement and Contribution.placement_minimal by changing only the theorem selector in two local copies. These companion proofs establish attainability and minimality for fixed-order placements."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "The Lab developed the batch summary, the exact arithmetic and native counter proofs, and an independent arithmetic and placement replay with Codex assistance."
+  },
+  "limitations": "The arithmetic summary reports capacity for a fixed ordered list. Returning all lease positions requires a serial placement pass. The calculation uses natural-number intermediates and a separate application tree limit. The native transition covers the final leaf through the UInt64 boundary. Atomic reservation, durable state updates, signer integration, and wall-clock performance are outside the planning model."
+}

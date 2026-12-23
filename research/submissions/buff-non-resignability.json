@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "BUFF over Keccak-256 is non-resignable in leanVM's random-permutation game: re-signing an unknown message under another key costs 2T(2^-k + 2^-256) (formal)",
+  "claim": "Nr.result (Lean 4.36.0, Policy v7, imports Statement.SufCma and Statement.Keccak of leanVM@b813e679 and two VCVio modules, no dependencies). nrGame is the BUFF non-resignability game for any base scheme of the pinned SUF-CMA game: honest keys (pk, sk); a hidden message M drawn from any distribution D; the BUFF signature (s, d) with d = Keccak-256(pkBytes pk ++ M) over the model's permutation and s the base signature of mkReq a (toMsg d). The adversary gets pk and (s, d) only, not M, and outputs a key pk' and (s', d'); it wins when pk' != pk, d' = Keccak-256(pkBytes pk' ++ M) and the base verifier accepts s' on toMsg d' under pk' (BUFF verification of M under pk'). Theorem: if keys are n-byte injective encodings, n + |M| <= 135 (one Keccak block), no message has probability above 2^-k, and key generation, the base signer, the base verifier and the adversary make at most K, S, V, Q permutation calls (T = K + Q + S + V + 2 <= 2^64), the adversary wins with probability at most 2T (2^-k + 2^-256). Nothing is assumed about the base scheme. Proof: with at most 135 bytes Keccak-256 is one call pi(blk data), blk injective (pad10*1 and little-endian lanes). The game is then an instance of a generic hiding game (Nr.hideGame): a part that does not see M, one call pi(x a M) whose digest goes on, and a last call pi(x' c M) whose digest must hit a target. Nr.hide bounds every such game in the lazy random permutation with VCVio's identical-until-bad for StateT: the challenger's answer is fresh unless an earlier call hit x a M, so the view before the last call is independent of M; each call then hits a state encoding M with probability at most 2^-k, and a fresh last answer hits a fixed 256-bit digest with probability at most 2^1344/(2^1600 - T). Dropping the base verifier's bit (monotone) gives the instance. Check: the bundle compiles against leanVM b813e679 with no compiler output; #print axioms Nr.result lists propext, Classical.choice, Quot.sound; every declaration lives in Nr; no library equation lemma is reachable from the theorem; the verifier's statement renderer, rebuilt locally, gives 24,666 B.",
+  "novelty": "Credited #569 (BUFF transform over Keccak-256) proves binding and SUF-CMA preservation and states: 'Non-resignability (BUFF NR) and the cost of the extra Keccak call inside leanVM proofs are not addressed.' This bundle proves NR, the remaining BUFF property, in the same pinned model and for the same transform, with its own game. The argument is not a collision reduction like #569's binding: the adversary need not find a collision, it must compute Keccak-256 of a message it never sees. The new ingredient is a hiding lemma for the lazy random permutation (one hidden call, an arbitrary post-processing of its digest, a final call on a related hidden state), proved with identical-until-bad, which prices unpredictability rather than collisions. Checked 2026-12-13 against all post-quantum-signatures PR titles for resign, re-sign, non-resign, BUFF, binding and exclusive ownership: #569 (binding, SUF-CMA), #568 and #558 (leanXMSS is not message- or key-bound), #512 and #788 (re-signing the same message by the signer, a different notion) and the binding records #826, #994, #1052, #1104, #1136 are all collision- or forgery-based; none states non-resignability.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned scheme interface and random-permutation oracles, used unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+      "relationship": "BUFF transform over Keccak-256 (binding, SUF-CMA); its limitations leave non-resignability open, closed here."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1525",
+      "relationship": "Cremers, Duezlue, Fiedler, Fischlin, Janson (S&P 2021): BUFF transform and the non-resignability notion."
+    }
+  ],
+  "research_direction": "Beyond-unforgeability properties of signatures in the pinned random-permutation model: BUFF non-resignability.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/569",
+        "title": "BUFF transform over Keccak-256 for every SUF-CMA scheme in leanVM's RP game",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "States the open gap (non-resignability) closed here.",
+        "priority_evidence": "Merged and credited before 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Scan of the limitations of credited post-quantum-signatures records on 2026-12-13; #569 names NR as not addressed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/buff-non-resignability.json",
+    "reproduce": "pnp check research/submissions/buff-non-resignability.json for format; then pnp preflight PR --wait (Policy v7; theorem Nr.result). Locally the source compiles against leanVM b813e679 with no output; #print axioms lists propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; several coordinated sessions) chose the statement, froze the interface, wrote the Lean pieces and the record."
+  },
+  "limitations": "Key and message fit one Keccak block (n + |M| <= 135 bytes); longer hidden messages are not covered. The adversary gets no signing oracle and no auxiliary information on M beyond the signature (a restricted NR notion; auxiliary information on M is not covered). The bound is linear in T with a factor 2 from a union bound and is not shown tight. Costs K, S, V, Q are hypotheses. Classical adversaries only, as in the pinned model; no QROM."
+}

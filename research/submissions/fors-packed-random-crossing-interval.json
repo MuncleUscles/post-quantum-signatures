@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Bounded-reuse FORS: packing loses to random instance selection on one interval of caps (f(s)/s rises then falls); single crossing at pinned leanSPHINCS",
+  "claim": "SELECTED THEOREM ForsCrossing.result (Lean 4.36.0, imports exactly #2739's list, dependencies #2739 and #3111). Model of credited #1329: L instances, k trees of T leaves, per-instance factor f g = (1-(1-1/T)^g)^k; packedRiskValue T k L q s = ((q/s) f(s) + f(q mod s))/L is the fill-to-cap schedule at cap s (#1329, #2739); randomRisk T k L q = R = E f(Bin(q, 1/L)) is uniform random instance selection (#3111). Density test at load x: x L R < q f(x); for a cap s dividing q it says exactly that packing at cap s is strictly worse than random selection. (1) For T >= 2, k >= 1: f(s)/s rises, then falls: if f(a+1)/(a+1) < f(a)/a for some a >= 1, the strict decrease holds at every b >= a. (2) For T >= 2, k >= 1, L, q >= 1: (a) the loads passing the density test form an interval [s1, s2]; (b) a cap s <= q passing it whose remainder q mod s does not fail it packs strictly worse than random selection; (c) a cap failing it whose remainder also fails it packs no worse; (d) below the interval every cap, whatever its remainder, packs no worse. Exact identity behind (b)-(d): q L (packed - R) = (q/s) Dens(s) + Dens(q mod s), Dens(x) = q f(x) - x L R. (3) Pinned leanSPHINCS shape (Sphincs.forsTreeCount = 24 trees of 2^Sphincs.forsTreeHeight = 1024 leaves, L = 2^Sphincs.indexBits = 2^26 instances): for every 2 <= q <= Sphincs.signatureLimit there is a single crossing cap s1 with 2 <= s1 <= q and q/L < s1: every cap s < s1 packs no worse than random selection, and every cap s >= s1 that divides q, exceeds q, or leaves a remainder >= s1 packs strictly worse. So the upper crossing s2 of (2a) never occurs at the pinned shape, and the crossing lies above the balanced level, inside the feasible caps s >= ceil(q/L). Off-kernel evaluation of the proved test: s1 = 2 for q <= 10^4, 3 at 10^6, 6 at q = L, 13 at 5L, 19 at 10L, 27 at q = signatureLimit. Axioms: propext, Classical.choice, Quot.sound. Occupancy law for the plain k-tree predicate (FORS+C: k-1 trees, the 2^-z factor scales every schedule alike); not a signature parameter set, so no 5-tuple applies.",
+  "novelty": "New argument (1): f(s)/s is the running mean of the increments of f; a drop at a means the increment at a is below the mean, so some earlier increment exceeds it, while convexity at a would spread back to [0, a] (#2739's unimodality) and make every earlier increment smaller. Hence f is concave at a and the drop persists: f(s)/s is quasi-concave. New (2): the exact remainder decomposition q L (packed - R) = (q/s) Dens(s) + Dens(q mod s) turns (1) into the crossing window for every cap, remainder included. New (3): at the pinned shape Dens(q) > 0 for all 2 <= q <= signatureLimit, by monotonicity of f(s)/s below its peak for q <= 1024 (one kernel check at 1023) and for q >= 1024 by the moment bound f(g) <= (g/T)^12 <= 4.45e9 2^g/T^12 with E 2^G = (1+1/L)^q <= 4^18 against f(1024) >= 10^-5; Dens fails at the balanced level by #3111's balanced <= random. Gap closed: #1329 ('... the packed-vs-random-selection crossing threshold are not claimed') and #1508 ('The packed-vs-random-selection crossing threshold is not claimed'); #3111 says it 'is not addressed'. Not reused: #421's closed form of R and #426's cap-1 comparison are not used; our withdrawn #2604 (k = 2 only, never judged) had no pinned part and a different argument.",
+  "limitations": "Occupancy model of #1329/#3111 (uniform independent leaf indices inside an instance, target instance uniform over L), not a full EUF-CMA or QROM reduction; random selection is independent uniform instance choice, not the Keccak-derived Sphincs.digestIndex. (2) characterises caps whose load and remainder fall on the same side of the window; above the window (s > s2) a remainder inside the window is decided by the identity, not by a threshold. (3) gives the existence and location bounds of s1, not its value as a closed form in q: the s1 values quoted in the claim are off-kernel evaluations. Caps with remainder 0 < q mod s < s1 above s1 are not decided in (3). The packed formula is a real schedule only for caps s >= ceil(q/L); the theorem holds for every cap s >= 1 as a statement about the formula.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+      "relationship": "Credited bounded-reuse FORS model (f, packedRiskValue, randomRisk for reference); its limitations state the packed-vs-random-selection crossing threshold is not claimed. This record proves the crossing structure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1508",
+      "relationship": "Credited k = 2 frontier of deterministic schedules; its limitations also state the packed-vs-random-selection crossing threshold is not claimed. Not reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2739",
+      "relationship": "Credited packed-maximum criterion at every k (ours), declared dependency: part (1), unimodal increments of f, drives the quasi-concavity of f(s)/s."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3111",
+      "relationship": "Credited balanced-minimum chord criterion (ours), declared dependency: part (4), balanced <= random at the pinned shape, places the crossing above the balanced level; its limitations say the packed-versus-random crossing is not addressed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/421",
+      "relationship": "Credited (k+1)-term closed form of the random-selection risk sum; not used and not claimed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/426",
+      "relationship": "Credited nonce-indexed (cap 1) versus random selection; the pinned part's s1 >= 2 contains its cap-1 direction at leanSPHINCS, proved here from #3111 instead."
+    }
+  ],
+  "research_direction": "Exact extremal load schedules for few-time signature instance reuse inside SPHINCS-style hypertrees",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1329",
+        "title": "Bounded-reuse FORS risk: packed load exact worst case for k >= 2 in regime k*s <= T, exact best case at k = 1, cap-monotone worst case",
+        "authors": [
+          "xiaoyu7799"
+        ],
+        "relationship": "Names the packed-vs-random-selection crossing gap closed here and fixes the model.",
+        "priority_evidence": "Credited on ResearchV6 as pr-1329-5d6d2888e47b-29c58d9ef6d2 (325 points)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1508",
+        "title": "Bounded-reuse FORS frontier at k = 2: exact convexity threshold, balanced minimum and packed maximum in the exact regime, reversal beyond it",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Its limitations name the same packed-vs-random-selection crossing gap.",
+        "priority_evidence": "Credited on ResearchV6 as pr-1508-6778a06a50c1-1fb1ee051eb6 (325 points)."
+      }
+    ],
+    "discovery_basis": "For a cap dividing q the packed risk is (q/L) f(s)/s, so the comparison with random selection is a level set of f(s)/s; high-precision evaluation at the pinned shape (peak of f(s)/s at s = 4855, crossing s1 between 2 and 27) suggested quasi-concavity and a single crossing. Open PRs searched before and after the build (FORS packed random, packed random crossing, FORS crossing, random selection FORS, bounded-reuse FORS, packed versus random): only #1329, #1508 and our #2604, #2625, #2739, #3111."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-packed-random-crossing-interval.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol e6e2db87) on research/artifacts/fors-packed-random-crossing-interval.json, root ForsCrossing.result, imports exactly #2739's list (13 Mathlib modules plus Statement.LeanSphincs), with the dependency manifest for pr-2739-aa9e2f57c672-d8e95604155e (0f188b5d...b449) and pr-3111-8ece72d16a06-1775f302bd04 (dd4948cb...9ab4); axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2739-aa9e2f57c672-d8e95604155e",
+      "use": "ForsPackedRegime.result part (1), convexity of f at b implies convexity at every a <= b, is applied directly in the first conjunct of ForsCrossing.result (f(s)/s rises then falls), in (2a) and (2d) through the window lemma, and in the pinned part (monotonicity of f(s)/s below load 1024). The bundle also supplies the model definitions f and packedRiskValue and the lemmas f_eq_nat and f_zero.",
+      "importance": "Unimodality of the increments is exactly what makes a drop of the running mean f(s)/s permanent; without it the quasi-concavity of f(s)/s, and so the single crossing window, would need a separate convexity analysis of f."
+    },
+    {
+      "id": "pr-3111-8ece72d16a06-1775f302bd04",
+      "use": "ForsBalanced.result part (4), balanced <= random at the pinned leanSPHINCS shape for every q <= Sphincs.signatureLimit, is applied directly in the third conjunct: with monotonicity of f(s)/s it makes the density test fail at the balanced level q/L (and at load 1 when q < L), which puts the crossing s1 above q/L and at 2 or more. The bundle also supplies randomRisk, balancedRisk, binom_mean and f_mono.",
+      "importance": "It locates the crossing inside the feasible caps and gives the lower side of the single-crossing statement without a separate lower bound on the random risk, which has no kernel-computable form at q up to 1.18e9."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude, Anthropic) gap analysis, running-mean and remainder-decomposition arguments, moment bound, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

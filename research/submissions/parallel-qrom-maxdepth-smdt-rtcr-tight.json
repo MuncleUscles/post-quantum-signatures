@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight parallel-QROM (MAXDEPTH) adaptive s-stage SM-DT-rTCR security for WOTS+C / target-sum hash-based signatures (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 23 VCVio + 15 QuantumFoundations decls in IntakeProbe, Policy v7 semantics 32,500 B <= 32,768 B, all 6/6 kernels PASS in 234.6s) against pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`, importing `VCVio.Quantum.Comp.Hybrid`, `TotalQueryBound`, `Oracle.Model`, and `TweakableHash.SMDTRTCR` unchanged.\n\nParallel-QROM (`MAXDEPTH`) model (`P.pReg`, `P.pSpec`, `P.runP`, `P.bd`). Port `w : ℕ` executes `w` parallel queries via `U_H^{⊗ w}` on `(Fin w → (Tweak × M × R)) × (Fin w → Y)`. `P.bd x d Q` enforces BOTH adaptive quantum depth `≤ d` (`IsTotalQueryBound d`, i.e., `MAXDEPTH`) and total parallel query width `≤ Q` (`IFreeM.IsChargeBound` charging `w` per width-`w` call).\n\nExported target (`P.result`): for arbitrary finite `Tweak, M, R, Y` (`[Nonempty R]`, `[AddCommGroup Y]`), arbitrary rejection-sampling predicate `prop : Y → Bool`, target cap `s`, retry budget `K`, any local signature `L` with CPTNI interpreter `I`, any mixed initial state `ρ : SubState A` (`ρ.matrix.trace.re ≤ 1`), and any adaptive `s`-stage parallel-QROM adversary `(sg, fn)` with per-stage depths `d_s i`, widths `Q_s i`, and final `(d_f, Q_f)`, averaged uniformly over `(H : Tweak × M × R → Y, r : Fin s → Fin K → R)` where stage `i` receives `(t_i, m_i, res_i)` (`res_i : Option (Y × R)` from first `c : Fin K` with `prop (H (t_i, m_i, r i c)) = true`, skipped if `TweakReserved Prod.fst (toState uH) t_i`) via `P.smdtUpd` / `P.foldM`, and winning is evaluated directly by pinned `TweakableHash.SM_DT_RTCR_IsCollision` (`P.smdtCol`):\n`pWin^(1/2) ≤ (1 + 2 * ((ds + d_f) * (Qs + Q_f))^(1/2)) * (1 / |Y|)^(1/2) + (4 * ds * Qs * (s * K) / |R|)^(1/2) + ((s * K) * (s * K - 1) / (2 * |R|))^(1/2)`,\nwhere `ds = ∑ i, d_s i` and `Qs = ∑ i, Q_s i`.\n\nKey improvements: (1) eliminates BOTH the multi-target factor `s` (via tweak-indexed decoupling + `TweakReserved` distinctness) and any `1 / p_acc` rejection-sampling blowup (via stopping-time tail splitting `comb`) from the search term, leaving strictly `s`-free and `K`-free `(1 + 2 √((ds + d_f)(Qs + Q_f))) / √|Y|`; (2) replaces sequential `Q` scaling with NIST `MAXDEPTH` depth-times-width `√(d Q)` scaling; (3) achieves tight `√(s K)` adaptive reprogramming `√(4 ds Qs (s K) / |R|)` and exact binomial `(s K)(s K - 1) / (2 |R|)` nonce collision loss; and (4) preserves full `Option (Y × R)` challenge-oracle transcripts in `Hist`.\n\nCompanion theorems verified in the same `lean --trust=0` module: `P.avg_firstHit_eq_SM_DT_RTCR_resample` (exact equivalence between the uniform `Fin K → R` retry tape and pinned VCVio's monadic `TweakableHash.SM_DT_RTCR_resample`) and `P.smdt_rtcr_vanish` (`pWin = 0` whenever `s = 0`, `K = 0`, or `∀ y, prop y = false`).",
+  "novelty": "First machine-checked Quantum Random Oracle Model (and Parallel-QROM `MAXDEPTH`) security proof for `VCVio`'s `TweakableHash.SMDTRTCR` (`SM-DT-rTCR` for `WOTS+C` / target-sum hash-based signatures, ePrint 2025/055) on `MuncleUscles/post-quantum-signatures`, directly over pinned `VCVio@de1c84d6` density-matrix `QuantumComp`/`DSubInstrument` and `TweakableHash.SM_DT_RTCR_IsCollision`.\n\nChecked on 2026-12-19 against all merged records in `research/submissions/` and open PRs on `MuncleUscles/post-quantum-signatures`. No merged record and no open PR proves quantum (sequential or parallel QROM) security for `TweakableHash.SMDTRTCR`:\n- Open PR #2843 (`smdt-rtcr-rom-dual-regime-security`) and open unclaimed PR #2564 address `TweakableHash.SMDTRTCR` in the classical ROM only.\n- Open PR #2890 (`parallel-qrom-maxdepth-fors-itsr-tight`) proves parallel-QROM (`MAXDEPTH`) adaptive ITSR for `KeyedHash.Covering` (FORS/SLH-DSA), which has no rejection-sampling retry loop (`K` retries under arbitrary `prop : Y → Bool`), no `TweakReserved` distinct-tweak state discipline, and no `SM_DT_RTCR_IsCollision`.\n\nKnown mathematics: `SM-DT-rTCR` for `WOTS+C` / target-sum Winternitz is introduced in Drake–Khovratovich–Kudinov–Wagner (ePrint 2025/055, §3.1 Def. 6 & Supplementary Material C), tight `√s` adaptive reprogramming in Grilo–Hövelmanns–Hülsing–Majenz (ePrint 2020/1361), and `O(d Q)` parallel-QROM (`MAXDEPTH`) scaling is standard. New here: a self-contained Lean 4 proof over pinned `VCVio@de1c84d6` combining parallel-QROM Cauchy–Schwarz depth-times-width hybrid reprogramming across `s * K` retry nonces, stopping-time tail splitting (`comb`) to decouple rejected retries from accepted digests without any `1 / p_acc` or `s` factor in the search bound, exact `TweakReserved` distinctness enforcement against `SM_DT_RTCR_IsCollision`, and an exact bridge (`avg_firstHit_eq_SM_DT_RTCR_resample`) to VCVio's monadic `SM_DT_RTCR_resample`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+      "relationship": "Upstream, imported unchanged: defines `SM_DT_RTCR_Problem`, `SM_DT_RTCR_State`, `SM_DT_RTCR_IsCollision`, `SM_DT_RTCR_resample`, and `TweakReserved` without any ROM or QROM security proof. Extended here with the parallel-QROM (`MAXDEPTH`) adaptive security theorem `P.result` and resampling equivalence `P.avg_firstHit_eq_SM_DT_RTCR_resample`."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum",
+      "relationship": "Upstream, imported unchanged (`Comp.Hybrid`, `Comp.TotalQueryBound`, `Oracle.Model`): provides mixed-state `QuantumComp`, `QuantumComp₂`, `QuantumRuntime`, and `TotalQueryBound` over `QuantumFoundations@5ecbeec2`. Extended here with width-`w` parallel oracle runtime `pSpec`/`runP` and width-charge bound `P.bd`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2843",
+      "relationship": "Open classical ROM `SM-DT-rTCR` submission (`smdt-rtcr-rom-dual-regime-security`) over `TweakableHash.SMDTRTCR`. Classical only; this submission establishes mixed-state adaptive parallel-QROM (`MAXDEPTH`) security."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2564",
+      "relationship": "Open unclaimed classical ROM `SM-DT-rTCR` PR. Classical only; this submission proves parallel-QROM (`MAXDEPTH`) security with `s`-free and `K`-free search scaling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2890",
+      "relationship": "Open parallel-QROM (`MAXDEPTH`) adaptive FORS/SLH-DSA ITSR submission (`parallel-qrom-maxdepth-fors-itsr-tight`) over `KeyedHash.Covering`. Disjoint cryptographic assumption (`KeyedHash.Covering` ITSR vs `TweakableHash.SMDTRTCR` with `K`-retry rejection sampling and `TweakReserved` distinct tweaks); not imported."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/055",
+      "relationship": "J. Drake, D. Khovratovich, M. Kudinov, B. Wagner, Hash-Based Multi-Signatures for Post-Quantum Ethereum (§3.1 Def. 6 & Supplementary Material C): introduces `SM-DT-rTCR` for `WOTS+C` / target-sum Winternitz and analyzes its classical ROM security; generalized and proved here in the parallel QROM (`MAXDEPTH`)."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1361",
+      "relationship": "A. B. Grilo, K. Hövelmanns, A. Hülsing, C. Majenz, Tight Adaptive Reprogramming in the QROM: establishes tight `√s` adaptive reprogramming; generalized here to parallel-QROM `√(4 (∑ d_i)(∑ Q_i)(s K) / |R|)` across `K`-retry rejection-sampling stages."
+    }
+  ],
+  "research_direction": "Parallel-QROM (MAXDEPTH) security for Ethereum's hash-based signatures: tight adaptive s-stage SM-DT-rTCR for WOTS+C / target-sum Winternitz over VCVio",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTRTCR.lean",
+        "title": "VCVio SM-DT-rTCR hardness assumption (TweakableHash/SMDTRTCR.lean)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged; proved secure in the adaptive parallel QROM (`MAXDEPTH`) with exact bridge to `SM_DT_RTCR_resample`.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/055",
+        "title": "Hash-Based Multi-Signatures for Post-Quantum Ethereum",
+        "authors": [
+          "Justin Drake",
+          "Dmitry Khovratovich",
+          "Mikhail Kudinov",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Defines `SM-DT-rTCR` for `WOTS+C` / target-sum Winternitz; proved here in the mixed-state parallel QROM (`MAXDEPTH`).",
+        "priority_evidence": "IACR ePrint 2025/055."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1361",
+        "title": "Tight Adaptive Reprogramming in the QROM",
+        "authors": [
+          "Alex B. Grilo",
+          "Kathrin Hövelmanns",
+          "Andreas Hülsing",
+          "Christian Majenz"
+        ],
+        "relationship": "Source of tight `√s` adaptive reprogramming generalized here to parallel depth-times-width `√(4 (∑ d_i)(∑ Q_i)(s K) / |R|)`.",
+        "priority_evidence": "IACR ePrint 2020/1361."
+      }
+    ],
+    "discovery_basis": "Auditing pinned `VCVio@de1c84d6` and all merged/open submissions on `MuncleUscles/post-quantum-signatures` showed that `TweakableHash.SMDTRTCR` (the core rejection-sampling collision assumption for `WOTS+C` / `leanSig`) had no QROM security proof, sequential or parallel. We built a self-contained parallel-QROM (`MAXDEPTH`) proof over `VCVio.Quantum` and `TweakableHash.SMDTRTCR` with stopping-time tail splitting and tweak-indexed decoupling to obtain an `s`-free, `K`-free search term and tight `√(s K)` reprogramming."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-maxdepth-smdt-rtcr-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-maxdepth-smdt-rtcr-tight.json --lean` on Policy v7 (`lean4:4.36.0`, pinned `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`). Locally verified: `lean --trust=0 -DwarningAsError=true` (20.7s, axioms `[Classical.choice, Quot.sound, propext]`), `leanexport` 253.02 MB / 4,947,050 lines, `audit_driver` `semantics()` 32,500 B <= 32,768 B (`bundle_hash` `fbdabeb4869acf743237fa16cc62130562416d46394ec0dd04bf01c9ccffb645`, `statement_hash` `a6552b96d601adc13a062966d61960d6082619b07803f344a022ec7f9329dd63`), `IntakeProbe` (23 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`), and all 6/6 independent kernels PASS in 234.6s total (`leanchecker` 42.84s, `leanchecker-paranoid` 50.67s, `lean4lean` 51.59s, `nanoda_bin` 13.08s, `con-leche` 33.57s, `con-ron` 42.86s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed the parallel-QROM (`MAXDEPTH`) adaptive `SM-DT-rTCR` security game and stopping-time tail-splitting / tweak-indexed decoupling reduction over pinned `VCVio@de1c84d6`, proved `P.result` together with `P.avg_firstHit_eq_SM_DT_RTCR_resample` and `P.smdt_rtcr_vanish` in Lean 4, and verified Policy v7 export, IntakeProbe, and all 6/6 independent proof kernels."
+  },
+  "limitations": "Bounds the single-function, multi-target, distinct-tweak randomized target-collision resistance (`SM-DT-rTCR`) subgame in the parallel Quantum Random Oracle Model (`MAXDEPTH`) rather than full end-to-end `WOTS+C` / `XMSS` / `leanSig` EUF-CMA (the chain/Merkle reduction from `SM-DT-rTCR` to `WOTS+C` unforgeability is outside this bundle). Models the public seed `PkSeed` as `Unit` (equivalently fixing a single public seed `pk` and quantifying over the uniformly random tweakable hash `H : Tweak × M × R → Y`), and models each stage's `K` retry nonces via a uniform tape `r : Fin s → Fin K → R` whose marginal acceptance distribution is proved equal to pinned VCVio's monadic `SM_DT_RTCR_resample` (`P.avg_firstHit_eq_SM_DT_RTCR_resample`). The reprogramming error `(4 ds Qs (s K) / |R|)^(1/2)` and collision error `((s K)(s K - 1) / (2 |R|))^(1/2)` scale with the worst-case retry budget `s * K` (tight when `|R| ≫ (s K)^2` and `|R| ≫ ds Qs s K`, as in 256-bit nonces); the small-`|R|` birthday regime (`|R| = 1`) is not handled separately. The `s`-stage adversary runs a fixed number `s` of interleaved challenge stages with deterministic per-stage depth/width budgets `(d_s i, Q_s i)` and final `(d_f, Q_f)` (adaptive per-call widths `w` may depend arbitrarily on measurement outcomes subject to total path depth `d` and width `Q`). Companion theorems `P.avg_firstHit_eq_SM_DT_RTCR_resample` and `P.smdt_rtcr_vanish` are proved in the same `lean --trust=0` module, with `P.result` as the exported theorem to stay within the 32,768 B Policy v7 `semantics()` cap."
+}

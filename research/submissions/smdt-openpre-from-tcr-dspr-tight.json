@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Unconditional VCVio SM-DT-OpenPRE CountingInterface construction, exact constant-3 sharpness, and uniform-input necessity (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 0 self-definitions in the canonical exported statement, Policy v7 `semantics()` 10,734 B <= 32,768 B across 1 line, `IntakeProbe` 14 VCVio decls, `truncated: false`, `fallen: 0`, all 6/6 independent kernels PASS in 76.5s) against pinned `VCVio@de1c84d6`, importing `VCVio.CryptoFoundations.HardnessAssumptions.TweakableHash.OpenPREFromTCRDSPR` and `VCVio.OracleComp.Constructions.SampleableType.Measure` unchanged.\n\n`P.result` establishes three results directly over upstream `TweakableHash.SM_DT_OpenPRE_SourceFinalValidity`:\n1. **Unconditional `CountingInterface` construction**: For all types `ι PkSeed Tweak M Y` (`[Fintype M] [Inhabited M] [SampleableType M] [DecidableEq Tweak] [DecidableEq M] [DecidableEq Y]`), every `prob : Problem ι PkSeed Tweak M Y` with `prob.HasUniformInputs`, and every `adv : Adversary prob`, `Nonempty (CountingInterface adv)` holds — constructing the exact fibre-size stratum fields (`singleMass`, `multipleMass`, `openpre_le_single_plus_multiple`, `dspr_decomposition` with `reciprocalMass`, and `tcr_ge_collision` with `collisionMass`) that upstream `advantage_le_tcrDsprBound` and `HashSig/SLHDSA/Security/Composition.lean` consume — together with `advantage adv ≤ TCRDSPRBound adv`.\n2. **Exact sharpness of constant `3`**: There exist `prob : Problem Empty Unit Unit (Fin 3) (Fin 2)` and `adv : Adversary prob` satisfying `prob.HasUniformInputs`, `advantage adv = 1`, `SM_DT_DSPR_SourceFinalValidity.advantage (toDSPR adv) = 0`, `SM_DT_TCR_SourceFinalValidity.advantage (toTCR adv) = 1 / 3`, and `advantage adv = TCRDSPRBound adv` (proving the coefficient `3` in `OpenPRE ≤ DSPR + 3 · TCR` cannot be improved even under uniform inputs).\n3. **Strict necessity of `HasUniformInputs`**: There exist `prob : Problem Empty Unit Unit (Fin 2) Unit` and `adv : Adversary prob` with `advantage adv = 1` and `TCRDSPRBound adv = 0`.\n\nProof architecture: Couples `initializeTargets` and `reductionInitialize` to a single uniform vector draw `xs ← $ᵗ (Fin ts.length → M)` with shared `xs`-independent validity bit; proves `findOracles` independence on unopened coordinates via structural induction; partitions `xs j₀` into hash fibers of cardinality `n = PreimageCount th pk ts[j₀] y` to establish exact stratum ratios `hitStratumMass n = (1/n) * stratumMass n` and `colStratumMass n = ((n-1)/n) * stratumMass n`, discharging all three `CountingInterface` obligations; and evaluates two explicit finite witnesses (`Fin 3 → Fin 2` and `Fin 2 → Unit`).",
+  "novelty": "Extends merged `research/submissions/sm-dt-openpre-le-dspr-plus-3tcr-coupling.json` and closes the exact upstream `VCVio@de1c84d6` interface obligation plus optimality witnesses.\n\nDirect comparison with prior art checked on 2026-12-19 across `research/submissions/` and open PRs on `MuncleUscles/post-quantum-signatures`:\n- Merged `sm-dt-openpre-le-dspr-plus-3tcr-coupling.json` proves `advantage adv ≤ TCRDSPRBound adv` directly by per-index double counting, explicitly bypassing `CountingInterface` (\"instead of the fibre-size strata of the interface\") and proving neither `Nonempty (CountingInterface adv)`, nor sharpness of the constant `3`, nor formal necessity of `HasUniformInputs`.\n- No merged record or open PR constructs `TweakableHash.SM_DT_OpenPRE_SourceFinalValidity.CountingInterface` (`singleMass`, `multipleMass`, `dspr_decomposition` with `reciprocalMass`, `tcr_ge_collision` with `collisionMass`) or formally witnesses the exact tightness of constant `3` and necessity of `HasUniformInputs` on upstream's games.\n\nKnown mathematics: the fibre-size stratum decomposition `OpenPRE ≤ DSPR + 3 · TCR` is from Bernstein–Hülsing (ePrint 2019/492), Hülsing–Kudinov (ePrint 2022/346), and Barbosa et al. (ePrint 2024/910). New here: (a) unconditional Lean 4 construction of upstream `VCVio`'s `CountingInterface adv` via exact fibre-size strata for arbitrary non-`Fintype` `ι, PkSeed, Tweak, Y, adv.State`; (b) machine-checked sharpness witness (`Fin 3 → Fin 2`) proving `OpenPRE = 1, DSPR = 0, TCR = 1/3` attains equality with constant `3`; (c) machine-checked counterexample (`Fin 2 → Unit`) proving `HasUniformInputs` is strictly necessary.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/sm-dt-openpre-le-dspr-plus-3tcr-coupling.json",
+      "relationship": "Closest prior merged result: proves `advantage adv ≤ TCRDSPRBound adv` directly while bypassing upstream `CountingInterface` and without tightness or necessity witnesses. Extended here by constructing `Nonempty (CountingInterface adv)` with the exact fibre-size strata (`singleMass`, `multipleMass`, `reciprocalMass`, `collisionMass`) and proving exact constant-3 sharpness and `HasUniformInputs` necessity."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/OpenPREFromTCRDSPR.lean",
+      "relationship": "Upstream, imported unchanged: defines `toTCR`, `toDSPR`, `PreimageCount`, `reciprocalMass`, `collisionMass`, `TCRDSPRBound`, `CountingInterface`, and `advantage_le_tcrDsprBound`. Discharged unconditionally here by constructing `CountingInterface adv` for every uniform-input problem and adversary."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+      "relationship": "Upstream SLH-DSA composition (not imported; outside checked build) that consumes `OpenPREFromTCRDSPR` through an assumed `CountingInterface` term."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/910",
+      "relationship": "Barbosa–Dupressoir–Hülsing–Meijers–Strub, A tight security proof for SPHINCS+, formally verified: EasyCrypt fibre-stratum reduction `OpenPRE_From_TCR_DSPR_THF` formalized here into `CountingInterface`."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Hülsing–Kudinov, Recovering the Tight Security Proof of SPHINCS+: tweakable multi-target `SM-DT-OpenPRE` to `DSPR + 3 · TCR` reduction."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/492",
+      "relationship": "Bernstein–Hülsing, Decisional second-preimage resistance: when does SPR imply PRE? (ASIACRYPT 2019): original `PRE ≤ DSPR + 3 · SPR` inequality."
+    }
+  ],
+  "research_direction": "Standard-model SPHINCS+/SLH-DSA reductions over VCVio: unconditional SM-DT-OpenPRE CountingInterface construction and exact sharpness witnesses",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/OpenPREFromTCRDSPR.lean",
+        "title": "VCVio SM-DT-OpenPRE to DSPR and TCR reduction (OpenPREFromTCRDSPR.lean)",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged; its open `CountingInterface` obligation is constructed unconditionally here and accompanied by formal constant-3 sharpness and uniform-input necessity witnesses.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/sm-dt-openpre-le-dspr-plus-3tcr-coupling.json",
+        "title": "SM-DT-OpenPRE <= (DSPR - SPprob) + 3 TCR for VCVio's executable reductions",
+        "authors": [
+          "ETHPQ contributor (0x61A20910667331e7507e2c3B7442816D82446601)"
+        ],
+        "relationship": "Closest prior merged submission proving `advantage adv ≤ TCRDSPRBound adv` without constructing `CountingInterface` or sharpness/necessity witnesses; extended here.",
+        "priority_evidence": "Merged in MuncleUscles/post-quantum-signatures."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/910",
+        "title": "A tight security proof for SPHINCS+, formally verified",
+        "authors": [
+          "Manuel Barbosa",
+          "François Dupressoir",
+          "Andreas Hülsing",
+          "Matthias Meijers",
+          "Pierre-Yves Strub"
+        ],
+        "relationship": "Source of the fibre-size stratum decomposition formalized into `CountingInterface`.",
+        "priority_evidence": "IACR ePrint 2024/910."
+      }
+    ],
+    "discovery_basis": "Inspecting pinned `VCVio@de1c84d6` (`OpenPREFromTCRDSPR.lean`) and merged `sm-dt-openpre-le-dspr-plus-3tcr-coupling.json` showed that while the final inequality `advantage adv ≤ TCRDSPRBound adv` had been proved by bypassing `CountingInterface`, upstream's actual `CountingInterface` structure (consumed by `advantage_le_tcrDsprBound` and `HashSig/SLHDSA/Security/Composition.lean`) had never been instantiated, and neither exact optimality of constant `3` nor necessity of `HasUniformInputs` had been formally proved. We built the full fibre-size stratum coupling and both finite sharpness/necessity witnesses in a single self-contained Lean 4 bundle with zero self-definitions in the statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/smdt-openpre-from-tcr-dspr-tight.json",
+    "reproduce": "Run `pnp check research/submissions/smdt-openpre-from-tcr-dspr-tight.json --lean` on Policy v7 (`lean4:4.36.0`, pinned `VCVio@de1c84d6`). Locally verified: `lean --trust=0 -DwarningAsError=true` (13.6s, axioms `[Classical.choice, Quot.sound, propext]`), `leanexport` 96.65 MB / 1,881,984 lines, `audit_driver` `semantics()` 10,734 B <= 32,768 B (1 line, 0 self-defs, `bundle_hash` `d2616fcd281e0bb89c584bf72e56a7ca050b8ee0ba99cd4e825615600b34eb7e`, `statement_hash` `4a40aeb404649aea69e99682f036b958a34d7bc516d08aad9167e725759da5c8`), `IntakeProbe` (14 VCVio + 13 Mathlib + 21 Init decls, `truncated: false`, `fallen: 0`, `total: 3`), and all 6/6 independent kernels PASS in 76.5s total (`leanchecker` 11.95s, `leanchecker-paranoid` 14.36s, `lean4lean` 14.65s, `nanoda_bin` 3.78s, `con-leche` 13.65s, `con-ron` 18.11s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Designed and proved the unconditional fibre-size stratum construction of upstream `VCVio`'s `SM_DT_OpenPRE_SourceFinalValidity.CountingInterface`, the exact constant-3 sharpness witness (`Fin 3 → Fin 2`), and the `HasUniformInputs` necessity witness (`Fin 2 → Unit`) in Lean 4 with zero self-definitions, and verified Policy v7 export, IntakeProbe, and all 6/6 independent proof kernels."
+  },
+  "limitations": "Proves the classical (`ProbComp`) standard-model `SM-DT-OpenPRE` to `DSPR + 3 · TCR` `CountingInterface` construction and tightness witnesses over pinned `VCVio@de1c84d6` (`OpenPREFromTCRDSPR.lean`); does not import `HashSig/SLHDSA/Security/Composition.lean` (which is outside the track's checked Lean build) and does not treat quantum adversaries or reduction running time. The construction requires `prob.HasUniformInputs`, which the third conjunct proves is strictly necessary. The second conjunct proves that the constant `3` in upstream's `TCRDSPRBound` is exact for general uniform-input tweakable hashes."
+}

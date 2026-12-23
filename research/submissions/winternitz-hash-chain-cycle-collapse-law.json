@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact Winternitz hash-chain cycle-collapse law: digit lowering iff a window position is periodic, period-lambda digits collapse, fixed points compromise totally",
+  "claim": "CycleCollapse.result proves, in Lean 4.36.0 importing Statement.HashSignatures, the exact weak-key boundary of Winternitz hash-chain one-time encodings. The scheme data is in the statement: radix w>=2, a hash chain with secret start x and chain hash H, positions 0..w-1 with chain values iter H n x, a signature digit d revealing iter H d x, and derivability defined as forward hashing of the revealed value: digit e is derivable from digit d iff iter H t (iter H d x) = iter H e x for some t. The theorem proves: (1) derivable digits are exactly the window positions whose chain value reappears at some orbit position q>=d; (2) digit lowering -- deriving some j<d with both digits in the window -- is possible if and only if some window position j<=w-2 is periodic, i.e. its chain value repeats at a strictly later position q>j, so the no-lowering (upward-closure) premise behind Winternitz/WOTS+ checksum antichain security holds exactly when no window position j<=w-2 ever repeats later; injectivity of H is sufficient but far from necessary, and hash collisions that never repeat a window position lower no digit; (3) under that no-repeat condition every derivable digit e from d satisfies d<=e; (4) a period-lambda repeat at position j collapses digits exactly: position j+k+m*lambda has the same chain value as j+k for all k,m, so a signature at the higher digit already reveals the lower digit with zero extra hash steps (at w=16 a period-lambda chain from position 0 has only lambda distinct window values and digit 15 reveals digit 15 mod lambda); (5) a fixed point H x = x collapses the whole chain, every position has value x, and any signature reveals the secret start with every digit derivable; (6) the product form over l chains with digit vectors d,e and secret starts xs: e is derivable from d iff every coordinate satisfies the orbit condition, and if every chain is window-repeat-free then derivability forces d i <= e i on every chain. Concretely at WOTS+ parameters w=16, l2=3, a single period-lambda message chain whose digit can drop by lambda while the checksum C=sum_i (w-1-d_i) rises by lambda with no base-16 borrow in its low digit (C mod 16 + lambda < 16, so every checksum digit is forward-derivable) yields a distinct-message forgery from one signature; absent such a repeat, no chain digit can ever be lowered.",
+  "novelty": "Checked 2026-12-14 and rechecked 2026-12-16 against all 2591 post-quantum-signatures PR titles and the 1650-path research-branch tree: zero hits for functional graph, periodic point, chain cycle, chain repeat, or hash-chain weak key; the only cycle titles are hardware clock cycles and lifecycle, the only weak-key title is #1568 (a generic multi-key SUF-CMA lower-bound scheme, no chain structure), and periodic/orbit titles are WOTS+C cache costs and constant-sum layer symmetries. Closest prior art differs in object: checksum antichain results #396/#326 assume derivability is upward closure and never characterize when that premise itself fails for a concrete chain hash and secret start; chain merge law #1028 (open) is two distinct chains sharing a node with injectivity as its dividing line, whereas here a single chain repeating its own window position is the exact dividing line and injectivity is shown unnecessary; sibling uniqueness #988 (open) and deeper-chain-values #1085 also take injectivity as the dividing line for different objects (Merkle siblings, inversion advantage); position binding #944/#1086 is Merkle index-bit flips when a sibling equals the current node, not hash-chain periodicity. Across the other four tracks (1037 pq-theory, 1210 keccak-proving, 2180 verified-ethereum, 2247 pq-evm-blueprints PR titles) cycle hits are Keccak permutation cycles, validator lifecycles, and a generic memoryless-iteration collision dichotomy in pq-theory (#638), none a Winternitz digit-lowering iff. No prior result states that window periodicity is necessary and sufficient for digit lowering, the period-lambda digit collapse, or the fixed-point total compromise in this encoding.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures closed PR #396: Exact WOTS+ checksum antichain soundness & necessity dichotomy (l1*(w-1) < w^l2) with constructive forgery witness",
+      "relationship": "Proves checksum antichain security assuming derivable digits are upward-closed. This result characterizes exactly when that premise holds for a concrete chain hash and secret start: iff no window position j<=w-2 repeats later."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #1028: WOTS hash-chain merge law: one shared node compromises both tails with the same shift, and injectivity is exactly the dividing line",
+      "relationship": "Two distinct chains merging at a shared node. Here one chain repeating its own window position (a cycle through the window) is the dividing line for digit lowering, and injectivity is proved unnecessary."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1085: Deeper hidden chain values add no inversion advantage: exact two-target optimum q+1, exact deeper-allocation penalty, injectivity dividing line",
+      "relationship": "Inversion advantage of hidden chain values with injectivity as dividing line. This result is the exact non-injectivity tolerance of the encoding itself: only window periodicity breaks upward closure."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #944: XMSS authentication-path position binding: index-bit flip preserves the root iff the sibling equals the current node",
+      "relationship": "Merkle index ambiguity from equal siblings. Here the ambiguity is inside one hash chain: equal chain values at periodic positions collapse Winternitz digits."
+    }
+  ],
+  "research_direction": "Exact Winternitz hash-chain cycle-collapse / weak-key law: digit lowering iff a window position is periodic",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Brute force in Python: all hash functions on domains of size 1..5, all secret starts, all radices w=2..6 (83695 cases) verified digit lowering iff a window position j<=w-2 repeats at a later orbit position, upward closure under the no-repeat condition, period-lambda collapse a[j+k+m*lambda]=a[j+k], and fixed-point total collapse; 3000 random 3-chain encodings verified the product orbit characterization coordinatewise; the w=16, l1=64, l2=3 no-borrow checksum forgery family was checked over all lambda=1..15 and checksum values (7095 admissible pairs). Formalized in core Lean via iterate additivity iter (a+b) = iter a after iter b, periodicity propagation by induction on the repeat count, and the orbit characterization of derivability.",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines SLH-DSA over WOTS+ one-time keys (w=16, checksum digits) whose antichain security premise this theorem characterizes exactly.",
+        "priority_evidence": "FIPS 205 assumes the chain hash behaves as a random function and states no weak-key / cycle-collapse characterization of digit lowering."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "RFC 8554: Leighton-Micali Hash-Based Signatures",
+        "authors": [
+          "David McGrew",
+          "Michael Curcio",
+          "Scott Fluhrer"
+        ],
+        "relationship": "Defines LM-OTS Winternitz chains iterating one hash function, the literal chain model iter H n x in the statement.",
+        "priority_evidence": "RFC 8554 specifies iterated-hash Winternitz chains and checksum but no periodicity condition for digit lowering."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/winternitz-hash-chain-cycle-collapse-law.json",
+    "reproduce": "pnp check research/submissions/winternitz-hash-chain-cycle-collapse-law.json --lean under Policy v7; locally the artifact source compiles under the hosted Policy v7 verifier with imports [Statement.HashSignatures], zero sorry. Python brute force over all hash functions on domains up to size 5, all starts and radices 2..6, plus random 3-chain encodings, confirms the lowering iff, upward closure, period collapse, and fixed-point collapse."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7fC7Ff50Eed40d1Ad72Bd8CEC573cdF77281c371",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: exact Winternitz hash-chain cycle-collapse weak-key law, Python brute-force discovery over all small hash functions, core-Lean formalization, and duplicate check against all track PRs and the research tree."
+  },
+  "limitations": "This is an exact boundary, not a practical attack on deployed parameters: for a random-oracle chain hash on 128/256-bit values a window repeat within w=16 positions is cryptographically negligible, and the theorem quantifies over the abstract chain hash and secret start rather than estimating weak-key density. Tweakable chain hashes whose function changes per step (XMSS/SPHINCS+ addressed F calls) are modeled only insofar as one fixed H is iterated, as in LM-OTS/plain Winternitz; per-step tweaks change the repeat condition. A single weak message chain does not by itself forge a full WOTS+ signature unless the checksum digits are also derivable, as in the stated no-borrow family; the theorem characterizes digit derivability and the antichain premise, not a complete SUF-CMA reduction. Derivability means forward hashing of revealed values only; preimage search, quantum queries, and side channels are out of scope."
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact batch scheduling for leanXMSS with shared chain indices and agreement with verifyWithKeccak",
+  "claim": "PortSchedule.verify_batch covers any finite batch of keys, messages and signatures in Statement.LeanXmss. After message hashing, each signature a has a fixed number p(a) of read ports. Each chain index i has one lane shared by the entire batch. An activation uses one port and its index lane for a tick. It advances that chain by one addressed hash. The next activation can use any port of the same signature. Let d(a,i) be 3 minus digit i when the digest decodes and zero otherwise. A schedule performing exactly these activations within T ticks exists if and only if (1) 59 ≤ p(a) × T for each decoded signature and (2) the sum of d(a,i) over the batch is at most T for each i. These conditions include zero budgets and empty batches. Moreover every plan with the required counts, even without the capacity hypotheses, gives exactly LeanXmss.verifyWithKeccak on every input. Each active tick calls the pinned chainWalk at the initial digit plus the number of earlier activations. The result uses the pinned leaf hash, authentication path fold, root comparison and early rejection.",
+  "novelty": "The single-word pooled-lane criterion of #3295 misses collisions across signatures. Two copies of the same word with a zero digit each need three uses of its index, so even 64 ports per signature cannot fit both in three ticks. The new step is to solve both families of capacity constraints simultaneously and prove the resulting computation agrees with the actual Keccak verifier. Split each row of the integer demand matrix into port rows, then adjoin the transpose and diagonal slack to make a regular square matrix. Count the demand across each cut to apply Hall and peel off one matching per tick. Project to a Boolean schedule and prove that the local activation counter determines both the next hash address and the chain value. The constant sum 133 over 64 base-four digits forces 59 steps on a decoded row. The construction formalizes classical bipartite edge colouring for this verification schedule. The result covers every order of the activations, including arbitrarily interrupted chains.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3295",
+      "relationship": "Closest prior submission, open when checked. Gives a pooled-lane feasibility criterion for a single encoding. This proof adds the shared index constraints across a batch and the verifier output law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3138",
+      "relationship": "Schedules indivisible chains within a single layer. Here each activation advances one step and consumes two simultaneous resources."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2821",
+      "relationship": "Schedules one leanSPHINCS layer in three rounds. The present result handles leanXMSS, all batch sizes, heterogeneous ports, arbitrary deadlines and digest rejection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2615",
+      "relationship": "Bounds the load of a partition of chain positions fixed in advance. Here each chain index is shared across the batch and contends with signature port limits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1160",
+      "relationship": "Analyzes omission of checkpointed chain values in a batch. Here all supplied chain values are kept and the resource is parallel ticks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2723",
+      "relationship": "Splits sequenceFin into monadic subcomputations. For Id the required pointwise collection law follows directly from Common.sequenceFin_succ."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/XmssCost.lean#L61-L125",
+      "relationship": "Bounds oracle calls in the upstream model. A count of calls alone does not give a simultaneous schedule respecting contention."
+    }
+  ],
+  "research_direction": "Proof-friendly signature verification schedules for the WOTS+C chain stage of batched leanXMSS under the pinned Keccak semantics.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L232-L323",
+        "title": "leanXMSS verification",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Supplies Codeword.decode, chainWalk, recoverChain, leafHash, treeFold and the verification entry point. Parameters are at lines 50 through 66.",
+        "priority_evidence": "In the pinned leanVM tree at b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean#L75-L125",
+        "title": "Hash-signature operations",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Provides digitSum, sequenceFin and the addressed walkChain recursion.",
+        "priority_evidence": "In the pinned leanVM tree at b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/SequenceFin.lean",
+        "title": "Collection of finite indexed computations",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Uses Common.sequenceFin_succ to prove the Id collector law.",
+        "priority_evidence": "In the pinned leanVM tree at b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Hall/Finite.lean#L242",
+        "title": "Hall’s marriage theorem for finite families",
+        "authors": [
+          "Mathlib contributors"
+        ],
+        "relationship": "Uses the finite union criterion for a system of distinct representatives to factor the padded matrix into matchings.",
+        "priority_evidence": "Mathlib revision pinned in the leanVM manifest."
+      }
+    ],
+    "discovery_basis": "Compared the pinned verifier and call bounds with the credited proof index and open signature submissions for chain schedules, batches, lane limits and collection laws. The closest single-word scheduling proof is #3295. No indexed statement found combining these two batch constraints with equality to verifyWithKeccak."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-batch-ports.json",
+    "reproduce": "Run pnp check research/submissions/xmss-batch-ports.json --lean in post-quantum-signatures with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "Developed with Codex. Formalized port splitting and matching decomposition, proved the sharp scheduling criterion and connected every scheduled chain fold to the pinned Keccak verifier. Uses the upstream collection lemma and Mathlib Hall theorem directly."
+  },
+  "limitations": "Ticks count only the chain stage. Digest hashing, endpoint collection, leaf hashing, tree folding and output comparison are included in the functional result and have no assigned tick cost here. Every activation costs one tick with no migration penalty or cross-signature caching. The existence proof uses classical choice. It supplies no executable planner, hardware timing, gas estimate, signing theorem, aggregation proof or cryptographic security claim. The numerical parameters are those of Statement.LeanXmss at the specified pin."
+}

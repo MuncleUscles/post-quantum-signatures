@@ -1,0 +1,105 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight parallel-QROM (MAXDEPTH) adaptive s-stage PORS ITSR, Harris/FKG dominance over FORS/VCVio, and strict separation (formal)",
+  "claim": "Proves `P.result` (0 dependencies, 0 self-defs in the exported statement, Policy v7 `semantics()` 30,546 B <= 32,768 B across 1 line, `IntakeProbe` 17 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`, all 6/6 independent kernels PASS in 238.6s) over pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`, importing `VCVio.Quantum.Comp.Hybrid`, `TotalQueryBound`, `Oracle.Model`, and `KeyedHash.Covering` unchanged.\n\nParallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` model: uniform random oracle `H : (Rand × Msg) → Y` decomposed via an arbitrary bijection `e : Y ≃ Fin (2 ^ h) × {S : Finset (Fin N) // S.card = k}` (selecting one of `2^h` hypertree instances and a `k`-subset of an `N`-leaf `PORS` Merkle tree). Port `w : ℕ` executes `w` parallel XOR-oracle queries `U_H^{⊗ w}`. Across `s` adaptive stages `i : Fin s` (fresh uniform `r i : Rand`, depth `≤ d_s i` via `IsTotalQueryBound`, parallel width `≤ Q_s i` via `IFreeM.IsChargeBound`), the adversary outputs `m_i : Msg` and receives `(r i, m_i, H (r i, m_i))`. Final stage `fn` with `(d_f, Q_f)` outputs `x : Rand × Msg` winning iff `x` is fresh wrt all `s` signed pairs and every `u ∈ (e (H x)).2.1` is covered by some signed tuple matching the same hypertree index `(e (H x)).1`.\n\nLet `porsTree N k r = ∑_{j=0}^k (-1)^j C(k, j) (C(N - j, k) / C(N, k))^r`, `binomW h s r = C(s, r) (2^h)^{-r} (1 - 2^{-h})^{s - r}`, `porsCov h N k s = ∑_{r=0}^s binomW h s r * ofReal(porsTree N k r)`, and `forsCov h a k s = ∑_{r=0}^s binomW h s r * ofReal((1 - (1 - 2^{-a})^r)^k)`. Exported theorem (`P.result`, with `ds = ∑ i, d_s i`, `Qs = ∑ i, Q_s i`):\n1. **Tight Parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR`**:\n   `pWin^(1/2) ≤ (1 + 2 * ((ds + d_f) * (Qs + Q_f))^(1/2)) * (porsCov h N k s)^(1/2) + (4 * ds * Qs * s / |Rand|)^(1/2) + ((s * (s - 1) / 2) / |Rand|)^(1/2)`.\n   Achieves exact hypertree-mixed `PORS` covering density `porsCov h N k s`, tight `√((ds + d_f)(Qs + Q_f))` depth-times-width search, tight `√s` adaptive reprogramming, and exact `s(s - 1)/(2 |Rand|)` collision loss.\n2. **Exact inclusion-exclusion, hypergeometric union cap & Harris/FKG per-tree negative association**: for all `r` and target `k`-subset `S₀`, exact `r`-sample covering probability equals `porsTree N k r`, and satisfies both `porsTree N k r ≤ C(min(r * k, N), k) / C(N, k)` and `porsTree N k r ≤ (1 - (1 - k / N)^r)^k`.\n3. **Exact `2^h`-hypertree `s`-query dominance into `VCVio`**: for all `h', a', k', s'` with `1 ≤ k'`, `porsCov h' (k' * 2^a') k' s' ≤ forsCov h' a' k' s' ≤ KeyedHash.Covering.targetCoverBound h' a' k' s'`.\n4. **Explicit strict separation witnesses**: `porsCov 0 4 2 1 < forsCov 0 1 2 1` (`1/6 < 1/4`), `porsCov 0 4 2 2 < forsCov 0 1 2 2` (`19/36 < 9/16`), and `forsCov 0 1 2 2 < targetCoverBound 0 1 2 2` (`9/16 < 1`).",
+  "novelty": "First machine-checked Parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` security proof over pinned `VCVio@de1c84d6` and `QuantumFoundations@5ecbeec2`, unifying exact hypertree-mixed `PORS` covering density `porsCov h N k s`, exact inclusion-exclusion, hypergeometric union cap, Harris/FKG negative-association dominance `porsCov ≤ forsCov ≤ VCVio.KeyedHash.Covering.targetCoverBound`, and explicit strict separation witnesses in one self-contained Policy v7 theorem with zero self-definitions in the exported statement.\n\nChecked on 2026-12-19 against all merged records and open PRs on `MuncleUscles/post-quantum-signatures`:\n- Merged `parallel-qrom-maxdepth-fors-itsr-tight.json` (#2890): proved parallel-QROM `MAXDEPTH` `ITSR` for `k`-tree `FORS` (`targetCoverBound`), not single-tree `k`-subset `PORS`, without `porsTree`, Harris/FKG dominance, or `PORS < FORS < targetCoverBound` separation.\n- Open PR #3125 (`parallel-qrom-maxdepth-forsc-grinding-itsr-tight`): predicate-grinding `FORS+C` `ITSR` (`targetCoverBound`), not single-tree `k`-subset `PORS`.\n- Merged `pors-random-reveal-negative-dependence.json` and `pors-fors-subset-resilience.json`: purely classical single-tree (`h = 0`) combinatorial bounds with no quantum oracle model, no `VCVio.Quantum`, no adaptive `s`-stage signing, no `MAXDEPTH` `(d, Q)` search or `√s` reprogramming, no `2^h`-hypertree mixture, and no dominance link into `VCVio`'s `targetCoverBound`.\n\nKnown mathematics: `PORS` / `PORS+FP` from ePrint 2025/2203, `ITSR` / `targetCoverBound` from ePrint 2022/346, tight adaptive reprogramming from ePrint 2020/1361. New here: end-to-end mixed-state parallel-QROM (`MAXDEPTH`) adaptive `PORS` `ITSR` with exact `porsCov` and a machine-checked Harris/FKG product-measure negative-association proof linking `porsCov` to `forsCov` and `VCVio`'s `targetCoverBound` in Lean 4.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+      "relationship": "Upstream, imported unchanged (`targetCoverBound`, formalizing Hülsing–Kudinov ePrint 2022/346). Strictly dominated here via `porsCov h (k * 2^a) k s ≤ forsCov h a k s ≤ targetCoverBound h a k s` with explicit strict separation witnesses."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/tree/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Quantum",
+      "relationship": "Upstream, imported unchanged (`Comp.Hybrid`, `Comp.TotalQueryBound`, `Oracle.Model`): provides mixed-state `QuantumComp₂`, `QuantumRuntime`, and `TotalQueryBound` over `QuantumFoundations@5ecbeec2`."
+    },
+    {
+      "reference": "research/submissions/parallel-qrom-maxdepth-fors-itsr-tight.json",
+      "relationship": "Closest merged parallel-QROM `ITSR` record (PR #2890, for `k`-tree `FORS` with `targetCoverBound`). Extended here from `FORS` to single-tree `k`-subset `PORS` with exact hypertree-mixed `porsCov`, Harris/FKG negative-association dominance, and strict separation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3125",
+      "relationship": "Open PR (`parallel-qrom-maxdepth-forsc-grinding-itsr-tight`) for `FORS+C` predicate grinding (`targetCoverBound`). Complementary: this PR addresses single-tree `k`-subset `PORS` `ITSR` and its exact Harris/FKG dominance over `FORS` and `targetCoverBound`."
+    },
+    {
+      "reference": "research/submissions/pors-random-reveal-negative-dependence.json",
+      "relationship": "Merged classical single-tree (`h = 0`) negative-dependence record (no QROM, no adaptive signing, no hypertree mixture, no `VCVio`). Upgraded here to full mixed-state parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` with `2^h`-hypertree dominance into `VCVio`'s `targetCoverBound`."
+    },
+    {
+      "reference": "research/submissions/pors-fors-subset-resilience.json",
+      "relationship": "Merged classical disjoint-query single-tree `PORS` vs `FORS` subset-resilience record (no QROM, no random-oracle collision mixture, no adaptive signing). Upgraded here to adaptive parallel-QROM `PORS` `ITSR` with exact random-oracle covering density `porsCov`."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2203",
+      "relationship": "PORS / PORS+FP single-tree few-time signature construction (`SPHINCS-`), proved secure in the adaptive parallel QROM (`MAXDEPTH`) here with exact covering density and Harris/FKG dominance over `FORS`."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1361",
+      "relationship": "Grilo–Hövelmanns–Hülsing–Majenz, Tight Adaptive Reprogramming in the QROM: `O(√(q s / |R|))` reprogramming, generalized here to mixed-state parallel-QROM `√(4 ds Qs s / |Rand|)` for adaptive `PORS` `ITSR`."
+    }
+  ],
+  "research_direction": "Parallel-QROM (MAXDEPTH) security for PORS in hash-based signatures: tight adaptive s-stage ITSR and Harris/FKG dominance over FORS and VCVio",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+        "title": "VCVio Interleaved-Target Coverage (KeyedHash/Covering.lean)",
+        "authors": [
+          "Alexander Hicks",
+          "VCVio contributors"
+        ],
+        "relationship": "Imported unchanged (`targetCoverBound`); dominated by exact `porsCov` and `forsCov` via Harris/FKG negative association and exact binomial-moment analysis.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/2203",
+        "title": "PORS+FP / SPHINCS- compact hash-based signatures",
+        "authors": [
+          "SPHINCS- authors"
+        ],
+        "relationship": "Defines single-tree `k`-subset `PORS` few-time signatures proved secure in the adaptive parallel QROM here.",
+        "priority_evidence": "IACR ePrint 2025/2203."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the Tight Security Proof of SPHINCS+ (ITSR)",
+        "authors": [
+          "Andreas Hülsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "Introduces `ITSR` and `targetCoverBound`, extended here to adaptive parallel-QROM `PORS` `ITSR` with exact `porsCov`.",
+        "priority_evidence": "IACR ePrint 2022/346."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1361",
+        "title": "Tight Adaptive Reprogramming in the QROM",
+        "authors": [
+          "Alex B. Grilo",
+          "Kathrin Hövelmanns",
+          "Andreas Hülsing",
+          "Christian Majenz"
+        ],
+        "relationship": "Source of tight `√s` adaptive reprogramming extended here to mixed-state parallel-QROM `PORS` `ITSR`.",
+        "priority_evidence": "IACR ePrint 2020/1361."
+      }
+    ],
+    "discovery_basis": "Auditing `VCVio@de1c84d6` and all merged/open records on `MuncleUscles/post-quantum-signatures` confirmed that while `parallel-qrom-maxdepth-fors-itsr-tight.json` (#2890) proved parallel-QROM `MAXDEPTH` `ITSR` for `k`-tree `FORS` and prior `PORS` records were purely classical single-tree (`h = 0`) bounds, no parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` security proof existed. We replaced the `FORS` covering engine with an exact inclusion-exclusion, hypergeometric union-cap, and Harris/FKG Boolean product-measure negative-association proof yielding `porsCov ≤ forsCov ≤ VCVio.KeyedHash.Covering.targetCoverBound` with strict separation witnesses and composed it end-to-end with mixed-state parallel-QROM adaptive reprogramming in one self-contained Policy v7 Lean 4 bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-maxdepth-pors-itsr-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-maxdepth-pors-itsr-tight.json --lean` on Policy v7 (`lean4:4.36.0`, pinned `VCVio@de1c84d6`, `QuantumFoundations@5ecbeec2`). Locally verified: `lean --trust=0 -DwarningAsError=true` (16.3s, axioms `[Classical.choice, Quot.sound, propext]`), `leanexport` 256.93 MB / 5,025,072 lines, `audit_driver` `semantics()` 30,546 B <= 32,768 B (1 line, 0 self-defs, `bundle_hash` `95c4f04ed754ad4f14d2274125f3de7ef61c45dfaebc36d0b2d68903c58b9b45`, `statement_hash` `d252ad9d509eb1e105fba96ee0a44915087ad170cfcbddad8af0882eb343e6b8`), `IntakeProbe` (17 VCVio + 15 QuantumFoundations decls, `truncated: false`, `fallen: 0`), and all 6/6 independent kernels PASS in 238.6s total (`leanchecker` 43.65s, `leanchecker-paranoid` 51.69s, `lean4lean` 52.57s, `nanoda_bin` 13.15s, `con-leche` 34.12s, `con-ron` 43.45s)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved the parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` security reduction, exact inclusion-exclusion and hypergeometric union cap, Harris/FKG negative-association dominance over `FORS` and `VCVio`'s `KeyedHash.Covering.targetCoverBound`, and explicit strict separation witnesses in `P.result` (zero self-definitions), and verified Policy v7 export, IntakeProbe, and all 6/6 independent proof kernels."
+  },
+  "limitations": "Proves the parallel-QROM (`MAXDEPTH`) adaptive `s`-stage `PORS` `ITSR` security game, exact per-tree inclusion-exclusion and hypergeometric cap, Harris/FKG negative-association dominance over `FORS` and `VCVio`'s `KeyedHash.Covering.targetCoverBound`, and strict separation witnesses over pinned `VCVio@de1c84d6`, rather than composing `PORS` with a full end-to-end hypertree / `WOTS+C` / `PORS+FP` `SPHINCS-` EUF-CMA reduction or modeling octopus-size / `FP` rejection-sampling grinding. Models the digest oracle as a uniform random oracle `H : (Rand × Msg) → Y` with `e : Y ≃ Fin (2 ^ h) × {S : Finset (Fin N) // S.card = k}` where each signing stage uses a fresh uniform `r i : Rand`."
+}

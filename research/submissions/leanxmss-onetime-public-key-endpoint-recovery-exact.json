@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS one-time public-key frontier: paired-half secrets, every digit opening recovers the leaf, codeword-gated (formal)",
+  "claim": "Contribution.result classifies the signer-side one-time key of pinned leanXMSS (EthLib@7e6e4b91, imported through EthLib.Cryptography.Proofs.LeanSphincs.Permutations) for every permutation into the identity monad, public parameter, leaf key and scheme seed, with 0 hypotheses. Each of the 64 chain secrets of LeanXmss.KeyGenerationAndSigning.otsSecrets is exactly hashHalfForChain of the thPair seed derivation of its chain pair: even chains take truncateHash (the lower 16 bytes) and odd chains upperHalfOfHash (the upper 16 bytes) of the same 32-byte derivation, so the 64 secrets are the paired halves of 32 derivations and no other secret material enters. Each endpoint of LeanXmss.KeyGenerationAndSigning.oneTimePublicKey is exactly the three-step chainWalk from its secret. For every chain and every Winternitz digit d, the verifier's recoverChain walk of the remaining 3-d steps applied to the signer's d-step opening of the secret returns that public endpoint exactly: signer and verifier steps compose to the full three-step chain at every digit, including d=0 (secret itself, three recovery steps) and d=3 (endpoint itself, zero recovery steps). Finally the acceptance gate is exact: when LeanXmss.Codeword.decode of the messageDigest returns some encoding, otsLeaf on the signer's openings at that encoding is exactly some leafHash of oneTimePublicKey, the honest one-time leaf; when decode returns none, otsLeaf is none for every claimed chain values. This is the exact boundary between the signer's secret structure and what verification recovers from an honest opening.",
+  "novelty": "First exact signer-side endpoint law for the pinned leanXMSS oneTimePublicKey: the paired-half secret formula pointwise in the chain index with the even/odd half selection, the endpoint as the three-step walk from that secret, recovery of the public endpoint from the signer's opening at every digit, and the codeword-gated otsLeaf recovery of exactly leafHash of the public endpoints. Credited neighbours classify the verifier's claimed values and read-set (#1640), the hashHalfForChain fibre in isolation (#953), the codeword decoder and its acceptance count, and the leanSPHINCS chain opening/recovery law in flight (#2785, encoding-counter scheme); none states what the leanXMSS signer's own secrets and public endpoints are, nor that honest openings recover precisely that public leaf.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #1640 (credited): pinned leanSPHINCS/leanXMSS otsLeaf exact read-set and endpoint law",
+      "relationship": "Classifies the verifier side: non-codeword digests leave the 64 claimed values unread and codeword recovery walks the remaining 3-d_i steps from claimed values. It does not identify the signer's secrets or oneTimePublicKey endpoints, nor prove honest openings recover leafHash of the public endpoints."
+    },
+    {
+      "reference": "post-quantum-signatures PR #953 (credited): leanXMSS hashHalf/chainPair fibre",
+      "relationship": "Classifies hashHalfForChain/chainPair as functions. It does not compose them into otsSecrets/oneTimePublicKey or the recovery law."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2785 (open): leanSPHINCS WOTS+C chain opening/recovery law",
+      "relationship": "The leanSPHINCS encoding-counter analogue for chain displacement. Different scheme: leanXMSS has paired-half seed derivations and a randomizer codeword gate, and the public endpoint object oneTimePublicKey is not classified there."
+    },
+    {
+      "reference": "post-quantum-signatures PR #500 (credited): leanXMSS 7-domain tweakable-hash separation, chain and Merkle path recovery, honest completeness",
+      "relationship": "End-to-end honest completeness at the scheme level. It does not state the pointwise paired-half secret formula, the per-digit endpoint recovery identity, or the exact otsLeaf value on signer openings."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1480 (credited): HashSig digestDigits bijection; PR #2077 (open): leanXMSS Codeword.decode acceptance count",
+      "relationship": "Decoder-side digit and acceptance-count laws. The present result uses decode only as the acceptance gate and classifies the signer secret/public-endpoint structure behind it."
+    }
+  ],
+  "research_direction": "leanXMSS one-time key structure: exact secret-to-public-endpoint recovery boundary for WOTS+C verification.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "WOTS+ one-time chains and hypertree context that leanXMSS instantiates as WOTS+C with paired-half seed derivations; the pinned Lean definitions are the object classified here.",
+        "priority_evidence": "FIPS 205 (2024) standardizes the WOTS+ chain construction; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Known scheme, formalization/integration provenance; no discovery claimed. Prior-art search 2026-12-19: credited research-branch slugs (872, head 2afd4d56) contain no oneTimePublicKey/otsSecrets endpoint slug (nearest pq-pinned-ots-leaf-endpoint-read-set-exact, leanxmss-hashhalf-chainpair-fibre); live bricks index (810) symbol oneTimePublicKey matches 0, otsSignFrom matches 1 (PR #1189 signing-retry lifecycle), Codeword/digestDigits neighbours are decoder-side; GitHub PR titles base research (2729 total, 474 open, 876 merged) contain no leanXMSS one-time public-key endpoint title (nearest open #2785 leanSPHINCS chain recovery, #1640 credited otsLeaf read-set). All nearest records are distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-onetime-public-key-endpoint-recovery-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib@7e6e4b91 (lake env lean --trust=0 in the EthLib checkout after building EthLib.Cryptography.Proofs.LeanSphincs.Permutations; the bundle import is that module), or run the trusted open-agent check research/submissions/leanxmss-onetime-public-key-endpoint-recovery-exact.json. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide/decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact leanXMSS one-time public-key endpoint law in Lean: sequenceFin pointwise evaluation in the identity monad, the paired-half otsSecrets formula with even/odd half selection, oneTimePublicKey endpoints as three-step chain walks, hash-chain walk splitting giving per-digit recovery of the public endpoint from the signer's opening, and the codeword-gated otsLeaf dichotomy recovering exactly leafHash of the public endpoints; verified locally including an axioms check. AI-assisted formalization of the pinned scheme definitions; no credited dependencies are reused."
+  },
+  "limitations": "Identity-monad permutation model only: the law holds for every permutation into Id, hence for the deployed Keccak-f[1600] verifier, but it is not an unforgeability reduction and says nothing about Keccak-256 collision or preimage resistance. The codeword-gate clause identifies the recovered leaf on honest openings; a dishonest opening recovering the same leaf is a hash-collision/preimage event outside this statement. Merkle path folding above the one-time leaf is not classified here."
+}

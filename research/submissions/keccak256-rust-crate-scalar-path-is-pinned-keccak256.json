@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Rust keccak256 crate, scalar path (permute, Hasher, hash, final_state, zero_prefix_state) is the pinned Keccak-f[1600] and Keccak-256 (formal)",
+  "claim": "One Lean theorem, `Kec.result`, for leanVM at b813e679 (the commit this track pins), `Statement.HashSignatures` imported unchanged, no dependency. It compares the Rust keccak256 crate (crates/keccak256/src/lib.rs and lanes.rs), the hash under the Rust leanXMSS and leanSPHINCS, with the pinned Keccak (Statement/Keccak.lean). The Rust is transcribed by hand, function by function. The model calls no pinned round, permutation, padding or sponge definition; it shares the state type and the two byte conversions the Rust takes from its standard library (u64::from_le_bytes, to_le_bytes).\n\nRust transcribed: lanes.rs xor5, theta_d (L32-40), parities, theta, t, pi_row, chi_row (L105-192), both texts of permute (L207-214 on x86-64, L260-275 elsewhere), round (L235-250), the u64 lane (L285-312); lib.rs RC (L46-71), absorb, block_of, final_block, digest_of (L114-146), Hasher with new, update, finalize (L150-184), prefixed_hasher (L196-200), hash (L231-233), zero_prefix_state (L248-254), hash_from_state (L258-266), final_state (L273-283).\n\n(1) Permutation. lanes::permute::<u64>, which keccak_f calls on every target without AVX-512F, is the pinned keccakF1600 on every state, in both texts: on x86-64 (two states, the 24 round constants in pairs) and elsewhere (one state). The Rust does not recompute the column parities in each round: it accumulates them from the lanes chi writes. The proof shows that they stay the parities of the state.\n(2) Streaming. For every function p on the state in the place of keccak_f and every list of update calls: Hasher::new, the updates, then finalize give the 32 bytes of the pinned keccak256With over p on the concatenation of the updates, and as a little-endian number the pinned keccakHash, the hash H of the pinned signature schemes. Each update leaves no data after data.len() passes of its while loop.\n(3) prefixed_hasher(prefix, address), update(payload), finalize hash prefix | address | payload, the input of the tweakable hash of both schemes.\n(4) hash(data) is the pinned keccak256With over p. So is keccak_f, then digest_of, of final_state(data), the template of the leanXMSS encoding search. And hash_from_state(data, zero_prefix_state(n)) is the hash of n whole zero blocks followed by data.\n(5) With the Rust permutation of (1) for p, in either text, the hasher and hash are the pinned keccak256.\n\nSo, within the limits below, what is proved about the pinned sponge and about the pinned schemes over keccakHash is about what this crate computes. This wallet's Rust records #1116 and #1235 take the Rust hash to be the pinned one; on the scalar path, for the calls covered here, that reading is now a theorem.\n\nChecked: the pinned six-checker pipeline passes locally on the exact artifact bytes. Axioms: propext, Classical.choice, Quot.sound. No sorry.",
+  "novelty": "New on this track: no record equates the Rust keccak256 crate, or any part of it, with the pinned Keccak. Nearest:\n- #1116, #1235 (credited, this wallet; #1192 is over any hash) and this wallet's records leansphincs-rust-verifier-on-bytes-is-pinned and leansphincs-rust-keygen-and-signer-on-bytes-are-pinned (filed separately) transcribe the Rust signature crates and take, as their limits say, the Rust hash to be the pinned keccakHash and Hasher to hash the concatenation of its updates. This record proves that reading for the scalar path.\n- #602 and #606 feed digests to the pinned hash through a streaming cursor of their own; both claim no Rust equivalence. Part 2 is the Rust Hasher itself, its 136-byte buffer and while loop, for every split into updates.\n- #367 proves, on lanes of its own, that two XOR updates of a template block give a trial's block. Part 4 gives its starting point: final_state, permuted, is the pinned hash.\n- #1156, #1157, #668, #534, #514 bound or count the pinned keccak256With: pinned side only.\nUpstream: Statement/Fast/Keccak.lean proves the pinned round equal to a written-out restatement (round_eq_roundLanes, used here) and says nothing in it transcribes a source. The crate's own evidence is a test against the sha3 crate (matches_ethereum_keccak256); formal/AGENTS.md: the Rust is test evidence, not proof.\n\nNew facts: the row-by-row round with carried parities is Keccak.round (the parities are an invariant); both cfg texts of permute are keccakF1600; the buffered loop of Hasher::update is the pinned absorbWith for every split; final_block is padBlock; hash, final_state and the zero_prefix_state shortcut agree with keccak256With.\n\nNot claimed: Keccak, the pinned definitions, the Rust code (leanEthereum), round_eq_roundLanes, the results above.\n\nSearch, 2026-12-14 00:50 UTC: the 626 records on research at 3b177e1, heads of PRs #700 to #1350, the evidence index (920 entries), upstream formal/ at b813e679. Dated, not exhaustive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+      "relationship": "Credited (325, this wallet): the leanXMSS Rust verifier and one-time signer are the pinned ones, with the Rust hash taken to be the pinned keccakHash (its limits: the keccak256 crate is not verified). #1192 (the Rust key cache, same wallet) is over any hash. This record proves that reading for Hasher, prefixed_hasher and final_state on the scalar path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+      "relationship": "Credited (award 150, this wallet): the leanXMSS Rust tree, key generation and whole signer, under the same reading of the hash. Its tree and leaf hashing go through the batched hash_many, which this record does not cover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/602",
+      "relationship": "Credited (0x283094Ca): the leanSPHINCS compression hashes fed digest by digest through a streaming cursor written in Lean, equal to the pinned functions (also #606, 0xD8fe1Bca, for leanXMSS). Neither claims Rust equivalence. Part 2 here is the Rust Hasher, for any split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/367",
+      "relationship": "Credited (0x94AF8e8a): on its own lane model, the two XOR updates of the batched leanXMSS trial give the scalar final block. It starts from a template block; part 4 here proves the Rust final_state is that pre-permutation state of the pinned hash. Not used in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1156",
+      "relationship": "Credited (0xFb5f4cbA): adaptive preimage and collision bounds for the pinned keccak256With in the random-permutation model (also #1157, #668, and #534, #514 by 0x1C906659). Pinned side only. Parts 2 and 4 say that the Rust hasher and hash compute that function."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "The pinned specification, imported unchanged: Keccak.round, keccakF1600, littleEndianLane, absorbBlockWith, padBlock, absorbWith, keccak256With, keccak256, wordBytes, digestBytes; and keccakHash of Statement/HashSignatures.lean."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Fast/Keccak.lean",
+      "relationship": "Pinned library lemma used in the proof: round_eq_roundLanes, the pinned round equal to its lanes written out (Lean to Lean). The file says nothing in it transcribes a source. This record adds the step from the Rust round, with its carried parities, to roundLanes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/lib.rs",
+      "relationship": "The Rust source transcribed, with lanes.rs of the same crate at the cited lines. Its test matches_ethereum_keccak256 compares hash and Hasher with the sha3 crate on patterned inputs of up to 4096 bytes."
+    }
+  ],
+  "research_direction": "Rust-to-pinned-Lean conformance of the hash under leanXMSS and leanSPHINCS: the keccak256 crate's permutation, sponge and streaming hasher",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/keccak256/src/lib.rs",
+        "title": "leanVM crates/keccak256 (lib.rs, lanes.rs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The Rust code that is transcribed and compared with the pinned Lean Keccak. No proof text is taken from upstream.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Fast/Keccak.lean",
+        "title": "leanVM formal/Statement/Fast/Keccak.lean (round_eq_roundLanes)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Used: the pinned lemma that Keccak.round is roundLanes. The proof here reaches roundLanes from the Rust round and then applies it.",
+        "priority_evidence": "Present in leanEthereum/leanVM at the pinned commit b813e679, in the import closure of Statement.HashSignatures."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1116",
+        "title": "leanXMSS Rust verifier and one-time signer are the pinned Lean ones, for every permutation",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended: the same method, carried one layer down to the hash that record takes as given.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1116-a1ce41f60398-ce6984d6dc09 on 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1235",
+        "title": "leanXMSS in Rust on every key range: tree, key generation and whole signer",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "Extended: its limits name the Rust hash as an assumption; this record proves it for the scalar path.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited as pr-1235-2431337b311a-70079833a8d3 on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 by reading crates/keccak256 side by side with Statement/Keccak.lean, after #1116, #1192, #1235 and the two leanSPHINCS records of this wallet, whose limits all take the Rust hash to be the pinned one. Upstream's formal/AGENTS.md says the Rust is test evidence, not proof. A search of the merged records, the evidence index and the open PR heads found no record that equates this crate with the pinned Keccak. The search is dated (2026-12-14 00:50 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak256-rust-crate-scalar-path-is-pinned-keccak256.json",
+    "reproduce": "pnp check research/submissions/keccak256-rust-crate-scalar-path-is-pinned-keccak256.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Kec.result; imports Statement.HashSignatures and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 0468e0ac55dc74dcd3c1e97d595124b5635561aa13a69b7e8edce454f0affc9b, 37870 bytes) passed all six checkers in 34 s on 4 CPUs: axioms propext, Classical.choice, Quot.sound; rendered statement 26786 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the transcription of the Rust functions, the proofs, the prior-art search and the local six-checker run. The Rust code and the pinned definitions are by leanEthereum contributors."
+  },
+  "limitations": "Hand transcription, not an extraction; fidelity is by inspection of the cited lines, and the whole model is in the artifact. The model shares with the pinned text the state type and the byte conversions littleEndianLane and wordBytes, which stand for u64::from_le_bytes and to_le_bytes; rotate_left, as_chunks, copy_from_slice and min are read by their documentation.\nScalar path only. Not covered: single_avx512::permute, which keccak_f calls when AVX-512F is a target feature; the vector Lane implementations and everything batched (keccak_f_many, hash_many, first_nonce, digest_halves_from). So the batched tree and leaf hashing of the Rust leanXMSS (th_many) and its batched counter search are outside this record, apart from the search's template final_state. Also not covered: permute_first_row, truncate, hash_pair, path_fold, positions.rs.\nParts 2 to 4 hold for every function p in the place of keccak_f; part 5 puts the Rust permutation there. That keccak_f is lanes::permute::<u64> on a target without AVX-512F is read off its cfg_select, not proved.\nArrays: a [u64; 25] is the pinned KeccakState and a read takes a default; the five-entry arrays c and d are functions, read at % 5 indexes; byte arrays and slices are lists; usize values are natural numbers.\nClosed forms, read off the code: the new state of a round is given lane by lane and the new parities as a fold over the five rows. Hasher::update is modelled as data.len() passes of its loop body; part 2 proves that no data is left then, but the Rust loop itself is not executed. final_block's assert is not modelled; its argument is shorter than 136 bytes wherever the model calls it (proved for finalize).\nhash_from_state is stated for the zero state and for zero_prefix_state(n), not for an arbitrary state.\nEquality of functions only. No statement about timing, allocation, constant-time behaviour, the Rust compiler, or security. The statement carries 40 model definitions."
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Block-level sanitizable signatures: exact census, accountability trichotomy, position-binding frontier",
+  "claim": "Deterministic exact frontier for block-level sanitizable signatures in leanVM's random-permutation SUF-CMA model (Statement.SufCma, leanVM@b813e679), covering the two gaps credited #1221 states in its limitations: finer-grained sanitization inside one base message (designated blocks of a single digest) and accountability/transparency (who sanitized, signer-sanitizer dispute resolution) are not covered there. Over a base scheme A in Common.SufCma.Scheme, a message is an n-block vector, designated mutable blocks D are signed blockwise by the sanitizer and fixed blocks by the signer, each payload naming its position (i, block); Contribution.blockVerify checks every block under its authority's key (pinned HashSig.OverPermutation.sequenceFin), and winning is strong (the exact message/signature-vector pair was not returned, via SignerReturnedForgery). Contribution.result proves, for accepted per-block value sets S i with accepted signatures sigma i b, fixed blocks pinned to a base message msg0 (S i = {msg0 i} off D), and returned messages R inside the variant product set: (1) every variant in Fintype.piFinset S signed blockwise by sigma is accepted and is a strong forgery against the transcript of R exactly when unreturned; (2) the unreturned variants number exactly (prod_{i in D} |S i|) - |R|, so sanitization freedom is precisely the product of the designated blocks' accepted multiplicities; (3) every variant agrees with msg0 on every fixed block; (4) accountability trichotomy: any blockwise-accepted (m, sig) against arbitrary signer and sanitizer transcripts has a fresh fixed-block signer forgery (accepted under the signer's key, never returned by the signer for that block), or a fresh mutable-block sanitizer forgery, or every block signature returned by its own authority possibly in different requests, so a dispute resolves to a named authority and block or to recombination of returned parts; (5) position binding is the frontier: with bare-block payloads a signature accepted under the signer's key for a value at one fixed block transplants to any other fixed block and the updated message verifies, while with the position bound a signature returned only at other positions for that value is a fresh base forgery at the new position (SignerReturnedForgery fails). Axioms [propext, Classical.choice, Quot.sound]. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies.",
+  "novelty": "Credited #1221 signs one fixed part and one mutable part as two components and proves the fixed part stays SUF-CMA against an adversary holding the sanitizer key; its limitations explicitly exclude designated blocks inside one message and accountability. This record formalizes per-block sanitizable verification (arbitrary designated subset D of an n-block message, separate authority per block) and proves what #1221 does not state: the exact sanitized-variant census (prod_{i in D} |S i|) - |R| with winning iff unreturned, fixed-block invariance for every variant, an accountability trichotomy against both authorities' transcripts naming the responsible authority and block, and the position-binding frontier (bare-block payloads transplant across fixed positions; position-bound payloads make cross-position reuse a fresh base forgery). Nearest neighbours distinguished: open #1644 is accountable-threshold committee signing (identifiable-abort coding bound, core Lean, no sanitizable scheme or census); open #1345 designated confirmer and #1107 designated verifier are two-component authority schemes with no designated block subset, variant census, or dispute trichotomy; credited hybrid/proxy recombination records count component-pair recombination across requests/scopes, not per-block sanitization freedom over a designated subset with two authorities. Corpus search (credited 763 / open 728) finds sanitizable only in #1221 and no open sanitizable, accountability-dispute, or block-designation record; gh open search 2026-12-15 confirms none.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1221",
+      "relationship": "Sanitizable signatures with one fixed and one mutable component; limitations state designated blocks inside one message and accountability/transparency are not covered. This record covers both."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1644",
+      "relationship": "Open accountable-threshold committee signing: identifiable-abort coding frontier in core Lean. No sanitizable scheme, designated blocks, or variant census."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1345",
+      "relationship": "Open designated confirmer signatures: signer and confirmer both sign the same request. No block designation or accountability trichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1107",
+      "relationship": "Open designated-verifier signatures: either party signs, either component verifies. No sanitization, census, or dispute resolution."
+    }
+  ],
+  "research_direction": "Sanitizable signatures, designated-block modification authority and accountability in leanVM's random-permutation SUF-CMA game",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "Statement.SufCma at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines Common.SufCma.Scheme and SignerReturnedForgery, over which the block-level sanitizable scheme is constructed and winning, accountability and extraction are stated.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 is the Policy v7 leanVM revision."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Statement.HashSignatures at the pinned Policy v7 commit",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines HashSig.OverPermutation.sequenceFin, used to sign and verify the n blocks in index order.",
+        "priority_evidence": "Same pinned Policy v7 leanVM revision."
+      }
+    ],
+    "discovery_basis": "Gap taken from credited #1221 limitations (designated blocks inside one message; accountability/transparency not covered). Prior-art search over the track corpus state/sig-corpus.json (credited 763 / open 728) plus gh open search for sanitizable/accountability on 2026-12-15: sanitizable occurs only in #1221; nearest records #1644, #1345, #1107 distinguished in prior_art. Candidate D (leanXMSS 93 distinct-input sharpness, credited #625 limitations) was assessed first and deferred: exhibiting a permutation and accepting signature attaining exactly 93 requires prescribing the seven later leaf-hash blocks to coincide with earlier inputs under the pinned verifier, a substantially harder construction than this piece's expected value. Proof: blockwise pure-true acceptance lifts through sequenceFin; the census is Fintype.card_piFinset with fixed factors equal to 1; winning iff unreturned is transcript membership; accountability is case analysis on per-authority return; transplant is Function.update with the bare payload ignoring position, extraction is SignerReturnedForgery unfolding."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/block-sanitizable-accountability-frontier.json",
+    "reproduce": "Run pnp check research/submissions/block-sanitizable-accountability-frontier.json --lean against Lean 4.36.0 with the pinned Policy v7 libraries."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof: block-level sanitizable verification over Common.SufCma.Scheme with per-block authority keys, exact sanitized-variant census, fixed-block invariance, accountability trichotomy against signer/sanitizer transcripts, and position-binding transplant/extraction frontier."
+  },
+  "limitations": "Verification/winning layer only: no signing/key-generation construction, winning-probability bound, or StronglyUnforgeable transfer is proved; pricing the trichotomy's fresh-block terms in the lazy random-permutation model (composing with a base bound as #1221 does for its fixed component) remains open. The census assumes the listed per-block signatures verify as pure true computations and counts distinct accepted values per block; duplicate signatures for one value are not counted separately. Accountability is stated for blockwise-accepted pairs against the two authorities' transcripts; transparency logs, signer-sanitizer key registration, and unlinkability of sanitized signatures are not covered. Generic over the base scheme and block type; no concrete leanXMSS/leanSPHINCS instantiation or numeric bound. Classical adversaries only, as in the pinned model. No signature parameter set is proposed, so no 5-tuple or FORS predicate applies."
+}

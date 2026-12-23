@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS leaf-index wire aliasing frontier: EthLib toLE/ofLE fibres are residue classes, drawn-leaf field first aliases at 2^32 (formal)",
+  "claim": "For the pinned EthLib little-endian codec, decoding an n-byte encoding truncates exactly: ofLE (toLE n x) = x % 256^n for all n and x, and the fibre classification is exact: toLE n x = toLE n y iff x % 256^n = y % 256^n. For a leaf l actually drawn by EthLib getNextXmssLeafIndex, the 4-byte leaf-index field therefore decodes back to l exactly iff l < 2^32 (the height-32 tree capacity), l and l + 2^32 have identical fields, and no smaller positive distance aliases: any y > l with the same field satisfies y - l >= 2^32. So the first aliasing distance of the drawn-leaf wire field is exactly 2^32, sharp.",
+  "novelty": "First exact fibre/truncation classification of the pinned EthLib.Base.ByteOrder.toLE/ofLE codec itself (all widths), specialised to the drawn leanXMSS leaf's 4-byte field with sharp first-alias distance 2^32. The anchor functions compute in the root statement (encode, decode, leaf draw), not an unused key variable. No credited artifact or open PR states the toLE/ofLE fibre law (see dedup); nearest credited work is disclosed in prior_art and differs in object (leanVM field serializers / auth-path fold / counter aliasing, not this EthLib codec).",
+  "prior_art": [
+    {
+      "reference": "Credited leanxmss-leansphincs-wire-format (merged submission in research branch)",
+      "relationship": "Proves leanVM PublicKeyFields/SignatureFields parse/serialize bijections at 1556/7740 bytes with generic LE/BE codecs underneath; it does not state EthLib.Base.ByteOrder.toLE/ofLE truncation or fibre classification at arbitrary width, nor the drawn-leaf first-alias distance. Disclosed as closest credited neighbour."
+    },
+    {
+      "reference": "Credited xmss-auth-path-index-aliasing-law (merged)",
+      "relationship": "Auth-path fold sees leaf index mod 2^H and counts b-bit field encodings; different function (Merkle fold, own model), no EthLib ByteOrder codec law."
+    },
+    {
+      "reference": "Credited wotsc-finite-counter-alias-law (merged)",
+      "relationship": "Finite grinding-counter aliasing/exhaustion tradeoff in WOTS+C; not leaf-index wire encoding or ByteOrder.toLE/ofLE fibres."
+    },
+    {
+      "reference": "Open PRs #2500/#2409 EthLib Merkle multiproof rebuild/cut law; #2498 leaf-counter no-reuse; #2624 leaf-counter successor siblings (checked 2026-12-17)",
+      "relationship": "Occupied neighbouring families deliberately avoided; none states the ByteOrder codec fibre law."
+    }
+  ],
+  "research_direction": "Hash-based signature wire encoding exact classification over pinned EthLib (leanXMSS leaf-index field aliasing frontier)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-17: searched 711 merged submissions + 652 artifacts in repos/post-quantum-signatures-research for toLE/ofLE/ByteOrder/LeafWire: ByteOrder only in leanxmss-leansphincs-wire-format submission text (leanVM codec bijection, disclosed); no artifact imports EthLib.Base.ByteOrder or states its fibre law. Slug/title grep leaf-index/alias/wire found auth-path aliasing and counter alias laws, different cores, disclosed. GitHub API search 2026-12-17 (owner MuncleUscles, repo post-quantum-signatures): 'toLE ofLE' 0 PRs, 'ByteOrder little-endian exact' 0, 'littleEndianBytes leaf index alias' 0. Neighbouring open families checked and avoided: Merkle multiproof rebuild #2500/cut #2409, claim-set #2284/#2499/#2567, leaf counter #2498/#2593/#2624, WOTS+C target-sum many. Same-core closed PRs: none found for ByteOrder.toLE/ofLE. Closest closed/merged aliasing families are credited (auth-path index aliasing, finite-counter alias), not merit-rejected; no merit-rejected ByteOrder codec family found. Abandoned during selection due occupation/merit history: Merkle multiproof helpers/rebuild (open #2500/#2409, closed #1609 fibre), generic counting/communication (own #2440 merit reject), roster disjointness (same shape, not submitted)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-leaf-index-wire-aliasing-frontier.json",
+    "reproduce": "Fetch EthLib/Base/ByteOrder.lean, EthLib/Base/Uint64.lean, EthLib/Cryptography/Xmss/Leaves.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=. -o <module>.olean, assemble Cand.lean = import Init + import EthLib.Base.ByteOrder + import EthLib.Cryptography.Xmss.Leaves + namespace B_test + source + end B_test + #print axioms B_test.LeafWire.result, run LEAN_PATH=lib lean --trust=0 Cand.lean: exit 0, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected target after credited-ledger, bricks and open/merged PR deduplication; wrote and locally verified Lean 4.36 proof anchored to pinned EthLib declarations, checked axioms/triviality, prepared submission with AI assistance."
+  },
+  "limitations": "Encoding-layer result: it classifies the pinned EthLib codec and the 4-byte field of a drawn leaf; it does not reprove leanVM signature parsing (that the first 4 signature bytes are this field is leanVM's layout, cited not reproved), scheme security, or leaf-counter no-reuse. The draw hypothesis ties the leaf to getNextXmssLeafIndex; the codec laws themselves hold for every natural. Hosted check must resolve imports EthLib.Base.ByteOrder and EthLib.Cryptography.Xmss.Leaves at the EthLib pin exactly as locally compiled."
+}

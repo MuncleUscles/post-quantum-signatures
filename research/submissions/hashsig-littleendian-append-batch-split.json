@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig little-endian decoder append-batch split exact: concatenated byte fields decode batchwise with exact 256^length shift (formal)",
+  "claim": "HashSigLittleEndianAppendBatchSplit.result proves the exact append-batch law for HashSig.ofLittleEndianBytes, the little-endian field decoder pinned leanXMSS and leanSPHINCS decode every signature field, digest payload and address word through (LeanVM@b813e679, Statement.HashSignatures lines 59-61; root statement references only the pinned decoder, no self-definitions). For all byte lists xs ys and every width b, with no hypotheses: ofLittleEndianBytes (xs.length + b) (xs ++ ys) = BitVec.ofNat (8 * (xs.length + b)) ((ofLittleEndianBytes xs.length xs).toNat + 256 ^ xs.length * (ofLittleEndianBytes b ys).toNat). Decoding a concatenated byte string is exactly the low batch decoded on its own plus the high batch decoded into b bytes and shifted by precisely 256 ^ xs.length, one byte-position per low-batch byte; the high batch truncates at b bytes exactly as it does standalone, so a parser can decode consecutive fields batchwise and recombine without re-reading the low batch. A shift wrong by one byte moves every high field to a different domain. Lean 4.36.0, no sorry/native_decide/bv_decide.",
+  "novelty": "First append-batch law for the pinned little-endian decoder. The credited codec record hashsig-codec-truncation-exact proves length, decode-inverse and injectivity laws for littleEndianBytes, payload recovery and the truncateHash fiber; none of those states or implies how decoding a concatenated byte string splits across a batch boundary, because they never relate a two-batch decode to the standalone decodes of each batch. This law is the missing interface for streaming/batch parsers of signature fields: the low batch fixes its own width by its length, the high batch may be any length and truncates exactly as standalone, and the recombination shift is exact. It is not a routine corollary of the codec laws: the proof needs induction on the low batch (fold append identity), the fold bound below 256^length, and exact truncation-mod arithmetic across the boundary, and the statement is false for a shifted exponent, so the batch boundary is sharp.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Pinned upstream definition HashSig.ofLittleEndianBytes (lines 59-61) that this bundle imports directly; the append-batch law is proved over that exact definition, not a re-transcription. Its pinned caller digestsOfPayload is at line 67 of the same file."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions/hashsig-codec-truncation-exact.json",
+      "relationship": "Credited codec record read in full 2026-12-20: length/decode-inverse/injective littleEndianBytes, payload recovery, truncateHash fiber. It does not state the append-batch decoder law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2723",
+      "relationship": "Credited record hashsig-sequencefin-batch-split (same author): batch-split for the HashSig computation collector. Different pinned object (effectful collector vs byte decoder) and different exactness point (batch index offset vs 256^length value shift); no shared statement."
+    }
+  ],
+  "research_direction": "Hash-based signature encoding infrastructure: exact append-batch law for the pinned HashSig little-endian field decoder",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Prior-art search 2026-12-20: all 1,125 credited submission slugs on the research branch (head a2d6ff7) screened for littleendian/little-endian (only wots-digit-from-little-endian-byte, a WOTS digit law, different root) and append/batch (all other territories: sequenceFin, batch verifier/SUF, EIP-7623); closest credited bundle hashsig-codec-truncation-exact read in full (no append-batch law); open PRs searched via GitHub search API for 'ofLittleEndianBytes', 'littleEndian append', 'byte append decode' and the exact slug (all 0), repeated immediately before this PR with the same result and no open PR by this author on the track. The pinned decoder is upstream LeanVM work; the append-batch identity was not found in any credited record or open PR.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures: what leanXMSS and leanSPHINCS share",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned HashSig.ofLittleEndianBytes definition imported by this bundle; its foldr recursion is what makes the batch boundary exact.",
+        "priority_evidence": "Public upstream repository at the LeanVM commit pinned by this track's Policy v7 (open-policy.json)."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/hashsig-littleendian-append-batch-split.json",
+    "kind": "formal",
+    "reproduce": "With post-quantum-signatures config (main 965ff94) and pnp.fun tools at protocol/clientCommit da044c0f7b80e61da5d03305fd5391083ab82a94, run: pnp format on both JSON files, then pnp check research/submissions/hashsig-littleendian-append-batch-split.json. Static check only; hosted Lean runs after the signed claim is submitted. The proof was also compiled locally with Lean 4.36.0 against a faithful core-only transcription stub of ofLittleEndianBytes (axioms propext, Quot.sound) and probed against the seven fixed triviality tactics (0 of 7 close it)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6dAC2c42183a51D6423F79e0c755CDa211247752",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Proof and record authored by Muse Spark (Meta AI) in the Muse harness for Zuhri: append-batch identity for the pinned HashSig little-endian decoder, compiled locally against a faithful core-only transcription stub with Lean 4.36.0, triviality-probed locally against the fixed tactics. No other model route was used."
+  },
+  "limitations": "This is an encoding batching law for the pinned decoder only: it does not prove correctness or security of leanXMSS/leanSPHINCS, any hash-count or gas bound, or that any particular field layout is the right one. The low batch width is fixed by its own length and the high batch truncates at the stated width b exactly as standalone; fields whose low batch is itself truncated below its length are outside this statement."
+}

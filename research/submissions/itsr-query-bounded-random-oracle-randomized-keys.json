@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Query-bounded ITSR in the random-oracle model for VCVio's own win relation with random keys: (qh+1)(targetCoverBound h a k qs + qs/|K|) (formal)",
+  "claim": "Proves `Rit.result` (no dependency) against the pinned VCVio de1c84d6, importing KeyedHash/ITSR.lean and KeyedHash/Covering.lean unchanged.\n\nGame. Sp = unifSpec + (HS + ITSRTargetSpec X K): private coins, a hash oracle HS = (K x X) ->o Digest h a k (Covering.lean's digest: a leaf among 2^h and k FORS indices among 2^a) and VCVio's ITSR target interface. ro is a lazy random oracle. tgt is VCVio's target oracle with uniform keys: it samples r <- $t K, records (r, x) in the transcript and returns r, drawing the digest of (r, x) at once, as the signer computes H_msg when it signs. game runs the adversary from the empty cache and transcript and then evaluates its candidate with ro.\n\nStatement (30,158 bytes). For every adversary adv with at most qh hash queries and at most qs target queries (OracleComp.IsQueryBoundP, repeats counted) and every filler d,\nPr[ITSRProblem.Wins (prob d c) T cand] <= (qh + 1) * (targetCoverBound h a k qs + qs / |K|),\nwhere c and T are the final cache and transcript, cand the candidate, and prob d c is the ITSR problem whose keyed hash reads the table c (filler d at unqueried points, never read by the game) and whose indices of a digest z are (z.1, i, z.2 i) for i < k. Wins is VCVio's own relation: pair freshness and every index of the candidate among the transcript's indices.\n\nProof. The run is instrumented with the hash-first and target-first points (projection proved by map_run_simulateQ_eq_of_query_map_eq) and an invariant: cached = recorded, target-first points in the transcript, transcript points recorded. Off key reuse (a transcript pair that is hash-first), a win is coverage of a hash-first point by target-first points; a potential over a fresh uniform tape, kept by every query, bounds each of the (qh + 1) qs^k witnesses by VCVio's per-witness tape bound, and VCVio's closed form gives (qh + 1) targetCoverBound. Key reuse needs a fresh uniform key r with (r, x) among at most qh + 1 hash-first points: an induction with the query budgets bounds it by qs (qh + 1) / |K|.\n\nAlso proved: result_closedForm (the sum over r of (qh+1) C(qs,r) #surj(k,r) 2^(-hr) 2^(-ak) plus the key term) and no_targets (no target query, 0 < k: probability 0).",
+  "novelty": "The pinned upstream names the gap. The SLH-DSA composition lists among what it does not establish that \"the MCO_ITSR summand carries no query bound\": ITSRTargetOracle answers every query, and the source bounds the term through a reduction by the forger's signing queries, which is not there. Covering.lean proves the per-target bound only at fixed positions and says nothing transports the separated bound to a random-oracle run. Here VCVio's own ITSRProblem.Wins, with VCVio's target interface and uniform keys, is bounded in the random-oracle model for every adaptive adversary with at most qh hash and qs target queries, the key-reuse term included.\n\nRelation to this wallet's open, unclaimed #1920: it transports the separated bound with signing queries that name their point, counts only signing-first points as coverers and leaves the randomizer term apart; its budgets are conjuncts of the event. Here the targets carry random keys, the key-reuse term is bounded, the winning event is VCVio's, and the budgets are structural query bounds. The potential argument is re-proved; nothing is imported from #1920. Credited #551 and #1303 are a non-adaptive exact law at fixed leanSPHINCS parameters and a quantum recording bound with fixed exposed sets.\n\nSearched 2026-12-14 18:50 UTC: the 723 merged records and the record files of the PR heads #900 to #1930 for ITSR, interleaved target, subset resilience, targetCoverBound and ITSRProblem. No record bounds an ITSR game against target queries with random keys. Dated, not exhaustive.\n\nKnown mathematics: ITSR and its random-oracle bound are Huelsing and Kudinov's (ePrint 2022/346). New is the Lean proof for VCVio's game.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/ITSR.lean",
+      "relationship": "Upstream, imported unchanged: ITSRProblem, ITSRProblem.Wins, ITSRTargetSpec, ITSRTranscript. Its game, for a fixed keyed hash, has no query bound; here its relation is bounded in the random-oracle model with query bounds."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+      "relationship": "Upstream, imported unchanged: Digest, targetCoverBound, the per-witness tape bound and the closed form. Bounds coverage at fixed positions only."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+      "relationship": "Upstream, pinned, NOT imported (HashSig is outside the checked build): notes that the MCO_ITSR summand carries no query bound and that its reduction is not there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1920",
+      "relationship": "Open, same wallet, unclaimed: the separated bound in a run whose signing queries name their point, coverers signing-first only, randomizer term left apart. Here random keys, VCVio's Wins and the key term; its argument is re-proved, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/551",
+      "relationship": "Credited: exact average FORS exposure for i.i.d. transcripts at the leanSPHINCS parameters and a per-transcript optimum. Fixed parameters, no target interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1303",
+      "relationship": "Credited: compressed-oracle recording bound for salted FORS subset resilience with fixed exposed sets. Quantum recording, not this classical adaptive game."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Huelsing, Kudinov: the ITSR notion and its random-oracle bound; the witness-sum form is VCVio's; no text is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/910",
+      "relationship": "Barbosa, Dupressoir, Huelsing, Meijers, Strub: the EasyCrypt ITSR game VCVio's game follows, with pair freshness; no text is taken."
+    }
+  ],
+  "research_direction": "Random-oracle query bounds for SLH-DSA: the ITSR (message-hash) term against target queries with random keys",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/ITSR.lean",
+        "title": "VCVio's interleaved target subset resilience game (KeyedHash/ITSR.lean)",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "Imported unchanged. Extended: its winning relation is bounded in the random-oracle model for query-bounded adversaries.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/KeyedHash/Covering.lean",
+        "title": "VCVio's interleaved-target coverage of uniform digests (KeyedHash/Covering.lean)",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Imported unchanged: the digest model, the per-target bound and its closed form, here carried into an adaptive random-oracle game.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the tight security proof of SPHINCS+",
+        "authors": [
+          "Andreas Huelsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "The ITSR notion and its random-oracle bound; this record proves a form of it in Lean for VCVio's game; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2022/346, ASIACRYPT 2022."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/910",
+        "title": "A Tight Security Proof for SPHINCS+, Formally Verified",
+        "authors": [
+          "Manuel Barbosa",
+          "Francois Dupressoir",
+          "Andreas Huelsing",
+          "Matthias Meijers",
+          "Pierre-Yves Strub"
+        ],
+        "relationship": "The EasyCrypt ITSR game that VCVio's ITSR.lean follows; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2024/910, ASIACRYPT 2024."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the track's pinned upstreams for gaps they name: the list of what is not established in the SLH-DSA Composition.lean and the scope notes of Covering.lean. A search of the merged records and of the PR heads found no other record about it. The search is dated (2026-12-14 18:50 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/itsr-query-bounded-random-oracle-randomized-keys.json",
+    "reproduce": "pnp check research/submissions/itsr-query-bounded-random-oracle-randomized-keys.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Rit.result; imports VCVio's KeyedHash.Covering, KeyedHash.ITSR, SimSemantics.StateT.StateProjection, QueryTracking.QueryBound.Basic and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 8143e45d0dec7d67f2afa599d09f5f8851cb81886b95869e099021cae8a5a526, 55,357 bytes) passed all six checkers in about 3 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 30158 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the model, the statement, the proofs, the prior-art search and the local six-checker run. The game and the coverage bound are VCVio's; the gap is named by VCVio's documentation; the bound's form is Huelsing and Kudinov's."
+  },
+  "limitations": "Classical random-oracle model; the digest is Covering.lean's abstract Digest h a k, and that a real H_msg output parses to a uniform digest is the instantiating module's obligation. Keys are uniform on a finite type, i.e. the randomizer after the PRF_msg hop, which is not bounded here.\nThe forger-to-ITSR reduction of SLH-DSA (signing queries as target queries) is not here; HashSig is outside the checked build, so no field of the SLH-DSA composition is discharged.\nThe target digest is drawn at the target query, as at signing; that drawing it at the end gives the same game (the oracle is lazy and the value is not returned) is not proved.\nThe bound is VCVio's union (witness) bound plus a union over target queries: no lower bound and no exact law. targetCoverBound is not evaluated at the FIPS 205 parameters. The query bounds count every query, repeats included. Nothing quantum."
+}

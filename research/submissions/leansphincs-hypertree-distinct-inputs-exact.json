@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS hypertree walk: exactly 224 distinct Keccak-f inputs are forced, and a Keccak-state involution attains it (formal)",
+  "claim": "Proves SphincsHypertreeExact.result in Lean 4.36.0 over the pinned Statement.LeanSphincs (leanEthereum/leanVM@b813e679), for Verification.verifyLayers over the recording monad 'trace pi' of credited #623. (1) #623's bound, applied as the dependency: every root-recovering walk records at least 221 distinct permutation inputs. (2) Lower bound 224: the first block of each layer's leaf compression (1,072 bytes, 8 blocks) is also recorded and is new: it carries address type WOTS_PK = 1 in byte 35 of the state, which no encoding (7), chain (0) or node (2) input has, and the three layers' first blocks differ in byte 19 (the layer). So for every pi, seed, index, signature and message, a walk that returns a root queries at least 224 distinct inputs. (3) Attained by a permutation: piStar XORs into an input a mask chosen by the input's own type byte (the encoding digest on lanes 0-1 for type 7; the block B = 120 zero bytes, 0x01, 14 zeros, 0x80 on lanes 15-16 for type 1; nothing otherwise). The mask never touches lane 4, so piStar is an involution, hence a bijection of KeccakState. With seed 0, index 0, message 0 and a signature whose WOTS+C codeword opens nine chains fully at chosen values, the chain ends repeat with period 136 from byte 88 of the leaf payload, every later leaf block equals B, and each of the 21 later blocks is absorbed back to the first block: the walk returns a root and records exactly 224 distinct inputs. So 224 is the exact minimum over all permutations and all signatures; with #586's 245 calls, exactly 21 can repeat.",
+  "novelty": "New argument: a type-keyed XOR involution of the Keccak state that turns every leaf-compression sponge step into a fixed point (pi(F) = F xor B with all later blocks equal to B), together with a 136-periodic chain-end pattern that a valid target-sum codeword can open. This closes the gap credited #623 names in its limitations ('the 24 later blocks of the three leaf compressions are not shown distinct'): 3 of those 24 are forced distinct (#623 did not count the leaf compressions' first blocks, which carry their WOTS_PK address), and the other 21 can all collapse, even under a bijective permutation. The result is the exact minimum, 224, not a bound: #623's 221 is not tight, and its 'at most 24 can coincide' is sharpened to exactly 21. It is not an installment of #623's argument: the lower-bound step adds a byte-35/byte-19 comparison for unpadded multi-block first blocks, and the upper bound is a construction #623 does not contain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/623",
+      "relationship": "Credited lower bound of 221 distinct inputs for the leanSPHINCS hypertree walk (dependency). Its theorem is conjunct 1, its single-block lemmas give the 221 inputs inside the 224 count; its named limitation (24 leaf-compression blocks not shown distinct) is the gap closed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/586",
+      "relationship": "Credited count of the walk's permutation calls (245 when it recovers a root). Not a dependency; with it, exactly 21 of the 245 calls can repeat."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/619",
+      "relationship": "Credited 264 distinct inputs in leanSPHINCS FORS recovery; FORS is not covered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/600",
+      "relationship": "Credited exact replay support of a batch of verifications (a set characterization); this gives the exact minimum size of one hypertree walk's support over all permutations."
+    }
+  ],
+  "research_direction": "Exact oracle requirements of the pinned leanSPHINCS verifier: which permutation calls are forced distinct and which can be shared.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/623",
+        "title": "leanSPHINCS: every root-recovering hypertree walk of the pinned verifier queries at least 221 distinct Keccak-f inputs (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Dependency; supplies the 221 single-block inputs and names the leaf-compression gap.",
+        "priority_evidence": "Credited as pr-623-cc72be8a5df1-a47173cfb577 (475 points)."
+      }
+    ],
+    "discovery_basis": "Read #623's count against the pinned sponge: 1,072-byte leaf input = 7 whole blocks + 1 padded block, so its 24 uncounted calls include the 3 first blocks, which carry an address. For the rest, solved pi(state_k) xor block_{k+1} = F for all k: this needs all later blocks equal, i.e. a 136-periodic chain-end byte pattern ending in the padding bytes, which nine fully opened chains realize."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-hypertree-distinct-inputs-exact.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/leansphincs-hypertree-distinct-inputs-exact.json, root SphincsHypertreeExact.result, with a manifest holding pr-623-cc72be8a5df1-a47173cfb577 (bundle dfab641138c2da09a4a717175c47a8e5c04af28ea3fae32677f515dd348c7f3a)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-623-cc72be8a5df1-a47173cfb577",
+      "use": "SphincsHypertreeSupport.result is applied directly as conjunct 1. Its recording monad trace and single-block state stateOf appear in the statement and proof; its lemmas layers_mem, address_of_state, spot_injective, card_taken, trace_address and steps_of_decode give the 221 single-block inputs that the 224 lower bound extends and the single-block calls of the attaining walk.",
+      "importance": "Essential for the lower half: this record adds the three leaf-compression first blocks to it and the attaining permutation for the upper half."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude Code) gap analysis, construction, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers the hypertree walk verifyLayers only, not H_msg or FORS (#619 covers FORS); counts distinct inputs within one walk. The attaining permutation is an explicit involution of the Keccak state chosen to collapse the sponge, not Keccak-f[1600]: for the deployed permutation the count is presumably 245 but is not proved here, and nothing here is an attack (finding inputs that collapse under Keccak-f would be a preimage-style event). The attaining signature has public seed 0 and is not an honestly generated signature; whether a walk under the attaining permutation also accepts against some public key is not stated (the root is whatever the walk returns)."
+}

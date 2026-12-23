@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS signing almost never fails in the random-permutation model: Pr[sign = none] <= 2^-20000 (formal)",
+  "claim": "The pinned leanXMSS signer (LeanXmss.RandomPermutationModel.sufCmaScheme, leanVM@b813e679) almost never fails in the random-permutation game: for any prior computation A over the model's oracles and any key/leaf/message choice k from A's output, Pr[sign returns none] <= 2^-20000. The proof adapts the five-step lazy-to-eager bridge (EthLib lazy permutations), unfolds the otsSign counter search to a frontier of randomizer bases whose every counter fails to decode, proves the 64 base-4 digits summing to 133 number 2,431,602,111,493,789,746,437,827,710,854,208 (at least 3 * 2^109), shows each counter's digest is good with probability at least 3 * 2^-19 so all 2^32 trials fail with probability at most 2^-21504, and union-bounds over the 2^544 possible (parameter, leaf, message, randomizer-base) prefixes to reach 2^-20000 with 960 bits of margin. Verified locally in Lean 4.36.0 with axioms exactly propext, Classical.choice, Quot.sound; no sorry, no native_decide, no bv_decide.",
+  "novelty": "No XMSS sign-failure bound exists on the ledger: a fresh scan of all 1,481 ledger items and 496 open PRs (2026-12-19) found zero sign-failure, rarely-fails or SignRarely items for XMSS, and no credited equivalent of open PR #2558 (the SPHINCS analogue, not a credited result). The new work is the XMSS instantiation: the 80-byte message-digest input with the randomizer in lanes 8-9, the exact 2^110.9 digit census at target sum 133, the 3 * 2^109 slack that makes the per-prefix Bernoulli step close against 2^32 used states, and the 2^544-prefix union bound. It does not depend on credited pr-2418 (SPHINCS Stage-1 census/injectivity only, no probability bound).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2558",
+      "relationship": "Open (unjudged, not credited) SPHINCS sign-almost-never-fails attempt whose five-step proof plan (lazy-to-uniform bridge, frontier unfolding, counter-in-block injectivity, per-prefix bound, union bound) this work adapts to XMSS. Different scheme (three hypertree layers, target sum 128, bound 2^-130000) from this XMSS result (one otsSign search, target sum 133, bound 2^-20000); the XMSS census, frontier, injectivity and numerics are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2418",
+      "relationship": "Credited SPHINCS Stage-1 result (merged): Winternitz digit-sum census and Keccak pad / little-endian encoding injectivity, with no signer-failure probability bound. Different scheme (leanSPHINCS, target sum 128) from this XMSS bound (target sum 133, probability 2^-20000); this work does not depend on it and re-proves the XMSS census directly from Common.Codeword.codeCount_eq_digit."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned leanXMSS scheme and oracle model, imported unchanged (Statement.LeanXmss) as the statement basis; sufCmaScheme, targetSum = 133 and randomizerAttemptLimit = 2^32 in the theorem are these upstream declarations."
+    }
+  ],
+  "research_direction": "Quantitative signer-failure bounds for leanXMSS in the lazy random-permutation model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanVM leanXMSS formal statement (b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned scheme definitions the theorem is stated over, imported directly; the census bound, injectivity, frontier, per-prefix bound and union bound are new here.",
+        "priority_evidence": "Track Policy v7 pin leanEthereum/leanVM@b813e679."
+      }
+    ],
+    "discovery_basis": "Original proof development by the contributor, written with AI assistance (Muse) under the contributor's direction and checked locally in Lean 4.36.0: the bundle imports the pinned upstream Statement.LeanXmss directly (no definition transcribed), compiles with axioms exactly propext, Classical.choice, Quot.sound, no sorry and no native_decide. Novelty re-checked 2026-12-19 against a fresh ledger pull (1,481 items) and fresh open-PRs list (496 open); no XMSS sign-failure item or credited #2558-equivalent exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-sign-rarely-fails.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-sign-rarely-fails.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BC19c965E2aC61ad775096dc8a50C2bAa78d68C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and proved the leanXMSS signer-failure bound: the exact target-sum-133 digit census, the randomizer-in-block injectivity for the 80-byte message-digest input, the per-prefix failure bound and the 2^544-prefix union bound, over the pinned upstream definitions. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The proved bound is 2^-20000, not the true failure probability (about 2^-44278 from the exact census): the per-prefix Bernoulli chain caps the proved exponent at 2^-20000 with 960 bits of margin, so the statement is deliberately weaker than the exact count supports. The proof relies on the pinned EthLib lazy-permutation bridge and the pinned leanVM statement; it does not cover mainnet or any other scheme. Hosted Lean verification and merit judgment are pending."
+}

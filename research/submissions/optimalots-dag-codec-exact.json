@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact OptimalOTS DAG disclosure codec: encode length, roundtrip on A, encode/decode fibers, zero-pad defect (formal)",
+  "claim": "DagCodecExact.dag_codec_exact proves, for every pinned OptimalOTS.Dag.Graph G and every disclosure set A (OptimalOTS@8b140a99, Policy v7), the exact codec laws of the DAG disclosure format built from Graph.encode, Graph.decode, Graph.offset and Graph.revealBits: (1) (encode A x).length = revealBits A for every assignment x; (2) decode A (encode A x) v = x v for every v in A (honest disclosures decode to the signed values); (3) encode A x = encode A y iff x and y agree on A, so values off A are exactly the unrevealed ones; (4) decode A l and decode A l' agree on A iff l and l' agree at every revealed bit position offset A v + i for v in A and i < len v, so the revealed bit positions are exactly the signature bits that can matter; (5) appending any number of trailing false bits to a disclosure does not change its decoding on A; (6) bits at positions >= revealBits A are invisible to decode on A; (7) a disclosure whose length is at most offset A v silently decodes node v to 0 rather than failing. Together (1)-(4) pin the soundness/completeness hinge of Scheme.verify, which gates on sigma.2.length = revealBits A and reconstructs from decode A sigma.2, and (5)-(7) classify the zero-padding defect of ofBits on short strings that the length gate alone guards.",
+  "novelty": "No credited record states the Graph.encode/decode codec laws. The closest credited OptimalOTS records are pr-1207 (dag_disclosure_exact: evaluated antitone, reconstructCost/revealBits additivity, root in evaluated iff -- no codec roundtrip or fiber), pr-1048 (Model-level byte packing of toBits -- no Dag encode/decode/offset), pr-932 (minimum advice to recover encode B from encode A -- a cost law that uses encode but states no decode, fiber or padding law) and pr-615 (ShadowedDisclosure: verify unfolded in terms of decode/reconstruct, assuming decode). The new step is the slice arithmetic aligning offset A v, a Finset-filter sum over node order, with the filtered-flatMap prefix lengths of encode, giving the roundtrip on A, both exact fibers (encode fiber = agreement on A; decode fiber = agreement on revealed bit positions), and the short-string zero-pad defect classification. The fiber and defect clauses are not routine codec restatements: decode equality on A does not imply slice equality for short strings, and the bit-position characterization is the sharp form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1207",
+      "relationship": "Credited dag_disclosure_exact: evaluated/reconstructCost/revealBits additivity laws over the same pinned Graph. It states no encode/decode roundtrip, fiber or padding law; the present codec laws are the missing disclosure-format spec beneath it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1048",
+      "relationship": "Credited OptimalOTS byte packing (bytesOfBits of toBits at the Model/Riscv level). The present result works one level up, at the Dag Graph encode/decode/offset layout, and proves its own ofBits/toBits inversion as a step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/932",
+      "relationship": "Credited advice-cost law for recovering Graph.encode B from Graph.encode A. It prices recovery between encodings but states no decode roundtrip, encode/decode fiber, or zero-padding defect; those exact laws are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/615",
+      "relationship": "Credited ShadowedDisclosure analysis unfolding Scheme.verify in terms of decode and reconstruct. It assumes the decoding behavior; the present theorem proves that behavior exactly (roundtrip, fibers, invisible bits, truncation to zero)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/tree/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS",
+      "relationship": "Pinned upstream source of OptimalOTS.Model (toBits/ofBits) and OptimalOTS.Dag (Graph.encode/offset/decode/revealBits, Scheme.verify) at the Policy v7 pin 8b140a99; all root-statement declarations are taken from there unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2462",
+      "relationship": "Open competing PR (unmerged, no verdict as of 2026-12-18) stating the OptimalOTS DAG disclosure codec length, roundtrip and encode-fiber laws, overlapping clauses (1)-(3) here. The present submission additionally proves the decode fiber in sharp bit-position form, trailing-zero and past-revealBits invisibility, and the truncation-to-zero defect (clauses (4)-(7)), which that PR does not state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2497",
+      "relationship": "Open competing PR (unmerged, no verdict as of 2026-12-18) stating payload length equals revealBits and decoding recovers disclosed values, overlapping clauses (1)-(2) here. It does not state the decode bit-position fiber, the zero-padding invisibility laws, or the truncation-to-zero classification proved in clauses (4)-(7) here."
+    }
+  ],
+  "research_direction": "OptimalOTS DAG disclosure encoding: exact encode/decode codec laws for the pinned Graph disclosure format",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Selected from a five-track small-target scan (state/small-scan-post-quantum-signatures.md) after three-gate dedup over the 1084-record credited ledger, 722 bricks and all 2412 GitHub PR titles: no record states Graph.encode/decode codec laws. The proof aligns the Finset-filter-sum offset with filtered-flatMap prefix lengths over the pairwise-sorted finRange, inverts ofBits/toBits at the bit level, and characterizes both fibers and the zero-padding defect exactly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-dag-codec-exact.json",
+    "reproduce": "pnp check research/submissions/optimalots-dag-codec-exact.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 importing OptimalOTS.Dag plus four Mathlib modules, and #print axioms DagCodecExact.dag_codec_exact reports exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: flatMap slice lemma over the pairwise-sorted filtered finRange, offset prefix-sum bridge between list sums and Finset sums, bit-level ofBits/toBits inversion, encode and decode fiber characterizations, and the trailing-zero/truncation defect clauses."
+  },
+  "limitations": "Codec laws only: no security, admissibility or reconstruction-cost claim is made, and no hypothesis on G (whole-word, budget or cut admissibility) is needed or used. The decode fiber, padding and past-revealBits clauses quantify over v in A, matching how reconstruction consumes decode; the truncation-to-zero clause holds for every node v. The statement is about the pinned Dag disclosure format, not about byte-level packings of the bit string."
+}

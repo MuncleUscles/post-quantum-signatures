@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS RV64IM images have a unique shortest representation for each loaded state",
+  "claim": "For any valid OptimalOTS RV64IM image and any fixed public key, message and bit list, a second valid image produces the same complete initial state exactly when it has the same instructions and its data is the first image’s data stripped of trailing zero bytes then extended by any permitted number of zeros. This test is identical for initialState and loadView and independent of the inputs. The stripped image is valid and uniquely minimizes Image.byteSize. Exactly one equivalent valid image exists at each integer byte size from that minimum through four times the instruction count plus 1,048,576. No equivalent image has any other size.",
+  "novelty": "The size bound in #3288 does not identify which bytes are necessary for a particular initial state. I invert aligned fetches, including the first missing instruction, and recover every data byte from its little-endian word lane. To compare unequal lengths I prove zero extension leaves memory unchanged, including when it crosses a word boundary, then pad both sides to the common capacity inside the proof. The key, message and capped bit-string writes cannot overwrite any word in that region. This gives necessity as well as sufficiency and determines the exact code and data of the only possible image at each size.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3288",
+      "relationship": "Closest size result. It bounds serialized size over arbitrary valid RV64IM images. I fix the observable loaded state, prove code recovery, then determine all representations and all attainable sizes for that state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1238",
+      "relationship": "Compares the raw and hinted loaders on signature inputs and studies the length registers. I compare different images on a common input, separately in each loader. My criterion is independent of that input, even above both bit caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1048",
+      "relationship": "Proves identities for packing input bits and vectors. Here I read back the individual lanes of packed static data and prove that later input writes preserve them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1523",
+      "relationship": "Exhibits a concrete hinted image and cycle certificate. This result gives an exact size criterion for a fixed loaded state of any valid image, without claiming to improve a cycle record."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean#L45-L85",
+      "relationship": "Defines the actual image validity condition, byte size and deterministic loader."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvHint.lean#L56-L79",
+      "relationship": "Defines the hinted loader, including the larger bit limit."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Basic.lean#L383-L393",
+      "relationship": "Defines the consecutive eight-byte writes used to stage fixed data and inputs."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Execution.lean#L283-L294",
+      "relationship": "Defines the instruction fetch function, whose restriction to valid programs is injective."
+    }
+  ],
+  "research_direction": "Exact serialized image sizes for the standard and hinted OptimalOTS RV64IM verification benchmarks.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3288",
+        "title": "Exact OptimalOTS RV64IM image byte-size frontier: validity permits twice the milestone cap, saturation iff both caps full",
+        "authors": [
+          "bder23041500"
+        ],
+        "relationship": "Closest size result. It bounds serialized size over arbitrary valid RV64IM images. I fix the observable loaded state, prove code recovery, then determine all representations and all attainable sizes for that state.",
+        "priority_evidence": "Public PR 3288 opened 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1238",
+        "title": "Exact hinted-loader boundary: OptimalOTS loadView agrees with initialState at signature length, length registers exact with sentinel collision at 5505 bits (formal)",
+        "authors": [
+          "Hayakt"
+        ],
+        "relationship": "Compares the raw and hinted loaders on signature inputs and studies the length registers. I compare different images on a common input, separately in each loader. My criterion is independent of that input, even above both bit caps.",
+        "priority_evidence": "Public PR 1238 opened 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1048",
+        "title": "Exact OptimalOTS byte packing: bytesOfBits of toBits equals bytesOfVector, with exact truncation codec (formal)",
+        "authors": [
+          "Hayakt"
+        ],
+        "relationship": "Proves identities for packing input bits and vectors. Here I read back the individual lanes of packed static data and prove that later input writes preserve them.",
+        "priority_evidence": "Public PR 1048 opened 2026-12-13."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1523",
+        "title": "OptimalOTS hinted RV64IM: <= 293 accepting cycles, 897,064-byte image (upper_riscv_hint_293)",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Exhibits a concrete hinted image and cycle certificate. This result gives an exact size criterion for a fixed loaded state of any valid image, without claiming to improve a cycle record.",
+        "priority_evidence": "Public PR 1523 opened 2026-12-14."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned loaders and memory model, the live proof index, merged artifacts and open research PRs. Searched public PRs for RV64IM, RISC-V, initialState, loadView, writeBytesAsWords and trailing zeros. I found no equivalent classification. Recent or differently named work may be absent from search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rv64im-minimal-loader-image.json",
+    "reproduce": "Run pnp check research/submissions/rv64im-minimal-loader-image.json --lean with the post-quantum-signatures Policy v7. The root theorem is ImageTrim.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex derived the image classification, proved readback, zero extension and instruction recovery, integrated both loaders and verified uniqueness and size attainability in Lean."
+  },
+  "limitations": "The comparison fixes the external input and requires exact equality of the entire initial machine state in the pinned semantics, including code. It does not minimize over programs with the same final behavior, certify a particular signature scheme or improve a cycle record. The size interval uses Image.Valid. An additional contest size cap must be intersected with that interval."
+}

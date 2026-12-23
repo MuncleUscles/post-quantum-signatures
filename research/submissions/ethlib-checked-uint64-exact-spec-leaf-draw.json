@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib checked UInt64 exact spec: success/error fibers, assoc/inverse laws, leaf-draw refinement",
+  "claim": "Exact specification of EthLib's pinned checked UInt64 arithmetic (Uint64.addChecked/subChecked/mulChecked/divChecked/ofNatChecked/saturatingSub/integerSquareroot with ArithError), the never-wrap arithmetic whose addChecked step is the leanXMSS leaf counter's draw, zero hypotheses. Every operation has exact success and error fibers: addChecked/mulChecked succeed iff the exact Nat sum/product is below 2^64 and then return it, and error with exactly overflow iff it is at least 2^64; subChecked succeeds iff b <= a returning the Nat difference and errors with exactly underflow a b iff a < b; divChecked succeeds iff b != 0 returning the Nat quotient and errors with exactly divisionByZero iff b = 0; ofNatChecked succeeds iff n < 2^64 returning n and errors with exactly overflow otherwise. saturatingSub is truncated Nat subtraction and vanishes iff a <= b. integerSquareroot is the unique bracketed root r^2 <= n < (r+1)^2 and its checked square always succeeds with value at most n. Checked addition commutes and associates as an Except computation (both associations agree including the overflow side), checked subtraction exactly undoes checked addition on the no-overflow side and the composite is overflow otherwise, checked multiplication commutes, and getNextXmssLeafIndex refines to the single addChecked counter step.",
+  "novelty": "The checked-arithmetic family is empty on this track: search API open+closed subChecked/mulChecked/divChecked/ofNatChecked/saturatingSub/integerSquareroot/ArithError all total 0 (addChecked 1 incidental hit in merged #840 parallel XMSS leases), credited ledger research tree 846 slugs contain checked/uint64/overflow/underflow/saturating/squareroot/division 0 (arith only wotsc-arithmetic-progression-census), bricks live 781 matched 0 for every operation name. Upstream EthLib Base/Proofs/Uint64 proves one-directional success iff lemmas and the sqrt bracket; it does not state the error fibers (exact ArithError value iff the failure condition), the Except-level commutativity/associativity of checked addition including agreement on the overflow side, the add-then-sub inverse dichotomy, the always-succeeding checked square of the root, or the refinement of getNextXmssLeafIndex to one addChecked step. Leaf-counter neighbours (#2498 draw succeeds iff below last leaf, #2624 successor auth-path law) classify the counter, not the checked operations it is built from; no clause here restates the draw-success classification. Root statement is anchored on pinned EthLib declarations (Uint64 checked operations, ArithError, XMSSLeafCounter, getNextXmssLeafIndex).",
+  "prior_art": [
+    {
+      "reference": "EthLib Base/Proofs/Uint64.lean (pinned upstream)",
+      "relationship": "Success-side iff lemmas for add/sub/mul/div/ofNatChecked, saturatingSub value, sqrt bracket; no error fibers, no Except associativity/commutativity or add-sub inverse dichotomy, no checked-square-of-root, no leaf-draw refinement."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2498: pinned leanXMSS leaf counter no-reuse exact",
+      "relationship": "Draw succeeds iff below last leaf, histories increase; classifies the counter transition, not the checked UInt64 operations or their error values. This spec's leaf clause is only the refinement identity to addChecked."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2624: XMSS leaf-counter successor law",
+      "relationship": "Consecutive draws change auth-path siblings on all-ones low bits; no checked-arithmetic specification."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #840: parallel XMSS leases under durable rollback (merged)",
+      "relationship": "Incidental addChecked mention in a lease watermark cap; no operation fibers or composition laws."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2349: functional hash-based signatures frontier (same contributor, merit-rejected)",
+      "relationship": "Functional-key profile frontier; unrelated mechanism, superseded as reserve by this pinned-function exact spec."
+    }
+  ],
+  "research_direction": "Hash-based signature implementation arithmetic: never-wrap checked operations behind the leanXMSS leaf draw",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Triple dedup 2026-12-18: search API open+closed subChecked=0, mulChecked=0, divChecked=0, ofNatChecked=0, saturatingSub=0, integerSquareroot=0, ArithError=0, addChecked=1 incidental (#840 merged); credited ledger research tree (846 submission slugs) checked/uint64/overflow/underflow/saturating/squareroot/sqrt/division all 0, arith only wotsc-arithmetic-progression-census; bricks live 781 matched 0 for all operation names (checked only kernel-checked in a gas-floor title). Rejected candidates same day: Merkle Position/climb/ordered/ancestor saturated (#2444/#2471/#2687/#2707/#2359 open), xorBytes/xorByteArray closed #2512, byteAtOrZero in open #2507, ByteOrder toLE/ofLE/byteLength open #2629/#2672, hexBytes? open #2685, Statement.LeanXmss tweak/domain/hashHalf crowded (#2473/#1407/#953/#1874), LeanSphincs leafOfNat/forsLeafOfNat zero-hit but trivial mod helpers. Proof verified locally Lean 4.36.0 via EthLib lake env lean --trust=0, exit 0, axioms propext/Classical.choice/Quot.sound, statement source 2306 chars, imports EthLib.Base.Uint64 + EthLib.Cryptography.Xmss.Leaves only (no Mathlib)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-checked-uint64-exact-spec-leaf-draw.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-checked-uint64-exact-spec-leaf-draw.json --lean. Locally verified with Lean 4.36.0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAF070ddA24c646Ba2C56317490Ab49BcBE52bd7E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected uncovered pinned checked-arithmetic family, designed success/error fiber plus composition-law exact spec, proved all clauses from the pinned definitions, prior-art search, record. Assistance: Muse Spark agent (Muse harness)."
+  },
+  "limitations": "Specifies the pinned checked UInt64 operations and the leaf-draw refinement identity only; does not prove leaf no-reuse over histories, signature validity, or hash security. Error fibers and composition laws are stated for the exact pinned definitions; wrapping UInt64 operations themselves are characterized only through the checked results."
+}

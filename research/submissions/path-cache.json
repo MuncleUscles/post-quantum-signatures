@@ -1,0 +1,112 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A byte-keyed leanXMSS batch verifier with one evaluation per parent input and an exact sorted cost",
+  "claim": "PathCache.result implements a shared tree phase over arbitrary batches of pinned leanXMSS signature bytes and messages with one public key and any fixed pure Keccak permutation. Start from the actual otsLeaf results. At each of 32 levels, deduplicate the complete 64-byte parent inputs, hash the resulting list and look up each live entry. Every individual verdict equals Verification.verify. Across all levels the list contains exactly the requested inputs, without duplicates. It has minimum length among lists covering all those requests. For signatures successfully produced under one secret key, every verdict is true and the exact number at level l is the number of distinct requested leaf indices shifted right by l+1. For a nonempty batch, 32 plus the sum of Nat.log2 of the XORs of consecutive requested leaf indices upper bounds the total. It is exact for nondecreasing indices, including repeats with log2(0)=0. The empty batch makes zero parent calls.",
+  "novelty": "The domain accounting in #773 assumes consistent witnesses and excludes verifier correctness. #193 counts adjacent shared prefixes in a binary forest. Here the cache must still give every pinned verifier result when supplied paths disagree, messages fail to decode or different parent inputs hash to the same value. The key includes the two ordered child digests. The level and index are recovered directly from the serialized request, proving that level-local deduplication is globally sufficient. For genuine sign outputs I prove the missing step from the returned signature bytes to the recovered leaf and sibling path. Applying #2840 at each intermediate height identifies the requested bytes with the parent of the two canonical child nodes. This proves equality of costs rather than an estimate from the tree geometry alone. A bitwise count then gives a linear scan of the requested indices, exact when sorted.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/773",
+      "relationship": "This is the closest accounting model. It assumes consistent witnesses, deduplicates by parent address and studies disk checkpoints. The new execution proves when the address count is realized and also handles disagreeing inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/193",
+      "relationship": "Counts adjacent prefix sharing for distinct leaves of ordered binary forests. Derive a sorted XOR formula and an arbitrary-order bound for the actual shared calls, with repeated input indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2840",
+      "relationship": "Use the intermediate treeFold identity on each signer path, together with the public sequenceFin rule, to determine the precise ordered byte payload at every level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+      "relationship": "Use the checked result for acceptance and index recovery. Adapt Albert Castellana’s CC0 private serialization, chain and OTS lemmas to expose the path bytes and leaf value that the final verdict does not specify."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3369",
+      "relationship": "Fuses a traversal generating tagged paths for EthLib. I evaluate a supplied batch of leanXMSS paths and prove equality to the pinned verifier for each occurrence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2410",
+      "relationship": "Counts sibling-node unions for consecutive leaves. The new count concerns the hash inputs at parent levels for arbitrary finite batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3323",
+      "relationship": "My previous batch result schedules the chain phase. The parent phase here uses a different recurrence, with complete serialized byte keys."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L145-L422",
+      "relationship": "The algorithm uses the real message, public key and signature decoders, otsLeaf, thInput, truncation, tree path and signer definitions."
+    }
+  ],
+  "research_direction": "Share the authentication work of the pinned leanXMSS verifier across signatures and determine the exact parent hash count.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2840",
+        "title": "Exact leanXMSS authentication-path fold law: signer's treePath folds the leaf node to every level node and the root (formal)",
+        "authors": [
+          "dgho199041395"
+        ],
+        "relationship": "Use the intermediate treeFold identity on each signer path, together with the public sequenceFin rule, to determine the precise ordered byte payload at every level.",
+        "priority_evidence": "Merged 2026-12-19T06:45:30Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/433",
+        "title": "Add lv-xmss-correctness: leanXMSS correctness proof over Statement.LeanXmss",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Use the checked result for acceptance and index recovery. Adapt Albert Castellana’s CC0 private serialization, chain and OTS lemmas to expose the path bytes and leaf value that the final verdict does not specify.",
+        "priority_evidence": "Merged 2026-12-08T23:41:34Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/773",
+        "title": "Minimum disk pages and exact Keccak work for endurance-limited cross-slot leanXMSS witness coalescing",
+        "authors": [
+          "Lord-Bogdanoff"
+        ],
+        "relationship": "This is the closest accounting model. It assumes consistent witnesses, deduplicates by parent address and studies disk checkpoints. The new execution proves when the address count is realized and also handles disagreeing inputs.",
+        "priority_evidence": "Merged 2026-12-12T05:52:39Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/193",
+        "title": "Exact byte and hash savings from adjacent signer paths, with a joint single-claim crossover census",
+        "authors": [
+          "banse"
+        ],
+        "relationship": "Counts adjacent prefix sharing for distinct leaves of ordered binary forests. Derive a sorted XOR formula and an arbitrary-order bound for the actual shared calls, with repeated input indices.",
+        "priority_evidence": "Merged 2026-12-06T12:01:59Z."
+      }
+    ],
+    "discovery_basis": "Checked the live bricks and contribution index, the pinned verifier source and open signature PRs for shared paths, memoization, adjacent leaves, traversal and authentication costs. Read #433, #2840, #773, #193, #3369, #2410 and #3323. I adapt explicit private proof fragments from #433 under CC0 and cite them in the source. This is an implementation and accounting result for the pinned byte verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/path-cache.json",
+    "reproduce": "Run pnp check research/submissions/path-cache.json --lean with the pinned verifier."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2840-fbf3f01dcda7-d4fe128ec71b",
+      "use": "Identify the current subtree value at each level of an honest authentication path.",
+      "importance": "Turning equality of parent addresses into equality of concrete ordered child inputs requires the intermediate fold identity, not just agreement of roots."
+    },
+    {
+      "id": "pr-433-1480ddcf8e04-dcdb245f0ba4",
+      "use": "Link the issued bytes and the key returned by keygen to individual verification and leaf-index recovery for a whole batch.",
+      "importance": "The theorem moves the per-entry verifier equivalence to successful signing requests and binds the addresses to the requested leaf indices."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex"
+    },
+    "contributions": "With Codex, wrote the byte cache, individual equivalence, cross-level minimality and exact issued-input counting proofs, adapted the cited signer lemmas, and checked 24 occurrences of the pinned fixtures in six batches."
+  },
+  "limitations": "The optimum is for covering the actual parent input bytes of this verifier. It excludes OTS work, lookup and allocation costs, and gives no lower bound on arbitrary verification algorithms. The implementation uses association lists. The exact sorted formula requires successful signing under a common key. It is not a prediction for arbitrary untrusted signature bytes. Repetitions cover repeated verification of the same signature. No security claim about reusing one-time keys is made."
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS verify-work spectrum {1, 100} is attained under Keccak-f[1600]: kernel-evaluated digests that fail and pass WOTS+C decoding (formal)",
+  "claim": "SELECTED THEOREM XmssVerifySpectrumAttained.result (Lean 4.36.0, imports exactly #692's list [EthLib.Cryptography.Proofs.LeanSphincs.Permutations], dependency #692). Over EthLib's countedPermutation (leanVM's keccakF1600, counted as one call per state), the set of permutation counts of LeanXmss.Verification.verify over all public keys, 32-byte messages and signatures is exactly {1, 100}: Set.range (fun x : LeanXmss.PublicKey x HashSig.Message x LeanXmss.Signature => (verify countedPermutation x.1 x.2.1 x.2.2).count) = {1, 100}. The inclusion is #692's deployed leanXMSS conjunct. Both values are attained by concrete inputs: the all-zero public key (root 0, parameter P = 0), the all-zero message, and the all-zero signature (leaf index 0, randomizer 0, all chain values and siblings 0) cost 1, because the message digest Th(0, A_msg(0), 0^32 || LE16(0)) under Keccak-f[1600] is 0x126eb69c17fcf734d34f9a0b9f82847f, whose 64 base-4 digits sum to 105, not 133; the same signature with randomizer 295634 = 0x482d2 costs 100, because its digest is 0xe7efeff97c3fd5ff59bf6ed4feef405e, whose digits sum to 133 (a WOTS+C codeword). Both digest facts are proved by kernel evaluation (decide +kernel) of one Keccak-f[1600] permutation each, on the pinned leanVM definitions; #692's iff (cost 100 iff the digest is a codeword) turns them into the costs. So the cheap 1-permutation rejection and the full 100-permutation path both occur on real inputs of the deployed verifier. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Method: an offline counter search for the WOTS+C randomizer (the honest signer's own grinding) followed by kernel evaluation of the pinned Keccak-f[1600], combined with #692's cost iff; it closes, for leanXMSS, the gap credited #692 names in its limitations: \"attainment of each rejection value by a concrete input under Keccak-f[1600] is not proved (it requires exhibiting digests that fail or pass WOTS+C decoding).\" #692 lists the values the verifier structure permits but leaves open whether each occurs under the deployed permutation; a structural spectrum can contain values no real input reaches. Here both leanXMSS values are reached by explicit inputs, so {1, 100} is the exact deployed spectrum, not an over-approximation. The search started at randomizer 0 and found the first codeword digest at 295634 (codeword probability about 7.1e-6 per trial, as the codeword count of closed #2077 predicts). No PR in any state exhibits concrete leanXMSS or leanSPHINCS verification inputs evaluated under Keccak-f[1600] (searched 2026-12-20: 692, attainment, rejection value, verify cost, Keccak, spectrum, concrete input, test vector).",
+  "limitations": "(1) leanXMSS only. The leanSPHINCS values 271, 352, 433 and 515 of #692 remain without concrete witnesses: each needs at least 270 Keccak-f[1600] permutations before the first layer encoding check (message digest and 24 FORS trees), and the kernel takes about 10 s per permutation of the pinned definition (measured: 1 permutation 9-10 s, 5 chained 50 s), about 45 minutes per kernel checker, beyond the verifier budget. (2) Witnesses are specific inputs (all-zero key, message and signature, and one randomizer); no counting of how many inputs attain each value, and the codeword probability is not proved (only cited from #2077). (3) The minimality of randomizer 295634 among counters from 0 was checked offline only, not in Lean. (4) The accept/reject value of verification on the cost-100 input is not evaluated (that would take its 100 permutations); its recomputed root almost surely differs from the zero root, but this is not proved, and no accepting signature is exhibited (that needs a full key of 2^32 leaves). (5) Counts are permutation calls of leanVM's specification as in #692, not of a Rust, EVM or zkVM implementation; no security claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/692",
+      "relationship": "Credited exact work spectrum of the pinned verifiers (475), declared dependency: its hashSig_verify_work_spectrum deployed leanXMSS conjunct (cost in {1, 100}, 100 iff codeword digest) gives the inclusion and the cost of each witness. Its limitation (2) leaves attainment under Keccak-f[1600] open; this record closes it for leanXMSS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "Merged leanXMSS verifier bound (<= 100 permutations, = 100 on accept). Upper bound only; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2077",
+      "relationship": "Closed PR computing the leanXMSS codeword count (2431602111493789746437827710854208 of 2^128 digests). Cited for the expected search length only; not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "The pinned leanXMSS verifier and digest whose costs and values are evaluated (definitions imported)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "The pinned Keccak-f[1600] evaluated by the kernel (definition imported)."
+    }
+  ],
+  "research_direction": "Exact verification cost of the pinned hash-based verifiers under the deployed permutation: attainment of every structural cost value by concrete inputs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/692",
+        "title": "Exact Keccak-f work spectrum of pinned leanXMSS and leanSPHINCS verifiers on every input: {1,100} and {271,352,433,515} (formal)",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Names the gap closed here for leanXMSS and provides the cost spectrum and iff used for the inclusion and the witnesses' costs.",
+        "priority_evidence": "Credited as pr-692-da32cb22970e-3dade643c264 (475 points)."
+      }
+    ],
+    "discovery_basis": "Gap in the limitations of credited #692. A Python model of leanVM's Keccak-f[1600] and leanXMSS message digest (checked against hashlib SHA3-256 with its 0x06 padding, and against a kernel evaluation of the digest at randomizer 0) searched randomizers from 0 upward on 16 cores and found 295634 in 15 s. A kernel timing of the pinned keccakF1600 (about 10 s per permutation) set the scope to leanXMSS."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-verify-spectrum-keccak-attainment.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol da044c0f) on research/artifacts/xmss-verify-spectrum-keccak-attainment.json, root XmssVerifySpectrumAttained.result, imports exactly #692's list, with the dependency manifest for pr-692-da32cb22970e-3dade643c264 (bundle e93d1fbb...a27d). The two digest checks use decide +kernel (about 9 s each). #print axioms gives propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [
+    {
+      "id": "pr-692-da32cb22970e-3dade643c264",
+      "use": "PQS.VerifyWorkSpectrum.hashSig_verify_work_spectrum's fourth conjunct (deployed leanXMSS: cost in {1, 100}, and cost 100 iff the message digest is a codeword) is applied in XmssVerifySpectrumAttained.result: its first half gives the inclusion of the cost set in {1, 100}, its iff turns the two kernel-evaluated digest facts into costs 1 and 100.",
+      "importance": "It reduces each attainment to one Keccak-f[1600] evaluation of the message digest, instead of evaluating the 100 permutations of a full verification; without it the cost-100 witness would need about 100 kernel-evaluated permutations."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude, Anthropic) gap analysis, kernel timing of the pinned Keccak-f[1600], offline randomizer search, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

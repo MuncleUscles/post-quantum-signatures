@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Upstream leanSPHINCS in the bidirectional Keccak QRPM: fresh forgery bounds, protected-root reduction and tight FORS search",
+  "claim": "LeanSphincsQrpmSuf.result uses Statement.LeanSphincs directly. For every permutation of KeccakState and secret key, successful byte signatures verify. Counting permutation calls in the upstream algorithms gives 271361 for keygen, 481329 plus the three returned counters for successful sign (at most 481326+3·2^32 even on failure), and 515 for every successful verification, even for keys and signatures not produced by these algorithms.\n\nFor each fixed secret key and n ≤ signatureLimit requests chosen as a batch from the public key, give a VCVio program the public key and all optional replies. It makes ≤ q coherent additive queries to (direction,x) ↦ P(x) or P⁻¹(x) for uniform P. A win is an accepted message/signature pair not returned on that message. Protect the keygen and signing inputs and both digest cells per request (zero randomizer on failure). For any r, call a win exposed if (i) the verifier uses a fresh zero-capacity input whose 128-bit digest hits the root or any returned WOTS+C chain value, Merkle sibling, FORS secret or FORS sibling; or (ii) its first H_msg cell is fresh and at its digest index every FORS tree has ≤ r distinct signed leaves and covers the corresponding candidate leaf. Fresh means outside the protected set.\n\nWith F=(1+n·(192+26+264))·2^1472 + 2^26·r^24·2^1360, the exposed win probability is ≤ U=((1032+8q²)F+8q²·2^1088)/2^1599. The full win probability is ≤ U plus the unexposed win probability; each such win visits a protected padded top-node input hashing to the public root. U ≤ 2^-44 at (n,q,r)=(1182000000,2^20,32) and ≤ 2^-31 at (2^20,2^32,16).\n\nFor fixed pk and message and FORS leaf sets v, put f=2^1360·∏|v_t|. Finding a padded first H_msg cell with all leaves in v has probability ≤ ((2+8q²)f+8q²·2^128)/2^1600. A 2k+1 query Grover program achieves ≥ k²f/2^1601 if 16k(k+1) ≤ 2^128 and 16k(k+1)f ≤ 2^1600. LeanSphincsQrpmSuf.result proves both sides of full-state inversion for each fixed target: one inverse query succeeds with probability 1 for every P, while any program with at most one forward-only query succeeds with probability ≤ 18/2^1600 on average over uniform P.\n\nThe pinned scheme reference tuple (signature bytes, verifier hashes, EIP-7623 total gas, signing hashes, signing limit) is (7740, 491, unevaluated, unevaluated, 1182000000). The formal runtime unit in result is permutation calls (515 verifier, 271361 keygen), not hashes or gas.",
+  "novelty": "This connects the byte-level verifier, its actual permutation-input trace, and a quantum probability inequality without replacing the sponge by a random function. The swap argument charges both changed forward inputs and both inverse cells. It counts partners outside the private trace and the accepted verifier trace; under a swap the verifier need only visit the witness, not keep accepting. The resulting bound charges 516 candidate cells, 2^1088 zero-capacity addresses and exact digest fibres, rather than enumerating signatures. A separate matching pair of bounds concerns the same padded 84-byte H_msg input family and its upstream 24-tree projection. The lower bound is an executed quantum computation averaged by permutation moments, not a search heuristic.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2017/771",
+      "relationship": "Czajkowski et al., PQCrypto 2018, DOI 10.1007/978-3-319-79063-3_9: quantum sponge security. Here the protected traces and targets are specific to the upstream signature algorithms."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/276",
+      "relationship": "Zhandry, CRYPTO 2019, DOI 10.1007/978-3-030-26951-7_9: compressed-oracle techniques. This proof uses finite permutation transpositions and query weights instead."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2021/280",
+      "relationship": "Don, Fehr, Majenz and Schaffner, EUROCRYPT 2022, DOI 10.1007/978-3-031-07082-2_24: QROM extraction context; the present result counts fresh inputs against the two directions of one permutation."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2166",
+      "relationship": "Chiesa, Di, Hu and Zheng: formal quantum oracle analysis. Here additive oracle execution is instantiated with a single finite permutation and its inverse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-three-regime-rpm-reconciliation.json",
+      "relationship": "Classical RPM regime and parameter reconciliation. We use the pinned 16-byte regime, not migrated parameters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-key-binding-random-permutation.json",
+      "relationship": "Classical key binding concerns a different accepting-key event. We retain the original key and analyze fresh verifier calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1952",
+      "relationship": "Open sibling treating adaptive signing in the byte random-function model. This development uses permutation access, batch signing and a residual protected-root event."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-fors-qrom-grover-bracket.json",
+      "relationship": "That FORS Grover bracket averages over signing transcripts in a random-function QROM. Here the search bounds use bidirectional access (P, P⁻¹) to one uniform Keccak-state permutation on the padded 84-byte H_msg cell family."
+    }
+  ],
+  "research_direction": "Finite permutation transpositions for bidirectional quantum queries in upstream leanSPHINCS signing and verification",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2017/771",
+        "title": "Post-Quantum Security of the Sponge Construction",
+        "authors": [
+          "Jan Czajkowski",
+          "Leon Groot Bruinderink",
+          "Andreas Hülsing",
+          "Christian Schaffner",
+          "Dominique Unruh"
+        ],
+        "relationship": "Ideal permutations with forward and inverse quantum queries motivate the model and the distinction between digest search and capacity loss.",
+        "priority_evidence": "PQCrypto 2018, DOI 10.1007/978-3-319-79063-3_9; IACR ePrint 2017/771."
+      }
+    ],
+    "discovery_basis": "Proof assembly from the pinned LeanVM and VCVio interfaces, reusing the working developments for sponge coordinates, monad transport, quantum cell hybrids, permutation moments and Grover iteration. Adapted the digest-coordinate argument from the sibling QROM work. All supporting proofs are included in the bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-upstream-keccak-sponge-qrpm-suf.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-upstream-keccak-sponge-qrpm-suf.json --lean with the pinned Policy v7 Lean 4.36.0 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Finite-permutation analysis, Lean proof development, assembly and verification with AI assistance."
+  },
+  "limitations": "This is a partial strong-unforgeability reduction, not an end-to-end bound on all forgeries or an adaptive SUF-CMA theorem. No small upper bound is proved for the residual probability. Reuse of a protected root input can occur legitimately, so root anchoring alone cannot settle that case. The numerical certificates bound only exposed wins; r is a per-tree support cutoff in the event, not an assumed or proved global occupancy bound. Requests may depend on the public key but precede quantum execution and do not adapt to answers. The key is fixed; replies include failures. The oracle response group is an arbitrary additive commutative group on the state type. Uniform ideal permutations are not the fixed Keccak-f permutation. The Grover witness concerns leaf-set search for one message, not producing a whole signature; the one-query separation concerns whole-state inversion, not the truncated digest. No EVM gas theorem."
+}

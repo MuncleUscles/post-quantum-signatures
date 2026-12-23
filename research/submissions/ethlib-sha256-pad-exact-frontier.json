@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib SHA-256 pad frontier: whole blocks, 55-byte threshold, length field, injective (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib SHA-256 padding (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Sha256 pad / lengthBytes with EthLib.Cryptography.Hash.Padding.paddingZeros), with 0 hypotheses. The length field is exactly 8 bytes and reads big-endian as the message bit length modulo 2^64. For every message, the padded size is the message size plus 9 plus paddingZeros 64 8 of the size, where the zero count is (64 - (size + 9) % 64) % 64; the padded size is a whole number of 64-byte blocks, at least size + 9 and below size + 73; it is a single block if and only if the message is at most 55 bytes. The padded bytes are exactly the message, then the 0x80 marker byte, then the zero bytes, then the 8 length bytes, at those exact slices. Padding is injective: equal padded messages come from equal messages, at every size.",
+  "novelty": "First exact SHA-256-specific padding frontier for pinned EthLib: the 55-byte one-block threshold, the exact marker/zero/length slices, the big-endian bit-length field value and injectivity of pad at every message size. Credited neighbours give SHA-256 Ch/Maj and window dependency laws and the generic Merkle-Damgard zero-count law was submitted closed unmerged; open work prices SLH-DSA-SHA2 and LMS verification using the one-block threshold. None states the EthLib Sha256.pad byte layout with its length field and fiber. The new step is composing the generic zero count with the concrete 8-byte big-endian length field: the length suffix recovers the size modulo 2^61, the block window pins the size exactly, and the prefix recovers the message.",
+  "prior_art": [
+    {
+      "reference": "FIPS 180-4 section 5.1.1 SHA-256 padding, as pinned in EthLib.Cryptography.Hash.Sha256 pad/lengthBytes and Hash.Padding.paddingZeros",
+      "relationship": "Pinned definitions under study. EthLib states no exact pad size, slice, threshold or injectivity theorem."
+    },
+    {
+      "reference": "Closed PR #2038, pinned Merkle-Damgard padding exact (not merged): generic paddingZeros below block size, whole blocks, least count, periodic",
+      "relationship": "The generic zero count for every block/length size. This is the concrete SHA-256 pad: 64-byte blocks, 8-byte big-endian bit-length field value, 55-byte threshold, exact byte slices and injectivity."
+    },
+    {
+      "reference": "Credited slugs ethlib-sha256-ch-maj-exact-fiber-frontier and ethlib-sha256-window-block-dependency-exact; open PR #3084 SHA-256 round permutation frontier",
+      "relationship": "Compression-round and schedule laws. This is the padding layer before compression, which those results take as given."
+    },
+    {
+      "reference": "Open PR #2203, FIPS 205 SLH-DSA-SHA2 signing cost, and open PR #2029, SP 800-208 LMS vs XMSS SHA-256 verification cost",
+      "relationship": "Cost models that use the one-block threshold for short hash inputs. This proves the threshold and the full pad layout they rely on, with no cost claim."
+    },
+    {
+      "reference": "Closed PR #1983, SLH-DSA-SHA2 H_msg MGF1 frontier: only 128f needs two blocks",
+      "relationship": "A parameter-set block count for H_msg. This is the pad function itself for every message size, including its exact fiber."
+    },
+    {
+      "reference": "Open PR #3384 (same contributor) keygenInternal top tree and #3401 (same contributor) otsSignFrom first-hit frontier",
+      "relationship": "leanSPHINCS signer internals. This is the SHA-256 instantiation padding used by SLH-DSA-SHA2, a heterologous family."
+    }
+  ],
+  "research_direction": "SHA-256 padding for hash-based signatures: exact pad layout, threshold and fiber",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+        "title": "FIPS 180-4: Secure Hash Standard (SHS)",
+        "relationship": "SHA-256 padding definition that EthLib implements; the pinned Lean definitions are the object classified here.",
+        "priority_evidence": "FIPS 180-4 (2015) standardizes SHA-256 padding; no discovery over the algorithm design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Four-gate collision check 2026-12-20: (1) credited ledger 1077 research submission slugs (tree not truncated, research 510836e6), no sha256-pad or padding slug; (2) live bricks index 3717, Sha256.pad / paddingZeros / lengthBytes / SHA-256 padding all 0 matches; (3) GitHub PR search: exact slug terms return no same-headline PR, Sha256.pad 3 hits are SLH-DSA/LMS cost and signing-probability work, paddingZeros 1 hit is closed unmerged #2038 generic Merkle-Damgard zeros, SHA-256 padding exact 5 hits are round/cost/MGF1 work; (4) same-function open+merged titles read and distinguished in prior_art. Heterologous from in-judging keygenInternal #3384 and otsSignFrom #3401 and from sealed hash-input/PRF secret-input, xmss-seed and sign-assembly families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-sha256-pad-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib.Cryptography.Hash.Sha256 (lake env lean --trust=0 in the EthLib checkout), or run the trusted open-agent check on this record. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide, zero .eq_N references, root statement uses only upstream declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a four-gate collision check, stated the exact EthLib SHA-256 pad frontier, and proved it in Lean 4.36.0: zero-count arithmetic, exact byte slices of message/marker/zeros/length field, big-endian length-field value, the 55-byte one-block threshold and injectivity from the length suffix plus block window; verified compilation and axioms locally. AI-assisted formalization of the pinned definitions; no credited dependencies are reused."
+  },
+  "limitations": "Padding only: nothing about SHA-256 compression, collision resistance or the digest value. The length field records the bit length modulo 2^64 as FIPS 180-4 specifies; injectivity of pad still holds at every size because the padded length pins the message size to a 64-byte window. Messages are whole bytes, as in EthLib."
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The (w - 2) undetectability hybrid for hash chains: honest and planted WOTS-TW signature values differ by exactly (w - 2) x one SM-DT-UD advantage (formal)",
+  "claim": "Proves `Uh.result` (no dependency) over the final-validity SM-DT-UD game of the pinned VCVio de1c84d6 (TweakableHash.SM_DT_UD_SourceFinalValidity), for every tweakable hash th, sampler G, hash collection C and target cap n.\n\nObjects. Chains are indexed by i; step k of chain i hashes under the tweak tw i k. In game p e the seed is sampled; a first phase pre, which has no seed, returns x (for WOTS-TW: the messages, hence the digits); one draw of G per chain is the value at position p x i; the adversary A gets x, the seed and the values at the positions e x i and returns a bit.\n\nResult, for every duplicate-free list of at most n chains whose tweaks are pairwise distinct at each step, every pre and every A:\n(1) for all D, d, e with d x i <= D + 1 and d x i <= e x i:\ndist(game 0 e, game d e) = (D + 1) * advantage (red D d e);\n(2) for every width w >= 3 and all digits b x i < w:\ndist(game 0 b, game (b - 1) b) = (w - 2) * advantage (red (w - 3) (b - 1) b);\n(3) the walk from position b - 1 to position b is the identity for b = 0 and one hash step otherwise.\ndist is the distance between the two probabilities of the output true (boolDist). advantage is VCVio's SM_DT_UD_SourceFinalValidity.advantage for the problem with hash th, emb := id, inputs and ideal outputs drawn by G, collection C and cap n. (1) and (2) are equalities.\n\nReading for WOTS-TW. b x i is digit i and the value at position b x i is signature element i; the adversary computes the chain ends (the public key) from them and the seed. game 0 b has honest signature elements. In game (b - 1) b every element with a nonzero digit is the one-step image of a fresh draw, which by (3) is the shape of a preimage challenge. So (2) is the undetectability hop of the WOTS-TW proof. Its factor is the w - 2 of the summand (p.w - 2) * s.wotsFUd in the SLH-DSA bound of VCVio's Composition.lean, against one adversary, as there. The problem here has the fields of upstream's wotsFUdCProblem (th := fHash, emb := id, uniform inputs and outputs, the shared collection, a target cap) when G is uniform.\n\nThe distinguisher red D d e is an explicit term. Its stage pick runs pre, draws an index j <= D from the sampling oracle and asks the challenge at tw i j for exactly the chains with j < d x i. With the seed, its stage distinguish draws fresh values for the other chains, walks the challenged chains on from position j + 1 and runs A once.\n\nProof. The final validity bit is true on every run of red: at most n targets, distinct tweaks, no collection query. At index j the completed values are distributed as chains walked from position min j d in the real world and from min (j + 1) d in the ideal world. A uniform index averages both families and the averages telescope. The identity is proved in ENNReal without subtraction, which gives equality.\n\nAlso proved, outside the statement: hybrid (the hybrid lemma for ProbComp Bool games), gap_le (the upper-bound form), width16 (factor 14) and width4 (factor 2).",
+  "novelty": "The pinned VCVio names this gap. HashSig/SLHDSA/Security/Composition.lean says that the coefficient (p.w - 2) is not derived anywhere in Lean: \"VCVio has no hybrid-argument machinery for SM-DT-UD\". Its list of what is not established says that the undetectability hybrid is not performed and that no reduction adversary is constructed. This record performs the hybrid against the game of that summand and gives the reduction adversary as a term.\n\nSearched on 2026-12-14 15:56 UTC the 712 merged records and the heads of all PRs to #1822 (whole record text) for undetectab, SM_DT_UD, SM-DT-UD, hybrid argument and (w - 2): no record performs an undetectability hybrid for chains of any width. Dated, not exhaustive. Nearest:\n- #536 (credited): leanSig forgery extraction. Its limits say that advantages need \"the usual guessing and undetectability hybrids, which are not formalized\".\n- My open #1739: leanXMSS's chain layer, width 4 only: two separate distinguishers for VCVio's rejection-on-arrival game, as an upper bound inside one scheme's forgery bound. Here: any chains, any width, one distinguisher with a uniform index, the final-validity game, and an equality.\n- Literature: Huelsing and Kudinov (ePrint 2022/346) and the EasyCrypt proofs of Barbosa et al. (ePrint 2023/408 and 2024/910, lemma MEUFGCMA_WOTSTWESNPRF) contain this hop with the factor w - 2. Known mathematics; no new idea is claimed.\n\nNew: (a) the first derivation in Lean of the coefficient w - 2, against VCVio's own final-validity game; (b) one explicit distinguisher, as VCVio's bound has one wotsFUd adversary; (c) an equality: the distinguisher's advantage is exactly the distance divided by w - 2, so the reduction loses nothing beyond that factor; (d) reusable pieces: the hybrid lemma for ProbComp, and the evaluation of pick-stage steps and of the validity bit against VCVio's oracles.\n\nNot claimed: the SLH-DSA bound, a Certificate for it, or any other of its reductions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+      "relationship": "Upstream, pinned, NOT imported (HashSig is outside the checked build). It states the SLH-DSA bound with the summand (p.w - 2) * s.wotsFUd and documents that the coefficient is not derived in Lean and that the undetectability hybrid is not performed. This record supplies that derivation for generic chains."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTUDFinalValidity.lean",
+      "relationship": "Upstream, imported unchanged: Problem, Adversary, World, the oracles, experiment and advantage of the final-validity SM-DT-UD game, and the lemmas on the challenge oracle and the monitor's invariant that the proof uses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/536",
+      "relationship": "Credited (0x1C906659): leanSig forgery extraction. Its limits say that turning its events into advantages needs \"the usual guessing and undetectability hybrids, which are not formalized\". This record formalizes the undetectability hybrid for chains of any width (nothing is imported from it)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1739",
+      "relationship": "Open, same wallet: leanXMSS's chain layer (width 4) bounded by SM-DT-PRE and two SM-DT-UD advantages in VCVio's rejection-on-arrival game. This record is generic in the chains and the width, uses one distinguisher and the final-validity game, and proves an equality. Not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/645",
+      "relationship": "Credited (0xb922EF71): leanXMSS forgery extraction for every pi, with \"no probability, no query bound\". Its chain-preimage outcome needs planted challenges; clause (2) is the hop that plants them."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2022/346",
+      "relationship": "Huelsing, Kudinov, Recovering the tight security proof of SPHINCS+ (ASIACRYPT 2022): WOTS-TW from SM-TCR, SM-PRE and SM-UD, with the hybrid over the chain positions. The proof's shape is theirs; no text is taken."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/408",
+      "relationship": "Barbosa, Dupressoir, Gregoire, Huelsing, Meijers, Strub, Machine-checked security for XMSS as in RFC 8391 and SPHINCS+ (CRYPTO 2023): the EasyCrypt proof with the SM-DT-UD game with collection (SMDTUDC) that VCVio's game follows."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/910",
+      "relationship": "Barbosa, Dupressoir, Huelsing, Meijers, Strub, A tight security proof for SPHINCS+, formally verified: its WOTS_TW_ES.ec lemma MEUFGCMA_WOTSTWESNPRF carries the term (w - 2) * UD from which VCVio's bound takes the coefficient."
+    }
+  ],
+  "research_direction": "Standard-model security of hash-based signatures: the reductions that VCVio's SLH-DSA bound assumes (here the undetectability hybrid)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/Composition.lean",
+        "title": "VCVio's SLH-DSA composition bound (HashSig/SLHDSA/Security/Composition.lean)",
+        "authors": [
+          "Alexander Hicks"
+        ],
+        "relationship": "Names the gap: the bound's coefficient (p.w - 2) on the wotsFUd summand is carried from the EasyCrypt source and not derived in Lean. Extended: the derivation is given for generic chains. Not imported.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTUDFinalValidity.lean",
+        "title": "VCVio's final-validity SM-DT-UD game (SMDTUDFinalValidity.lean)",
+        "authors": [
+          "Quang Dao"
+        ],
+        "relationship": "The game, imported unchanged. red is an Adversary of it, and both equalities are about its advantage.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/910",
+        "title": "A tight security proof for SPHINCS+, formally verified",
+        "authors": [
+          "Manuel Barbosa",
+          "Francois Dupressoir",
+          "Andreas Huelsing",
+          "Matthias Meijers",
+          "Pierre-Yves Strub"
+        ],
+        "relationship": "The EasyCrypt development whose lemma MEUFGCMA_WOTSTWESNPRF has the term (w - 2) * UD. This record proves the corresponding hop in Lean; no proof text is taken.",
+        "priority_evidence": "IACR ePrint 2024/910."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/346",
+        "title": "Recovering the tight security proof of SPHINCS+",
+        "authors": [
+          "Andreas Huelsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "The paper proof of WOTS-TW with the hybrid over the chain positions. This record follows that argument; no text is taken.",
+        "priority_evidence": "IACR ePrint 2022/346, ASIACRYPT 2022."
+      }
+    ],
+    "discovery_basis": "Found on 2026-12-14 while reading the documentation of the track's pinned upstreams for gaps they name. VCVio's Composition.lean documents that the coefficient w - 2 of its SLH-DSA bound is not derived in Lean and that the undetectability hybrid is not performed. A search of the merged records and of all PR heads found no record that performs it. The search is dated (2026-12-14 15:56 UTC) and not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-chain-undetectability-hybrid-w-minus-two-exact.json",
+    "reproduce": "pnp check research/submissions/hash-chain-undetectability-hybrid-w-minus-two-exact.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). No dependency. Selected theorem Uh.result; imports VCVio.CryptoFoundations.HardnessAssumptions.TweakableHash.SMDTUDFinalValidity, VCVio.OracleComp.Constructions.UniformFinMeasure and Mathlib.Tactic. A local run of scripts/verify_full_lean.py (pnp e204198e) on the exact artifact bytes (sha256 f56cef4ab488d483bfbf939500b4e9dd3225d4dc384ecd45ef857a4d6c609f5c, 36,687 bytes) passed all six checkers in about 3 minutes on 4 CPUs: axioms propext, Classical.choice, Quot.sound; no sorry; rendered statement 31697 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the prior-art search and the local six-checker run. The game is VCVio's; the gap is named by VCVio's documentation; the proof idea is the literature's (Huelsing, Kudinov; Barbosa et al.)."
+  },
+  "limitations": "Generic chains, not SLH-DSA. VCVio's HashSig library (the SLH-DSA definitions, wotsFUdCProblem, Certificate) is outside the track's checked build, so nothing here is stated about those definitions. The link to them is by shape only and is not machine-checked: no field of upstream's Certificate is discharged.\nThe undetectability hop alone. The PRF hop and the collision and preimage terms of the WOTS-TW bound are not here, and no forgery probability is bounded.\nNo collection oracle for the adversary. VCVio's game offers the hash collection to the stage pick; pre and A do not get it, and red never asks it. The collection C is carried only as part of the problem.\nThe first phase pre is a sampling computation without the seed and without oracles: messages are chosen before the seed is known (the non-adaptive choice of M-EUF-GCMA). An adversary that chooses digits after seeing the seed is not covered.\nTwo side conditions are hypotheses: the tweaks of one step are pairwise distinct across the listed chains (address separation), and the number of chains is at most the cap n.\nInputs and ideal outputs are drawn by the same G. With G uniform this is the upstream instance; the advantage is small only for a hash that is close to regular, as in the literature. The advantage is an abstract quantity: no number follows.\nClause (2) needs w >= 3; for w <= 2 the two games are the same and nothing is to prove. A's view holds the values at the positions e only; the chain ends are computable from them and the seed, but that step is left to the user.\nEquality holds for this distinguisher. It does not show that every reduction must lose the factor w - 2.\nClassical adversaries (ProbComp); no quantum statement.\nThe rendered statement is close to the limit (31,697 of 32,768 bytes); the static check warns (statement-bloat-warn).\nThe mathematics is the standard hybrid argument; the contribution is the machine-checked statement against the pinned game."
+}

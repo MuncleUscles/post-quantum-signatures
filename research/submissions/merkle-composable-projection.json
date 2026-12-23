@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Project an EthLib Merkle multiproof to fewer openings with exact root and staged table equality",
+  "claim": "Given an in-tree opening list A and arbitrary values and helper values of the specified lengths, build the pinned verifier input table N. Let B be any nonempty list drawn from A by membership. No source opening may strictly contain a retained opening. This condition is automatic for leaf batches. Rebuild each B opening and each helper of B at its own position from N, then zip these values in the pinned target order. Every such read succeeds. The projected table gives the same rebuild result at every retained opening, helper and path node up to the root. In particular EthLib verify returns the exact same root option before and after projection. For every C drawn from B, projecting the B table onto C returns exactly the same ordered position-value list as projecting N directly onto C, even if a different fallback value is supplied at the second step. No full tree or new leaf oracle is needed. The statements allow reordered requests, repeated positions and source values that were never assumed to come from a consistent tree.",
+  "novelty": "The equality is between two runs over supplied tables. A new helper can be an internal node rebuilt from positions that the smaller request no longer opens. Zone inclusion makes those reads total. The no-strict-ancestor condition prevents an internal target path from being shadowed by a source lookup, so the two rebuilds use identical child results. Pointwise agreement yields equality of the entire twice-projected table, stronger than equality at the root alone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+      "relationship": "Uses helper membership and rebuild lemmas. The branch lemma specializes the frontier argument from verify_isSome for reuse in two different tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2631",
+      "relationship": "Reconstructs true values under consistency with a given tree. This proof instead transfers a supplied table directly without that premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2706",
+      "relationship": "Describes first-match behavior in rebuild. Here the no-shadowing premise is local to the retained paths and enables proof projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2788",
+      "relationship": "Deals with permutations and helper order. Removing openings can introduce new helper positions, so a permutation alone does not suffice."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3079",
+      "relationship": "Updates the helper plan on insertion. The present result constructs the actual values after removing requests and proves composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3251",
+      "relationship": "Assembles addressed shards from node values of a tree. Here the supplied batch is the only source of values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1949",
+      "relationship": "Our earlier stack interpreter evaluates a fixed request. This proof changes the requests and builds the smaller proof table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3258",
+      "relationship": "Our earlier exchange theorem concerns cache occupancy across requests. No cache schedule appears here."
+    }
+  ],
+  "research_direction": "Correct reuse of a batch Merkle proof for smaller XMSS authentication requests",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+        "relationship": "Uses helper membership and rebuild lemmas. The branch lemma specializes the frontier argument from verify_isSome for reuse in two different tables.",
+        "title": "EthLib Merkle Multiproof Basic",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2631",
+        "relationship": "Reconstructs true values under consistency with a given tree. This proof instead transfers a supplied table directly without that premise.",
+        "title": "ethlib-merkle-multiproof-verify-sound-complete",
+        "authors": [
+          "danisefa"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2706",
+        "relationship": "Describes first-match behavior in rebuild. Here the no-shadowing premise is local to the retained paths and enables proof projection.",
+        "title": "EthLib Merkle multiproof rebuild value frontier: first-entry shadow, duplication dead, least determining prefix (formal)",
+        "authors": [
+          "lten033700473"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2788",
+        "relationship": "Deals with permutations and helper order. Removing openings can introduce new helper positions, so a permutation alone does not suffice.",
+        "title": "EthLib Merkle multiproof exact order frontier: helpers canonical and pairwise ordered, rebuild and verify permutation-invariant, helper order essential (formal)",
+        "authors": [
+          "sritybissas903-art"
+        ],
+        "priority_evidence": "Published before this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed the upstream multiproof source, ledger, checked-in research results and recent PRs on helper planning, lookup semantics and reconstruction. The new comparison is pointwise over two verifier inputs. No global priority claim for the idea of proof restriction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-composable-projection.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-composable-projection.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa formalized the projection, region inclusion, internal lookup exclusion, equality of local rebuilds and staged table law. The branch lemma adapts the two-child argument in EthLib verify_isSome."
+  },
+  "limitations": "The source values and helper values must have the expected lengths. The pure hash can depend on position. Duplicate openings use the pinned first-match semantics and projected values need not preserve shadowed entries. A request outside the source or below a strictly higher source opening is excluded. No binding, authentication security, runtime, gas or optimal proof-size claim. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). No FORS predicate or signing budget at 2^16 or 2^20 is assumed."
+}

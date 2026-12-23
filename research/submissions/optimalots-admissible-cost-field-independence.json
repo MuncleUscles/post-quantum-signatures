@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS Admissible cost fields independent: padded correct schemes realise all 8 keygen/sign/verify budget patterns, Admissible iff padding <= 2^29 bits",
+  "claim": "SELECTED THEOREM admissible_cost_fields_independent (Lean 4.36.0, imports OptimalOTS.OracleAlgorithm and VCVio.EvalDist.ProbabilityBounds, OptimalOTS@8b140a99, no dependencies). For the pinned OptimalOTS.OracleAlgorithm.Scheme.Admissible, whose three cost fields are KeygenCostAtMost keygenBudget, SignCostAtMost signBudget and VerifyCostAtMost verifyBudget (each 2^20 compressions): (1)-(3) for each cost field there is a Scheme that satisfies the other seven Admissible fields (Correct, VerifyDeterministic, SigningFailureAtMost (1/2^signingFailureBits), SignatureSizeAtMost maxSignatureBits, RejectsOversized maxSignatureBits and the two other cost fields) and violates exactly that one; (4) for all Booleans a, b, c there is a Scheme satisfying the five non-cost fields with KeygenCostAtMost keygenBudget iff a, SignCostAtMost signBudget iff b and VerifyCostAtMost verifyBudget iff c, so the three cost fields are jointly independent of each other and of the non-cost fields; (5) the witness family paddedScheme kg sg vf (secret key Unit, public key 0, signature [], verifier accepts iff the signature has at most maxSignatureBits bits; key generation, signing and verification each first make one hash query of kg, sg and vf zero bits and discard the answer) satisfies the five non-cost fields for every kg, sg, vf; for every budget B, KeygenCostAtMost B iff blockCost kg <= B, SignCostAtMost B iff blockCost sg <= B and VerifyCostAtMost B iff blockCost vf <= B (so blockCost of the padding is each program's exact least cost); and paddedScheme kg sg vf is Admissible iff kg <= blockBits*keygenBudget, sg <= blockBits*signBudget and vf <= blockBits*verifyBudget, i.e. each padding is at most 2^29 bits. The witnesses in (1)-(4) take each padding to be 0 bits (cost 1) or 2^29 + 1 bits (cost 2^20 + 1). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The witnesses are correct schemes padded with one discarded hash query of 2^29 + 1 bits in exactly the targeted program, and they close the gap credited #3105 names in its limitations: \"Independence is proved only for the five non-cost fields against the other seven; cost-field independence is not claimed.\" With #3105's five non-cost witnesses this completes the independence classification of all eight Admissible fields. Beyond single-field independence, the record proves joint independence of the cost fields (all eight truth patterns occur under the five non-cost fields) and an exact Admissible frontier for the padded family, with the least cost of each program equal to the pinned blockCost of its padding. The hash-query padding keeps verification deterministic (Deterministic allows hash queries, forbids sampling), keeps correctness because the discarded answer never reaches the output, and costs nothing in signing failure or signature size. Neighbours: #1598 gives a degenerate witness violating only signingFailure, and #3105 the other non-cost fields; neither violates a cost field. #1655 and #2946 characterise least verification costs and give a verifier with no uniform budget that never accepts, which is not Correct, so it does not separate verifyCost from the other seven fields.",
+  "limitations": "This is a definition-level independence result about the pinned Admissible structure, not a new scheme, cost bound or security result: no witness is claimed Secure, and every witness is forgeable (Admissible does not include Secure). The witnesses are deliberately degenerate (empty signatures, a length-only verifier, padding queries whose answers are discarded); they show the budgets are logically separate requirements, not that any realistic scheme is near a budget. Real verifiers cost about a hundred compressions, so the verifyCost and keygen/sign caps are never binding for honest submissions. The exact least-cost statement (5) is for the padded family only; for arbitrary schemes the least cost is #2946's existence result and is not computed here. The two support/probability helper lemmas follow #3105's; the rest of the proof is new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3105",
+      "relationship": "Credited independence of the five non-cost Admissible fields against the other seven (stetlerdixie). Its limitations state the cost-field gap closed here. Its support helper lemmas (simulateQ support transfer, probability zero from support) are re-proved in this bundle following its proofs; it is cited, not a declared dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1598",
+      "relationship": "Credited Secure/Admissible budget decomposition and vacuity threshold; its degenerate witness violates only signingFailure. No cost-field violation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1655",
+      "relationship": "Credited least VerifyCostAtMost budget dichotomy with the Admissible cap; characterises attainable verify budgets of a given scheme, gives no field-independence witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2946",
+      "relationship": "Credited existence of a unique least cost for every OptimalOTS computation; its third conjunct is a deterministic, never-accepting verifier with no uniform budget. That scheme is not Correct, so it does not show verifyCost independent of the other seven fields; this record's verify witness is Correct and meets every other field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3404",
+      "relationship": "Open follow-up by #3105's author on Dag verifier support; different model (Dag), no Admissible cost fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3520",
+      "relationship": "Open follow-up by #3105's author on the Correct quantifier and signing-failure loss; no cost-field witness."
+    }
+  ],
+  "research_direction": "OptimalOTS Admissible field structure: independence of the keygen, sign and verify cost budgets",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3105",
+        "title": "OptimalOTS Admissible non-cost fields each independent: cache-support size separation, signing-failure witness",
+        "authors": [
+          "stetlerdixie"
+        ],
+        "relationship": "Names the gap closed here; its witness format (other seven fields hold, one fails) is followed.",
+        "priority_evidence": "Merged into research; credited 475."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean",
+        "title": "OptimalOTS OracleAlgorithm and Model pinned definitions",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "Admissible, the cost predicates, blockCost, blockBits and the 2^20 budgets are used unchanged.",
+        "priority_evidence": "Pinned commit 8b140a99 in the track policy."
+      }
+    ],
+    "discovery_basis": "Gap in the limitations of credited #3105. A single hash query of k bits costs blockCost k = max 1 ceil(k/512) and its answer can be discarded without affecting correctness or determinism, so one padding query per program controls each cost field separately. PRs searched on 2026-12-20 (all states): 3105, OptimalOTS, cost field, cost-field, independence, admissible, Admissible independence, and every PR by stetlerdixie. No PR gives a cost-field independence witness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-admissible-cost-field-independence.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1) on research/artifacts/optimalots-admissible-cost-field-independence.json, root admissible_cost_fields_independent, imports OptimalOTS.OracleAlgorithm and VCVio.EvalDist.ProbabilityBounds, no dependencies. Compiles in seconds; #print axioms gives propext, Classical.choice, Quot.sound; no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude, Anthropic) gap analysis, witness design, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

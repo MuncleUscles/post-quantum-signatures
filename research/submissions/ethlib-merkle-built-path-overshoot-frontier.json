@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle Built.path exact frontier at every depth: subtree siblings, leaf-replication overshoot, kernel and true-path iff",
+  "claim": "Contribution.result proves the exact frontier of the pinned EthLib Merkle path reader Built.path for every build height, read depth and leaf index, in the pure Id evaluation for every hash and leaves (EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, import EthLib.Cryptography.Merkle.Tree). Write build(l,j) for build at position (l,j) and siblings(p,n) for the pinned sibling vector. (1) Subtree frontier, n <= l: (build(l,j)).path n leaf = siblings((l-n, j*2^n + leaf % 2^n), n) as vectors: reading n levels into a height-l build returns exactly the sibling path of the depth-n descendant selected by the low n bits of leaf. (2) Overshoot frontier, n = l+k: ((build(l,j)).path (l+k) leaf).toList = replicate k (leaves m) ++ (siblings((0,m), l)).toList with m = j*2^l + (leaf/2^k) % 2^l: reading k levels past the built height silently front-pads the path with k copies of the selected leaf value before the true l siblings (k = 0 is the credited case). (3) Kernel iff: the read path vectors at leaf a and leaf b agree for all hash and leaves iff a % 2^n = b % 2^n when n <= l, iff (a/2^(n-l)) % 2^l = (b/2^(n-l)) % 2^l when n > l: the reader sees exactly that residue of the leaf index and nothing more. (4) True-path iff: Built.path equals the genuine sibling path siblings((0,leaf), n) for all hash and leaves iff n = 0, or n = l with j*2^l <= leaf < (j+1)*2^l, or the single coincidence l = 0, n = 1, j = leaf ^^^ 1. So a prover that builds a tree once and reads authentication paths from it gets the true path exactly in the credited case n = l inside the subtree; every other depth or leaf index returns a precisely classified wrong vector, with the overshoot defect front-loading repeated leaf values that a climb would hash as if they were siblings.",
+  "novelty": "First exact classification of EthLib Built.path at all depths and leaf indices. The credited built-path frontier (ethlib-merkle-built-path-siblings-frontier) proves build value = node, the sibling census, and Built.path = siblings only at read depth n = level with the leaf inside the built subtree; it is silent for n < l, n > l and out-of-subtree leaves. This submission closes the whole parameter space: the n <= l formula identifies the exact descendant whose sibling path is returned, the n > l formula exposes the front-replication overshoot defect (the pinned reader repeats the selected leaf value n-l times instead of failing), the kernel iff shows the reader depends on the leaf index only through leaf % 2^n resp. (leaf/2^(n-l)) % 2^l, and the true-path iff gives the exact boundary of correct reads including the l=0, n=1, j = leaf ^^^ 1 coincidence. The overshoot defect is the Built.path analogue of the credited walkChain/foldPath overshoot collapses, but for the build-once-read-many path reader that leanXMSS/leanSPHINCS provers rely on: reading one level too deep does not return an error, it returns a well-formed wrong path whose first entries are leaf values, and this submission pins exactly when that happens.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-built-path-siblings-frontier.json",
+      "relationship": "Credited nearest neighbour: build value = node, build/node recursion, sibling census, and Built.path = siblings at read depth n = level for leaves inside the built subtree, plus (build (h,0)).value = root. It never treats n < l, n > l, or leaves outside the subtree, and gives no kernel or true-path boundary. This submission proves the path formula for every n and leaf, the overshoot front-replication, the exact leaf-index kernel, and the iff boundary of true reads (including the l=0,n=1 coincidence)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-merkle-covers-helper-order-climb-root.json",
+      "relationship": "Credited covers/IsAncestor order, sibling algebra, helperBefore preorder, pathTo length/membership, and climb reconstructs the ancestor node. It classifies positions and climbing, not what Built.path returns when read at the wrong depth or for an out-of-subtree leaf. This submission classifies the reader itself: which descendant's siblings it returns, what it front-pads past the built height, and exactly when the result is the true sibling path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-foldpath-overshoot-defect.json",
+      "relationship": "Credited overshoot defect for Statement.HashSignatures.foldPath: past the tree height the fold hashes a zero sibling. Different pinned function (path folding in the XMSS statement, zero padding) versus Built.path (path reading from a built EthLib tree, leaf-value replication). This submission is the reader-side overshoot frontier for EthLib Built.path with exact formulas, kernel and true-path iff; the foldPath result gives none of these."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/merkle-multiproof-verify-exact-fiber.json",
+      "relationship": "Credited exact fiber of the EthLib multiproof verifier (cut iff, dichotomy, dead tails). A verifier-side classification of rebuild/verify success; it does not read paths from a Built tree and says nothing about Built.path at wrong depths. This submission is prover-side: exactly which vector Built.path returns for every depth and leaf index."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2376",
+      "relationship": "Open PR: exact hash-call trace of EthLib node (value-independent postorder, length 2^l-1). It prices the call sequence of node evaluation, not the vectors Built.path reads from a built tree. This submission classifies path reading (subtree formula, overshoot replication, kernel, true-path iff); no hash-call trace is claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2317",
+      "relationship": "Open PR: EthLib Merkle Position LCA exact frontier (parent fiber {p, sibling}, common ancestors, sharp height bound, level-0 child boundary). Pure position geometry; it never evaluates Built.path or node values. This submission uses positions only as indices and classifies the actual path vectors returned by the pinned reader at every depth and leaf."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2409",
+      "relationship": "Open PR: EthLib multiproof cut law (opened antichain plus helpers is a complete cut with Kraft equality). A multiproof helper-set classification; no Built.path reading, no overshoot, no kernel. This submission is about single-path reading from a built tree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/ethlib-multiproof-hash-conservation.json",
+      "relationship": "Credited multiproof hash-call conservation for rebuild.go (helpers + opened = trace + 1, every helper necessary). Verifier work accounting for multiproofs; it does not classify Built.path outputs. This submission classifies the prover-side reader frontier, including the defect that overshoot reads front-pad leaf values that a verifier would then hash as siblings."
+    }
+  ],
+  "research_direction": "Exact authentication-path frontiers for XMSS/SPHINCS hash-based signatures over pinned EthLib Merkle definitions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Tree.lean",
+        "title": "EthLib perfect binary Merkle trees (pinned commit 7e6e4b91)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the pinned Position, node, Built, build, Built.path, siblings and climb whose exact all-depth path-reading frontier is proved here. The subtree formula, overshoot front-replication, leaf-index kernel and true-path iff are proved in this submission, not taken from the source.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the track Policy v7 toolchain."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-16: queried the local novelty index (records+postings over all tracks) for Built.path/overshoot/replicate terms and read the nearest credited cards in full (ethlib-merkle-built-path-siblings-frontier, ethlib-merkle-covers-helper-order-climb-root, merkle-multiproof-verify-exact-fiber, ethlib-multiproof-hash-conservation, leanxmss-foldpath-overshoot-defect); swept the 717 cached post-quantum-signatures submissions for Built.path/Position.left/node-trace coverage; searched GitHub open PRs for Built.path, overshoot, path beyond height, Merkle child/LCA and node trace (nearest open: #2376 node hash-call trace, #2317 Position LCA, #2409 multiproof cut law). No credited or open work classifies Built.path outside n = level inside the subtree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-built-path-overshoot-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-merkle-built-path-overshoot-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ef81C58221B09FC01F0e0191b7CE8A4a33759F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the Built.path all-depth frontier after three-way dedup against the credited ledger, the novelty index and open PRs; proved the four-part exact frontier in Lean 4.36.0 over the pinned EthLib Merkle definitions; verified locally with lean --trust=0 (exit 0, axioms propext and Quot.sound only) and by bundle reconstruction."
+  },
+  "limitations": "Pure Id evaluation of the pinned monadic definitions (hash : Position -> alpha -> alpha -> Id alpha), matching the credited built-path frontier's model; the formulas quantify over every hash and leaves, so no injectivity or collision assumption is used. The kernel and true-path iff are stated as equality for all hash and leaves (the recording-hash instantiation separates distinct residues/positions); for a fixed colliding hash, distinct residues can of course give equal path values. The overshoot front-replication is the exact behavior of the pinned reader, proved as a classification; no claim is made that any deployed prover reads at a wrong depth. Vector order and cast conventions are those of the pinned Built.path/siblings definitions."
+}

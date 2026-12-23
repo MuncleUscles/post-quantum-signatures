@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS recovery from faulty interval reports: least safe restart, bounded leaf loss and exact retirement",
+  "claim": "Given interval reports about the first unspent leaf t in [0,2^32], with at most f misses, more than 2f reports and widths at most d, Restore.result proves a finite endpoint scan computes the least index safe for every compatible history. Its excess over t is at most d. Either a compatible history forces retirement or EthLib getNextXmssLeafIndex returns precisely that leaf and advances by one. The scan checks the tree boundary and all upper endpoints without assuming the compatible set is connected.",
+  "novelty": "The scan optimizes the safe one-sided restart point for an ambiguous persisted state. Raising a feasible history to its tightest covering endpoint preserves every supporting report. Two feasible histories more than d apart would require at least one miss per report. This combines the endpoint certificate with a safe live draw or a witness forcing retirement. Interval consensus itself is classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2202",
+      "relationship": "Controls overlap between signing quorums. Here backups supply uncertain intervals and the objective is the exact minimum safe restart."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1290",
+      "relationship": "Studies write ordering and lost reservations. Here durable state is reconstructed from potentially discordant observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Uses a slot clock and a per-slot rate watermark. The present estimator uses overlapping backup intervals and allows up to f inconsistent observations, without a trusted clock."
+    }
+  ],
+  "research_direction": "Stateful signer recovery and leaf conservation for height-32 leanXMSS",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "title": "EthLib.Cryptography.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "The policy pins public ethereum/EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c before this contribution.",
+        "relationship": "Supplies the checked draw and the counter interface. The scheduling or recovery policy lives outside EthLib."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc5905.html#section-11.2.1",
+        "title": "Network Time Protocol Version 4: Protocol and Algorithms Specification",
+        "authors": [
+          "D. Mills",
+          "J. Martin",
+          "J. Burbank",
+          "W. Kasch"
+        ],
+        "priority_evidence": "RFC 5905, June 2010, section 11.2.1 discusses Marzullo-style interval selection.",
+        "relationship": "Background for fault-tolerant interval overlap. Here the result needed for a signer is the greatest compatible prefix length with a checked counter transition."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned EthLib leaves module, the public Signatures evidence index and open research titles on December 17, including the related work cited here. The claim concerns this specific integration. No priority claim for the underlying mathematical method or exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-interval-restore.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-interval-restore.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x711baf02226d5b6e61170b680c4bfd115ee523f7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex designed the model, implemented the Lean proofs and checked them locally for metaremover. No proof bundle was reused."
+  },
+  "limitations": "A single quiescent key with a spent prefix is assumed. A trusted mechanism must ensure a compatible history, bound faulty reports and fence concurrent signers. On inconsistent reports the scan can return zero and must not be used. No claim of secure replication, signature unforgeability or cost optimality. Quadratic report comparisons."
+}

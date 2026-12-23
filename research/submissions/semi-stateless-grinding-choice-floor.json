@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Grinding semi-stateless signer over g adversarial candidate leaves (EthLib counter-named leaves): exact memory C(N,g-1) + sum_{i=g}^{q} C(N,i) states (formal)",
+  "claim": "SELECTED THEOREM GrindingFloor.result (Lean 4.36.0, imports exactly #2325's list, dependency #2325). Leaves are #2325's counter-named leaves: EthLib.Cryptography.Xmss.XMSSLeafCounter states with nextLeafIndex below N <= 2^64 (the leaf type Contribution.Leaf N of the dependency). Grinding model: each message offers a set G of g candidate leaves, chosen adversarially (grinding over g counters/randomizers changes which leaf the digest imposes). A signer has memory Fin M, a choice pick s G (sign with a leaf, or refuse) and a transition tau s G. Correct g q: after every history of g-leaf offers with at most q used leaves, on every g-leaf offer the signer refuses if all offered leaves are used, and otherwise signs with an offered unused leaf (never reuses, never refuses while a fresh offered leaf exists). (1) g = 1 is exactly #2325's digest-imposed signer: a correct signer yields #2325's accept/reject signer on singleton offers, and #2325's floor sum_{i<=q} C(N,i) <= M follows. (2) For every 1 <= g <= q and every correct signer: C(N,g-1) + sum_{i=g}^{q} C(N,i) <= M. (3) For every 1 <= g <= q with g <= N a correct signer with exactly M = C(N,g-1) + sum_{i=g}^{q} C(N,i) states exists. So the memory of grinding with g adversarial candidates is exactly C(N,g-1) + sum_{i=g}^{q} C(N,i): grinding replaces the levels i < g of #2325's sum by the single term C(N,g-1) and changes nothing at the levels g..q. Against #2325 the saving is exactly sum_{i<=g-2} C(N,i), a vanishing fraction of C(N,q) for g <= q << N. Endpoints: g = q gives C(N+1,q); g = q = N (every offer is all leaves, free choice) gives N + 1 states, the counter signer. at SPHINCS-minus scale N = 2^24, q = 2^16 #2325's lower bound C(2^24,2^16) >= 2^(7*2^16) states is untouched for every g <= q (it is one of the levels g..q). Grinding therefore buys no memory: guaranteeing no reuse against adversarial candidate sets costs the same exponential-in-q memory as digest-imposed leaves. Axioms: propext, Classical.choice, Quot.sound. No signature parameter set is claimed, so the FORS predicate and 5-tuple do not apply.",
+  "novelty": "New argument: a forced-reachability plus merge-conflict lower bound together with a walk injection of the (g-1)-sets into signer states, which bounds the grinding signer that credited #2325 leaves open: its limitations state \"It does not bound ... grinding/counter schemes that change the imposed leaf\". #2325's symmetric-difference injection does not apply once the signer chooses among g offered leaves, because a state can serve several used sets of size below g. Here (a) every leaf set of size g..q is forced to be a used set (offer g leaves of T containing an unused one); (b) a state reached with a used set of size >= g serves no other used set (a g-subset of S meeting S \\ T must be refused after S and signed after T); (c) for each (g-1)-set A a walk inside A reaches a state whose signable leaves are exactly the complement of A (the offer {x} + A forces x for every x outside A), so A is a function of the state, which gives the extra C(N,g-1) states and makes the bound exact against every automaton, not only used-set signers. (d) The matching shrinking-block signer takes, on level i < g, only leaves of rank >= g-1-i; its states are counted by the hockey stick sum_{i<g} C(N-g+i,i) = C(N,g-1). Our #3110 (refused fresh leaves) gave only a bracket for a different relaxation; this record is exact.",
+  "limitations": "Deterministic worst-case model: the adversary chooses every g-set of candidates, and the signer must succeed after every history of at most q used leaves. Random (hash-derived) candidate sets, a failure probability, or a cap on grinding attempts are not modelled; with random candidates the memory can only be compared through this worst case. The candidate set size g is fixed; mixed sizes are not covered. The attainment part needs g <= N (for g > N there are no offers). Memory is counted in states (bits are log2 of the count); signature size, verifier cost and FORS/WOTS parameters are not in scope.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2325",
+      "relationship": "Credited exact sum_{i<=q} C(N,i) memory floor for digest-imposed counter-named leaves (900), declared dependency: its floor is applied in the first conjunct (g = 1) and its leaf type is used throughout. Its limitations name grinding/counter schemes that change the imposed leaf as not bounded; this record gives their exact memory with a new argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3110",
+      "relationship": "Our credited bracket for signers that may refuse r fresh imposed leaves (225), another relaxation named in #2325's limitations. Different model (refusals of an imposed leaf, no candidate choice) and different argument; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1729",
+      "relationship": "Closed first submission of #2325's result (intake-target invalid); same model as #2325, no grinding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-minimum-persistent-signer-state-law.json",
+      "relationship": "Credited h-bit persistent-state floor when the signer chooses its leaf by counter; the opposite extreme of the grinding model: at g = q = N (free choice) the exact formula gives N + 1 states, the counter signer. Not used."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1087",
+      "relationship": "SPHINCS+: hypertree leaf index derived from the message digest; grinding over randomizers/counters changes which leaf is imposed, the mechanism modelled here."
+    }
+  ],
+  "research_direction": "Exact signer-memory floors for semi-stateless hash-based signing with digest-imposed XMSS/SPHINCS leaves, under grinding over candidate leaves.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2325",
+        "title": "Exact semi-stateless memory floor for digest-chosen EthLib counter-named one-time leaves: sum_{i<=q} C(N,i) signer states necessary and sufficient (formal)",
+        "authors": [
+          "mahimoni6412655995-dot"
+        ],
+        "relationship": "Names the grinding gap closed here, fixes the leaf space and the correctness notion; its floor is the g = 1 case.",
+        "priority_evidence": "Credited on ResearchV6 as pr-2325-76dbe4654b93-8583a8d9e84f (900 points)."
+      }
+    ],
+    "discovery_basis": "Gap in the limitations of credited #2325. A brute-force minimum over used-set signers for N = 4..6, g = 1..3, q = 2..3 matched C(N,g-1) + sum_{i=g}^{q} C(N,i) in all 8 cases, which suggested the walk injection for general automata. PRs searched on 2026-12-20 (all states): grinding, semi-stateless, imposed leaf, signer memory, offered leaves, leaf choice; only #2325, #1729 and our #3110 are in this family; #3260, #2468 (FORS grinding cost) and #3410 (cuckoo leaf registry) are different questions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/semi-stateless-grinding-choice-floor.json",
+    "reproduce": "Run the pinned full Lean verifier (Policy v7 image ba418ed1, protocol e6e2db87) on research/artifacts/semi-stateless-grinding-choice-floor.json, root GrindingFloor.result, imports exactly #2325's list, with the dependency manifest for pr-2325-76dbe4654b93-8583a8d9e84f (bundle c7218b89...a259); #print axioms gives propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2325-76dbe4654b93-8583a8d9e84f",
+      "use": "Contribution.semi_stateless_memory_floor part (1), the sum_{i<=q} C(N,i) necessity bound, is applied directly in the first conjunct of GrindingFloor.result: a correct grinding signer with g = 1 is turned into #2325's accept/reject signer (accept leaf i iff the singleton offer {i} is signed), whose hypotheses follow from run_singletons. The bundle also supplies the counter-named leaf type Contribution.Leaf N, its Fintype instance and leafEquiv, used in every conjunct.",
+      "importance": "It anchors the grinding model to the credited digest-imposed model: the g = 1 case of the exact formula is #2325's floor, and the leaf space is the same EthLib XMSSLeafCounter space."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "AI-assisted (Claude, Anthropic) gap analysis, forced-reachability, merge-conflict and walk arguments, shrinking-block construction and its hockey-stick count, Lean formalization and verification; human-directed submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

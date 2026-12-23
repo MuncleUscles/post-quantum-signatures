@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Semi-stateless signer memory with r refused fresh leaves (EthLib counter-named leaves): C(N-r,k) <= M*C(k+r,r) and a construction bracket (formal)",
+  "claim": "Leaves are named by EthLib's leanXMSS leaf counter: a leaf is an EthLib.Cryptography.Xmss.XMSSLeafCounter whose nextLeafIndex is below N <= 2^64. The message digest imposes the leaf (SPHINCS-minus/SPHINCS+ style). A signer has M memory states, a decision d (sign or refuse the imposed leaf) and a transition tau applied on signing; a refusal leaves the state unchanged. Requirement, for every accepted duplicate-free history of at most q leaves (each leaf accepted at its time): every used leaf is rejected, and the fresh leaves it refuses number at most r, for a fixed refusal budget r >= 1. RefusalFloor.result proves: (1) Lower bound: for every level k <= q, C(N-r,k) <= M*C(k+r,r). At least C(N-r,k) used sets of size k are reachable (each state accepts all but r fresh leaves), and one state serves only used sets inside its rejected set, which holds at most k+r leaves. (2) Construction, for (r+1) | N and q >= 1: the top-block signer (exact used set below level q; at level q it also refuses the rest of the (r+1)-leaf block holding the largest used leaf) meets the requirement with (r+1)*M <= (r+1)*sum_{k<q} C(N,k) + sum_{s=q-r-1}^{q-1} C(N,s+1) states, and for 2q < N with strictly fewer than sum_{k<=q} C(N,k) states. Hence a refusal budget r divides the top-level memory by at least about r+1 and by at most C(q+r,r). At SPHINCS-minus scale (N=2^24, q=2^16) the no-refusal memory is about 618,642 bits. Refusing up to r fresh leaves saves at most log2 C(q+r,r) bits: 16 bits at r=1, about 45 at r=3, about 200 at r=15. The construction saves about log2(r+1) bits (float computation, not in Lean). The deterministic Bloom-type case is covered: any filter whose false rejections never exceed r in a reachable state. No signature parameters are in scope, so the FORS predicate and the 5-tuple do not apply.",
+  "novelty": "New step: credited #2325 (semi-stateless-memory-floor, 900) proves the exact sum_{i<=q} C(N,i) floor only for signers that never refuse a fresh leaf. Its limitations name 'Bloom-filter memory with false rejections ... or schemes that may refuse fresh leaves' as not bounded. This record bounds that model for every refusal budget r >= 1. Its argument is new: #2325's symmetric-difference injection fails once fresh leaves may be refused, because two used sets can share a state. Here, a reachability count shows at least C(N-r,k) used sets of size k are reachable even though the signer prunes histories. A fibre bound then shows each state hosts at most C(k+r,r) of them, since they all sit inside its rejected set of size at most k+r. The matching side is a new top-block signer, counted by a block hockey-stick identity, which strictly beats #2325's floor. The r=0 case is not stated or reproved (r >= 1 is a hypothesis), and #2325 is not used as a dependency. No credited record or open PR bounds refusing or false-rejecting signer memory: searches for semi-stateless, refuse, false rejection, Bloom and 2325 find only #2325 and its closed predecessor #1729.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/semi-stateless-memory-floor.json",
+      "relationship": "Credited #2325 (900): exact sum_{i<=q} C(N,i) memory floor for digest-imposed counter-named leaves when the signer must accept every fresh leaf (refusal budget 0). Its limitations name signers that may refuse fresh leaves (Bloom-type false rejections) as not bounded; this record bounds them for every r >= 1 with a different argument (reachability count plus rejected-set fibres) and a new construction. The r=0 case is neither stated nor reproved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-minimum-persistent-signer-state-law.json",
+      "relationship": "Credited h-bit persistent-state floor when the signer chooses its leaf by counter. A different regime: here leaves are digest-imposed and the signer may refuse a bounded number of fresh leaves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/stateless-leaf-reuse-moments.json",
+      "relationship": "Credited distinct-leaf moments under random stateless selection. It counts reuse probabilistically and gives no memory bound for a signer that prevents reuse while refusing some fresh leaves."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2019/1087",
+      "relationship": "SPHINCS+ (Bernstein et al., CCS 2019): the leaf index is derived from the message digest, which is the digest-imposed regime modelled here. It gives no signer-memory bound for reuse prevention with refusals."
+    },
+    {
+      "reference": "https://doi.org/10.1145/362686.362692",
+      "relationship": "Bloom (1970), space/time trade-offs in hash coding with allowable errors. Bloom filters reject some fresh items (false positives). The deterministic version, false rejections at most r in every reachable state, is the refusal-budget model bounded here."
+    }
+  ],
+  "research_direction": "Signer-memory floors for semi-stateless hash-based signing with digest-imposed XMSS/SPHINCS leaves and a bounded budget of refused fresh leaves.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Gap named in the limitations of credited #2325 semi-stateless-memory-floor ('schemes that may refuse fresh leaves', 'Bloom-filter memory with false rejections'). Checked on 2026-12-19 against research head bd0b7461: credited records and open PRs searched for semi-stateless, refuse/refusal, false rejection, Bloom, signer memory and 2325, finding only #2325 and its closed #1729. Leaf space pinned to EthLib XMSSLeafCounter as in #2325."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/semi-stateless-refusal-memory-floor.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/semi-stateless-refusal-memory-floor.json --lean. Locally compiled in the Policy v7 image (Lean 4.36.0, Mathlib fc4f59e5, EthLib 7e6e4b91) and passed scripts/verify_full_lean.py with the intake probe on; #print axioms RefusalFloor.result gives only propext, Classical.choice, Quot.sound; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Set up the refusal-budget model for digest-imposed counter-named leaves and proved the per-level lower bound (reachability count plus rejected-set fibres). Designed and counted the top-block construction (block hockey-stick identity) with its strict saving over the no-refusal count, and wrote and verified the Lean proof. AI-assisted (Claude agent) under the wallet owner's direction."
+  },
+  "limitations": "Deterministic model: refusals leave the state unchanged, and the requirement covers accepted histories of at most q leaves with at most r refused fresh leaves in every reached state. Randomised signers, or a false-rejection rate that holds only on average, are not bounded. The result is a bracket, not exact: the lower bound C(N-r,k)/C(k+r,r) and the top-block construction (about C(N,q)/(r+1) at the top level, plus the exact lower levels) differ by up to a factor C(q+r,r)/(r+1). Closing the gap would need covering-design constructions with consistent transitions, which this record does not attempt. The construction needs (r+1) | N, and the strict saving needs 2q < N. The SPHINCS-minus-scale bit figures are float computations, not Lean facts. Memory is counted in states; signature size, verifier work and FORS/WOTS parameters are out of scope."
+}

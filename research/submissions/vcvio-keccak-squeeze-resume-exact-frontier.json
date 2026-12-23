@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact squeeze-resume frontier of pinned VCVio Keccak XOF: block split/drop, SHAKE resume, 200-byte lane kernel sharp (formal)",
+  "claim": "Over the pinned VCVio.Algorithms.Keccak sponge squeeze (VCVio@de1c84d6, Policy v7; the SHAKE XOF FIPS 205 SLH-DSA instantiates), squeezing is exactly resumable at every block boundary, with no hypotheses beyond a positive rate. After k complete rate blocks the squeezeFullBlocks state is exactly f1600^[k] s and the emitted bytes are exactly squeezeXof s rate (k*rate); for every k and t, squeezeXof s rate (k*rate+t) splits as squeezeXof s rate (k*rate) appended with squeezeXof (f1600^[k] s) rate t, and dropping k*rate bytes from any squeeze of length m >= k*rate gives exactly the resumed squeeze of length m-k*rate from f1600^[k] s. Instantiated at the FIPS 205 rates: shake256 x (k*136+t) and shake128 x (k*168+t) split at every block boundary into their prefix and the squeeze resumed from f1600^[k] of the absorbed state. The single-block squeeze kernel is exact and sharp: squeeze s 200 = squeeze s' 200 iff s and s' agree on all first 25 lanes, and for every n < 200 two distinct states squeeze to the same n bytes. No parameter set is claimed, so the signature 5-tuple and both FORS predicates are untouched; signature format, verifier/signing hash counts and gas are unchanged.",
+  "novelty": "Novelty rechecked 2026-12-21 against the full track corpus (3,757 PRs to #3772, title+body, open+closed+merged): squeezeXof, squeezeFullBlocks, Algorithms.Keccak, squeeze resume, XOF resume and the slug each occur 0 times. Nearest work differs in kind: closed PR #2919 (EthLib SHAKE256 XOF prefix exact, different pinned library) states only output size and the prefix iff; upstream VCVio KeccakPrefix itself proves take-prefix consistency of squeeze/squeezeXof/shake128/shake256. Neither states the block-boundary resume law (split and drop at k*rate with resumed state f1600^[k] s), the squeezeFullBlocks state/bytes identification, or the exact 200-byte lane kernel with sharpness below 200. This candidate is also substantively different from the author's credited Merkle tree-metric (#3114) and merit-rejected antichain census (#3444) models: it is about the XOF squeeze state machine, not Merkle position geometry.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2919",
+      "relationship": "Closed PR: EthLib SHAKE256 XOF output size exact and shorter output is a prefix iff its length does not exceed the longer. Different pinned library (EthLib) and only the take-prefix law; no block-boundary resume/drop law, no resumed-state identification, no lane kernel or sharpness."
+    },
+    {
+      "reference": "VCVio.Algorithms.KeccakPrefix at VCVio@de1c84d6 (pinned Policy v7 library)",
+      "relationship": "Upstream take-prefix consistency theorems for squeeze, squeezeFullBlocks, squeezeXof, shake128 and shake256. This submission proves the complementary resume frontier: split/drop at whole rate blocks from the iterated state f1600^[k] s, plus the exact 200-byte squeeze kernel and its sharpness."
+    },
+    {
+      "reference": "FIPS 202, SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions (SHAKE128/SHAKE256 sponge squeeze).",
+      "relationship": "The XOF whose squeeze phase FIPS 205 SLH-DSA uses; the resume law is the exact statement that squeezing may stop and restart at any rate-block boundary from the iterated Keccak-f[1600] state."
+    }
+  ],
+  "research_direction": "Exact block-boundary resume, drop and lane-kernel frontier of the pinned VCVio Keccak/SHAKE squeeze.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines the Keccak sponge absorb/squeeze phases and SHAKE128/SHAKE256 XOFs whose pinned VCVio implementation is analyzed here.",
+        "priority_evidence": "FIPS 202 published August 2015; the sponge squeeze structure is established prior art referenced for the setting."
+      }
+    ],
+    "discovery_basis": "Candidate for the post-quantum-signatures track built 2026-12-20 and submitted 2026-12-21 after PR #3444 was merit-rejected, deliberately switching theme away from the author's credited Merkle tree-metric (#3114) and antichain census (#3444) models to the pinned VCVio Keccak XOF squeeze state machine, whose identifiers (squeezeXof/squeezeFullBlocks) occur 0 times in the 3,757-PR track corpus. The resume law comes from additivity of squeezeFullBlocks over block counts plus the div/mod decomposition of the output length; the lane kernel reconstructs each UInt64 lane from its 8 squeezed bytes (base-256 digit reconstruction), with a single-bit lane witness below 200 bytes for sharpness. Root statement anchors only upstream VCVio.Algorithms.Keccak symbols plus Mathlib/stdlib, 0 candidate-defined declarations in the statement, canonical statement 7217/32768 bytes measured locally, triviality probe replicated locally: 0/8 parts fallen."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-keccak-squeeze-resume-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, pinned Mathlib and VCVio@de1c84d6 (Policy v7): check the artifact source (imports VCVio.Algorithms.KeccakPrefix and Mathlib.Tactic.Ring) with lean --trust=0 -DwarningAsError=true; it exits 0 and #print axioms SqueezeResume.result reports only propext, Classical.choice, Quot.sound. Root statement references only upstream VCVio.Algorithms.Keccak absorb/f1600/shake128/shake256/squeeze/squeezeFullBlocks/squeezeXof plus Init/Mathlib (0 candidate-defined declarations; canonical statement 7217/32768 bytes; triviality probe replicated locally: 0/8 parts fallen). Static check: pnp check research/submissions/vcvio-keccak-squeeze-resume-exact-frontier.json with OPEN_MATH_PROBLEM_DIR set to a post-quantum-signatures main checkout."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Novelty search over the full 3,757-PR track corpus (rechecked 2026-12-21), exact squeeze-resume/drop frontier and 200-byte lane-kernel sharpness formalized over the pinned VCVio Keccak definitions, local canonical/triviality/axiom gates."
+  },
+  "limitations": "Theorem about the pinned VCVio Keccak squeeze definitions only: it does not prove Keccak-f[1600] is a permutation, absorb/padding correctness against FIPS 202 test vectors, or any SLH-DSA security statement. Resume is at whole rate-block boundaries only (mid-block resume needs the partial block bytes, which the drop law at k*rate does not claim). The lane kernel identifies exactly the first 25 lanes from 200 squeezed bytes; lanes past index 24 are invisible to squeeze at every length. No parameter set, byte/hash floor or gas claim is made."
+}

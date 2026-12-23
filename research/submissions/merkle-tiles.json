@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Compute addressed EthLib Merkle roots and paths in tiles with exact monadic effects",
+  "claim": "Cut a binary tree into tiles of height k. Tile j reads local leaf t at global index j*2^k+t and adds j*2^(k-l) to its hash index at local level l. The upper tree reads tile roots as its leaves and adds k to the level of each hash. For any lawful monad the resulting root computation equals the original computation at height k+h. For any tile j and local index t below 2^k, compute the local authentication path first and the upper path second. Feeding their concatenation to any monadic list consumer equals feeding the original path at global index j*2^k+t to that consumer. The result holds for arbitrary position-dependent hash and leaf actions.",
+  "novelty": "The local and upper trees both start at level zero. The proof transports their addresses differently, then proves that the sibling operation commutes with the even offsets strictly below the cut. This identifies the exact sequence of subtree computations on either side of the cut. Quantification over continuations makes the path law usable inside a larger computation without assuming that independent actions commute.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Completeness.lean",
+      "relationship": "Uses node_succ and the tree API. Extends the position-independent pure subtree shift idea of node_const_shift to addressed monadic roots and paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3251",
+      "relationship": "Assembles supplied absolute shard values across mixed cuts. Here both local and upper computations use native trees with translated addresses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2855",
+      "relationship": "Splits cached level construction in leanSPHINCS. Here the object is the EthLib sibling traversal and its continuation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2510",
+      "relationship": "Transports tree computations across monad maps. We stay in one monad and change the tree decomposition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3297",
+      "relationship": "Relates two implementations of one tree. Here we compose multiple EthLib trees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2738",
+      "relationship": "Relates a path to the node reached by climbing. Our theorem decomposes path generation itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2490",
+      "relationship": "Concatenates climb inputs. This proof instead generates the two lists including their effects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3318",
+      "relationship": "Our earlier update theorem changes one leaf. This result leaves all leaves fixed and changes how the paths are computed."
+    }
+  ],
+  "research_direction": "Correct partitioning of position-dependent Merkle computations in hash-based signature implementations",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Completeness.lean",
+        "relationship": "Uses node_succ and the tree API. Extends the position-independent pure subtree shift idea of node_const_shift to addressed monadic roots and paths.",
+        "title": "EthLib Merkle Completeness",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3251",
+        "relationship": "Assembles supplied absolute shard values across mixed cuts. Here both local and upper computations use native trees with translated addresses.",
+        "title": "Certified assembly of addressed Merkle shard roots",
+        "authors": [
+          "alaminvyn"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2855",
+        "relationship": "Splits cached level construction in leanSPHINCS. Here the object is the EthLib sibling traversal and its continuation.",
+        "title": "Pinned leanSPHINCS merkleLevelsFrom splits exactly at every level: cached level prefix extends at shifted height, any lawful monad (formal)",
+        "authors": [
+          "sinthiyapervin-eng"
+        ],
+        "priority_evidence": "Published before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2510",
+        "relationship": "Transports tree computations across monad maps. We stay in one monad and change the tree decomposition.",
+        "title": "Pinned EthLib Merkle transport exact: monad maps send node, siblings, path, climb and root; value maps commute with climb",
+        "authors": [
+          "halihalibt"
+        ],
+        "priority_evidence": "Published before this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed pinned tree definitions, completeness results, ledger, research submissions and PRs on addressing, assembly and monadic traversal. Originality concerns the combined addressed computation and path law in this API. No general priority claim for tiling."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-tiles.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/merkle-tiles.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa proved coordinate translation for lower and upper nodes, sibling translation and the continuation law for composing local and upper paths."
+  },
+  "limitations": "The split is uniform and dyadic. The theorem preserves sequential effects. It gives no license to reorder hash calls, eagerly compute a whole layer or share a stateful result. An ordinary in-tree opening requires j below 2^h. The algebraic path equation extends to the unrestricted natural indices of the pinned API. No security or speedup claim. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, N/A). No FORS predicate or signing budget at 2^16 or 2^20 is assumed."
+}

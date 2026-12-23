@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact cyclic-window work counts for leanXMSS WOTS+C below two steps of deviation",
+  "claim": "Burst18.complete counts indexed words x of the pinned LeanXmss.Encoding type with HashSig.digitSum x = LeanXmss.targetSum (64 base-4 digits summing to 133). Keep the original chain order. For every start i and length n from 0 to 64, let S be the sum of those n consecutive digits, wrapping modulo 64. Require |133n - 64S| <= B simultaneously for all these windows. For every natural B <= 127 the number of such words is 0 for B < 63, 64 at B = 63, 64 * 2^(B-64) for 64 <= B <= 122, and 64 * 3^k * 2^(58-k) for 123 <= B <= 127 with k = B-123. Thus exactly 2^64 words qualify at both 122 and 123. No word first qualifies at 123. At 127 the count is 93,386,641,873,154,605,056.",
+  "novelty": "How many valid words keep every contiguous batch strictly within two chain steps of proportional work, even across a wrap? The strict two-step cutoff is exactly B <= 127 after integer scaling. It keeps the normalized cumulative heights below 128, so each residue has at most two possible heights. Increments 133 - 64d visit all residues modulo 64 because 133 is 5 modulo 64. Rooting at the unique minimum gives 64 distinct indexed rotations. The key counting step is the effect of the native cap d <= 3. At residue 59 a high lift would require digit 4 on the step back to residue 0. This explains the plateau. For residues 60 through 63 a high lift forces its paired low-index residue high, leaving three states per pair. This yields the exact change from doubling to a factor of 3/2. The proof relates this count in residue coordinates to simultaneous windows in physical chain order. For interpretation, signing uses S chain steps and recovery uses 3n-S, so |59n - 64(3n-S)| equals |133n - 64S|. The theorem formalizes the digit census.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2357",
+      "relationship": "Counts the entire pinned sum layer to determine injective bit, byte and joint counter capacities. Here we count the subset satisfying every fixed-order cyclic window bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2528",
+      "relationship": "Identifies attainable prefix sums and leakage at a batch cut. The census here imposes both deviation inequalities at every start and length on the same word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2525",
+      "relationship": "Proves that a permutation can bound prefix deviations for each word. Our chain order is fixed. We count words that simultaneously satisfy all cyclic interval bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2711",
+      "relationship": "Counts maximal runs of digits above a threshold. A bound on the sum over every interval depends on magnitudes and lengths as well as run boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2411",
+      "relationship": "Optimizes the makespan of indivisible chains on parallel lanes from the digit histogram. Here the original positions matter, with no lane assignment or optimization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2642",
+      "relationship": "Finds a second minimum for a strictly convex sum of digit costs. That sum is invariant under permutation. Our cumulative workload constraint depends on chain order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1230",
+      "relationship": "Totals local order patterns on consecutive triples across a layer. Our statistic is a per-word maximum over all cyclic lengths and starts, followed by a count of qualifying words."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1199",
+      "relationship": "Counts rotation fixed points and orbits in the unrestricted layer. Our proof independently roots the discrepancy path at its unique minimum and restores the indexed rotations."
+    }
+  ],
+  "research_direction": "Exact capacity of a native WOTS+C encoding layer under simultaneous constraints on chain work",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "Native leanXMSS formal statement",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines Encoding, chainCount, targetSum, Codeword.Valid, otsSignFrom and recoverChain. The theorem uses the native encoding and sum condition.",
+        "priority_evidence": "The reviewed Policy v7 pins this existing source at LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Shared hash-based signature definitions",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines WinternitzDigit, digitSum and little-endian digit extraction used to interpret chain indices.",
+        "priority_evidence": "The reviewed Policy v7 pins this existing source at LeanVM commit b813e6792f81be77b6b6bef8baae539a0426fe48."
+      }
+    ],
+    "discovery_basis": "Codex explored fixed-order work constraints for the proposer, derived the normalized lift count and formalized it in Lean. Early conjectures were corrected during proof development. Independent finite walk counts checked all 128 bounds. We screened merged records and open PR titles and descriptions, examined nearby claims and consulted classical coding literature. This search cannot establish exhaustive priority. No credited proof bundle was used. Classical context includes balanced words (arXiv:2211.09417) and constrained running sums (arXiv:0902.4246). The claim concerns the cap-dependent counting law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-cyclic-work-discrepancy-census.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-cyclic-work-discrepancy-census.json --lean with the pinned Policy v7 image. Inspect Burst18.complete and the unfolded census, Windows and work definitions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdf951C890dC37866a752306B5164924cae3334B7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "gpt-6"
+    },
+    "contributions": "The proposer set the research and verification goals and ran the isolated replay on macOS. Codex developed the mathematical argument, formalized the proof, checked the counts, reviewed prior work and prepared the submission files."
+  },
+  "limitations": "The count covers one pinned layer and deviations strictly below two chain steps. Cyclic batches are a workload model. This lemma counts encodings, without proving a distribution of signer outputs, digest acceptance, grinding cost, execution latency or security. The 133 signing and 59 recovery steps cover the WOTS+C chains alone. No new signature scheme or FORS predicate is proposed. Signature bytes, full verifier hashes, EIP-7623 gas, full signing hashes and query-budget comparisons are outside the claim."
+}

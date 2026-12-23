@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS keygen lifecycle hash floor dichotomy: Kg+1 = 2^h*l*(c+1), below lifetime sign-verify iff height at least 1, pinned byte fit iff l+h at most 97",
+  "claim": "Exact hash-accounting frontier for a height-h XMSS tree whose 2^h leaves are WOTS keypairs with l chains of cap c (l at least 1), proved for all h, l, c in Lean 4.36.0 with the root theorem anchored to the pinned EthLib declaration EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE. Keygen Kg h l c counts l*c chain hashes plus l-1 L-tree compressions per leaf and one hash per internal tree node, by the recurrence Kg 0 l c = l*(c+1)-1, Kg (h+1) l c = 2*Kg h l c + 1. The root theorem proves the closed form Kg h l c + 1 = 2^h * (l*(c+1)), from which sharp amortization over the 2^h lifetime signatures follows: quotient l*(c+1)-1 and remainder 2^h-1, so amortized keygen per signature is l*(c+1) minus exactly 1/2^h. It also proves the lifecycle dichotomy Kg h l c < 2^h*(l*(c+1)-1+h) if and only if h at least 1, where l*(c+1)-1+h is the per-signature sign-plus-verify hash total (signing digit sum S plus verification (l*c-S)+(l-1)+h, independent of S), so keygen is strictly below the full-lifetime sign-plus-verify total for every positive height and equals it only for the single-leaf tree. Finally, a signature of l 16-byte chain nodes, h 16-byte authentication nodes and a 4-byte leaf index fits the pinned 1556-byte XMSS_SIGNATURE_SIZE if and only if l+h at most 97, with exact fill at l=65, h=32. This is a hash-count and byte-fit frontier, not a SPHINCS- parameter set, so no FORS predicate or EIP-7623 gas tuple is claimed.",
+  "novelty": "New family for this track: the exact key-generation hash floor and its amortization over the full XMSS lifetime, with a sharp equality-versus-strict dichotomy against lifetime sign-plus-verify work. Prior XMSS work on this track proves leaf-counter non-repetition, checks assumptions, L-tree compression, claim-set laws and leaf-reuse exposure; none accounts keygen hashes. The invariant Kg h l c + 1 = 2^h*(l*(c+1)) shows the internal tree hashes and L-tree compressions telescope into a single minus-one: amortized keygen is l*(c+1) - 1/2^h exactly (quotient and remainder both pinned), and keygen is below the lifetime sign-plus-verify total for every positive height, with equality only for the degenerate single-leaf tree. The byte-fit iff ties the same l+h budget to the pinned 1556-byte signature size, exact at 65 chains and height 32.",
+  "prior_art": [
+    {
+      "reference": "XMSS height frontier at concrete heights h=10/16/20 (keygen scaling by 1024 per height step, signature byte and verification increments)",
+      "relationship": "That work steps between three concrete heights. This result is for all h, l, c: the closed form Kg+1 = 2^h*(l*(c+1)), exact amortized quotient and remainder, and the h=0 equality versus h at least 1 strict lifecycle dichotomy, none of which is a concrete-height step."
+    },
+    {
+      "reference": "FIPS 205 SLH-DSA signing-cost F-work conservation (message-dependent top layer)",
+      "relationship": "That work conserves per-signature F-work across hypertree layers. This result accounts key generation, which that conservation does not count, and compares it against the whole-lifetime sign-plus-verify total with an exact height dichotomy."
+    },
+    {
+      "reference": "Credited XMSS leaf-counter, checks-assumptions, L-tree and claim-set families",
+      "relationship": "Those prove counter non-repetition, checker assumptions, endpoint compression and claim-set laws. This result proves no counter, checker or compression law; it is the keygen hash floor and amortization frontier those families do not state."
+    },
+    {
+      "reference": "Leaf-reuse forgery dichotomy for constant-sum XMSS/WOTS (meet deficit classification)",
+      "relationship": "That classifies what a reused leaf exposes. This result assumes each leaf signs once over the full 2^h lifetime and classifies hash work: keygen closed form, sharp amortization, and keygen versus lifetime sign-plus-verify."
+    },
+    {
+      "reference": "XMSS BDS traversal, authentication-path update and Winternitz checkpoint tradeoff families",
+      "relationship": "Those optimize signer state, path updates and stored checkpoints during signing. This result counts the one-time key-generation hashes themselves and their exact amortization, with no traversal schedule or checkpoint storage claim."
+    },
+    {
+      "reference": "FIPS 205 SLH-DSA / XMSS signature size accounting",
+      "relationship": "Standard size formulas give signature bytes for fixed parameter sets. Here the byte statement is an iff against the pinned EthLib 1556-byte size for all l and h, coupled to the keygen and lifecycle hash frontier in one root theorem."
+    },
+    {
+      "reference": "Merged leanXMSS/leanSPHINCS keygen-and-sign Keccak-f permutation counts for the pinned implementations",
+      "relationship": "Those count concrete Keccak-f calls of pinned implementations at fixed parameters. This result is parameter-general over all h, l, c in hash units: the telescoping closed form, the exact amortized quotient and remainder it implies, and the height dichotomy against lifetime sign-plus-verify, plus the pinned byte-fit iff."
+    },
+    {
+      "reference": "Split-height hypertree exact signing frontier (balanced heights, top-height keygen price, signature nodes)",
+      "relationship": "That optimizes how a hypertree splits height across layers. This result fixes one tree and proves its exact keygen hash floor and lifecycle comparison; no layer split or balance claim is made."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures: exact keygen, signing and verification hash accounting over the XMSS lifetime, anchored to pinned EthLib XMSS.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Searched 2026-12-16 and rechecked 2026-12-19: credited ledger slugs, bricks index, and open+merged PR titles for keygen/lifecycle/amortized/Kg/Keygen returned no same-statement occupation (gate full-network verbatim hits empty, collision hits 0); adjacent occupied XMSS families (leaf-reuse #2421 credited, leaf counter, checks, L-tree, hypertree layer price, BDS/traversal, FORS) were checked and avoided, with closest prior cards distinguished in prior_art. The root statement is anchored to the pinned EthLib XMSS_SIGNATURE_SIZE declaration with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library (EthLib@7e6e4b91 in the track Policy v7) whose EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE declaration anchors the root theorem byte-fit iff.",
+        "priority_evidence": "Track open-policy.json libraries entry for EthLib; EthLib/Cryptography/Xmss/Types.lean defines XMSS_SIGNATURE_SIZE = 1556 for one tree of height 32."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Hash-based signature background for WOTS chain, L-tree and Merkle authentication-path hash accounting.",
+        "priority_evidence": "FIPS 205 WOTS+ and XMSS-style tree constructions."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-keygen-lifecycle-hash-floor-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types (lean --trust=0 -DwarningAsError=true); exit code 0 and #print axioms Keygen.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the anchored keygen lifecycle target avoiding credited and in-flight families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Hash-count model: each chain step, L-tree compression and internal tree node counts one hash; PRF seed expansion, bitmask generation, address hashing and implementation-specific domain separation are not counted, and authentication nodes are assumed available at signing time. The byte-fit iff assumes 16-byte chain and authentication nodes and a 4-byte leaf index against the pinned 1556-byte signature size. No ROM/QROM unforgeability reduction is claimed."
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact one-pass memory for pinned XMSS claim-set verification with arbitrary order and repeated entries",
+  "claim": "Fix an EthLib XMSS statement array with n distinct key/message claims and a deterministic single-signature check. Suppose a valid signature exists for each required claim, and at least one entry is outside the target or fails verification. A deterministic left-to-right verifier with at most k reachable states matches XMSSChecks.claimSet.verifyAggregates on every canonically encoded entry list iff k ≥ 2^n + 1. Lists may have arbitrary length, order, duplicate claims and signatures, and invalid or extraneous entries. The result counts states at complete entry boundaries. The upper construction keeps the seen subset or an absorbing failure. For the converse, encode a representative prefix for each subset. Appending a suitable complementary list distinguishes any two subsets. A single bad entry cannot be repaired by any suffix, separating one more state. The proof follows the pinned byte encoding through decoding and the real aggregate predicate.",
+  "novelty": "Counting bytes per proof or oracle calls across rows does not determine the memory required for duplicate-tolerant coverage. This integration gives an exact state budget for every deterministic fold on the pinned language, including the rejecting state. With fixed-width state storage the extra state costs a whole bit beyond the n coverage bits. The distinguishing-suffix method is classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Imports the encoder, decoder and predicate. The single-entry coordinate proof adapts the private round-trip lemma. The list induction and state analysis are supplied here."
+    },
+    {
+      "reference": "https://theory.stanford.edu/~trevisan/cs103-14/lecture15.pdf",
+      "relationship": "Classical lower bound by distinguishable prefixes. Here the distinguishing suffixes are explicitly encoded XMSS claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Concerns accepted bytes and coverage. The streaming state count concerns all prefixes including permanently invalid ones."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1957",
+      "relationship": "Counts single-signature queries over a batch with arbitrary access. Here queries are uncharged and only information retained between consecutive entries is counted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1728",
+      "relationship": "Streaming lower bounds for Merkle paths and WOTS endpoints concern hash values. Here the information is an unordered subset of statement claims."
+    }
+  ],
+  "research_direction": "Streaming verification of aggregate hash-based signature proofs at complete entry boundaries",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "Pinned XMSS claim-set encoding and verifier",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Imports the encoder, decoder and predicate. The single-entry coordinate proof adapts the private round-trip lemma. The list induction and state analysis are supplied here.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://theory.stanford.edu/~trevisan/cs103-14/lecture15.pdf",
+        "title": "Notes on the Myhill-Nerode Theorem",
+        "authors": [
+          "Stanford CS103"
+        ],
+        "relationship": "Classical lower bound by distinguishable prefixes. Here the distinguishing suffixes are explicitly encoded XMSS claims.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+        "title": "Claim-set acceptance and proof length",
+        "authors": [
+          "PR 1448 contributors"
+        ],
+        "relationship": "Concerns accepted bytes and coverage. The streaming state count concerns all prefixes including permanently invalid ones.",
+        "priority_evidence": "Public before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1957",
+        "title": "Adaptive XMSS verification certificates",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "Counts single-signature queries over a batch with arbitrary access. Here queries are uncharged and only information retained between consecutive entries is counted.",
+        "priority_evidence": "Public before this submission."
+      }
+    ],
+    "discovery_basis": "Compared merged EthLib claim-set records and open PRs on aggregate verification, communication and streaming. Applied distinguishable prefixes to duplicate-insensitive set equality after entry verification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-streaming-state-complexity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-streaming-state-complexity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa proved the encoding bridge, subset machine, reachable budget and matching lower bound. The coordinate round-trip argument adapts EthLib as cited."
+  },
+  "limitations": "The model counts all reachable states, including permanent rejection. It excludes parser buffering inside an entry, the fixed statement array and signature-check workspace. Input is a stream of complete canonically encoded entries, with no free length or position oracle. No bound on malformed partial tails, probabilistic error, multiple passes, or cryptographic soundness. A missing valid witness or absence of bad entries can change the minimum."
+}

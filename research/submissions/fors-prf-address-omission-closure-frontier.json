@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting the FORS_PRF key pair address: presentable leaves are exactly the LCA-block closure, 2^(t-1) signature threshold (formal)",
+  "research_direction": "FORS secret-derivation audit: exact key-pair-address omission frontier in fors_skGen.",
+  "claim": "ForsPrfAddressOmission.result proves, in Lean 4.36.0 importing Statement.LeanSphincs with the root statement anchored at Sphincs.forsTreeHeight, the exact secret-knowledge closure frontier for omitting the key pair address binding in FIPS 205 fors_skGen (type FORS_PRF), with node hashing correct. In the stated ideal model (PRF/hash opaque), one height-a FORS tree, signed leaf d, known-secret predicate K: leaf x is presentable iff secret x is known and at every level the sibling node is either computable from known secrets in its subtree or is the node revealed by the signature on d (same parent block). Clause 1 (exact LCA frontier): if t is the LCA height of x and d (same dyadic block of size 2^t, different blocks of size 2^(t-1)), x is presentable iff every secret in the dyadic block of size 2^(t-1) containing x is known -- the revealed path covers exactly the sibling subtrees at levels >= t-1, and below that computability closure forces the whole block. Clause 2 (threshold): a presentable leaf at LCA height t needs at least 2^(t-1) known secrets in the tree (any nodup list covering K has length >= 2^(t-1)); under the key-pair-address omission secrets are shared across FORS instances and each signature reveals one index per tree, so at least 2^(t-1) signatures must have revealed indices in this tree. Clause 3: with both bindings present (K = {d}) only the honest leaf is presentable. Clause 4 (deployed leanSPHINCS shape, Sphincs.forsTreeHeight = 10): against signed leaf 512, leaf 0 in the opposite half is presentable iff all 512 secrets y < 512 are known; against signed leaf 1, neighbour leaf 0 is presentable iff secret 0 alone is known. No unverified computation is used as evidence.",
+  "novelty": "Swept 2026-12-21 same-hour before submitting: all 1145 submission slugs on the research branch, all 534 open PR titles against research, and GitHub PR search for FORS_PRF / skGen omission / secret-knowledge closure / keypair address omission FORS / LCA block FORS -- no credited or open result treats the key-pair-address omission in fors_skGen or the computability-closure frontier it induces. Closest prior art explicitly excludes this territory: merged fips205-wots-prf-address-omission covers the chain-address and key-pair-address slips in WOTS secret derivation and states in its limitations 'Covers only the two omitted setters, not FORS_PRF address slips.' Credited fors-tree-index-omission-recombination (#1513) drops the tree index from secret derivation AND node hashing, giving recombination over revealed indices; here node hashing is correct, the dropped binding is the instance (key pair) address, and the mechanism is sibling-subtree computability closure with an exact LCA-block iff and 2^(t-1) signature threshold, absent there. Closed PR #1526 is the tree-index omission in fors_skGen (single-slip total break, all tuples after one signature), a different setter with no closure frontier or threshold ladder. Merged fors-few-time-exposure-frontier counts forgeable tuples as the product of per-tree revealed sets under correct addressing, with no sibling computability and no cross-instance secret sharing. Closed PR #3037 classifies PRF secret inputs for injectivity, not omission consequences. New here as one package: the exact presentable-iff-block-known characterization at LCA height t, the 2^(t-1) known-secret/signature threshold, honest-only under both bindings, and the deployed height-10 opposite-half (512 secrets) versus neighbour (1 secret) dichotomy.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures merged fips205-wots-prf-address-omission",
+      "relationship": "Chain-address and key-pair-address slips in WOTS secret derivation; its limitations explicitly exclude FORS_PRF address slips, which is the territory proved here."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #1513 fors-tree-index-omission-recombination",
+      "relationship": "Tree index dropped from secret derivation and node hashing gives recombination over revealed indices. Here node hashing is correct, the instance binding is dropped, and sibling computability closure gives an LCA-block iff with a 2^(t-1) threshold."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1526 FORS leaf-index omission in fors_skGen",
+      "relationship": "Tree-index omission is a single-slip total break (all tuples after one signature). Different setter; no closure frontier or threshold ladder, and not claimed here."
+    },
+    {
+      "reference": "post-quantum-signatures merged fors-few-time-exposure-frontier",
+      "relationship": "Forgeable tuples are the product of per-tree revealed sets under correct addressing. No sibling-subtree computability and no cross-instance secret sharing."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #3037 PRF secret-input classification",
+      "relationship": "Joint injectivity classification of WOTS_PRF/FORS_PRF secret inputs, not the consequence of omitting the key pair address binding."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep performed 2026-12-21 as described in novelty: research-branch tree (1145 submission slugs), all 534 open PR titles against research, and GitHub PR search for FORS_PRF/skGen omission/secret-knowledge closure/keypair address omission FORS/LCA block FORS, plus the adjacent omission results (merged WOTS_PRF address omission with its explicit FORS_PRF exclusion, credited #1513 tree-index omission, closed #1526 leaf-index omission, merged FORS few-time exposure, closed #3037 PRF classification) to confirm the key-pair-address omission in fors_skGen was untouched. FIPS 205 fors_skGen address semantics (FORS_PRF type, copied key pair address, tree index word set to the global leaf id) verified against the standard's Algorithm 14 as implemented in OpenSSL slh_fors.c. Deployed height Sphincs.forsTreeHeight = 10 verified against a merged research artifact stating the pinned leanSPHINCS FORS shape. The frontier was derived from the dyadic sibling-subtree closure model and formalized from scratch; no external code or text was copied. Search limits: keyword-based; a result phrased without FORS_PRF/skGen/closure vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fors-prf-address-omission-closure-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/fors-prf-address-omission-closure-frontier.json --lean. Locally verified 2026-12-21 with Lean 4.36.0: proof core compiles with Sphincs.forsTreeHeight stubbed at its deployed value 10 (no sorry) and #print axioms ForsPrfAddressOmission.result reports only propext, Classical.choice, Quot.sound; hosted worker compiles against Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Abstract ideal model only: PRF and hash outputs are opaque, a sibling node is known exactly when all leaf secrets in its subtree are known or it was revealed by the signed leaf, and anything else needs a preimage/PRF inversion; no concrete hash, probability, byte or gas claim is made. One tree is formalized; the k-tree statement is the per-tree conjunction and the cross-instance sharing under the key-pair-address omission is the stated interpretation of K (secrets revealed in any instance), with the signature count following from one revealed index per tree per signature. The tree-index omission total break is prior art (closed PR #1526) and is not claimed. Signer and verifier are assumed consistent in the slip so honest signatures verify; this is not a claim that the pinned leanSPHINCS signer or any FIPS 205 implementation omits the key pair address in fors_skGen -- the deployed clause instantiates the abstract frontier at Sphincs.forsTreeHeight = 10 as a shape/scale statement."
+}

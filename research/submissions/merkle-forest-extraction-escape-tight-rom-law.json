@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight Merkle forest commit-then-open extraction in the ROM: escape <= (q1^2 + (q2+nh)T)/N, and attacks match both terms (birthday within a factor of 2) (formal)",
+  "claim": "Mx.result (Lean 4.36.0, Policy v7; EthLib 7e6e4b91's position-tweaked node oracle and straight-line extractor used unchanged; one dependency, #2770). In #2770's forest commit-then-open game in the random-oracle model (T roots of height h committed after at most q1 node-hash queries, then n openings tagged with their tree after at most q2 more queries, the verifier making n h queries), the probability that some accepted opening disagrees with extraction from the commitment-time cache is at most (q1^2 + (q2 + n h) T)/N, N = Nat.card R (part 1). Only queries made before the commitment pay a birthday term; each later query pays T/N, whatever q1 and the tree size. Both terms are attained, at h = 1: (2) an adversary that commits T distinct roots without a query and then makes m top-node queries on distinct inputs escapes with probability at least 1 - (1 - T/N)^m; (3) an adversary that makes m top-node queries on distinct inputs before committing, commits a repeated answer as its root and opens both preimages (n = 2, no later query) escapes with probability at least 1 - prod_{k<m} (1 - k/N). The attacks' query counts (m) are proved. So the linear term is exact up to the verifier's n h queries and second-order terms, and the birthday term up to a factor of about 2.\n\nProof of (1): walk an accepted climb down from the root. A query cached at commitment replays the extracted children unless the commitment cache holds a collision; otherwise a query made after the commitment has as its answer the value extracted at its own position for one of the T trees, at most T values per query. This advances the track's ROM query bounds for hash-based signature forests (FORS trees, hypertree layers).",
+  "novelty": "New:\n1. The tight form of #2770's bound Q^2/N + (q2+nh)(2q1+T)/N, Q = q1+q2+nh, whose limitations say: 'the bound is not claimed tight, and the collision term is the generic cache birthday bound'. Here the collision term is that of the commitment cache alone (q1^2/N) and the cross terms q1 q2 are gone.\n2. A per-position target count: a later query matters only if it hits the one value extracted at its own position per tree, so it costs T/N, not (2q1+T)/N (#2770; EthLib's prEvent_escapesExtraction_le has 2q1+1) nor min(2L-1, 2c+1)/N (pinned VCVio's extractability_rom_bound, one tree and one opening, which already charges the birthday term to commitment queries only).\n3. Two attacks with proved success probabilities, showing that both terms are necessary.\nReused by name: #2770's game, Escapes and its helpers openPhase_bound, all_of_support, verify_of_all; EthLib's extractor lemmas (extract_climb, extract_leaf), prEvent_collision_le and prEvent_run_le_of_fresh_bound_from.",
+  "limitations": "Classical random-oracle model only, no QROM. All roots have one height and share one position-tweaked node oracle, as in #2770; trees without position tweaks are not covered (the per-position count needs the tweak). The attacks are stated at height 1; they extend to height h with h-1 extra queries, which is not formalized. The birthday term is EthLib's q^2/N, a factor of about 2 above the attack's q(q-1)/(2N); the verifier's n h queries are charged T/N each although the attack does not use them. Success probabilities are lower bounds for the attacks, not exact values.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2770",
+      "relationship": "halihalibt, credited: the forest commit-then-open game and the bound Q^2/N + (q2+nh)(2q1+T)/N. Declared dependency: its game, Escapes and helpers are used by name; this record sharpens its bound and shows the result tight."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Extraction.lean#L438-L494",
+      "relationship": "EthLib's single-root extractor and prEvent_escapesExtraction_le, (q1+q2+nh)^2/N + (q2+nh)(2q1+1)/N; its extractor and lemmas are used unchanged, and the bound is improved here."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/MerkleTree/Extractability.lean#L569-L591",
+      "relationship": "Pinned VCVio extractability_rom_bound: one tree, one opening, commitment-only birthday term choose(c,2) plus min(2L-1, 2c+1) targets per later query; its forest form (MultiExtractability/Potential.lean) charges min(nodeBudget, 2k+T) targets per query. Not used; this record charges T targets per query (one per tree, at the query's position) and adds the attacks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2833",
+      "relationship": "Credited fixed multi-target preimage bound Q*T/N for the same oracle. Not used: here the targets depend on the commitment cache and on the query's position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2664",
+      "relationship": "gqzy1, open: sharp birthday constant q(q-1)/(2N) for collision-exposing extraction. Not used; with it the birthday term here would drop by a factor of about 2."
+    },
+    {
+      "reference": "A. Chiesa and E. Yogev, Building Cryptographic Proofs from Hash Functions, Lemma 18.5.1, https://snargsbook.org",
+      "relationship": "The textbook straight-line Merkle extraction bound that EthLib formalizes."
+    }
+  ],
+  "research_direction": "ROM extraction bounds for Merkle forests in hash-based signatures (FORS trees, hypertree layers): tight query costs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2770",
+        "title": "Forest commit-then-open extraction escape bound in the ROM: T roots, n tagged openings, escape at most Q^2/N + (q2+nh)(2q1+T)/N",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Its stated limitation (not tight, generic birthday term) is the gap closed.",
+        "priority_evidence": "Credited record ethlib-merkle-forest-extraction-escape-rom-law."
+      }
+    ],
+    "discovery_basis": "Credited records, their Lean sources, and PR titles and bodies of every state up to #3147 were searched on 2026-12-19 for extraction escape bounds, commit-then-open, late inversion and tightness, and pinned EthLib and VCVio were read: no per-position bound and no attack exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-forest-extraction-escape-tight-rom-law.json",
+    "reproduce": "Run pnp check research/submissions/merkle-forest-extraction-escape-tight-rom-law.json --lean on the pinned Policy v7 verifier. The selected theorem is Mx.result; its parts are upper, lin_qb and lin_esc, bday_qb and bday_esc, with the random-oracle lemmas tops_support, tops_hit and tops_coll."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2770-a2602f5a86b7-2d7ccc49898b",
+      "use": "Forest.game, Forest.Escapes and the adversary types state all three parts; openPhase_bound, all_of_support and verify_of_all are used in the upper bound.",
+      "importance": "Essential: the theorem sharpens and shows tight the bound of this record's own game, so the two results are directly comparable."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Claude Opus agents working for the submitter found the per-position argument and the two attacks and proved them in Lean on #2770's game and EthLib's extractor."
+  }
+}

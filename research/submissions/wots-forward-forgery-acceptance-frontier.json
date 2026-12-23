@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "WOTS+C forward-forgery acceptance frontier exact: achievable target sums are exactly [sum x, 3v], distinct forgery iff sum x<T<=3v, 0 hypotheses",
+  "claim": "Forward-forgery acceptance for a WOTS+C opening, classified exactly in Lean 4.36.0 (imports [Statement.LeanSphincs], dependencies []), anchored to the pinned leanSPHINCS verification entry of LeanVM@b813e679. An adversary who knows the chain values at digit positions x (a list of v digits, cap 3 = chainLength-1) can only walk chains forward: a candidate encoding y is reachable iff x i <= y i <= 3 for every chain i (List.Forall₂ in the root statement). WotsForwardForgery.result proves for every x and every target T, with 0 hypotheses: (1) same-sum rigidity: reachable y has y.sum = x.sum iff y = x; (2) exact achievable interval: some reachable y has digit sum exactly T iff every digit of x is at most 3 and x.sum <= T <= 3*x.length -- every integer in the interval is attained, none outside it, with no slack at either end; (3) distinct-forgery dichotomy: a reachable y different from x with digit sum T exists iff every digit of x is at most 3 and x.sum < T <= 3*x.length; (4) pinned leanSPHINCS boundary: at x.length = Sphincs.chainCount (64) an honest opening with x.sum = Sphincs.targetSum (128) admits no distinct reachable encoding of sum 128, while any capped opening with x.sum < 128 admits a distinct reachable encoding of sum exactly 128 -- the target sum is the exact security boundary, one unit of digit-sum slack below it is already forgeable and zero slack is rigid; (5) verification-entry gate: for every permutation, public seed, layer, tree, leaf, message and counter, the pinned Sphincs.Verification.encode (the counter-encoding step otsLeaf calls during verification) either returns none or returns some enc with HashSig.digitSum enc = Sphincs.targetSum exactly, so the verifier only ever accepts encodings on the rigid side of the frontier. Signature 5-tuple unchanged at C7: (3704, 450, 182773, 3940352, 2^16), compressed (k-1)-tree FORS+C predicate; this is a forgery-acceptance classification of the existing scheme, not a signature-format change. Normative clause: FIPS 205 (SLH-DSA) Sec. 5, Algorithms 5/7/8 (chain/wots_sign/wots_pkFromSig), fixes forward-only chain walking -- the signer reveals the chain value at each digit and the verifier completes the remaining steps -- and its checksum makes raising a message digit force a checksum digit down. leanSPHINCS WOTS+C replaces that checksum with the exact target-sum gate (targetSum=128, Verification.encode), so this is the exact analogue of the FIPS 205 anti-forward-forgery boundary for the pinned scheme: any slack below the target sum is forgeable, zero slack is rigid. No FIPS 205 parameter conformance is claimed (pinned cap 3, 64 chains, versus FIPS 205 lg_w=4).",
+  "novelty": "Security-boundary exact classification, chosen by three-gate search on 2026-12-15 after the two sibling families were found occupied: verifier first-failure precedence already has open PRs #1515 (leanXMSS), #1882 (leanSPHINCS verifyFields) and #1509 (SPHINCS-), and the XMSS leaf counter is already credited (slug xmss-leaf-counter-exact, PR #1297) with claim-set aggregates crowded by open #1417/#1448/#1454/#1456. For this frontier: 764 credited submission slugs (forward-forgery / achievable / distinct-forgery / WotsForwardForgery zero), bricks index 691 bricks (achievable, WotsForwardForgery and forward-forgery-acceptance zero; forward forgery one match, PR #1046 checksum-digit cutting, a different mechanism), GitHub PR search (WotsForwardForgery 0, forward-forgery-acceptance 1 = #1584 sum-check direction, achievable target 5 unrelated). Nearest work differs in mechanism: credited sphincs-wots-target-sum-code (PR #1078) characterizes decodeDigest and the antichain of valid encodings but states no achievable-sum interval from an opening and no distinct-forgery iff; open #1660 is modular-checksum forgery (modulus at most slack), #1584 is the direction of a relaxed sum check, #1032 is multi-signature derivable targets from the componentwise meet of several openings, and closed #1344 is parameter-migration interval [L, v'c'] under changed parameters. Here the object is the single-opening forward-reachability frontier itself: the full interval of attainable target sums, the exact threshold at which a distinct forgery appears, and its identification with the pinned Verification.encode acceptance gate. Normative distinction: FIPS 205 Sec. 5 Algorithms 5/7/8 state the forward-only WOTS+ walk and checksum anti-forgery mechanism but no achievable-sum interval; the pinned leanSPHINCS target-sum gate is the object classified here, with the encode acceptance clause tying the interval frontier to the verifier entry rather than to a helper count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+      "relationship": "Track brief: FORS+C/WOTS+C territory, C7 parameters and 5-tuple (3704 B, 450 verifier hashes, 182773 EIP-7623 gas, 3940352 signing hashes at q_s=2^16, compressed (k-1)-tree predicate). No forward-forgery achievable-interval frontier there."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned Policy v7 upstream (LeanVM@b813e679, module Statement.LeanSphincs): defines chainCount=64, targetSum=128, Verification.encode/otsLeaf/verifyFields. The root theorem's final clause anchors the classification to Verification.encode itself (none, or some enc with digitSum enc = targetSum), not to constants alone. Upstream states no achievable-interval or distinct-forgery classification; that frontier is the new content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1078",
+      "relationship": "Credited leanSPHINCS WOTS+C target-sum code (decodeDigest characterization, antichain, verifier chain steps). Different statement: it classifies which digests decode to valid encodings; here, from a fixed opening x, exactly which target sums are forward-reachable and when a distinct forgery exists, plus the encode gate. The same-sum rigidity clause is the shared antichain fact, one of five clauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1660",
+      "relationship": "Open modular-checksum WOTS+C forward-forgery frontier (forgery iff modulus at most slack). Different verifier: a modular checksum accepts a residue class; here the exact target-sum verifier and the full achievable interval [sum x, 3v]."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1584",
+      "relationship": "Open WOTS+C sum-check direction frontier (<=S sound, >=S accepts). Different question: relaxed inequality checks; here exact equality target T ranging over all integers and the distinct-forgery threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1032",
+      "relationship": "Open WOTS multi-signature forgery frontier (derivable targets at or above the componentwise meet of several openings). Different exposure model: many openings of one key; here one opening, exact interval and pinned 64/128 dichotomy with the encode gate."
+    },
+    {
+      "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+      "relationship": "FIPS 205 SLH-DSA Sec. 5, Algorithms 5 (chain), 7 (wots_sign) and 8 (wots_pkFromSig): normative forward-only hash-chain walking and the checksum anti-forward-forgery mechanism. It states no achievable target-sum interval or distinct-forgery iff, and its parameters (lg_w=4) differ from pinned leanSPHINCS WOTS+C (cap 3, 64 chains, targetSum=128); used only as the normative security-boundary analogue."
+    }
+  ],
+  "research_direction": "WOTS+C forward-forgery acceptance frontiers: exact achievable target-sum intervals and distinct-forgery thresholds anchored to the pinned verification entry",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/AGENTS.md",
+        "title": "post-quantum-signatures track brief (main AGENTS.md)",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Territory, C7 parameters and 5-tuple, compressed FORS+C predicate convention.",
+        "priority_evidence": "Read on main before choosing targets; forward-forgery achievable interval absent from its frontier list."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM Statement.LeanSphincs (pinned Policy v7 upstream)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned leanSPHINCS verification declarations anchoring the root theorem: Verification.encode, chainCount, targetSum, HashSig.digitSum.",
+        "priority_evidence": "Pinned in signatures track Policy v7 (LeanVM@b813e679); read locally at that commit 2026-12-15."
+      }
+    ],
+    "discovery_basis": "Three-gate search 2026-12-15: (1) credited ledger 764 submission slugs on research (forward-forgery/achievable/distinct-forgery/WotsForwardForgery zero; xmss-leaf-counter-exact credited, so leaf-counter family avoided); (2) bricks index 691 bricks via pnp bricks --query/--symbol (achievable/WotsForwardForgery/forward-forgery-acceptance zero, forward forgery 1 match PR #1046 distinguished, leaf counter 20 matches incl. credited #1297, claim-set 2 matches); (3) GitHub PR search open+closed (WotsForwardForgery 0, forward-forgery-acceptance 1, first-failure occupied by open #1515/#1882/#1509, claim-set crowded #1417/#1448/#1454/#1456). Nearest records (#1078 credited, #1660, #1584, #1032, #1344) distinguished in novelty/prior_art. Search limits: PR bodies title/keyword-searched except nearest records; credited records slug-searched plus bricks claim search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wots-forward-forgery-acceptance-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/wots-forward-forgery-acceptance-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB9ad71895bd22E280C43d15171D4E4A336a45e2b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target by three-gate competition search (credited slugs, bricks index, open and merged PR titles plus GitHub keyword search), designed the forward-reachability model and exact achievable-interval/distinct-forgery/pinned-boundary clauses, anchored the root theorem to the pinned Sphincs.Verification.encode acceptance gate (Statement.LeanSphincs, LeanVM@b813e679), proved WotsForwardForgery.result in Lean 4.36.0 and verified locally with lean --trust=0 exit 0 and axioms propext/Classical.choice/Quot.sound only."
+  },
+  "limitations": "Digit-list level only: forward reachability models an adversary who knows chain values at positions x and walks chains forward; hash preimage/collision resistance of walking backward, address/domain separation between chains, and the hypertree/FORS layers above the WOTS+C encoding are not formalized. The encode gate clause classifies Verification.encode outputs (none, or digit sum exactly targetSum); it does not by itself prove verifyFields acceptance, which additionally needs the recovered root to match the public key. No milestone statement is claimed."
+}

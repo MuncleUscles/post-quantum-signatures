@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS signer: exact nonce-freshness and success/failure frontier of signLoop (formal)",
+  "claim": "SignLoopExact.signloop_exact classifies every possible output of the pinned OptimalOTS DAG signer (OptimalOTS@8b140a99, Policy v7) in OracleComp.support terms. For every scheme S, assignment x, message m, trial budget k and tried-nonce set: (1) the failure frontier as program equalities: signLoop x m 0 tried = pure none, and tried = univ gives signLoop x m k tried = pure none for every k; (2) freshness and encoding form: every possible signature sigma has sigma.1 not in tried and sigma.2 = S.graph.encode (S.sets i) x for some disclosure index i : Fin numCuts, so the signer never retries a nonce and never discloses anything but exactly one cut; (3) the exact success frontier: a signature is possible iff 1 <= k and tried != univ; (4) failure is always possible: none is in the support for every k and tried, since every trial can draw an invalid index; (5) the deployed signer S.sign (trials = 2^20, nothing tried) can succeed, can fail, and every signature it can produce discloses exactly one cut. Nonce reuse, fatal for a one-time signature, is impossible by construction, and (1)-(4) pin the exact boundary where signing stops being possible.",
+  "novelty": "No credited record states the possible-output frontier of OptimalOTS.Dag.Scheme.signLoop. The nearest neighbour, pr-2107 (signer failure frontier), was closed unmerged on 2026-12-16 after its isolated proof/bundle check failed, before merit review, and its headline is a probabilistic threshold ((1-2^-d)^(2^s) <= 2^-128 iff d+7<=s); the present result is the support-level frontier it did not credit: the failure program equalities at k=0 and tried=univ, nonce freshness sigma.1 not in tried for every possible signature, the exact success iff (1<=k and tried!=univ), and failure always possible, all over the pinned signLoop/sign/encode/sets declarations. The support records pr-2845 (keygen, credited 225 pts 2026-12-19) and pr-2859 (reconstruct, merit-rejected 0 pts 2026-12-19) characterize reachable assignments of other programs and state no signer freshness or success frontier. The credited leanXMSS/leanSPHINCS retry law concerns otsSignFrom of a different scheme. Three-gate dedup 2026-12-19: novelty_index.db signLoop 0 rows, SignLoopExact.signloop_exact no collision; GitHub signLoop search returns only the closed pr-2107.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2107",
+      "relationship": "Closed unmerged signer failure frontier (isolated proof/bundle check failed 2026-12-16, merit review never started, not credited). Its headline is the probabilistic threshold (1-2^-d)^(2^s) <= 2^-128 iff d+7<=s; the present result proves the support-level frontier over the pinned signLoop: failure program equalities, nonce freshness, exact success iff, failure always possible."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2845",
+      "relationship": "Credited (225 pts, merged 2026-12-19) OptimalOTS DAG keygen support exact: reachable assignments iff deterministic-node consistent. It characterizes Graph.keygen support and states no signer nonce-freshness, success frontier, or failure frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2859",
+      "relationship": "Merit-rejected (0 pts, 2026-12-19) OptimalOTS DAG reconstruct support exact: reachable iff disclosed, zero-padded and det-consistent. It characterizes Graph.reconstruct support; the present result classifies Scheme.signLoop possible signatures, a different program."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1641",
+      "relationship": "Open exact pathwise costs for the OptimalOTS DAG scheme, explicitly excluding signing-trial probability and support. Cost bounds do not classify which signatures the signer can produce; freshness and the success/failure frontier are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2760",
+      "relationship": "Our credited optimalots-dag-codec-exact: encode/decode bit codec over arbitrary Dag graphs. Clause (2) here uses Graph.encode only as the disclosed form of a possible signature; the codec record states nothing about signLoop, nonce freshness, or when signing can succeed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/dag-disclosure-exact.json",
+      "relationship": "Credited exact DAG disclosure cost law: evaluated antitone, reconstructCost difference law, verifyCost antitone. It prices disclosure versus reconstruction and states no possible-output classification of the signer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-leansphincs-signing-retry.json",
+      "relationship": "Credited leanXMSS/leanSPHINCS signing retry law over Statement.LeanXmss/LeanSphincs otsSignFrom (least valid trial). A different scheme and signer; it states nothing about OptimalOTS Dag Scheme.signLoop support or nonce freshness."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/tree/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS",
+      "relationship": "Pinned upstream source of OptimalOTS.Dag (Scheme.signLoop, Scheme.sign, Scheme.sets, Graph.encode, numCuts, trials, Nonce) and OptimalOTS.Model (index inputs, hash) at the Policy v7 pin 8b140a99; all root-statement declarations are taken from there unchanged."
+    }
+  ],
+  "research_direction": "OptimalOTS DAG signer semantics: exact nonce-freshness, encoding form, and success/failure frontier of signLoop",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Selected in the 2026-12-19 pqsig wave-7 scan after three-gate dedup (state/pqsig-wave7-1219.md): credited ledger check over the OptimalOTS records (dag-disclosure-exact, cut-price frontier, codec) and the HashSig/leanXMSS families, novelty_index.db theorem-name check (SignLoopExact.signloop_exact, no collision; signLoop 0 rows), and GitHub open+merged PR search (signLoop returns only closed checker-failed pr-2107). Eight neighbouring families were checked and rejected as occupied before this candidate was chosen. The proof unfolds one signLoop step, peels bind supports for the nonce choice and the index query, shows every value below 2^idxBits is a possible index, and inducts on the trial budget generalizing the tried set."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-signloop-freshness-frontier.json",
+    "reproduce": "pnp check research/submissions/optimalots-signloop-freshness-frontier.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 --trust=0 importing OptimalOTS.Dag and VCVio.OracleComp.Support (OptimalOTS@8b140a99) and #print axioms SignLoopExact.signloop_exact gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x183D76A7882334550E80f3A09E54b27306e800F6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: one-step signLoop unfolding as a rewrite lemma, bind-support peeling for the nonce sample and index query, index support from free oracle answers (setWidth/toNat computation), freshness induction generalizing the tried set, success iff via support_nonempty plus a valid index, failure-always via an invalid index 2^127, and the deployed-sign corollary at trials = 2^20."
+  },
+  "limitations": "Support-level (possible-output) classification only: no probability mass, signing-failure probability, cost bound, or security claim is made, and the probabilistic failure threshold of pr-2107 is not reproved. The index support lemma uses that oracle answers are unrestricted; under the caching random-oracle semantics the same supports hold, but no probTrue statement is claimed here."
+}

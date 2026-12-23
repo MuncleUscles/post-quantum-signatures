@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HashSig sequenceFin batch-split exact: concatenated computation tables collect batchwise, oracle order preserved (formal)",
+  "claim": "HashSigSequenceFinBatchSplit.result proves the exact batch-split law for HashSig.OverPermutation.sequenceFin, the indexed computation collector pinned leanXMSS and leanSPHINCS run their WOTS+C chain endpoints (otsLeaf), FORS tree roots (forsRecover), message-digest calls (messageDigest) and Merkle levels (treePath) through (LeanVM@b813e679, Statement.HashSignatures; root statement references only the pinned sequenceFin, no self-definitions). For every lawful monad, result type, batch lengths a b and computation tables c1 : Fin a -> m alpha, c2 : Fin b -> m alpha: sequenceFin (Fin.addCases c1 c2) = do first <- sequenceFin c1; second <- sequenceFin c2; return Fin.addCases first second. The equality is of monadic computations, so the oracle call order across the split is preserved exactly: a signer/verifier may checkpoint after any first batch of chains or FORS trees and resume with the second batch, with the second batch's indices shifted by precisely the first batch's length. Lean 4.36.0, no sorry/native_decide/bv_decide.",
+  "novelty": "First batching/checkpoint law for the pinned sequenceFin collector. The open exact-frontier record for the same collector (PR #2596) proves pointwise identity in Id, pure-table and pointwise-map laws; none of those states or implies how a concatenated table splits across an effectful boundary, because they say nothing about the relative order of effects in the two batches. This law is the missing interface: it licenses splitting the 64-chain endpoint collection, the FORS root collection, or any sequenceFin table at an arbitrary point into two sequential batches with a provably identical oracle trace and result table, which is what a checkpointing or streaming signer/verifier needs. It is not a routine corollary of the frontier laws: the proof needs induction on the first batch length with cast transport across a+1+b = (a+b)+1 and bind reassociation, and the statement is false for a shifted offset, so the batch boundary is exact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Pinned upstream definition HashSig.OverPermutation.sequenceFin (lines 93-102) that this bundle imports directly; the batch-split law is proved over that exact definition, not a re-transcription. Its pinned callers otsLeaf/forsRecover/messageDigest/treePath are in Statement.LeanSphincs and Statement.LeanXmss at the same pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2596",
+      "relationship": "Open PR hashsig-sequencefin-exact-frontier: Id pointwise identity, pure and map laws for the same collector. It does not state the Fin.addCases batch-split / checkpoint law proved here, and its laws do not imply effect order across a split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2287",
+      "relationship": "Credited record ethlib-merkle-node-height-split (same author): height batching for EthLib Merkle node.go with shifted hash positions. Different pinned object (EthLib tree nodes vs HashSig computation collector) and different exactness point (level tweak shift vs batch index offset); no shared statement."
+    }
+  ],
+  "research_direction": "Hash-based signature signing infrastructure: exact batching/checkpoint law for the pinned sequenceFin computation collector",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Prior-art search 2026-12-18: all 835 credited submission slugs on the research branch (head 5ac57e06, our merged PR #2287) screened for sequence (0 hits); open PRs searched via GitHub search API for 'sequenceFin' (only #2596 exact-frontier, read in full: Id/pure/map laws, no batch split), 'addCases', 'batch split', 'checkpoint sequenceFin' and the exact slug (all 0). The pinned sequenceFin recursion and its callers are upstream LeanVM work; the Fin.addCases batch-split identity was not found in any credited record or open PR. Search limits: open-PR search is title/keyword based and the landscape changes every minute, so the duplicate check must be repeated immediately before opening a PR.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+        "title": "Hash-based signatures: what leanXMSS and leanSPHINCS share",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Pinned HashSig.OverPermutation.sequenceFin definition imported by this bundle; its index-order recursion is what makes the batch boundary exact.",
+        "priority_evidence": "Public upstream repository at the LeanVM commit pinned by this track's Policy v7 (open-policy.json)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2596",
+        "title": "Prove hashsig-sequencefin-exact-frontier milestone",
+        "authors": [
+          "post-quantum-signatures contributor"
+        ],
+        "relationship": "Open exact-frontier record for the same collector (Id/pure/map laws); closest prior art, does not state the batch-split law.",
+        "priority_evidence": "Public open PR on the track repository, created 2026-12-16, read in full 2026-12-18."
+      }
+    ]
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/hashsig-sequencefin-batch-split.json",
+    "kind": "formal",
+    "reproduce": "With post-quantum-signatures config and pnp.fun tools at the current pins (clientCommit 89ed695652b57cce6ca75521db8d4b38dbdc7e40; re-verify protocol commit in .open-math/open.json on the execution day, it moved past 01535ba8 by 2026-12-18), run: pnp format on both JSON files, then pnp check research/submissions/hashsig-sequencefin-batch-split.json. Static check only; hosted Lean runs after the signed claim is submitted. The proof was also compiled locally with Lean 4.36.0 against a faithful core-only transcription stub of sequenceFin (axioms propext, Quot.sound) and probed against the seven fixed triviality tactics (0 of 7 close it)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6dAC2c42183a51D6423F79e0c755CDa211247752",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Proof and record authored by Muse Spark (Meta AI) in the Muse harness for Zuhri: batch-split identity for the pinned HashSig sequenceFin collector, compiled locally against a faithful core-only transcription stub with Lean 4.36.0, triviality-probed locally against the fixed tactics. No other model route was used."
+  },
+  "limitations": "This is an infrastructure batching law for the pinned collector only: it does not prove correctness or security of leanXMSS/leanSPHINCS, any hash-count or gas bound, or that a checkpointed signer state is safe to persist (secret-state handling is out of scope). It assumes LawfulMonad, unlike the credited node.go height split which needed no lawfulness. The split is sequential batching with preserved oracle order, not parallel execution."
+}

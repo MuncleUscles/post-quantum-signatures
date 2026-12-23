@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib checked big-endian acceptance frontier: ofBE? accepts iff value below bound, universal length iff 256^L <= n (formal)",
+  "claim": "For the pinned EthLib.Base.ByteOrder checked decoder ofBE?, acceptance is exact at every bound and field length: ofBE? n bytes = some v iff v.val = ofBE bytes and ofBE bytes < n, and ofBE? n bytes = none iff n <= ofBE bytes, so a checked field is rejected exactly when its big-endian value reaches the bound, never reduced or wrapped. Moreover a length-L field is accepted for every byte string iff 256^L <= n: below that threshold the all-0xff field (value 256^L - 1) is already rejected, and at or above it every length-L value is below n. In particular for a 32-bit leaf-index bound n = 2^32, every 4-byte big-endian field is accepted (256^4 = 2^32) and 5 bytes is not universally accepted, so 4 is the sharp maximal universally-accepted field length.",
+  "novelty": "First exact classification of the pinned EthLib checked decoder ofBE? itself (zero merged artifacts or submissions mention ofBE?): the some/none acceptance dichotomy against the bound and the sharp universal-acceptance length threshold 256^L <= n with the all-0xff extremal field. The anchor functions ofBE?/ofBE compute in every root component. Nearest prior work is disclosed in prior_art and differs in object: big-endian round-trip (closed, merit-rejected), leanVM wire bijections, and this pipeline's in-flight little-endian leaf-field results; none states checked-decoder acceptance or rejection.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #783 EthLib ByteOrder round-trip for leanSPHINCS ADRS domain separation (merit-rejected 0)",
+      "relationship": "Proved ofBE (toBE n x).toList = x % 256^n and toBE injectivity below 256^n and was rejected on merit; it does not mention ofBE?, checked acceptance/rejection, or the universal-length threshold. Disclosed as the closest closed same-module neighbour; this candidate classifies the checked decoder, not an encode/decode round-trip."
+    },
+    {
+      "reference": "Credited leanxmss-leansphincs-wire-format (merged submission in research branch)",
+      "relationship": "Proves leanVM PublicKeyFields/SignatureFields parse/serialize bijections at fixed sizes using its own big-endian helpers; it does not state EthLib ofBE? acceptance, the none-iff-bound-reached law, or arbitrary bound/length thresholds."
+    },
+    {
+      "reference": "In-flight PR #2629 leanxmss-leaf-index-wire-aliasing-frontier and #2672 ethlib-bytelength-minimal-lossless-width-frontier (own pipeline)",
+      "relationship": "Classify little-endian toLE/ofLE fibres and the byteLength minimal lossless width. This candidate instead classifies the big-endian checked decoder ofBE? and its rejection frontier; no component restates a fibre or width law. Disclosed for the jury; if either credits first, re-check anti-splitting before submitting this reserve."
+    }
+  ],
+  "research_direction": "Hash-based signature checked field decoding exact acceptance frontier over pinned EthLib (rejection threshold classification)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-18: grep of 652 merged artifacts + 711 submissions in repos/post-quantum-signatures-research for 'ofBE?': 0 hits; 'ofBE' in 1 artifact (credited wire-format, own helpers, disclosed) and 0 submissions. No slug matches checked-decoder acceptance. GitHub API search 2026-12-18 (repo MuncleUscles/post-quantum-signatures type:pr): 'ofBE?' 1 closed (#783 round-trip, disclosed), 'ofBE checked decoder' 0, 'big-endian checked decode acceptance' 0, 'ofBE none some Fin' 0. No open PR occupies this family. Closed same-module #783 toBE/ofBE round-trip merit-rejected 0 (disclosed, different object: no ofBE?/acceptance/threshold). No closed PR states ofBE? some/none dichotomy or 256^L <= n universal acceptance, so no same-core merit rejection."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-checked-bigendian-acceptance-frontier.json",
+    "reproduce": "Fetch EthLib/Base/ByteOrder.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module path, compile with lean --root=lib -o lib/EthLib/Base/ByteOrder.olean, assemble Cand.lean = import Init + import EthLib.Base.ByteOrder + namespace B_test + source + end B_test + #print axioms B_test.CheckedBE.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof anchored on pinned EthLib.Base.ByteOrder, checked axioms and triviality 0/3, and prepared this submission with AI assistance."
+  },
+  "limitations": "Encoding-layer result: it classifies the pinned EthLib ofBE?/ofBE at arbitrary bounds and lengths and derives the sharp 4-byte universal-acceptance length at the 2^32 leaf-index bound; it does not reprove leanVM signature parsing or scheme security. Same-module sibling results are in flight (#2629/#2672), so re-run dedup and anti-splitting review immediately before any submission. Hosted check must resolve import EthLib.Base.ByteOrder at the EthLib pin exactly as locally compiled."
+}

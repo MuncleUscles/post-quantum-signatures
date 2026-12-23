@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact checksum-encoding frontier: incomparability, monotone decoder, and forgery witness",
+  "claim": "For every checksum encoding encode : Nat -> List Nat, radix base, and payload length l1, with no hypotheses, one theorem (Contribution.result, over the pinned VCVio ComplementaryChecksum.append/value) proves four facts together. (1) Appended-checksum words over bounded length-l1 payloads are incomparable (pointwise comparability of full words forces payload equality) iff no larger attainable checksum c1 <= l1*(base-1) encodes pointwise-<= a smaller checksum c2 < c1. (2) That frontier condition holds iff there exists a decoder decode : List Nat -> Nat that is monotone for the pointwise order and reconstructs every attainable checksum, decode (encode c) = c for c <= l1*(base-1): the pinned sufficient decoder hypothesis of eq_of_append_le is exactly necessary and sufficient. (3) Every comparable encoding pair c2 < c1 <= l1*(base-1) with encode c1 pointwise-<= encode c2 is realised by explicit distinct bounded length-l1 payloads xs != ys, pointwise comparable, with comparable appended words and checksums value xs = c1, value ys = c2 (a chain-advancing forgery pair). (4) A frontier encoding is injective on the attainable checksum range. This is an encoding theorem, not a signature parameter set: the sig_bytes/verifier_hashes/eip7623_total_gas/signing_hashes/q_s 5-tuple and any FORS predicate do not apply, and no parameter, byte, hash, or gas improvement is claimed.",
+  "novelty": "The pinned VCVio module proves only sufficiency: a monotone decoder with roundtrip makes appended words incomparable (eq_of_append_le), and merged PR #2464 characterises the single-digit encoding append = [checksum] together with the checksum value interval and strict-antitone drop. The new step here is the exact frontier for an arbitrary, possibly variable-length encoding encode: necessity via comparable payload pairs with prescribed digit sums (greedy min-head induction), packaged with (a) the equivalence between the frontier condition and existence of a monotone decoder with roundtrip on the attainable range (greatest-checksum-below-the-word construction), (b) an explicit forgery-witness corollary at statement level, and (c) injectivity on the attainable range, all grouped in one submission rather than split. Encodings whose comparable pairs have mismatched lengths, antichain encodings, and encodings with no a priori decoder are covered; the decoder is shown to exist exactly when the encoding preserves incomparability.",
+  "prior_art": [
+    {
+      "reference": "VCVio@de1c84d6 VCVio/Algorithms/ComplementaryChecksum/Basic.lean: value, append, value_le, value_add_sum_eq, eq_of_append_le",
+      "relationship": "Pinned baseline. eq_of_append_le proves incomparability assuming a monotone decoder with roundtrip for the two checksums at hand; this submission proves that decoder condition (on the whole attainable range) is also necessary, via the frontier equivalence. The proof reuses value_le/value_add_sum_eq and the take/drop split pattern from eq_of_append_le."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2464 (merged), slug vcvio-complementary-checksum-exact-frontier",
+      "relationship": "Closest credited work. It proves the full checksum value interval, extremal fibers, saturation, the strict-antitone iff, and the appended-word antichain iff for the checksum appended as a single digit only. This submission generalises the encoding from [checksum] to an arbitrary encode function and adds decoder equivalence and the explicit forgery pair; the strict-drop and interval ingredients overlap with #2464 and are grouped here, not claimed as new."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1683 (closed, unmerged): checksum function c(x) strictly antitone iff for x |-> (x, c x)",
+      "relationship": "Adjacent shape, different map: #1683 characterises a checksum function of the payload value, whereas here encode is a function of the complementary checksum appended after the payload, quantified over all encodings, bases, and payload lengths. #1683 was not merged or credited; it is cited to distinguish the frontier, not as a dependency."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3758 (open): digitwise recoding of payload digits iff strictly monotone",
+      "relationship": "Different map: #3758 recodes the payload digits themselves; this submission leaves payload digits fixed and characterises encodings of the appended complementary checksum. The two frontiers are complementary (payload recoding vs checksum encoding) and neither statement implies the other."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2527 (merged): auxiliary-function span < product capacity iff",
+      "relationship": "Different condition: a capacity/span criterion for an auxiliary function, not a pointwise-order characterisation of checksum encodings. Cited because keyword searches surface it next to checksum-encoding incomparability results; no part of its statement is reused."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1263: fixed-encoding checksum length frontier",
+      "relationship": "Fixed FIPS-style encoding and its minimal length/width frontier, in the same family as the credited minimal-width results. This submission does not claim a minimal width for any fixed encoding; it characterises which arbitrary encodings preserve incomparability at a given base and payload length."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #3270 (closed): LM-OTS 16-bit checksum field, citing credited #2692 and #1367",
+      "relationship": "Minimal checksum-width frontier for a fixed encoding, already credited via #2692/#1367 and deliberately not resubmitted here. The present result is the encoding-shape frontier at fixed base/length, not a width bound."
+    }
+  ],
+  "research_direction": "WOTS+/SLH-DSA checksum encodings: exact incomparability frontier for arbitrary appended-checksum encodings",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Read the pinned VCVio ComplementaryChecksum module at de1c84d6 and identified that eq_of_append_le gives only a sufficient decoder condition. Searched this track's PR history (open and closed) for ComplementaryChecksum, checksum encoding incomparability, antitone encode, and eq_of_append_le; inspected the closest merged artifact (#2464) at statement level and distinguished #1683, #3758, #2527, #1263, and #3270 above. No prior statement of the arbitrary-encode iff, the decoder equivalence, or the forgery-witness form was found in that sweep; the sweep is PR-text based and cannot exclude work outside this track or under unrelated terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/checksum-encoding-exact-frontier.json",
+    "reproduce": "With the pinned Policy v7 tools, run: pnp format research/artifacts/checksum-encoding-exact-frontier.json; pnp format research/submissions/checksum-encoding-exact-frontier.json; pnp check research/submissions/checksum-encoding-exact-frontier.json --lean. The artifact imports only VCVio.Algorithms.ComplementaryChecksum.Basic (VCVio@de1c84d6) and selects theorem Contribution.result; expected axioms are exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2d488ad69619dbd68061f8C7130F242387AA2c1b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formalisation: identified the necessity gap in the pinned decoder condition, proved the prescribed-sum comparable-pair construction, the frontier iff, the greatest-checksum decoder construction and its monotonicity/roundtrip, the forgery-witness and injectivity corollaries, and grouped them in one bundle with the prior-art distinctions above."
+  },
+  "limitations": "Encoding theorem only: no signature parameter set, byte/hash/gas floor, or security reduction is claimed, and the 5-tuple/q_s/FORS-predicate requirements for parameter submissions do not apply. The order is pointwise <= on digit words (Forall2), so encodings of different lengths are automatically incomparable for that pair; other orders (e.g. padded or lexicographic) are not characterised. The decoder whose existence is proved is a classical greatest-index construction; no computability or efficiency claim is made for it. Sufficiency reuses the pinned take/drop argument and the strict checksum drop also present in merged #2464; the claimed increment is necessity, decoder equivalence, and the explicit forgery witness for arbitrary encodings, grouped in this single submission."
+}

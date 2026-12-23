@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS claim-set merge boundary exact: part boundaries invisible, split entry accepted, per-part acceptance not necessary",
+  "claim": "Over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib.Cryptography.Proofs.Xmss.ClaimSet (XMSSChecks.claimSet, XMSSProver.claimSet, decodeClaimEntries, claimEntrySize, XMSSAggregateStatement.claims), with no hypotheses and no new definitions in the statement: (1) merged acceptance iff: for every single-signature check v, signer s and array of parts (statements, proof), the claim-set checks accept the claim-set prover's mergeProofs output for the flattened statements iff the concatenated proof bytes of the parts decode to entries each of whose claim lies in the union of the parts' claims and verifies under v, and every union claim is carried by some decoded entry; (2) boundary invisibility: two part arrays with the same union claims and the same concatenated proof bytes are accepted identically, however the bytes and statements are split into parts; (3) sharpness: some two-part array, each part proof shorter than one 1,620-byte claim entry, is accepted merged although neither part is accepted on its own statements, so per-part acceptance (sufficient by upstream XMSSProver.claimSet_mergeSoundOn) is not necessary and an entry may cross a part boundary. This is the exact authentication boundary of the pinned claim-set aggregate merge: only the union claim set and the concatenated entry stream are authenticated, never the individual parts.",
+  "novelty": "Dedup refreshed 2026-12-19 (open claimSet merge hits only #2655 codec and #2158 abstract composition; mergeProofs only #2479 placeholders) after the 2026-12-17 search on MuncleUscles/post-quantum-signatures (GitHub PR search, open and closed): 'mergeProofs claimSet accepted parts' 0 hits, 'merge laundering aggregate' 0, 'claim-set merge boundary invisible' 0, 'split entry merged proof xmss' 0. Nearest neighbours are distinguished in prior_art: open #2158 composes the abstract aggregator interface (batch prove-then-merge, regrouping of signature-accepted batches, joint prover existence) and does not state the concrete claim-set merge acceptance iff, boundary invisibility for arbitrary byte splits, or a split-entry witness; open #2284 characterises when the honest prover's proveAggregates output is accepted under mismatched signature matrices, not mergeProofs of arbitrary parts; closed #1448 characterises which single proof byte strings are accepted and appending to an accepted proof, not acceptance of a merge over flattened statements with entries crossing part boundaries; open #2485 counts deletion-tolerant selections of decodable children. Upstream EthLib proves merge soundness (per-part acceptance suffices) and keeps its acceptance characterisation private; the converse frontier and the split-entry sharpness witness are not stated there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Pinned upstream claim-set model: XMSSChecks.claimSet, XMSSProver.claimSet, decodeClaimEntries, claimEntrySize. Upstream proves prove-completeness and merge soundness (per-part acceptance suffices); its acceptance iff is private and no boundary-invisibility or split-entry statement is given."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Checks.lean",
+      "relationship": "Pinned upstream XMSSChecks/XMSSProver/XMSSAggregateStatement interface whose verifyAggregates and mergeProofs entries this theorem specifies for the claim-set model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2158",
+      "relationship": "Open PR on the abstract aggregator interface: batch prove-then-merge, regrouping invariance for signature-accepted batches, soundness transfer, joint prover frontier. It does not state the concrete claim-set merge acceptance iff, invisibility of arbitrary part boundaries, or a split-entry witness with no part accepted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2284",
+      "relationship": "Open PR on claim-set proveAggregates output acceptance under arbitrary signature matrices and the claim set as exact invariant. It does not characterise mergeProofs acceptance over flattened statements or entries crossing part boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Closed PR characterising accepted claim-set proof byte strings, accepted sizes and appending to an accepted proof for fixed statements. It does not state merge acceptance over flattened part statements, boundary invisibility between different part arrays, or per-part acceptance being unnecessary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2485",
+      "relationship": "Open PR counting deletion-tolerant selections of individually decodable claim-set children. It assumes decodable children and counts subsets; it does not give the merged acceptance iff for arbitrary part bytes or a split-entry witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2567",
+      "relationship": "Own prior submission of this merge-boundary theorem with an additional singleton-merge conjunct; it stopped at the proof/bundle stage on the triviality rule (1/4 parts closed by fixed tactics) before merit review. This revision drops that routine singleton conjunct and states the three substantive parts only."
+    }
+  ],
+  "research_direction": "Exact frontier of the EthLib leanXMSS claim-set aggregate merge: union claims and concatenated entry stream only.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "EthLib Proofs/Xmss/ClaimSet.lean (claim-set model of leanXMSS STARK aggregate proofs)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines XMSSChecks.claimSet and XMSSProver.claimSet over any single-signature check and signer, the 1,620-byte claim entries and their decoder. This bundle imports those definitions unchanged and specifies exactly when their merge is accepted.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the Policy v7 stack; upstream proves completeness and merge soundness only, with the acceptance characterisation private."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Checks.lean",
+        "title": "EthLib Cryptography/Xmss/Checks.lean (leanXMSS checks and prover interface)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines XMSSChecks.verifyAggregates, XMSSProver.mergeProofs and XMSSAggregateStatement, the top-level aggregate entries whose claim-set instantiation is specified here.",
+        "priority_evidence": "Same pinned EthLib commit; the interface doc states the structure does not tie the aggregate check to the single-signature check, which the claim-set model then instantiates."
+      }
+    ],
+    "discovery_basis": "GitHub PR dedup 2026-12-17 in post-quantum-signatures: mergeProofs claimSet accepted parts 0, merge laundering aggregate 0, claim-set merge boundary invisible 0, split entry merged proof xmss 0; nearest open #2158 (abstract aggregator composition), open #2284 (proveAggregates output acceptance), closed #1448 (accepted proof bytes), open #2485 (deletion-tolerant selections) distinguished in prior_art. Upstream ClaimSet.lean read at the pinned commit: merge soundness proved, acceptance iff private, no boundary statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-claimset-merge-boundary-exact.json",
+    "reproduce": "pnp check research/submissions/leanxmss-claimset-merge-boundary-exact.json --lean with the pinned Policy v7 trusted image (EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c). No dependencies; the only import is EthLib.Cryptography.Proofs.Xmss.ClaimSet, theorem ClaimSetMergeFrontier.result, no sorry/native_decide/bv_decide, no new definitions in the statement. Locally verified 2026-12-19 in verifier-assembled form (imports field, then source) with lean --trust=0 (Lean 4.36.0, exit 0, axioms propext, Classical.choice and Quot.sound only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x020b7adDD03cB13Fee5EE2C8Fe900D2963b02701",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark (Meta AI) ran the GitHub collision search over open and closed post-quantum-signatures PRs, selected the EthLib claim-set merge boundary, and wrote the Lean proof against the pinned upstream definitions."
+  },
+  "limitations": "This specifies the claim-set model of aggregate proofs only: it proves no statement about a real STARK proof system, leanVM aggregation, or unforgeability of leanXMSS itself, and the single-signature check and signer are arbitrary. The sharpness witness uses an accept-all single-signature check, so it shows part boundaries are unauthenticated by the merge format, not that a forged signature verifies."
+}

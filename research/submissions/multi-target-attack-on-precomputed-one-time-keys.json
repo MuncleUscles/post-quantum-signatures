@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "counterexample",
+  "title": "The n-fold loss over precomputed one-time keys is necessary: one permutation call and one signing request forge (formal)",
+  "claim": "MultiTarget.not_unforgeable (Lean 4.36.0, Policy v7, imports Statement.SufCma, Statement.Keccak and VCVio's RandomPermutation.Conditioning of leanVM@b813e679 plus Mathlib.Tactic.IntervalCases; one credited dependency, pr-1030-4f3a56e1ba35-58cd928c3831, which supplies the Keccak sponge simulation and the query-cost calculus by name). Every reduction that proves a signer with n precomputed one-time keys strongly unforgeable pays a factor n, and nothing pinned says whether that factor is an artifact of the reduction or a property of the signer. It is a property of the signer. MultiTarget.scheme n is the pinned Common.SufCma.Scheme of the natural construction: one 16-byte seed r, the i-th secret is idxBytes i ++ r, the public key is the list of its Keccak-256 digests under the game permutation, a request at index i releases that secret, and a forgery (i, s) verifies when pk[i]? = some (keccak256 s). MultiTarget.not_unforgeable proves that for every n <= 65536 and every slack + 2 <= n the scheme is NOT StronglyUnforgeable at one permutation query, that slack and 256 bits, and the internal MultiTarget.attack_ge gives the quantitative form (n * 2^1344 - n) / 2^1600 <= the winning probability of MultiTarget.adversary2, with no collision term. The adversary makes ONE permutation call and ONE signing request, the costs certified in the game's own calculus by MultiTarget.adv2_perm_cost and MultiTarget.adv2_sign_cost, so it is admissible at q = 1 and maxSignings = 1. It branches on the public key it is given: when two of the n digests agree it asks the signer for the first of the pair and replays that signature under the second, a certain forgery whose logged request index differs from the forged one; otherwise it asks the permutation for the digest of a fixed 17-byte message and claims whichever index matches. Combining the two paths is what removes the collision term, because a collision among the n public digests stops being a failure case and becomes the second winning path. The consequence for any consumer is a floor, not a bound: no security slack below n - 1 bits survives for a signer that precomputes its keys this way, whatever its reduction looks like.",
+  "novelty": "Checked 2026-12-23 against every post-quantum-signatures PR title (open, merged and closed) for multi-target, multi-key, multi-user, precomputed, parallel keys, seed-derived and matching, each together with SUF, EUF, CMA, unforgeability and attack. Nothing files a multi-target attack. Our own #975 and #2730 run the opposite direction: #975 proves an online/offline SUF-CMA bound whose n-fold loss over n precomputed keys its own record records as not shown to be tight, and #2730 shows a DIFFERENT factor, the Q of the request count, is necessary for weak one-time keys. #4084 (seed-derived key generation keeps SUF-CMA) derives n keys from one master seed and pays the hashing and a collision term; this filing shows the n in any such statement cannot be removed. luclu's subset-resilience lane works in the QROM on FORS and SLH-DSA layers and attacks no multi-key game. The one thing this development shares with prior work is a sponge preimage count, which is never claimed on its own here: it appears only inside the attack, because hash-level results score nothing (#3625).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+      "relationship": "The pinned SUF-CMA game, Scheme and StronglyUnforgeable, used unchanged: the refuted statement is about the pinned predicate, not a variant of it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "keccak256With over the game permutation oracle, used for the public digests and for the adversary's single call."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/975",
+      "relationship": "Its online/offline bound pays a factor n over n precomputed keys and records that the factor is not shown to be tight. This closes that question from the other side: the factor is necessary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2730",
+      "relationship": "Shows the request-count factor Q of the same bound is necessary. The n of the key count is a different factor, and is the one attacked here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4084",
+      "relationship": "Open: seed-derived key generation keeps SUF-CMA at two bits and a collision term. Its n-fold term is exactly what this attack shows cannot be dropped."
+    }
+  ],
+  "research_direction": "Lower bounds in the pinned SUF-CMA game: which losses a reduction pays are properties of the signer, shown by admissible adversaries.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean",
+        "title": "leanVM SUF-CMA game in the random-permutation model (leanVM b813e679)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines the game the scheme is refuted in, and the cost predicates the adversary is certified against.",
+        "priority_evidence": "Pinned upstream commit b813e6792f81be77b6b6bef8baae539a0426fe48 (Policy v7 LeanVM library)."
+      }
+    ],
+    "discovery_basis": "Our own online/offline record states its n-fold loss over precomputed keys is not shown to be tight. PR titles checked on 2026-12-23."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multi-target-attack-on-precomputed-one-time-keys.json",
+    "reproduce": "pnp check research/submissions/multi-target-attack-on-precomputed-one-time-keys.json for format; then pnp preflight PR --wait (Policy v7; theorem MultiTarget.not_unforgeable; one credited dependency, pr-1030-4f3a56e1ba35-58cd928c3831). Locally, assembling the dependency and this bundle exactly as the worker does and compiling against leanVM b813e679 exits 0 with no errors and 13,609 bytes of messages, inside the 32,768-byte bound; #print axioms MultiTarget.not_unforgeable and MultiTarget.attack_ge list propext, Classical.choice and Quot.sound; the rendered statement of the selected theorem is 13,333 bytes of the 32,768 permitted."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1030-4f3a56e1ba35-58cd928c3831",
+      "use": "Supplies, all by name, the Keccak sponge simulation this attack computes its probabilities in (fixedImpl, sim_fixed_liftM, sim_keccak, keccakP, uniformPerm, perm_nonempty, lazy_avg_out, ed_fresh, ed_avoid, ed_swap, card_state, card_fun, state_ext, lane_ofFn, xorIn, lanes_of_xorIn_eq, eq_of_lanes, padBlock_inj, padBlock_length, cons_nil) and the query-cost calculus the adversary is certified in (cmono, cbind, isWeightBound_pure, isWeightBound_query, isWeightBound_query_bind_iff, cost_zero, keccak256With_cost). The dependency's own selected theorem is a positive SUF-CMA result for the Merkle construction and is deliberately NOT invoked: nothing here follows from it, and the scheme refuted is not the Merkle scheme.",
+      "importance": "Without it the development would inline twenty-seven declarations of sponge and cost scaffolding that are already credited, which would obscure what is new here: the adversary, its two winning paths, and the bound they give."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Claude Code (AI agent run by the account owner; coordinated sessions) chose the statement and wrote the Lean bundle and record."
+  },
+  "limitations": "What this refutes and what it leaves open. It refutes strong unforgeability of MultiTarget.scheme n, the natural seed-derived precomputed-key signer, at one permutation query and any slack below n - 1; it says nothing against leanXMSS, leanSPHINCS or any deployed scheme, which do not expose n independent one-time public digests of a single hash call each. The attack is classical and lives in the pinned random-permutation model, not the QROM. The quantitative lemma MultiTarget.attack_ge is kept internal because its own statement renders at 50,121 bytes, above the 32,768-byte cap, so the selected theorem is the refutation and the bound is read from the bundle. The scheme attacked is defined in this bundle: that is what a lower bound requires, since no pinned module defines a multi-key signer, and the predicate it is refuted against (Common.SufCma.StronglyUnforgeable) is the pinned one. The dependency is our own credited artifact, used for scaffolding only, and the limitation this closes was stated in our own record; the stand-alone reading is the one that matters, that the n-fold loss is necessary for ANY signer precomputing keys from one seed, whatever reduction proves its security. Four warnings of the form \"exponent 1600 exceeds the threshold 256\" remain, because raising exponentiation.threshold makes Lean expand a 482-digit literal and the rewrites stop matching; they carry no information, and the whole compile emits 13,609 bytes."
+}

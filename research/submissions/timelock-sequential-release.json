@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Iterated-hash timelock release: exact sequentiality, parallel width cannot shorten the delay (formal)",
+  "claim": "Timelock.result models a sequential-work (timelock / VDF-style) release for an aggregate signature block: the release value is H^[n] x, n iterated hashes from a public start x (e.g. the aggregate digest), with H injective and x outside the range of H (ideal-hash model). Reach r y means y is reachable within r parallel rounds, where each round may query H on any previously reached value with unbounded queries per round. Proved as one conjunction: (1) Characterization: Reach r y iff y = H^[k] x for some k <= r. (2) Exact round bound: H^[n] x is reachable in r rounds iff n <= r, so no amount of parallel width shortens the delay below n sequential rounds, and n rounds suffice. (3) Exactly r+1 distinct values are reachable within r rounds. (4) Checkpoint splice: H^[n] x = H^[n-m] (H^[m] x), and resuming from the m-th iterate reaches the release value in r further rounds iff n - m <= r. (5) Start binding: H^[n] x' = H^[n] x iff x' = x. (6) Sequential evaluation cost is exactly n hash steps.",
+  "novelty": "First verifiable-delay / timelock sequentiality result on this track: title searches for 'verifiable delay', 'vdf', 'timelock' and 'time-lock' returned 0 hits among the 1000 most recent PRs on 2026-12-20. Neighbouring work is different in kind: the forward-secure seed ratchet (#2961, merged) proves past-period security under break-in, not a sequentiality lower bound; hash-chain rho-iteration frontiers (#2388/#2740, closed) bound preperiod+period of a finite-state iteration, the opposite regime from an injective H with x outside its range where all iterates are distinct; sequential countersignatures (#3040) are an unforgeability game. New here: an operational parallel-round reachability model with unbounded width per round, the exact iff round bound n <= r (parallelism provably useless), the exact r+1 reachable-value count, checkpoint-resume exactness, and start binding, as one conjunction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2961",
+      "relationship": "Merged forward-secure signatures from a Keccak-256 seed ratchet: break-in compromise leaves past periods secure. A security-under-compromise result; it proves no sequentiality lower bound and no parallel-round reachability characterization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2740",
+      "relationship": "Closed hash-chain rho-iteration frontier: preperiod + period at most the state size, both extremes sharp. Finite-state iteration eventually cycles; here H is injective and x is outside its range, so iterates never repeat and the exponent is unique, which is exactly what makes the round bound tight."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3040",
+      "relationship": "Open sequential countersignatures unforgeability in the SUF-CMA game. Sequentiality there is signing order; here it is a work/delay lower bound against parallel adversaries."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/601",
+      "relationship": "Boneh et al., Verifiable Delay Functions (CRYPTO 2018): sequential evaluation with fast verification. This submission proves the exact sequentiality core for iterated hashing in the ideal-hash model; it does not claim succinct/fast verification."
+    }
+  ],
+  "research_direction": "Sequential-work / timelock release for aggregate signature blocks: exact parallel-round lower bounds for iterated hashing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2018/601",
+        "title": "Verifiable Delay Functions",
+        "authors": [
+          "Boneh",
+          "Bonneau",
+          "Bunz",
+          "Fisch"
+        ],
+        "relationship": "Defines sequentiality: evaluation needs a prescribed number of sequential steps even for parallel adversaries. This work formalizes that property exactly for iterated hashing.",
+        "priority_evidence": "CRYPTO 2018, ePrint 2018/601."
+      }
+    ],
+    "discovery_basis": "Surveyed the 1000 most recent track PR titles on 2026-12-20 (0 hits for verifiable delay / vdf / timelock / time-lock; nearest neighbours #2961, #2740, #3040), then derived the parallel-round reachability model and all six laws from first principles; proved in Lean 4.36.0 with no sorry, no native_decide, no external submission dependencies."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/timelock-sequential-release.json",
+    "reproduce": "Run pnp check research/submissions/timelock-sequential-release.json on the pinned verifier, and pnp preflight on the PR for the hosted 6-checker run. Selected theorem: Timelock.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the parallel-round reachability model for iterated-hash timelock release and proved exact sequentiality (rounds iff n <= r at any width), the r+1 reachable count, checkpoint splice, start binding and exact n-step cost in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Ideal-hash model: H is injective and the start x is outside the range of H, so this is an exact generic-oracle sequentiality result, not a claim about any concrete hash function; a real instantiation inherits only computational sequentiality under random-oracle-style assumptions, and precomputation before x is known is out of scope. No succinct or fast verification is claimed: verifying H^[n] x by recomputation costs n hashes, unlike a full VDF. The adversary model allows unbounded queries per round and arbitrary adaptivity across rounds, but no algebraic shortcuts, collisions, or side channels. Wall-clock delay calibration, hardware speed ratios, and proof-of-work difficulty adjustment are out of scope."
+}

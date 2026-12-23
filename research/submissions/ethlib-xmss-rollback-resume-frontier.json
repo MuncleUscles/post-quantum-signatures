@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "claim": "XmssRollbackResume.result proves the exact safe-rollback threshold for EthLib's leanXMSS signer (EthLib.Cryptography.Xmss XmssSigner, XmssSignerStep, XmssSignerRun). Fix the leaves released in a first epoch and a restored persisted record, with the restored signer crashed (no counter in memory). Every run of the restored signer, over any sequence of persist, sign, crash and restart steps, releases leaves disjoint from the first epoch if and only if every released leaf lies strictly below the restored record, with the single exception of the maximal 64-bit leaf, which no draw can release again because drawing it would move the counter past 2^64. Necessity is explicit: if a non-maximal released leaf lies at or above the restored record, the restored signer persists its record to that leaf, restarts onto it, persists one past it and signs, releasing the same one-time leaf a second time. Sufficiency is a floor invariant across all steps: a signer whose record and counter in memory start at or above the restored record only releases leaves at or above it with room for the counter to advance. Hence a backup record is safe to restore exactly when it is above every non-maximal leaf ever released, strictly weaker than matching the final persisted record whenever persisting ahead and crashing made that record overshoot the releases.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-xmss-rollback-resume-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-xmss-rollback-resume-frontier.json (imports listed in the artifact, no dependencies). Local Lean 4.36.0 --trust=0 clean, axioms propext/Classical.choice/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "The restored signer starts crashed, with no counter in memory, exactly as a backup restore does; a restored signer that also resurrects a stale counter in memory below its record is a different state and is not covered. The statement is about leaf reuse in EthLib's signer model only: it does not price the cryptographic damage of a repeated leaf, model concurrent instances sharing one record, or say which leaves a concrete key released.",
+  "novelty": "Upstream EthLib proves one signer run releases no leaf twice (XmssSignerRun.nodup), two instances drawing first from one counter in memory repeat a leaf (XmssSignerStep.not_nodup_of_shared_start), and two leaf histories are disjoint when the second starts at or after the counter where the first ended (XmssLeafHistory.nodup_append_of_le). No upstream result characterises how far a restored record may roll back below the final persisted record. This bundle proves the leaf-wise threshold is exact, including the maximal-leaf exception created by the checked counter increment, so the history condition is sufficient but not necessary for a crash-restored signer. Searches of open and closed PRs for XMSS rollback, restored signer, backup leaf reuse and leaf-reuse counter thresholds found no such statement; the closed rollback PRs #735 and #751 concern TreeHash snapshot and digest-cache budgets, not signer-counter rollback. The credited xmss-watermark-rollback-recovery extends the signer with a slot clock and rate cap and proves a watermark guard sufficient, with tightness below the watermark; it does not characterise, in EthLib's unextended signer model, exactly which restored records are safe against a given released set, nor the maximal-leaf exception.",
+  "prior_art": [
+    {
+      "reference": "EthLib.Cryptography.Xmss XmssSigner, XmssSignerStep, XmssSignerRun, getNextXmssLeafIndex (pinned EthLib)",
+      "relationship": "The signer model whose restored-record rollback threshold is characterised."
+    },
+    {
+      "reference": "EthLib.Cryptography.Proofs.Xmss.Leaves XmssSignerRun.nodup, XmssSignerStep.not_nodup_of_shared_start, XmssLeafHistory.nodup_append_of_le (pinned EthLib)",
+      "relationship": "Upstream no-reuse within a run, shared-counter reuse, and the sufficient history condition this threshold sharpens."
+    },
+    {
+      "reference": "EIP-8530 leaf-reuse discussion, cited in EthLib.Cryptography.Proofs.Xmss.Leaves",
+      "relationship": "External motivation: a leaf signing two messages exposes the one-time key at that leaf."
+    },
+    {
+      "reference": "Credited track contribution xmss-watermark-rollback-recovery",
+      "relationship": "Extended slot-clock/rate-cap signer with a sufficient watermark guard; this bundle gives the exact restored-record threshold in EthLib's unextended XmssSignerRun model."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Persisting ahead and crashing burns leaves between the counter in memory and the record, so the final record overshoots the released leaves; the floor invariant for a restored signer and the persist-restart-persist-sign replay show the exact rollback threshold is leaf-wise, with the checked increment exempting only the maximal leaf.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "track contributors"
+        ],
+        "priority_evidence": "Upstream EthLib development precedes this formalisation; the rollback threshold is absent upstream.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "relationship": "Track territory and upstream EthLib development.",
+        "title": "EthLib leanXMSS signer rollback is safe exactly above every non-maximal released leaf (formal)"
+      }
+    ]
+  },
+  "research_direction": "Hash-based signatures: leanXMSS signer state, crash recovery, backup rollback and one-time leaf reuse.",
+  "schema_version": 3,
+  "title": "EthLib leanXMSS signer rollback is safe exactly above every non-maximal released leaf (formal)"
+}

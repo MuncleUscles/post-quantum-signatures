@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact AES-CTR counter-reuse frontier for pinned EthLib: counters coincide iff indices agree modulo 2^min(m,128) (formal)",
+  "claim": "Anchored to the pinned EthLib AES-CTR standard incrementing function EthLib.Cryptography.Aes.inc (NIST SP 800-38A Appendix B.1) and its counter blocks, with zero self-definitions in the root statement. For every increment width m, every initial counter block T, and all indices i and j, with zero hypotheses: the i-th and j-th counters Nat.repeat (inc m) i T and Nat.repeat (inc m) j T are equal if and only if i and j agree modulo 2 ^ min m 128. So the counter sequence has exact period 2^m for m at most 128, the period saturates at 2^128 for larger m (where inc m acts as inc 128), no counter repeats before that many blocks, and every repeat after that is forced at exactly the period multiples. This is the exact reuse boundary SP 800-38A section 6.5 requires: CTR is secure only if no counter block repeats under one key.",
+  "novelty": "First exact counter-reuse frontier for pinned EthLib AES-CTR: a fresh sweep on 2026-12-23 found zero Aes.Ctr, blockToNat, repeat_inc, aes-ctr or theorem-name hits in GitHub search in MuncleUscles/post-quantum-signatures, no aes slug among the 1291 research submission slugs (slug free in artifacts and submissions, both 404), and zero Aes.Ctr or blockToNat hits among the 4652 live bricks. Upstream EthLib.Cryptography.Proofs.Aes.Ctr proves blockToNat_repeat_inc (the low m bits grow by k modulo 2^m), repeat_inc_injOn (distinct indices below 2^m give distinct counters, for m at most 128) and repeat_inc_two_pow (2^m increments return to the first counter), but states no classification of equality for arbitrary indices and nothing for m above 128. This submission lifts those to the exact fiber of the whole counter sequence for every m, including the sharp saturation at m = 128 where a larger width acts as 128. It is not an AES-GCM admission or tag frontier (different mode and error precedence, previously rejected on this track), not a hash-round, codec or capacity classification, and not the alt_bn128 pairing aggregation in review. The exact boundary is when a CTR keystream counter can repeat, the operational frontier a counter-mode user must respect.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pinned EthLib.Cryptography.Proofs.Aes.Ctr blockToNat_repeat_inc, repeat_inc_injOn and repeat_inc_two_pow (upstream, imported)",
+      "relationship": "Upstream proves the low-bits formula for m at most 128, injectivity below one period, and return after 2^m increments. This submission proves the exact equality classification for arbitrary indices i and j and every width m, with period 2 ^ min m 128 and saturation above 128; no such iff is stated upstream."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #3668 EthLib AES-GCM admission frontier",
+      "relationship": "AES-GCM short-tag and length-error admission precedence. Different mode and statement from the CTR counter sequence fiber; no counter equality classification is proved there."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #3954 EthLib alt_bn128 pairingCheck exact frontier",
+      "relationship": "BN254 pairing aggregation acceptance. Disjoint scheme from AES-CTR counter reuse."
+    }
+  ],
+  "research_direction": "AES-CTR counter sequence in pinned EthLib: exact period and reuse fiber of the SP 800-38A Appendix B.1 increment.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Aes/Ctr.lean",
+        "title": "Exact AES-CTR counter-reuse frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned inc, blockToNat, blockOfNat and Block definitions (SP 800-38A Appendix B.1 and section 6.5), whose counter sequence fiber is classified exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@7e6e4b91 policy stack and compiled against the local EthLib oleans with Lean 4.36.0; imported module EthLib.Cryptography.Proofs.Aes.Ctr."
+      }
+    ],
+    "discovery_basis": "On 2026-12-23 swept GitHub search in the track repository (Aes.Ctr 0, blockToNat 0, repeat_inc 0, aes-ctr 0, theorem name 0, slug 0), the 1291 research submission slugs (no aes slug, artifacts and submissions both 404), the evidence index (AES only in rejected #3668 AES-GCM admission and an unrelated FAEST title), and the live bricks index (4652 bricks, Aes.Ctr and blockToNat 0). BLS, secp256r1, hash-round, codec, AEAD-framing and XMSS/WOTS families were excluded as recently judged, saturated or in review. Pqsig policyHash 1a1c83a6, protocolCommit 89ed6956 and clientCommit da044c0f were refreshed from main .open-math before selecting; changelog latest 2026-12-21 with no pqsig rule change, track AGENTS.md read."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aes-ctr-counter-reuse-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Proofs.Aes.Ctr] (pinned EthLib): run lean --trust=0 -DmaxHeartbeats=2000000 with EthLib on LEAN_PATH on the artifact source with the import prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (import Init + imports + bundle namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream inc and Block."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the AES-CTR counter-reuse frontier after dedup sweeps (research slugs, GitHub search, evidence index, live bricks index) excluding BLS/secp256r1/hash-round/codec/AEAD and saturated XMSS/WOTS families, derived the exact fiber of the counter sequence for arbitrary indices including the m above 128 saturation via inc m = inc 128, and stated and proved the exact iff in Lean 4.36.0 anchored to pinned EthLib.Cryptography.Aes.Ctr."
+  },
+  "limitations": "Exactness is for the counter sequence itself: it classifies when two counters from one initial block coincide, but does not prove keystream security, that distinct counters give distinct keystream blocks for a non-injective cipher argument, or anything about initial-counter choice across messages, which SP 800-38A leaves to the caller."
+}

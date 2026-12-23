@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib@7e6e4b91 chain step-query frontier: executed vs essential, overshoot collapse (formal)",
+  "claim": "ChainStepQuery.result. For the pinned HashSig.OverPermutation.walkChain (step functions Fin n -> Digest -> m Digest, walk from start for steps positions), executed queries and output-determining queries are classified exactly and they differ precisely at overshoot. Dependence: in any monad, two step families agreeing on the window [start, start+steps) give the same walk. Essentiality: a step position t can influence the Id output (some two families agreeing off t give different walks) iff start <= t < start+steps and start+steps <= n; the starting value can influence the output iff steps = 0 or start+steps <= n; the output is independent of the whole step family iff steps = 0 or n < start+steps. Executed queries: a tallying walk in StateM Nat makes exactly min steps (n-start) step calls and returns the Id value, a logging walk queries exactly the positions start, start+1, ..., start+min steps (n-start)-1 in order with no repeats, and the window intersected with [0,n) has that same cardinality; the logged positions are exactly [start, start+min steps (n-start)), the tally is monotone in steps, and at the boundaries the tally is s+steps with no overshoot, s+(n-start) under overshoot, and s from start >= n. Windows split exactly: [start,start+a) and [start+a,start+a+b) are disjoint and union to [start,start+a+b). Overshoot consequence: if start < n < start+steps the walk still executes n-start step queries, yet its output is independent of every step function and of the starting value, so executed-query accounting overcounts security-relevant queries exactly there; with no overshoot executed and essential counts both equal steps, and from start >= n no query is executed and a positive walk is pure 0. Deployed consequence at HashSig.chainLength = 4: for every Winternitz digit, the signer opening window [0,digit) and verifier recovery window [digit,3) are disjoint, union to [0,3), and their cardinalities sum to 3, so per chain signer and verifier together touch each of the three step positions exactly once; recovery step t is essential iff digit <= t and opening step t is essential iff t < digit; and for both pinned schemes, Sphincs.Verification.chainWalk and LeanXmss.Verification.chainWalk (in particular recoverChain, the window [digit,3)) are unchanged when the permutation is replaced by one whose tweakable hash agrees on exactly the window chain-step addresses; the digit also sits as a leaf index below the height-3 EthLib Merkle root position.",
+  "novelty": "The strongest precedents split the walk, recover the endpoint, transport it between monads, and classify a Merkle dependency window, but none classifies which step queries of a hash-chain walk are executed versus which can determine the output. Credited #618 proves the split law and that an overshooting walk discards its value for pure 0; it does not count the step calls an overshooting walk still executes, give the executed-query sequence, or prove the essential-position iff (window membership plus no overshoot) with the value-essentiality and whole-family-independence iffs. Credited #2785 proves signer opening then verifier recovery reaches the endpoint; it does not prove the opening and recovery windows partition the three step positions with each position essential on exactly one side, nor that chainWalk, in particular recovery, is determined by the window step hashes alone under a permutation swap. Credited #2524 is the dependency window of buildTree leaves, a different upstream object whose window never collapses: here the essential set is empty exactly in the overshoot regime even though n-start queries are executed, which is the new mechanism. Credited #3739 transports walkChain under monad maps; the tallying and logging instantiations here instead extract the exact call count min steps (n-start) and the exact ordered query sequence from the walk itself. Open foldPath sibling-locality and credited otsLeaf read-set and verifier permutation-count records were also checked: they concern Merkle siblings, claimed chain values, and whole-verifier Keccak calls, not per-step executed-versus-essential classification of walkChain.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/618",
+      "relationship": "Proves the unconditional split law and that an overshooting walk discards its value for pure 0. It does not count the step calls an overshooting walk still executes (here exactly n-start, with the exact ordered query sequence), nor prove the essential-position iff: t can influence the output iff t is in the window and there is no overshoot, with the value-essentiality and whole-family-independence iffs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2785",
+      "relationship": "Proves opening then recovery reaches the 3-step endpoint and the walk splits at cuts. It does not prove the opening window [0,digit) and recovery window [digit,3) partition the three step positions disjointly with cardinalities summing to 3, that each step position is essential on exactly one side, or that recoverChain in both schemes is determined by the recovery-window step hashes alone under a permutation swap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2524",
+      "relationship": "Dependency window of buildTree leaves: agreement on the leaf window suffices and every window leaf is essential. That window never collapses and no queries are counted. Here the object is walkChain step positions, the essential set is empty exactly under overshoot even though n-start step queries are executed, and the executed count and sequence are exact in tallying/logging monads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3739",
+      "relationship": "Transports walkChain and sequenceFin under pure/bind-preserving monad maps, overshoot branch included. Transport alone gives no call count or query sequence; here the StateM Nat tally and StateM (List Nat) log instantiations extract exactly min steps (n-start) executed calls and the ordered positions start..start+min steps (n-start)-1 from the walk itself, alongside the essentiality classification."
+    }
+  ],
+  "research_direction": "Hash-chain iteration step-query frontier: executed vs essential queries, overshoot collapse, signer/verifier partition (pinned leanSPHINCS/leanXMSS).",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/618",
+        "title": "Pinned leanXMSS/leanSPHINCS walkChain overshoot defect: 3 steps reach the endpoint, the 4th discards it for pure 0, 0 hypotheses",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Proves the unconditional split law and that an overshooting walk discards its value for pure 0. It does not count the step calls an overshooting walk still executes (here exactly n-start, with the exact ordered query sequence), nor prove the essential-position iff: t can influence the output iff t is in the window and there is no overshoot, with the value-essentiality and whole-family-independence iffs.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2785",
+        "title": "Exact leanSPHINCS WOTS+C chain opening/recovery law: signer d steps then verifier 3-d steps reach the 3-step endpoint for every digit (formal)",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Proves opening then recovery reaches the 3-step endpoint and the walk splits at cuts. It does not prove the opening window [0,digit) and recovery window [digit,3) partition the three step positions disjointly with cardinalities summing to 3, that each step position is essential on exactly one side, or that recoverChain in both schemes is determined by the recovery-window step hashes alone under a permutation swap.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2524",
+        "title": "Pinned HashSig buildTree exact dependency window: window agreement is sufficient, every window leaf sharp, same-level windows tile exactly",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Dependency window of buildTree leaves: agreement on the leaf window suffices and every window leaf is essential. That window never collapses and no queries are counted. Here the object is walkChain step positions, the essential set is empty exactly under overshoot even though n-start step queries are executed, and the executed count and sequence are exact in tallying/logging monads.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3739",
+        "title": "HashSig sequenceFin and walkChain transport exactly under every pure/bind-preserving monad map (formal)",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Transports walkChain and sequenceFin under pure/bind-preserving monad maps, overshoot branch included. Transport alone gives no call count or query sequence; here the StateM Nat tally and StateM (List Nat) log instantiations extract exactly min steps (n-start) executed calls and the ordered positions start..start+min steps (n-start)-1 from the walk itself, alongside the essentiality classification.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Read the pinned HashSig.OverPermutation.walkChain definition (recursive on steps, step index start+steps-1, pure 0 past the step-function count) and its two deployed instantiations Sphincs.Verification.chainWalk/recoverChain and LeanXmss.Verification.chainWalk/recoverChain. Collision search over the credited corpus and open PR titles/claims for walkChain, chainWalk, recoverChain, overshoot, essential, dependence window, counting monad, step calls and query count found the split/overshoot, opening/recovery, transport and buildTree-window records but no executed-versus-essential step-query classification; nearest neighbours were checked individually. Proof: window agreement by induction on steps in any monad; essentiality witnesses are constant-increment step families differing by one extra increment at the tested position, evaluated in closed form; overshoot collapse is the final pure-0 branch; tally and log counts are inductions in StateM Nat and StateM (List Nat) tracking min steps (n-start)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hashsig-chain-step-query-frontier-exact.json",
+    "reproduce": "Compile the artifact with Lean 4.36.0 against the pinned EthLib stack (imports EthLib.Cryptography.Proofs.HashSignatures) and audit ChainStepQuery.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt over the pinned upstream definitions; no theorem of another record is used."
+  },
+  "limitations": "Essentiality is existential over step families: a window position is essential when some pair of families agreeing elsewhere distinguishes the walk, not a claim that the deployed Keccak step hash at that address is essential for a fixed permutation, seed and value, where a hash collision could mask it. The tally and log count step-function calls of walkChain; they do not count Keccak-f permutations inside a tweakable hash, whose input length is fixed per step but whose sponge cost is a separate accounting. The permutation-swap clauses assume agreement of the tweakable hash on the recovery-window chain-step addresses for every payload value; they do not assert such a swapped permutation is efficiently constructible. No forgery probability or QROM bound is asserted: the executed-versus-essential classification is an input to multi-query accounting, not a security bound itself."
+}

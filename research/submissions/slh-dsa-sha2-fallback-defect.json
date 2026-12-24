@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "SLH-DSA SHA2 total-bundle defect exact: rejected addresses derive public zero secret, keys collapse to 2 fallbacks (formal)",
+  "claim": "The selected theorem Sha2FallbackDefect.result prices the fail-open boundary of the pinned SLH-DSA SHA2 total primitive bundle (SLHDSA.Concrete.sha2Primitives). Checked ADRSc compression rejects an address exactly when it is noncanonical, its layer does not fit one byte, or its tree does not fit eight bytes. At every rejected address, for every Params and every PK.seed and SK.seed, the bundle PRF that derives WOTS+ and FORS secret values returns the public all-zero node: secret derivation there is secret-independent and known to anyone. The tweakable-hash address key of a rejected address is a type-tagged fallback, every fallback is one of exactly two keys (byte 9 equal to 7 for type at most 4, 8 otherwise, and the two are distinct), so Thash aliases across all rejected addresses of one type class for every seed and message list and PRF outputs coincide across rejected addresses and secret seeds. On the checked domain the address key is injective and never equals a fallback key. Concrete rejected WOTS-PRF (type 5, word3 = 1) and FORS-PRF (type 6, word2 = 1) addresses witness the collapse: both derive the zero secret under every seed. Consumers of the total bundle must therefore carry the checked-domain hypotheses at every PRF and Thash call; dropping them loses secret derivation and address domain separation completely, not gradually.",
+  "novelty": "GitHub and live-corpus search of the Signatures track (2026-12-25, credited 1381 and open 437) finds no paper on sha2FallbackKey, checkedNodeOrZero, sha2AdrsKey or sha2Thash. Nearest neighbours are distinct: credited #1524 prices SHA-2 compression cost and the ADRSc frontier on checked addresses; credited #4216 and #4213 classify EthLib leanSPHINCS hypertree and FORS node addresses; credited #2974 proves leanSPHINCS PRF input injectivity on its domain; open #4516 classifies the SLH-DSA prehash registry. None states the total SHA2 bundle behaviour at rejected addresses: public-zero secret derivation for all seeds and collapse of tweakable-hash keys to exactly two fallbacks, with checked-domain injectivity as the exact dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Concrete/FIPS.lean",
+      "relationship": "Pinned upstream SLH-DSA SHA2/SHAKE primitive bundles, checked address adapter, fallback key and total PRF/Thash definitions over which the defect is stated."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Security/KeySeparation.lean",
+      "relationship": "Pinned upstream key-separation lemmas: checked-domain key byte 9 is the type code and never a fallback key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1524",
+      "relationship": "Credited SHA-2 compression cost and ADRSc frontier on checked addresses; does not price rejected-address behaviour of the total bundle."
+    }
+  ],
+  "research_direction": "SLH-DSA SHA2 primitives: rejected-address fallback defect",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Concrete/FIPS.lean",
+        "title": "Pinned VCVio SLH-DSA FIPS 205 SHA2 and SHAKE primitive instantiations",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines sha2Primitives, sha2AdrsKey, sha2FallbackKey, checkedNodeOrZero and sha2PRFChecked; this paper proves their rejected-address collapse and checked-domain dichotomy.",
+        "priority_evidence": "Track-pinned VCVio revision de1c84d6a948a3f7f6b379d94dd4358904188b34; FIPS 205 Sections 11.1, 11.2.1 and 11.2.2 SHA2 instantiations."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Address.lean",
+        "title": "Pinned VCVio SLH-DSA hash address ADRS",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines Adrs, isCanonical and compressSha2Checked, the checked ADRSc domain whose complement is priced here.",
+        "priority_evidence": "Track-pinned VCVio revision de1c84d6a948a3f7f6b379d94dd4358904188b34; FIPS 205 Section 4.2 ADRS and Section 11.2 ADRSc."
+      }
+    ],
+    "discovery_basis": "Screened pinned VCVio signature interfaces and credited limitations on 2026-12-25 for the Sig breaker-track stock gap, killing aggregate rogue-key (open #4386), signing-hazard gates (credited #4205 and #3184), framing-alias and synchronized-epoch shapes (recent merit flips) and hash-and-sign (in review #4334); the SHA2 total bundle's rejected-address fallback had no track paper, with nearest neighbours #1524, #4216, #4213, #2974 and open #4516 checked at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slh-dsa-sha2-fallback-defect.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slh-dsa-sha2-fallback-defect.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the SLH-DSA SHA2 total-bundle rejected-address defect: public-zero secret derivation for all seeds, collapse to exactly two fallback tweakable-hash keys, checked-domain injectivity dichotomy and concrete WOTS-PRF/FORS-PRF witnesses. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The defect is at the total Primitives bundle interface: the checked entry points reject these addresses, and reachable honest construction addresses are expected to stay in the checked domain, so no claim is made that a conforming SLH-DSA signer ever calls PRF or Thash at a rejected address. The statement prices exactly what a consumer loses if the checked-domain hypotheses are dropped; it does not bound SHA-256 collision resistance or prove unforgeability of the checked scheme."
+}

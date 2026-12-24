@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HMAC-SHA-512 key-aliasing exact frontier: 128-byte normalization, trailing-zero and long-key aliasing, ipad/opad separation",
+  "claim": "Over the pinned VCVio.Algorithms.Sha2 (VCVio@de1c84d6, the SHA-2 engine the FIPS 205 SLH-DSA SHA2 instantiations select), the exact HMAC-SHA-512 key schedule frontier for every key and message, with no hypotheses: (1) the normalized key hmacKey0Sha512 key always has size exactly 128; if key.size <= 128 its byte list is exactly the key bytes followed by 128-key.size zero bytes, and if 128 < key.size it is exactly the 64-byte sha512 key digest followed by 64 zero bytes, so the 128/129 threshold is sharp and a 128-byte key is its own normalized key; (2) key aliasing is exact at the normalization boundary: appending a zero byte to any key shorter than 128 bytes changes neither the normalized key nor hmacSha512 of any message, and any key longer than 128 bytes has the same normalized key and the same HMAC of every message as its own SHA-512 digest used as key; equal normalized keys give equal HMACs; (3) the ipad and opad blocks xorConst k0 0x36 and xorConst k0 0x5c differ at every one of the 128 byte positions, their bytewise xor is constantly 0x6a, they are unequal as blocks, and xorConst is an involution recovering k0 from either pad; (4) hmacSha512 key msg always has size exactly 64. This pins exactly which distinct keys are interchangeable in the pinned HMAC-SHA-512 construction and that its inner and outer pads are separated at every byte.",
+  "novelty": "First HMAC-SHA-512 classification on this track: credited research submissions (1368 slugs) give zero hits for hmac, ipad, opad and xorconst slugs; GitHub PR search gives zero for hmacSha512, hmacKey0Sha512 and hmac512, and the only xorConst hit is the closed pad512 PR #4194, which classified SHA-512 message padding and stated no key normalization, aliasing or pad separation. Upstream Sha2.lean proves only digest size simp lemmas; it states no hmacKey0Sha512 byte law, no 128-byte threshold dichotomy, no trailing-zero or long-key aliasing and no ipad/opad separation. The open EthLib HMAC PR #4018 classifies the 64-byte-block HMAC-SHA-256 key schedule in a different pinned library (EthLib@7e6e4b91), with a 64-byte normalization threshold and no SHA-512 digest aliasing; the open MGF1 frontier PR #4076 classifies mgf1 expansion in the same VCVio module, not the HMAC key schedule. The new step is the exact 128-byte normalization byte law of hmacKey0Sha512 with its two aliasing regimes, proved by foldl-push list accounting, plus per-byte ipad/opad separation with constant xor 0x6a.",
+  "prior_art": [
+    {
+      "reference": "VCVio VCVio/Algorithms/Sha2.lean (pinned de1c84d6): hmacKey0Sha512, xorConst, hmacSha512, sha512",
+      "relationship": "Pinned upstream definitions classified here; upstream proves digest-size simp lemmas only, no key-normalization byte law, aliasing regime or pad separation."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4018 Exact EthLib HMAC IPAD/OPAD separation (open)",
+      "relationship": "64-byte-block HMAC-SHA-256 key schedule in EthLib; this result is the 128-byte-block HMAC-SHA-512 schedule in VCVio with long-key SHA-512 digest aliasing, a different pinned library and threshold."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4194 SHA-512 pad512 exact frontier (closed)",
+      "relationship": "Classified pad512 message padding, the 111/112 block threshold and checked domains in the same module; no hmacKey0Sha512, xorConst pad separation or key aliasing statement."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4076 Exact MGF1 expansion frontier of pinned VCVio SHA-2 (open)",
+      "relationship": "Classifies mgf1/mgf1Sha512 expansion and checked mask bounds in the same module; does not mention the HMAC key schedule."
+    }
+  ],
+  "research_direction": "Exact HMAC-SHA-512 key normalization, key aliasing and ipad/opad separation for SLH-DSA-SHA2 inputs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/Algorithms/Sha2.lean",
+        "title": "VCVio.Algorithms.Sha2 (pinned VCVio@de1c84d6)",
+        "authors": [
+          "Verified-zkEVM/VCVio contributors"
+        ],
+        "relationship": "Pinned upstream Sha2 declarations the theorem classifies; no upstream proof is imported beyond the pinned module.",
+        "priority_evidence": "Three-gate sweep 2026-12-24: credited slugs 1368 zero hmac/ipad/opad/xorconst slugs; GitHub PR search hmacSha512/hmacKey0Sha512/hmac512 zero hits, xorConst only closed pad512 #4194. Neighbours #4018 (EthLib HMAC-SHA-256, open), #4194 (pad512, closed), #4076 (MGF1, open) checked and distinguished."
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-24 as in priority_evidence; nearest neighbours disclosed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hmac-sha512-key-aliasing-exact-frontier.json",
+    "reproduce": "With Lean 4.36.0 and Mathlib cache at fc4f59e5, compile pinned VCVio Algorithms/Encoding.lean and Algorithms/Sha2.lean to oleans, then lean --trust=0 on import+source (exit 0, axioms exactly propext, Classical.choice, Quot.sound); run pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1455b43Fd2dA385053E53D9438fA2A60E168ee6b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formalization and proof over pinned VCVio Sha2 declarations, locally compiled with Lean 4.36.0 (lean --trust=0, axioms propext/Classical.choice/Quot.sound)."
+  },
+  "limitations": "Key-schedule classification only: no PRF security, collision or unforgeability statement for HMAC-SHA-512, and aliasing is proved in the forward direction (equal normalized keys give equal HMACs); the converse would need injectivity of SHA-512 and is not claimed. The 64-byte-block HMAC-SHA-256 schedule is a different pinned construction and is not classified here."
+}

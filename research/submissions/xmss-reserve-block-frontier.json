@@ -1,0 +1,63 @@
+{
+  "attribution": {
+    "contributions": "Wrote the Lean formalization of the exact block-reservation frontier for the pinned EthLib leanXMSS leaf counter: rounded-up reserved counter bounds with equality classification, crash-waste cycle mean by residue permutation, the persist/waste Pareto feasibility iff, pinned draw and overflow classification, and the exhaustion shrinkage bound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "XmssReserveBlock.xmss_reserve_block_frontier. For the pinned EthLib leanXMSS leaf counter (EthLib.Cryptography.Xmss.XMSSLeafCounter, drawn by getNextXmssLeafIndex), persist-before-sign block reservation of B>=1 leaves from counter n persists R=((n+B-1)/B)*B and discards crash waste R-n. Exactly: n<=R<n+B, R=n iff B divides n, waste<=B-1 with the bound attained; over any B consecutive starting counters waste permutes 0..B-1, so 2*sum waste=B*(B-1); a persist budget P and crash-waste budget W cover N signatures for some block size iff N<=P*(W+1), the exact Pareto boundary with impossibility beyond it; the pinned draw returns the counter leaf and increments it, failing with ArithError.overflow iff the counter is 2^64-1; and for every bound M>=1 reservation keeps the reserved counter below M iff n<=B*((M-1)/B), the largest multiple of B below M, losing at most B counter values; at M=2^64-1 this is the pinned overflow boundary. At the deployed height-32 tree this prices every B: ceil(2^32/B) persists against at most B-1 wasted leaves per crash.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-reserve-block-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/xmss-reserve-block-frontier.json --lean under Policy v7. Select XmssReserveBlock.xmss_reserve_block_frontier; its conjuncts are reserved-counter bounds and equality, waste cycle mean, the persist/waste Pareto iff, pinned draw/overflow classification, and exhaustion shrinkage."
+  },
+  "kind": "lemma",
+  "limitations": "Block reservation with a single persisted rounded-up counter and crash recovery at the reserved value; BDS treehash scheduling, authentication-path recomputation cost, multi-device counter sharing, and storage failure modes beyond crash-to-persisted-value are not modelled. Waste moments are over a full residue cycle of starting counters, not a crash-time distribution.",
+  "novelty": "Nearest neighbours price different quantities: leaf-counter frontier peaks (PR 3711) classify the treehash frontier state of the counter value, iteration capacity (PR 3661) counts remaining draws, signer rollback (PR 3889) classifies safe rollback points, and precommitment under cancellations (PR 4404) optimises pre-drawn leaves. Here the quantity is the persist-before-sign reservation decision itself for the pinned counter: crash waste of rounding the persisted counter up to a block multiple, its exact cycle mean, the persist-count versus waste Pareto feasibility boundary N<=P*(W+1) with impossibility side, and the exact shrinkage of the usable counter range at the pinned overflow boundary.",
+  "prior_art": [
+    {
+      "reference": "Exact XMSS leaf-counter frontier-peak law (closed, PR 3711)",
+      "relationship": "Treehash frontier peaks of the counter value and their merge cascade. Here reservation rounding waste and the persist/waste tradeoff, not frontier state."
+    },
+    {
+      "reference": "XMSS leaf-counter iteration capacity (closed, PR 3661)",
+      "relationship": "Remaining draws before exhaustion. Here how block reservation trades persist count against crash waste and shrinks the usable range below exhaustion."
+    },
+    {
+      "reference": "EthLib leanXMSS signer rollback safety (closed, PR 3889)",
+      "relationship": "Rollback is safe exactly above released leaves. Here the cost side of the standard defence: rounding the persisted counter up to a block multiple and its exact waste."
+    },
+    {
+      "reference": "Optimal precommitment of EthLib XMSS draws under bounded cancellations (open, PR 4404)",
+      "relationship": "Pre-drawn leaves under cancellation bounds. Here persisted block reservation with crash recovery, waste cycle moments and a two-budget feasibility iff."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on post-quantum-signatures via GitHub issue search for checkpoint quantization waste counter (0), reserve block waste persist signer (0), round up counter multiple leaves skipped (0), stride residue class leaf partition signers (0), XmssSigner (14, nearest rollback PR 3889), getNextXmssLeafIndex (45, nearest iteration capacity PR 3661 and frontier peaks PR 3711), claimSet (37, saturated), Merkle multiproof helpers (saturated). Credited slugs in local state contain no reserve-block result. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib source at the Policy v7 commit; the counter and draw are defined there.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Leaves.lean",
+        "relationship": "Defines XMSSLeafCounter and getNextXmssLeafIndex, the pinned counter and draw whose reservation frontier is classified here.",
+        "title": "EthLib Xmss.Leaves: XMSSLeafCounter and getNextXmssLeafIndex"
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "priority_evidence": "Classical background; no priority claimed for XMSS.",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "relationship": "Background on stateful hash-based signatures and one-time leaf reuse, the hazard block reservation defends against.",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard"
+      }
+    ]
+  },
+  "research_direction": "Stateful XMSS signer persistence: exact block-reservation waste and persist-count frontier of the pinned leaf counter",
+  "schema_version": 3,
+  "title": "Exact XMSS reserve-block frontier: persist count vs crash waste Pareto boundary for the pinned leaf counter (formal)"
+}

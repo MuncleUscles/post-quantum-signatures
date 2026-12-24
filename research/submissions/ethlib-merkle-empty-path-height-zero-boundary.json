@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle empty-path boundary (SOUNDNESS.md:130): root-value acceptance at every index, extractors silent",
+  "claim": "Over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib.Cryptography.Proofs.Merkle.Binding.Index (climb, root, path, findSecondPreimage, findPositionCollision, climbPairs), the no-hash-call boundary that upstream leaves uncovered is completely classified. (1) At every height h and index j, the empty climb reaches the root iff the presented value is the root, and both extractors of climb_root_honest return none. (2) At height 0 the root is leaf 0 and acceptance is index-free: at every out-of-range j>=1 the value leaves 0 reaches the root by the empty path while the honest-shape disjunction of climb_root_honest fails, so its hypothesis h/=0 cannot be dropped. (3) At every positive height, presenting the root itself as a leaf value with the empty path reaches the root while that disjunction fails on length, so its hypothesis t/=[] cannot be dropped either. (4) findPositionCollision is silent at height 0 for every start position, value and sibling list, findSecondPreimage is silent on every empty sibling list, and climbPairs on an empty list is empty. (5) At every height and every out-of-range index j>=2^h, the root value reaches the root by the empty path while the honest-shape disjunction fails. Prior gap: SOUNDNESS.md line 130 states an empty path and a tree of height 0 are not covered, the Index module docstring says a climb with no hash call is not covered, and credited PR #2928 covers only h>=1 nonempty dishonest shapes. Obstacle: both extractors key on a last hash call that never happens in this regime, so acceptance and extractor silence must be classified together to show index range and path length are verifier obligations no extractor discharges. Consumer: XMSS/FORS authentication-path verifiers built on this climb, which must check j<2^h and path length themselves at the boundary.",
+  "novelty": "Three-gate dedup 2026-12-24 (hourly19). Credited slugs: 1379 research slugs pulled live; no slug covers the empty-path/height-0 climb boundary; nearest credited is PR #2928 (225, merged) on findPositionCollision dishonest shapes at h>=1 with nonempty paths, which this bundle complements at exactly the excluded boundary. Bricks index: climb_root_honest 0 title hits in open+merged+closed PR search, findPositionCollision only #2928 credited and #3591 closed/rejected (firing characterization and cross-height confusion for nonempty climbs, a different statement). PR titles open+merged+closed (4465 PRs, open 411, max #4480): no empty-path or height-0 climb classification; Merkle multiproof cut #2409 and child-fiber #2444 open are different objects. Upstream itself marks the gap: SOUNDNESS.md:130 and the Binding/Index.lean docstring. Distinct from upstream climb_root_honest, whose hypotheses h/=0 and t/=[] exclude this regime; this bundle proves both hypotheses necessary and classifies acceptance plus extractor silence inside it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Binding/Index.lean",
+      "relationship": "Pinned upstream climb, root, path, findSecondPreimage, findPositionCollision and climb_root_honest imported unchanged. Its docstring states a climb with no hash call (empty path or height 0) is not covered; climb_root_honest assumes h/=0 and t/=[]. This bundle classifies exactly that excluded regime and proves both hypotheses necessary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/SOUNDNESS.md",
+      "relationship": "SOUNDNESS.md line 130 states an empty path and a tree of height 0 are not covered by the Merkle path-binding theorems, and line 129 notes the verifier must check j<2^h and path length itself. This bundle supplies the missing boundary classification behind that note."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2928",
+      "relationship": "Credited 225: findPositionCollision succeeds iff a wrong-length or out-of-range climb reaches the root, for h>=1 nonempty climbs. This bundle is the complementary boundary h=0 / empty path where that extractor and findSecondPreimage are provably silent and acceptance is index-free."
+    }
+  ],
+  "research_direction": "Boundary classification of pinned EthLib Merkle climbs: empty path and height 0, extractor silence, hypothesis necessity.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "SOUNDNESS.md:130 and Binding/Index.lean docstring mark the empty-path/height-0 climb as uncovered; credited #2928 covers h>=1 nonempty shapes only. Selected 2026-12-24 hourly19 delta hunt after declaration-level enumeration of pinned OptimalOTS/VCVio/EthLib surfaces.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Binding/Index.lean",
+        "title": "EthLib Proofs/Merkle/Binding/Index.lean (pinned)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Defines findPositionCollision and proves climb_root_honest under h/=0 and t/=[]; docstring excludes the no-hash-call climb.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in Policy v7 stack; docstring gap present at that commit."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md (pinned)",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Line 130: an empty path and a tree of height 0 are not covered.",
+        "priority_evidence": "Same pinned commit; line numbers verified 2026-12-24 by blob fetch (10475 lines)."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc6962#section-2.1",
+        "title": "RFC 6962 Certificate Transparency, Merkle audit paths",
+        "authors": [
+          "IETF"
+        ],
+        "relationship": "External reference cited by upstream Index.lean for separating leaves from nodes on authentication paths.",
+        "priority_evidence": "Cited in pinned Index.lean docstring."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-empty-path-height-zero-boundary.json",
+    "reproduce": "pnp check research/submissions/ethlib-merkle-empty-path-height-zero-boundary.json --lean with the pinned Policy v7 trusted image (EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c). Only import EthLib.Cryptography.Proofs.Merkle.Binding.Index, theorem MerkleEmptyPath.result, no sorry/native_decide/bv_decide/decide, no self definitions in the statement. Locally verified 2026-12-24 in verifier-assembled form (imports field + namespace wrapper) against pinned upstream sources compiled from scratch: lean --trust=0 Lean 4.36.0 exit 0, axioms propext and Quot.sound only; proof-term scan 0 hits for _private, match_, congr_simp, sorry; automation probe simp/rfl/omega/decide fails on all 5 parts (0/5)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x020b7adDD03cB13Fee5EE2C8Fe900D2963b02701",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Muse Spark (Meta AI) ran the delta three-gate search, found the SOUNDNESS.md:130 documented gap, and wrote the Lean proof against the pinned upstream definitions."
+  },
+  "limitations": "This classifies only the no-hash-call boundary of the pinned EthLib Merkle climb (empty sibling list, and height 0 for the position-collision search): it does not reprove climb_root_honest for h>=1 nonempty paths, does not classify nonempty climbs at height 0 beyond extractor silence, and proves nothing about concrete hash collision resistance or any signature scheme. Acceptance statements are about the climb reaching the root value, not about a deployed verifier that additionally checks index range and path length."
+}

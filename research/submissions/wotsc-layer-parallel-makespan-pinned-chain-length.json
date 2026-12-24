@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact parallel verification makespan for a uniform WOTS+C layer, at the pinned library's own chain length and at every base",
+  "claim": "Selected theorem result, the general theorem wotsc_layer_parallel_makespan_exact instantiated at HashSig.chainLength of the pinned leanXMSS fields, so the root statement is about the library's own chain length rather than an abstract base (Lean 4.36.0, Mathlib, no dependencies, statement in Finset.card, Finset.sum and Nat arithmetic with no definition of the file). A WOTS+C layer of l chains is verified on p identical lanes: a lane runs the verifier walks assigned to it one after another, a walk cannot be split across lanes, and the makespan is the largest lane load. (1) and (2) For a uniform layer, where m chains each need a walk of L steps and the other l - m are already at the top, the optimal makespan is exactly L times the ceiling of m over p: one assignment puts every lane at or below that, and every assignment has a lane at or above it. (3) For arbitrary per-chain costs, any assignment has a lane whose load is at least K times the ceiling, over the chains costing at least K, for every threshold K. (4) The work identity closes: m * L + S equals l * (HashSig.chainLength - 1), with S the slack the checksum leaves. The general theorem over an arbitrary base is proved in the same file and the instantiation is immediate from it. Axioms exactly propext, Classical.choice, Quot.sound; no sorry, no native_decide.",
+  "novelty": "PR #3138 settles base 4 and says of the general case that the worst case over fixed-sum histograms is bounded by M0 + 2 with a sharp example and is not fully classified. Three things are new here. First, the uniform law holds at every base, with both directions proved, so no base-by-base re-derivation is needed; the Winternitz radix is a deployment parameter and leanXMSS and leanSPHINCS do not share one. Second, part (3) is a lower bound for arbitrary profiles that is indexed by a threshold rather than by a histogram: because it holds for every threshold at once, the best of these bounds is exactly what an adversary chooses when it pushes a layer's verification cost up, and it is the quantity the author's numerical search found the worst case to follow. The pigeonhole that drives it is stated over an arbitrary Finset of chains, so it applies to any sub-family of a layer, not only to a whole layer. Third, the statement is tied to the pinned library: its base is HashSig.chainLength from the leanXMSS fields of the pinned stack, not a free parameter, so the result is about the deployed chain length and not only about an abstract schedule.",
+  "limitations": "The exact law is proved for uniform profiles only. For an arbitrary profile this record proves the threshold lower bound and no matching upper bound, so the general classification that PR #3138 leaves open stays open. A search of every profile with a fixed target sum, over base 3 to 7, two to eight chains, every target sum and two to five lanes, found that the worst case is always attained by a profile using at most two distinct walk lengths, in all 2,940 parameter combinations with no exception; that is a numerical finding of the author's, is not proved here, and is stated as a conjecture rather than a result. Lanes are identical, scheduling is offline, and there is no per-chain overhead, sponge, Merkle, randomizer or gas cost. Walk lengths are natural numbers with no tie to a concrete hash; nothing is claimed about leanSPHINCS or leanXMSS constants, which are not imported. The instantiation names the pinned chain length symbolically rather than by its value, so it holds for whatever that constant is in the verifier's stack; the general theorem over an arbitrary base is in the same file.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3138",
+      "relationship": "The credited base-4 makespan law, extended here to every base for the uniform profile, with its open general case addressed only by a lower bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/714",
+      "relationship": "The credited lane-calendar record for barrier-batched leanSPHINCS verification; unused here."
+    }
+  ],
+  "research_direction": "Signatures: how much a parallel verifier can be slowed by the choice of message, once the encoding's target sum fixes the total work.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3138",
+        "title": "Exact indivisible-chain makespan for one base-4 WOTS+C layer",
+        "authors": [
+          "another contributor (wallet 0x3fed786bF7214A67B0c19D11F2EE27E9FC11Db48)"
+        ],
+        "relationship": "The credited record this one extends. Its base-4 law is the uniform case at one base; its stated open point, the unclassified worst case over fixed-sum histograms, is what part (3) and the author's numerical search address.",
+        "priority_evidence": "Credited on the research branch as PR #3138 with head 7dd77db64010; its submission file was read at that head on 2026-12-22 and its claim and limitations are quoted in this record. The track's evidence index was searched the same day for credited records mentioning makespan, lanes or parallel verification, which returned PR #3138, PR #714 and the leanXMSS keygen records and nothing nearer."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/714",
+        "title": "Exact lane calendars, total work and attained makespan for barrier-batched leanSPHINCS verification",
+        "authors": [
+          "another contributor (wallet 0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2)"
+        ],
+        "relationship": "The other credited record on parallel verification. It fixes a barrier-batched schedule over leanSPHINCS constants; this record bounds every assignment at every base and imports nothing from it.",
+        "priority_evidence": "Credited on the research branch as PR #714; read from the evidence index on 2026-12-22."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/HashSignatures.lean",
+        "title": "The pinned stack's leanXMSS hash-signature fields",
+        "authors": [
+          "the EthLib and leanXMSS authors"
+        ],
+        "relationship": "The chain length the instantiation uses comes from these fields: a chain has HashSig.chainLength positions, so HashSig.chainLength - 1 steps.",
+        "priority_evidence": "This problem's policy pins the stack that carries these fields."
+      }
+    ],
+    "discovery_basis": "The question came from PR #3138's own limitations. The first step was numerical, before any Lean: an exact branch-and-bound scheduler over every digit profile with a fixed target sum, for base 3 to 7, two to eight chains and two to five lanes. Two conjectures failed against it and are recorded as failures: that the worst profile saturates the longest walk (201 of 1,554 cases wrong) and that it is uniform plus one remainder job (53 of 2,940 wrong). The profiles that beat both always used two walk lengths, and restricting the search to two lengths reproduced the brute-force worst case in all 2,940 cases. Reading why, the quantity that decides each case is the count of chains above a threshold against the lane count, which is the bound proved here as part (3)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wotsc-layer-parallel-makespan-pinned-chain-length.json",
+    "reproduce": "pnp check research/submissions/wotsc-layer-parallel-makespan-pinned-chain-length.json --lean. result is the instantiation at HashSig.chainLength and wotsc_layer_parallel_makespan_exact the general theorem; #print axioms result gives exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x25A928DBf631e3dE4487b6CaAdcE9c81702418Ba",
+    "contributions": "Read the open point in the credited base-4 makespan record, searched every fixed-sum profile exactly to see what the worst case follows, discarded two wrong conjectures against that search, found that a threshold count against the lane count is the deciding quantity, and proved the uniform law at every base and the threshold bound for arbitrary profiles in Lean.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}

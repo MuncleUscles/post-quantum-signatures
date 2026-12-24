@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One-call permutation hash collision bound: saturation S(F-2)+QK, pair term vanishes at F=2 (formal)",
+  "claim": "Contribution.result improves the pinned EthLib collisionAdvantage_le bound for a one-call permutation hash: for injective encode into Z with |Z|<=K, every output fiber of size at most F, and an adversary making at most q permutation/inverse calls, Q=q+2, S=C(min(Q,K),2)+min(Q,K)*(Q-min(Q,K)), collisionAdvantage encode output adversary <= (S*(F-1)+(Q*K-S))/(|A|-Q) in ENNReal, and the numerator is strictly smaller than the pinned numerator C(Q,2)*F+Q*K whenever F>=2. For F>=2 the numerator equals S*(F-2)+Q*K: at fiber size F=2 the pair term vanishes entirely and the bound is Q*K/(|A|-Q), and since S<=K*Q the numerator saturates linearly in Q once Q exceeds the encoding-set size K instead of growing quadratically. The gain is joint directional accounting: at cache size k with k_Z cached queries in Z, a fresh forward answer is bad only inside the shared-output fibers of the k_Z Z-pairs minus cached answers (at most k_Z*(F-1) points) and a fresh inverse answer is bad only at an uncached point of Z sharing the queried output (at most K-k_Z points), so each direction is charged at most min(k,K)*(F-1)+(K-min(k,K)), using the cache nodup invariant that each encoding point is cached at most once.",
+  "novelty": "Formula-level delta against pinned EthLib.Cryptography.LazyPermutation.collisionAdvantage_le (EthLib@7e6e4b91): numerator C(Q,2)*F+Q*K improves to S*(F-1)+(Q*K-S) with S=C(min(Q,K),2)+min(Q,K)*(Q-min(Q,K)), i.e. S*(F-2)+Q*K for F>=2. Pair coefficient drops F to F-2 and the pair count saturates at S<=K*Q: at F=2 the pair term is eliminated (pinned C(Q,2)*2+Q*K vs Q*K), and for Q>>K the numerator is linear in Q where the pinned bound is quadratic. Live dedup 2026-12-24 gh search post-quantum-signatures: collisionAdvantage 0, OneCallPermutation 0, CollidesIn 0; nearest merged #3928 is the independent-answers flag frontier importing IndependentAnswers, no collision bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3928",
+      "relationship": "Merged same-track EthLib@7e6e4b91 independent-answers flag frontier, imports EthLib.Cryptography.Proofs.IndependentAnswers (which itself imports BadOnGrowth and LazyPermutation); hosted-closure evidence for every dependency of OneCallPermutation except that module itself. No collision-advantage bound there."
+    }
+  ],
+  "research_direction": "Sharper ROM collision bound for one-call permutation hash encodings used in hash-based signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/OneCallPermutation.lean",
+        "title": "EthLib OneCallPermutation (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned collisionAdvantage definition and collisionAdvantage_le bound read at EthLib@7e6e4b91; this result improves its pair term from C(Q,2)*F to the saturating S*(F-2) form.",
+        "priority_evidence": "Pinned source read locally 2026-12-24 (tools/ethlib-src at 7e6e4b91); bound improvement not stated upstream."
+      },
+      {
+        "reference": "https://doi.org/10.1145/2976749.2978413",
+        "title": "Fersch, Kiltz, Poettering, CCS 2016 (lazy permutation source cited in pinned EthLib)",
+        "authors": [
+          "Fersch",
+          "Kiltz",
+          "Poettering"
+        ],
+        "relationship": "Lazy-sampling permutation model cited by pinned LazyPermutation/IndependentAnswers modules underlying the collision game.",
+        "priority_evidence": "DOI as cited in pinned EthLib LazyPermutation.lean line 28; publisher page returned 403 to the fetcher 2026-12-24, citation taken from pinned source."
+      }
+    ],
+    "discovery_basis": "Joint directional BadOnGrowthBy variant with cache nodup invariant: forward bad set is shared-output fibers of cached Z-pairs minus cached answers, inverse bad set is uncached Z points only when the queried output is already shared; per-step charge min(k,K)*(F-1)+(K-min(k,K)) sums to the saturation form. Zero self-defs in statement; subject is pinned collisionAdvantage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqsig-onecall-collision-saturation-exact.json",
+    "reproduce": "Bundle v2 imports [EthLib.Cryptography.Proofs.OneCallPermutation], theorem Contribution.result. Assembled compile Lean 4.36.0 --trust=0 -DwarningAsError=true PASS 2026-12-24 (flock state/lean.lock serial; 162-module dependency closure rebuilt from pinned sources EthLib@7e6e4b91/VCVio@de1c84d6/PolyFun@7f64d8b2/cslib@22b39634 against Mathlib fc4f59e5 oleans, tools/onecall-oleans-20261224); axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author: ridhitaakhtee-collab. Own work: Lean formalization of the saturating one-call permutation collision bound."
+  },
+  "limitations": "Bound improvement only: no deployed-parameter instantiation (the pinned Keccak-256 instance has fiber 2^1344 and encoding set 2^1088, where the relative gain is negligible; the gain is in the small-fiber F=2 and query-saturation Q>K regimes), no preimage-bound improvement, no exact/tight collision probability, classical ROM regime. Denominator-zero regime Q>=|A| is trivial as in the pinned bound."
+}

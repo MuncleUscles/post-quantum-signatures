@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Falcon compress exact budget: sbytelen 625/1239 iff unary overflow <=392/696, floor 576/1152 (formal)",
+  "claim": "The selected theorem FalconCompressBudget.result prices the exact acceptance budget of the pinned Falcon concrete signature compression (Falcon.Concrete.compress, the Golomb-Rice style Algorithm 17 codec whose success a signing attempt needs before it can emit the compressed s2). Each coefficient code is exactly nine fixed bits plus one unary bit per full block of 128 in its magnitude, so compression into dlen bytes succeeds if and only if every coefficient lies in [-2047, 2047] and 9n plus the total unary overflow sum |s_i|/128 is at most 8*dlen. At the deployed Falcon-512 length sbytelen = 625 this is the exact budget overflow <= 392, and at Falcon-1024 sbytelen = 1239 it is overflow <= 696: a signing attempt whose short vector exceeds that budget cannot be emitted at the deployed signature length and must retry, with no slack in either direction. The least feasible length for any in-range polynomial is ceil((9n + overflow)/8), no smaller length ever succeeds, the zero polynomial attains the nine-bit-per-coefficient floor (576 bytes at degree 512 and 1152 at degree 1024, so no Falcon signature polynomial of either degree compresses below those lengths), and compression at the least feasible length decompresses back to the same polynomial. Signature-format and signer-retry designers therefore get the exact overflow allowance the deployed lengths buy, rather than a heuristic margin.",
+  "novelty": "Live-corpus search of the Signatures track (2026-12-25, credited 1381 and open 437) finds no paper on Falcon.Concrete.compress, coeffBits or the unary-overflow budget; GitHub operation search was rate-limited after confirming the nearest parser/codec neighbours. Nearest neighbours are distinct: open #2381 sandwiches Falcon norm acceptance coefficients against betaSquared, a different acceptance gate that does not price compression length; credited #3968 and #3718 price GPV trapdoor guessing probability and regularity for the Falcon paradigm, not the concrete codec; open #2375 is a Golomb-ruler offset bound for revealed chain indices, unrelated to Golomb-Rice coefficient coding; closed #1698 taxonomises the ML-DSA signature codec. None states when Falcon compression succeeds, the 392/696 deployed overflow budgets, or the 576/1152 length floors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/Falcon/Concrete/Encoding.lean",
+      "relationship": "Pinned upstream Falcon concrete compress/decompress codec and decompress_compress round trip over which the exact budget is stated."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/Falcon/Params.lean",
+      "relationship": "Pinned upstream Falcon-512/1024 parameter sets with sbytelen 625/1239 consumed by the budget clauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2381",
+      "relationship": "Open Falcon norm-acceptance coefficient sandwich; different gate, does not price compression success or length floors."
+    }
+  ],
+  "research_direction": "Falcon signature compression: exact unary-overflow budget",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/Falcon/Concrete/Encoding.lean",
+        "title": "Pinned VCVio concrete Falcon encoding",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines coeffBits, compress and decompress and proves decompress_compress; this paper proves the exact success budget and length floors.",
+        "priority_evidence": "Track-pinned VCVio revision de1c84d6a948a3f7f6b379d94dd4358904188b34; Falcon specification v1.2 Section 3.12 Algorithms 17-18."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/LatticeCrypto/Falcon/Params.lean",
+        "title": "Pinned VCVio Falcon parameters",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Defines falcon512 and falcon1024 with sbytelen 625 and 1239.",
+        "priority_evidence": "Track-pinned VCVio revision de1c84d6a948a3f7f6b379d94dd4358904188b34; Falcon specification v1.2 Table 3.3."
+      }
+    ],
+    "discovery_basis": "Phase-1 funnel 2026-12-25 for the Sig breaker-track stock gap: the higher-scored SLH-DSA SHA2 fallback draft is execution-risk blocked at pre-open, parser/trailing-alias directions were killed by closed #3300 plus the framing-alias merit flip, and the Falcon concrete codec had no track paper on its compression budget, with nearest neighbours #2381, #3968, #3718, #2375 and closed #1698 checked at statement level."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/falcon-compress-overflow-budget-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/falcon-compress-overflow-budget-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact Falcon compression unary-overflow budget: deployed 392/696 allowances, least feasible length, 576/1152 floors attained by the zero polynomial, and round trip at the least length. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The budget prices the concrete codec at the deployed sbytelen values; it does not bound how often an honest Falcon signing attempt exceeds the budget, which depends on the sampler distribution, and it does not prove unforgeability. The zero-polynomial floor attainment is a length floor witness, not a claim that honest signature polynomials approach it."
+}

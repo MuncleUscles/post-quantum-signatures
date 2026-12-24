@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS field locality exact: each leanVM field reads exactly its own byte range, fields independent, verify through fields",
+  "claim": "Contribution.xmssFieldLocality_exact, over EthLib@7e6e4b91 XMSSPubkey/XMSSSignature.toLeanVM and leanVM@b813e679 PublicKeyFields/SignatureFields, 10 conjuncts, no candidate definitions in the statement. (1) Signature byte layout: leaf index is bytes 0-3, randomizer 4-19, the 64 chain values 20-1043, the 32 authentication-path nodes 1044-1555, each little-endian/digest-payload encoded. (2-3) Key equality iff root and parameter agree; signature equality iff leafIndex, randomizer, chainValues and authenticationPath all agree. (4-6) Field locality, both directions: root agrees iff key bytes 0-15 agree, parameter iff bytes 16-31 agree, leafIndex iff signature bytes 0-3 agree, randomizer iff bytes 4-19 agree, chainValues iff bytes 20-1043 agree, authenticationPath iff bytes 1044-1555 agree; no field reads any byte outside its range and every byte in the range is read. (7) Every key-fields/signature-fields pair is realized jointly by an EthLib key and signature. (8-9) Independent mutation: root, parameter, leafIndex and chainValues can each be changed alone with every other field fixed. (10) (XMSSChecks.leanVM va).verify factors through the fields: it is leanVM verification of fields.toPublicKey and fields.toSignature. Together (2-3,7) give bijectivity of both field maps. No security, size-floor or gas claim.",
+  "novelty": "Re-checked 2026-12-24 (slug absent on research 404, code search slug 0, xmssFieldLocality_exact 0); originally checked 2026-12-20: slug absent on research (404), code search slug 0, fields_toLeanVM_bijective 0, digestsPayload_chainValues_toLeanVM 0, getElem?_chainValues_toLeanVM 0 in MuncleUscles/post-quantum-signatures. Merged research tree (1124 submissions, 988+ artifacts at census): the EthLib layout theorem names toBytes_fields_toLeanVM, littleEndianBytes_root/parameter/leafIndex/randomizer_toLeanVM, digestsPayload_chainValues/authenticationPath_toLeanVM, fields_toLeanVM_bijective occur in 0 artifacts. Open PR titles (530 scanned): fields_toLeanVM 0, chainValues 0, authenticationPath 0. Upstream EthLib proves the slice equations and field-map bijectivity separately; no merged or open work states the two-direction byte-range locality iffs, equality-iff-fieldwise package, joint realization, independent-mutation sharpness, or verify-through-fields factorization at the EthLib boundary.",
+  "prior_art": [
+    {
+      "reference": "leanxmss-leansphincs-wire-format (merged): parse/serialize are inverse for leanXMSS and leanSPHINCS keys and signatures at 1556 and 7740 bytes, over leanVM Statement objects",
+      "relationship": "Closest merged work. It proves fields/toBytes roundtrips inside leanVM's own types. It does not cross the EthLib XMSSPubkey/XMSSSignature boundary, does not state which byte range each field reads (locality iff in both directions), independent mutation, or verify-through-fields for XMSSChecks.leanVM."
+    },
+    {
+      "reference": "leanxmss-wire-component-slices (merged) and EthLib leanXMSS readBytes field extraction exact (open PR #2507)",
+      "relationship": "Wire slices / readBytes extraction at offsets. Neither states field-agreement iff byte-range-agreement for all six fields, equality iff fieldwise, joint realization, or mutation independence."
+    },
+    {
+      "reference": "ethlib-xmss-leanvm-checks-exact-frontier (our PR #3313, terminally failed pre-merit 2026-12-21 on triviality 3/10, not merged/credited): leanVM va verify equation, aggregate freedom, byte-transport bijectivity",
+      "relationship": "Same EthLib module, different frontier: it never mentions PublicKeyFields/SignatureFields, field layout, locality or mutation. This submission root was triviality-probed 0/10 fixed-tactic closures locally."
+    },
+    {
+      "reference": "leanSPHINCS layer signature layout (open PR #2389) and leanXMSS public-key codec (open PR #2522)",
+      "relationship": "Layout/codec analogues for leanSPHINCS layers and the leanXMSS public key alone. Neither covers the EthLib signature fields, locality iffs, or independent mutation."
+    },
+    {
+      "reference": "EthLib upstream Proofs/Xmss/LeanVM.lean at 7e6e4b91: slice equations, fields_toLeanVM_bijective, toPublicKey/toSignature_fields_toLeanVM",
+      "relationship": "Upstream lemmas reused and cited; new steps are the locality iffs (slice-to-field direction via the fields definitions), equality-iff-fieldwise, joint realization, independent mutation and verify-through-fields."
+    }
+  ],
+  "research_direction": "Exact field locality and independent-coordinate frontier of EthLib leanXMSS keys and signatures through leanVM fields.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/LeanVM.lean",
+        "title": "EthLib.Cryptography.Proofs.Xmss.LeanVM at the pinned Policy v7 commit",
+        "relationship": "Defines XMSSPubkey/XMSSSignature.toLeanVM, XMSSChecks.leanVM and the layout theorems characterized here.",
+        "priority_evidence": "Pinned commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c is the Policy v7 EthLib revision in open-policy.json; its layout theorem names occur in 0 merged artifacts and 0 code-search hits.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "Statement.LeanXmss at the pinned Policy v7 commit",
+        "relationship": "Defines PublicKeyFields, SignatureFields and the fields readers whose byte ranges are classified here.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 is the Policy v7 LeanVM revision in open-policy.json.",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Identifier-usage census over the merged research tree and 530 open PR titles found the EthLib layout theorem family unused; read the pinned EthLib module verbatim and distinguished merged wire-format/wire-slices, open #2507/#2389/#2522 and our merged #3313. Grinding family parked: its root failed intake-target as pure Mathlib, so a naturally upstream-bound family was required."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-field-locality-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-xmss-field-locality-exact.json --lean. Select Contribution.xmssFieldLocality_exact; 10 conjuncts: signature layout slices, key/signature equality iff fieldwise, six locality iffs, joint realization, independent mutation, verify through fields."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbB965e05c9DbA37b61d609d8E0AfcFe3dB3cf6Fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Muse Spark in Muse ran the merged/open identifier census that found the EthLib layout theorem family unused, read the pinned EthLib and leanVM modules verbatim, designed the 10-conjunct locality frontier (two-direction byte-range iffs, independent mutation, verify-through-fields), wrote the Lean proof, and mock-compiled it at Lean 4.36.0 against a verbatim pinned surface, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "Deterministic layout classification only: no unforgeability, SUF-CMA, signature-size floor or gas claim. Locality is stated for the six named fields; per-byte bit positions inside a field are upstream getElem? theorems and are not restated. Independent mutation is exhibited for root, parameter, leafIndex and chainValues; randomizer and authenticationPath follow by the same surjectivity but are not separate conjuncts."
+}

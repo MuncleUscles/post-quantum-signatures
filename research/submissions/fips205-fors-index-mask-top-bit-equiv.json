@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 FORS index mask drops the top bit: upper half of every tree is dead, one signature forges 2^(-(a-1)k) of digests (formal)",
+  "claim": "Contribution.result proves the exact frontier for a FIPS 205 SLH-DSA FORS index-mask slip: each a-bit tree index is masked to its low a-1 bits, t = 2^(a-1), signer and verifier consistent so honest signatures verify, stated as equivalences with no counting instances in the root. (1) Fiber: tuples over Fin (2t) whose masked indices equal one revealed masked tuple r are equivalent to Fin k -> Bool, exactly 2^k forgeable tuples per revealed tuple, the top bit of every tree index is free. (2) Reachable openings are exactly the lower half of every tree, equivalent to Fin k -> Fin t, the upper half of leaves is never opened. (3) Digests whose masked indices satisfy a predicate p are equivalent to p-tuples times free top bits, so one observed signature forges a 2^(-(a-1)k) fraction of digests instead of the correct-parse 2^(-ak), grinding a factor 2^k easier. (4) Anchored at the deployed leanSPHINCS shape in the root: tuples over Sphincs.ForsTreeIndex and Sphincs.ForsLeafIndex matching one revealed tuple masked modulo 2^(Sphincs.forsTreeHeight - 1) are equivalent to Sphincs.ForsTreeIndex -> Bool, with Sphincs.forsTreeCount = 24 trees of height Sphincs.forsTreeHeight = 10, so one signature forges a 2^(-216) fraction of digests at that shape, not 2^(-240), grinding 2^24 times easier. At FIPS 205 128f (k = 33, a = 6) the fraction is 2^(-165) instead of 2^(-198).",
+  "novelty": "Neighbours: the credited fors-md-stride-overlap record advances the md offset by a-1 so consecutive indices share one bit; the credited fips205-hypertree-index-mask-omission record masks the hypertree leaf index, not the FORS tree indices. Here every FORS index loses its top bit: reachable openings are exactly the lower half of each tree and the fiber over one revealed masked tuple is exactly the top-bit choices, giving the 2^(-(a-1)k) forgery fraction against 2^(-ak). Duplication checked against open and closed PRs and the research/submissions index for FORS mask and masked leaf index on 22 and 24 Dec 2026, no same result.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Sections 7 and 8: fors_sign and fors_pkFromSig, md split into k a-bit indices, Table 2 parameter sets",
+      "relationship": "Source of the FORS index shape. The standard uses the full a-bit index per tree; here the exact consequence of masking off the top bit is proved."
+    },
+    {
+      "reference": "post-quantum-signatures fors-md-stride-overlap (credited): md offset advances by a-1, consecutive indices share one bit",
+      "relationship": "Partial overlap slip in the md parse. Here the parse is correct but each index is masked, so the upper half of every tree is dead."
+    },
+    {
+      "reference": "post-quantum-signatures fips205-hypertree-index-mask-omission (credited): hypertree leaf index mask omitted",
+      "relationship": "Mask slip one layer up, in the hypertree index. Here the mask is inside FORS, per tree index, and the fiber is the top-bit choices."
+    }
+  ],
+  "research_direction": "FIPS 205 SLH-DSA digest-parse frontiers: which index slips collapse FORS few-time security exponents",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines FORS signing and verification with k trees of height a and md split into k a-bit indices.",
+        "priority_evidence": "FIPS 205 Sections 7 and 8 algorithms and Table 2 parameter sets, including 128f with k = 33 and a = 6."
+      }
+    ],
+    "discovery_basis": "Masking each FORS index to a-1 bits makes verification depend only on the low bits, so the top bit of every digest index is free for a forger replaying one observed opening set, and the upper half of every tree is unreachable. Formalized in Lean 4.36.0 as explicit equivalences, no sorry, no native_decide, no credited dependencies; axioms propext and Quot.sound, checked locally with the pinned toolchain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-fors-index-mask-top-bit-equiv.json",
+    "reproduce": "pnp check research/submissions/fips205-fors-index-mask-top-bit-equiv.json --lean; locally compiled with Lean 4.36.0, Statement.LeanSphincs and Mathlib.Data.Fin.Tuple.Basic, theorem Contribution.result, no sorry or native_decide, axioms propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, frontier derivation, Lean formalization, and submission record drafting."
+  },
+  "limitations": "Scope is the consistent slip: signer and verifier must both mask each FORS index to its low a-1 bits. The forgery replay needs one observed signature under the same FORS key and grinding the digest so its masked indices match the revealed ones; the hypertree part is replayed unchanged. Equivalences give exact counts over index tuples; turning fractions into trial counts assumes md is uniform, and no hash property is proved. The leanSPHINCS conjunct is at the upstream Sphincs.forsTreeCount and Sphincs.forsTreeHeight shape and does not model the deployed verifier code path."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "HSS level-count binding: trusting signature Nspk over public-key L turns one chosen-message signature into universal forgery, strict count is exact fix (formal)",
+  "claim": "HssLevelExtension.result models RFC 8554 HSS verification recursion over upstream EthLib.Base.Hash32 LMS root digests: a signature is a chain of signed LMS public keys (the Nspk block), each link verifying under the current level key on the encoding of the next level key, ending in a signature on the user message under the bottom key; the public key carries level count L and RFC 8554 requires Nspk = L - 1. Proved as one conjunction for every LMS verifier V and key encoding: (1) If the verifier trusts the signature chain length (loose), one chosen-message signature from the honest bottom level on encode(adv), encoding of an adversary LMS key, appended as a new signed-key link, yields acceptance on every message the adversary signs under adv: universal forgery from one signing query, every adversary key and message. (2) Exactness both directions: extended chain accepted iff original chain accepted encode(adv) with the link and adv accepts the final message. (3) Strict verifier fixing signed-key count to public key L - 1 accepts honest-length chains and rejects extended and every truncated or lengthened chain on length alone. (4) Oracle dichotomy: link obtainable from an oracle signing exactly Signable messages iff encode(adv) is signable and verifies; domain-separated signed-key encoding disjoint from user messages blocks the oracle route, otherwise always open. (5) Sharpness: loose accepts an extension strict rejects. Design rule: bind HSS/XMSS^MT chain length to the public key, never the signature header.",
+  "novelty": "Surveyed 2026-12-25: all 1452 merged research submission slugs contain zero hits for 'nspk' or 'level-count', only two HSS slugs (hss-multilevel-exact-law, lms-hss-node-numbering-exact-law). Multi-level law proves capacity/state/work and that omitting a per-level binding check admits transplant; it does not treat every binding check present but chain length taken from the signature instead of the public key, one-query universal forgery by appending an adversary level, exact append iff, or signable-encoding oracle dichotomy.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+      "relationship": "RFC 8554 HSS: public key carries L, signature carries Nspk = L - 1 signed LMS public keys then message signature. This proves what trusting Nspk over L costs and strict count is exact fix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+      "relationship": "Credited hss-multilevel-exact-law (capacity/state/work/binding-check omission) and node-numbering law; neither covers signature-chosen chain length extension."
+    }
+  ],
+  "research_direction": "HSS/XMSS^MT aggregate verifier design: binding signed-key chain length to public key against level-extension forgery",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Defines LMS/HSS, L in public key, Nspk signed public keys in signature, verification recursion modelled here.",
+        "priority_evidence": "RFC 8554 published April 2019."
+      }
+    ],
+    "discovery_basis": "Run 7 pnp-ethpq. Surveyed 1452 merged slugs 2026-12-25 (nspk/level-count 0 hits, HSS 2) after runs 4/5 rejected synthetic/out-of-scope; chose mechanism inside deployed RFC 8554 HSS verification. Proof from scratch anchored EthLib.Base.Hash32, Lean 4.36.0 stub exit 0, axioms propext/Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hss-level-count-extension-universal-forgery.json",
+    "reproduce": "Run pnp check research/submissions/hss-level-count-extension-universal-forgery.json on pinned verifier, pnp preflight on PR. Theorem HssLevelExtension.result. Dependencies empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated RFC 8554 HSS signed-key chain recursion over EthLib Hash32 roots and proved level-count dichotomy in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "LMS verification abstracted as V over Hash32 roots: LM-OTS chains/checksum, LMS auth paths, typecodes, identifier fields inside V, byte parsing of L/Nspk not modelled; result is chain recursion and who fixes its length, for every V. Extension needs one chosen-message signature on encode(adv) or other link route; part (4) states exactly when oracle provides it. Strict count sufficient against length-changing chains, not complete HSS security proof."
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS claim-set aggregate check is blind to one-time leaf reuse across entries: unbounded reuse accepted iff per-signature, fresh repair exact (formal)",
+  "claim": "ClaimSetLeafReuse.result is about the pinned EthLib claim-set model of leanXMSS aggregate (STARK) proofs, EthLib@7e6e4b91 EthLib.Cryptography.Proofs.Xmss.ClaimSet (XMSSChecks.claimSet, decodeClaimEntries, encodeClaimEntry, XMSSAggregateStatement.claims): a proof is a list of 1620-byte entries (32-byte key, 32-byte message, 1556-byte leanXMSS signature, whose first four bytes are the little-endian leaf index of the one-time WOTS+C key it opens). Proved in one conjunction, no hypotheses: (1) Unbounded reuse: for one key, any list of messages and any signatures for them, the aggregate proof with one entry per message is accepted iff the single-signature check accepts each signature. No condition relates the leaf indices of different entries, so one one-time leaf may sign every message in the batch, however many, and the aggregate check cannot tell: cross-entry leaf freshness is entirely the consumer's problem, and a consumer that only runs this check accepts a leaf-reuse bundle that exposes the one-time key. (2) Sharpness: two different messages under one key signed at the same leaf index are accepted by the pinned check (for a single-signature check accepting both, as honest leanXMSS verification does for two signatures made at that leaf) and rejected by the repaired check freshVerifyAggregates, which adds exactly the missing cross-entry condition. (3) The repair is exact for arbitrary proof bytes: it accepts iff the proof decodes to entries that are all claims of the statements, each verified, covering every claim, and opening no one-time leaf of a key twice (NoLeafReuse: same key and same leaf index force the same entry). Duplicate copies of one entry, different keys at one leaf index, and one key at different leaves still pass, so the repair rejects nothing else.",
+  "novelty": "Surveyed 2026-12-26: 1506 merged research slugs and 389 open PR titles. Closest credited work characterizes the same check differently and none states cross-entry leaf freshness: xmss-claimset-proof-exact gives acceptance iff decoded entries are claims, verified and covering, with accepted sizes 1620*n and duplicate padding free; leanxmss-claimset-entry-set-invariance-frontier shows acceptance depends only on the entry set; xmss-claimset-prover-acceptance-frontier and pq-xmss-claimset-prover-merge-accounting cover the honest prover's zip truncation and byte accounting; ethlib-first-repeat-leaf-reuse-audit-frontier audits a recorded list of leaf indices, not the aggregate check. None observes that acceptance imposes no relation between the leaf indices of distinct entries, that reuse is therefore unbounded inside one accepted aggregate proof, or gives the exact repaired check. That blindness, its sharp two-message witness, and the exact fresh-repair frontier are the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+      "relationship": "Pinned EthLib claim-set model: XMSSChecks.claimSet accepts a proof when its decoded entries are exactly the claims, each verified. This submission proves what that check does not constrain: the leaf indices of distinct entries."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS scheme: a signature is LE_32(leafIndex) || randomizer || chain values || authentication path over 2^32 one-time WOTS+C keys, each leaf to sign at most once. The first four signature bytes read here are that leaf index."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/xmss-claimset-proof-exact.json",
+      "relationship": "Credited exact acceptance frontier and accepted-size law for the same check; it does not state leaf-reuse blindness or any freshness repair."
+    }
+  ],
+  "research_direction": "leanXMSS aggregate verification: cross-entry one-time leaf freshness in claim-set proofs and its exact repair",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean",
+        "title": "EthLib claim-set model of leanXMSS aggregate proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines XMSSChecks.claimSet, encodeClaimEntry and decodeClaimEntries, the pinned aggregate check proved blind to leaf reuse here.",
+        "priority_evidence": "EthLib pinned at 7e6e4b91 in the track Policy v7 library list."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Stateful hash-based signatures: each one-time key (leaf) must sign at most one message, the freshness property the aggregate check fails to enforce across entries.",
+        "priority_evidence": "RFC 8391 published May 2018."
+      }
+    ],
+    "discovery_basis": "Run 8 of the pnp-ethpq series, after run 6 was rejected as a synthetic model over Hash32 alone and run 7 was invalid at intake. Surveyed merged slugs, open PRs and the pinned EthLib XMSS modules; the claim-set check's per-entry acceptance characterization left cross-entry leaf freshness unexamined. Proof written from scratch over the pinned declarations, verified locally with Lean 4.36.0 against a faithful stub of the pinned EthLib declarations, exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-claimset-leaf-reuse-blindness-fresh-repair-exact.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-claimset-leaf-reuse-blindness-fresh-repair-exact.json on the pinned verifier, and pnp preflight on the PR for the hosted checker run. Selected theorem: ClaimSetLeafReuse.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified cross-entry leaf-reuse blindness of the pinned EthLib claim-set aggregate check, defined the fresh repair, and proved unbounded-reuse acceptance iff per-signature verification, the sharp two-message same-leaf witness, and the exact repair frontier in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The single-signature check is a parameter, as in the pinned model: part (1) says aggregate acceptance adds no leaf-freshness constraint beyond whatever that check enforces per signature, and the sharpness witness uses a check accepting both signatures (honest leanXMSS verification accepts two signatures honestly made at one leaf; proving that correctness statement is the separate leanXMSS milestone). The leaf index is read from the first four signature bytes, matching the pinned signature layout; the proof does not re-derive the layout from leanVM codecs. The repair is a check on decoded entries, not a change to the proof format: it rejects reuse bundles but cannot recover freshness information a real STARK proof does not carry, so a deployed aggregate verifier must either expose entry leaf indices or prove freshness inside the circuit."
+}

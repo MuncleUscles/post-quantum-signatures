@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned HashSig walkChain hash-call schedule exact: verifier cost capped at table size, indices once each",
+  "claim": "Contribution.result (Lean 4.36, imports [EthLib.Cryptography.Proofs.HashSignatures], dependencies []) instruments the pinned HashSig.OverPermutation.walkChain with a logging step logStep that records each invoked step index in a StateT (List Nat) Id computation, over HashSig.Digest = BitVec 128, for every table size s, step function, start, steps and starting digest. It proves: (1) exact schedule and value transport: running the logged walk from the empty log returns exactly the plain Id walkChain value paired with the index log List.range' start (min steps (s - start)); the schedule therefore depends only on start, steps and s, never on step values or the digest; (2) exact verifier hash-call count: the log length is min steps (s - start); (3) defensive cost cap: the count is at most s for arbitrary attacker-chosen steps, so no steps parameter can force a verifier using walkChain past s step invocations; (4) full-walk frontier: the count equals steps iff steps <= s - start, so truncation of the call schedule is detected exactly by a short log; (5) every logged index i satisfies start <= i, i < s and i < start + steps; (6) the log is duplicate-free, each step index invoked at most once; (7) start = s gives an empty log for any steps. Five-tuple context: this is a verifier-cost law for the chain-walk component, not a full signature parameter set, so sig_bytes, EIP-7623 gas, signing hashes and q_s are not claimed; verifier_hashes for one walkChain call are exactly min steps (s - start) <= s.",
+  "novelty": "Defensive restart after own PR 4488 was jury-rejected as attacker-side scope. Search 2026-12-25 of 1,381 credited submissions and 300 open PR titles: no walkChain call-schedule, hash-call log or cost-cap result. Closest credited work proves the overshoot value collapse (past the table the value is discarded for pure 0), the foldPath split law, and whole-verifier Keccak counts for leanSPHINCS/leanXMSS. None instruments walkChain itself to give its exact invoked-index log, the min steps (s - start) count, the at-most-s cap against arbitrary steps, the short-log truncation frontier, or duplicate-freeness. Increment is the exact schedule of the pinned recursion, proved by induction through the StateT logging monad with value transport to the plain Id walk.",
+  "prior_art": [
+    {
+      "reference": "Pinned leanXMSS/leanSPHINCS walkChain overshoot defect: 3 steps reach the endpoint, the 4th discards it for pure 0, 0 hypotheses (credited)",
+      "relationship": "Closest credited walkChain result: value semantics past the table. This submission is the complementary cost semantics: exactly which indices are invoked, how many, capped at s, duplicate-free, for all s/start/steps."
+    },
+    {
+      "reference": "Pinned HashSig foldPath exact split frontier: checkpoint composition, shifted index sharp (formal) (credited)",
+      "relationship": "Merkle fold composition law. No chain-walk call schedule or verifier step-count cap."
+    },
+    {
+      "reference": "Pinned leanSPHINCS verifier uses at most 515 Keccak-f[1600] permutations, exactly 515 on every accepted signature (credited)",
+      "relationship": "Whole-verifier permutation count for one pinned scheme. This submission gives the component-level exact schedule for walkChain at every table size, start and steps, including attacker-chosen overshoot."
+    },
+    {
+      "reference": "HashSig sequenceFin and walkChain transport exactly under every pure/bind-preserving monad map (formal) (credited)",
+      "relationship": "Monad transport of the walk value. This submission adds a concrete logging monad instance and proves the recorded index schedule, count cap and frontier, which transport alone does not state."
+    }
+  ],
+  "research_direction": "Defensive verifier-cost law: exact walkChain hash-call schedule, table-size cap, truncation frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/HashSignatures.lean",
+        "title": "HashSig declarations: Digest, walkChain (re-exported by EthLib.Cryptography.Proofs.HashSignatures)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned upstream declarations the root statement is over: HashSig.Digest (BitVec 128) and HashSig.OverPermutation.walkChain. Step function universally quantified; no hash distribution assumed.",
+        "priority_evidence": "Pinned in Policy v7 stack per track AGENTS.md (EthLib@7e6e4b91, LeanVM@b813e679)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4488",
+        "title": "Own attempt 7: Hellman TMTO over walkChain endpoints (jury-rejected, attacker-side scope)",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Own predecessor, rejected 2026-12-25 on scope. This submission is the defensive restart Newton directed the same day: verifier cost cap instead of attacker inversion.",
+        "priority_evidence": "PR 4488 rejected 2026-12-25, jury scope restriction, no validity finding."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions (1,381) and 300 open PR titles 2026-12-25 for walkChain schedule/log/cost/call: 0 credited, 0 open. Read closest credited overshoot, foldPath, verifier-count and transport titles to delimit increment. Classical chain-walk cost intuition conceded; formalization mode."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-hashsig-walkchain-call-schedule-cap.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-hashsig-walkchain-call-schedule-cap.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent scouted novelty across credited and open work, designed the logging-step instrumentation of pinned walkChain, proved exact index schedule, count cap, truncation frontier and duplicate-freeness by induction, verified against verbatim mirror HashSig definitions with Lean 4.36 (axioms propext, Classical.choice, Quot.sound), and wrote this record. Human direction: Newton directed defensive restart on 2026-12-25 after PR 4488 scope rejection."
+  },
+  "limitations": "step is universally quantified over Fin s -> Digest -> Digest: no concrete hash, random-oracle distribution, ADRS/tweak separation or full signer/verifier code is modelled, and the count is step invocations of walkChain only, not Keccak permutations inside a step or other verifier components. The cap bounds cost, it does not by itself prove acceptance safety: a short log detects schedule truncation, but endpoint-value checks remain the verifier's job, and the overshoot value collapse is credited prior work not reproved here. No full signature 5-tuple is claimed."
+}

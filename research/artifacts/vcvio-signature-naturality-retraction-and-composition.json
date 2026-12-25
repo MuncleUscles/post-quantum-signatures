@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg.Naturality"
+  ],
+  "theorem": "result",
+  "dependencies": [],
+  "source": "open OracleSpec OracleComp SignatureAlg\n\n/-- Left-invertible oracle retraction recovers `unforgeableExperiment` exactly, and two-step\noracle simulation commutes with `unforgeableExperiment` via composition of `simulateQ` and\n`UnforgeableAdversary.mapOracles`. -/\ntheorem result :\n    (∀ {ι ι' : Type} {spec : OracleSpec ι} {spec' : OracleSpec ι'} {M PK SK S : Type}\n      (G : QueryImpl spec (OracleComp spec'))\n      (G' : QueryImpl spec' (OracleComp spec)),\n      G' ∘ₛ G = QueryImpl.id' spec →\n      ∀ {sigAlg : SignatureAlg (OracleComp spec) M PK SK S}\n      (adv : UnforgeableAdversary sigAlg),\n      simulateQ G' (unforgeableExperiment (sigAlg := sigAlg.map (simulateQ' G)) (adv.mapOracles G)) =\n        unforgeableExperiment adv) ∧\n    (∀ {ι ι' ι'' : Type} {spec : OracleSpec ι} {spec' : OracleSpec ι'} {spec'' : OracleSpec ι''}\n      {M PK SK S : Type}\n      (G : QueryImpl spec (OracleComp spec'))\n      (G' : QueryImpl spec' (OracleComp spec''))\n      {sigAlg : SignatureAlg (OracleComp spec) M PK SK S}\n      (adv : UnforgeableAdversary sigAlg),\n      simulateQ G' (simulateQ G (unforgeableExperiment adv)) =\n        unforgeableExperiment (sigAlg := sigAlg.map (simulateQ' (G' ∘ₛ G)))\n          (adv.mapOracles (G' ∘ₛ G))) := by\n  constructor\n  · intro ι ι' spec spec' M PK SK S G G' hret sigAlg adv\n    rw [← simulateQ_unforgeableExperiment G adv, ← QueryImpl.simulateQ_compose, hret, simulateQ_id']\n  · intro ι ι' ι'' spec spec' spec'' M PK SK S G G' sigAlg adv\n    rw [simulateQ_unforgeableExperiment G adv,\n        simulateQ_unforgeableExperiment G' (adv.mapOracles G),\n        map_simulateQ'_map_simulateQ',\n        UnforgeableAdversary.mapOracles_mapOracles]\n"
+}

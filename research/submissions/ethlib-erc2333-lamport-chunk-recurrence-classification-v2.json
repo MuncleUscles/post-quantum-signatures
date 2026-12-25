@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact ERC-2333 Lamport chunk law: recurrence classification, PRK factorisation, counter separation (formal)",
+  "claim": "Contribution.result, anchored directly on the pinned ERC-2333 Lamport secret-key derivation (EthLib@7e6e4b91 EthLib.Cryptography.Bls.KeyDerivation.ikmToLamportSk, called twice by parentSkToLamportPk -- on the parent key and on its bitwise complement -- on the way to deriveChildSk, over EthLib.Cryptography.Hash.Hkdf.extract / expandBlocks and EthLib.Cryptography.Hash.Hmac.hmac), proves for every input keying material and salt, as quantified conjuncts with a baseline-only root (only pinned declarations and core operations, no candidate definition in the statement), the exact chunk law of the 255 one-time-signature secret chunks. Every chunk is exactly 32 bytes; chunk 0 is exactly HMAC(PRK, #[1]) for PRK = HKDF-Extract(salt, ikm); chunk i+1 is exactly HMAC(PRK, chunk i ++ #[i+2]), the single-octet HKDF counter never wrapping inside the key. The image is classified in both directions: a vector of 255 byte arrays is this Lamport secret key iff it satisfies the base equation and the recurrence at every position, so the recurrence determines the whole key and no other vector qualifies. The key depends on (ikm, salt) only through HKDF-Extract(salt, ikm). At distinct positions below the last chunk the recurrence HMAC inputs differ in their final counter octet, so equal chunks at distinct positions are HMAC collisions on distinct inputs, never a counter alias. This is the reusable exact description of the Lamport secret material that parentSkToLamportPk hashes into the compressed Lamport public key of every derived validator key.",
+  "novelty": "Resubmission of #4730 (identical statement/proof; its source omitted the closing end Contribution -- the packaging defect that made #4570 proof-invalid at the bundler's end B_hash -- so #4730 was closed pre-indexing; v2 adds exactly that line, bundler-wrap simulation verified). Scout re-run 2026-12-25, plain phrases open+merged+closed: 'ikmToLamportSk' [#4730, open #4737 Lamport grinding frontier, abstract transcript, no chunk recurrence], 'parentSkToLamportPk'/'Lamport secret key'/'deriveChildSk' [#4730 only], 'ERC-2333' [#4730, #4737, closed #2475, closed #3426], 'chunk recurrence' []. Slug absent from research. Collision scout 2026-12-25 on MuncleUscles/post-quantum-signatures before building, plain anchor phrases over open, merged and closed PRs: 'ikmToLamportSk' [], 'parentSkToLamportPk' [], 'Lamport secret key' [], 'lamport chunk' [], 'ERC-2333' [closed #2475 BLS key generation / ERC-2333 derivation budget and error frontier, closed #3426 BIP-39 validation], slug absent from the research branch. Neighbouring results disclosed: closed #2475 (keyGen too-short iff, HKDF error budget, deriveChildPath append, hashLamportSk size -- it never states the chunk recurrence, the image classification, the PRK factorisation or counter separation of ikmToLamportSk), open #4583 (HKDF expandBlocks splice / checkpoint-resume for arbitrary info and split points -- this record is anchored on ikmToLamportSk itself with empty info and the fixed 255-block Lamport key, and its main conjuncts are the classification of that key's image and the factorisation through Extract, not a splice law), merged #4521 (abstract Lamport OTS transcript classification -- a different locus, not this pinned derivation), and the HKDF acceptance frontiers closed #2217/#4015 (expand admission, not the Lamport chunk law).",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib.Cryptography.Bls.KeyDerivation (EthLib@7e6e4b91): ikmToLamportSk, parentSkToLamportPk, deriveChildSk, LAMPORT_CHUNKS/LAMPORT_CHUNK_SIZE",
+      "relationship": "The derivation and its upstream callers are pinned; upstream states no chunk recurrence, image classification, PRK factorisation or counter-separation law for ikmToLamportSk."
+    },
+    {
+      "reference": "Pinned EthLib.Cryptography.Hash.Hkdf / Hmac (EthLib@7e6e4b91): extract, expandBlocks, expandBlocks_size, hmac",
+      "relationship": "The HKDF block chain and HMAC are pinned primitives; the block-extraction step for empty info and its specialisation to the 255-chunk Lamport key are proved here."
+    },
+    {
+      "reference": "ERC-2333 ikm_to_lamport_sk / parent_sk_to_lamport_pk (as linked from the pinned module)",
+      "relationship": "The standard fixes 255 chunks of 32 bytes from HKDF-Expand at its 255-block limit; the exact recurrence classification of the resulting key is the new formal content."
+    }
+  ],
+  "research_direction": "Exact ERC-2333 Lamport chunk recurrence classification over pinned EthLib",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Extension: ikmToLamportSk, parentSkToLamportPk, Hkdf.extract/expandBlocks and Hmac.hmac are upstream pinned; the new steps are the empty-info block-extraction law for the HKDF chain, its specialisation to the 255-chunk key (base equation, recurrence, size), the two-direction image classification by induction on chunk position, the factorisation through HKDF-Extract, and counter separation from the final octet.",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-erc2333-lamport-chunk-recurrence-classification-v2.json",
+    "reproduce": "pnp format + pnp check research/submissions/ethlib-erc2333-lamport-chunk-recurrence-classification-v2.json at the current protocol pin, then hosted preflight / hosted verification on the exact head."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: Lamport chunk recurrence classification, formalization, and duplicate check."
+  },
+  "limitations": "Classifies the pinned ikmToLamportSk output for every ikm and salt; it does not state a law for parentSkToLamportPk as a whole, for hashLamportSk, or for deriveChildSk acceptance, and it treats HMAC as the pinned function without any collision-resistance assumption -- counter separation only identifies equal chunks at distinct positions as collisions on distinct inputs."
+}

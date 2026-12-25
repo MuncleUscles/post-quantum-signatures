@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One-call permutation hash preimage: (q+1)max(F,K) bound, kept-denominator max sum, zero-query exact fibre/N (formal)",
+  "claim": "Contribution.result improves the pinned EthLib preimageAdvantage_le bound for a one-call permutation hash: for encode into Z with |Z|<=K, every output fiber of size at most F, target d, and an adversary making at most q permutation/inverse calls, preimageAdvantage encode output adversary d <= (q+1)*max(F,K)/(|A|-(q+1)) in ENNReal, with numerator strictly below the pinned numerator (q+1)*(F+K) whenever F,K>0. Directional accounting: a fresh forward answer is bad only inside the target fiber (at most F points) and a fresh inverse answer is bad only at an uncached point of Z when the queried output equals d (at most K points), so each direction is charged max(F,K) instead of F+K, using the cache nodup invariant. Keeping denominators unflattened, the advantage is also at most the sum over i<q+1 of max(F,K)/(|A|-i), which is strictly below the merged kept-denominator sum over i<q+1 of (F+K)/(|A|-i) when q+1<=|A| and F,K>0. At zero queries the advantage is exact for a randomized adversary that never calls the permutation: preimageAdvantage equals |output^-1(d)|/|A| and is at most F/|A|, so the encoding-set size K and the pinned |A|-1 denominator both drop out at q=0.",
+  "novelty": "Formula-level delta against pinned EthLib.Cryptography.LazyPermutation.preimageAdvantage_le (EthLib@7e6e4b91) and merged #3135 ethlib-onecall-preimage-sharp-bound: pinned numerator (q+1)*(F+K) improves to (q+1)*max(F,K) for every q (halved when F=K), strict when F,K>0; the kept-denominator sum improves termwise from sum_{i<q+1} (F+K)/(|A|-i) (#3135) to sum_{i<q+1} max(F,K)/(|A|-i), strict when q+1<=|A| and F,K>0; and the q=0 case is pinned down exactly as |output^-1(d)|/|A| <= F/|A| for randomized zero-query adversaries, versus the pinned (F+K)/(|A|-1) at q=0. Live dedup 2026-12-25 gh search post-quantum-signatures: preimageAdvantage 0, preimageAdvantage_le 0, HitsIn 0, oneCallHash 0, 'preimageAdvantage max' 0; 'one-call preimage' hits merged #3135 and closed-unmerged #1925 only on this frontier. #1925 stated zero-query exactness only for a pure adversary and restated the pinned general-q bound; neither prior has a max(F,K) numerator or randomized zero-query exactness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3135",
+      "relationship": "Merged 2026-12-20 same-track kept-denominator preimage bound sum_{i<q+1} (F+K)/(N-i), strict vs pinned closed form. This result improves every summand numerator F+K to max(F,K) by directional accounting and proves the sum strict in the same regime q+1<=N, F,K>0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3928",
+      "relationship": "Merged same-track EthLib@7e6e4b91 independent-answers flag frontier, imports EthLib.Cryptography.Proofs.IndependentAnswers (which public-imports BadOnGrowth and LazyPermutation); hosted-closure evidence for every dependency of OneCallPermutation except that module itself. No preimage bound there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1925",
+      "relationship": "Closed unmerged (cap-close, never judged) one-call frontier bundle: zero-query preimage exact value for a pure adversary only, general-q preimage bound restated from pinned with K=card M. This result extends exactness to randomized zero-query adversaries and improves the general-q numerator to (q+1)*max(F,K) with a kept-denominator max sum."
+    }
+  ],
+  "research_direction": "Sharper ROM preimage bound and zero-query exact frontier for one-call permutation hash encodings used in hash-based signatures",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/OneCallPermutation.lean",
+        "title": "EthLib OneCallPermutation (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned preimageAdvantage definition and preimageAdvantage_le bound read at EthLib@7e6e4b91; this result improves its numerator from (q+1)*(F+K) to (q+1)*max(F,K) and gives the exact zero-query value.",
+        "priority_evidence": "Pinned source read locally 2026-12-24 (tools/ethlib-src at 7e6e4b91); bound improvement and randomized zero-query exactness not stated upstream."
+      },
+      {
+        "reference": "https://doi.org/10.1145/2976749.2978413",
+        "title": "Fersch, Kiltz, Poettering, CCS 2016 (lazy permutation source cited in pinned EthLib)",
+        "authors": [
+          "Fersch",
+          "Kiltz",
+          "Poettering"
+        ],
+        "relationship": "Lazy-sampling permutation model cited by pinned LazyPermutation/IndependentAnswers modules underlying the preimage game.",
+        "priority_evidence": "DOI as cited in pinned EthLib LazyPermutation.lean line 28; citation taken from pinned source."
+      }
+    ],
+    "discovery_basis": "Directional BadOnGrowthBy variant with cache nodup invariant (forward bad set = target fiber, inverse bad set = Z only when queried output is d) plus support-restricted bind constancy: zero-query adversary leaves the lazy cache empty on its support, so the final forward draw is uniform on A independent of the randomized message. Zero self-defs in statement; subject is pinned preimageAdvantage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqsig-onecall-preimage-max-kept-sum-bound.json",
+    "reproduce": "Bundle v2 imports [EthLib.Cryptography.Proofs.OneCallPermutation], theorem Contribution.result. Assembled compile Lean 4.36.0 --trust=0 -DwarningAsError=true PASS 2026-12-25 (flock state/lean.lock serial; pinned closure tools/onecall-oleans-20261224, EthLib@7e6e4b91); axioms [propext, Classical.choice, Quot.sound]. Lazy-oracle steps use own rfl equations casing on the cache lookup, no upstream *_run match equation lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD026558CEE0e60137D5873868df8f0bdA1D3F2b4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "PR author: ridhitaakhtee-collab. Own work: Lean formalization of the directional one-call preimage bound and randomized zero-query exact value."
+  },
+  "limitations": "Bound improvement only: no deployed-parameter instantiation (pinned Keccak-256 instance fiber and encoding set are huge, relative gain there is at most a factor of two in the numerator and negligible in absolute terms), no exact/tight preimage probability for q>=1, classical ROM regime. Denominator-zero regime q+1>=|A| is trivial as in the pinned bound; the kept-sum strictness is stated only for q+1<=|A|. Hosted closure: no same-track merged artifact imports OneCallPermutation itself; merged #3928 closure covers its dependencies except that module, whose olean is present in the policy extract."
+}

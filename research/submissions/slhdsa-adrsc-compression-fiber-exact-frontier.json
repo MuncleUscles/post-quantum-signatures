@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned SLH-DSA ADRSc compression exact fiber: collisions iff fields agree mod widths, checked injectivity iff layer<256, tree<256^8 (formal)",
+  "claim": "The pinned SLH-DSA SHA-2 address compression Adrs.compressSha2 (VCVio@de1c84d6, HashSig/SLHDSA/Address.lean) truncates canonical layer/tree fields from 4/12 bytes to 1/8, priced exactly here: for all addresses a b, a.compressSha2 = b.compressSha2 iff layer and type agree mod 256, tree agrees mod 256^8, and the three type-dependent words agree mod 256^4; distinct canonical addresses collide sharply per truncated field (layer 256 vs 0; tree 256^8 vs 0; same ADRSc); and for canonical a, injectivity against every canonical b in the checked domain (b.layer < 256, b.tree < 256^8) holds iff a.layer < 256 and a.tree < 256^8. Consumer: compressSha2Checked adds exactly those two extra range checks before emitting the 22-byte ADRSc tweak of FIPS 205 section 11.2; upstream proves only sufficiency (compressSha2_injective_of_fits), so this necessity direction plus the exact fiber shows the two checks are precisely the domain-separation boundary -- drop either and two distinct canonical ADRS share one tweakable-hash address, a 2^24-fold layer and 2^32-fold tree collapse.",
+  "novelty": "Fresh GitHub search 2026-12-25 on post-quantum-signatures: 'compressSha2' 0 PRs, 'isCanonical' 0, 'AddrType' 0; 'ADRSc' 4 hits (#1524/#2623 SHA-2 compression cost, #4547 total-bundle defect, #2203 signing cost) are cost/defect results about different functions, none states a collision fiber or injectivity domain for compressSha2. Nearest neighbours: in-flight #4691 MerkleExtractor log charging (different function, counting decomposition) and credited #4538 level Merkle tweak dependence (different function and question). Upstream proves only fromCompressedSha2 reconstruction and injectivity under field-width fits (sufficiency); the exact fiber iff, canonical collision witnesses in each truncated field, and the necessity iff for the checked domain are new.",
+  "prior_art": [
+    {
+      "reference": "VCVio upstream HashSig/SLHDSA/Address.lean (fromCompressedSha2_compressSha2, compressSha2_injective_of_fits, compressSha2Checked)",
+      "relationship": "Upstream gives reconstruction and injectivity when every field fits its compressed width, and compressSha2Checked imposes layer<256 and tree<256^8 on top of canonicality. No collision characterization, no canonical collision witness, and no necessity statement for those two checks is proved; those are proved here."
+    },
+    {
+      "reference": "post-quantum-signatures closed PRs #1524/#2623 exact SHA-2 compression cost of SLH-DSA-SHA2 verification",
+      "relationship": "Counts compression-function calls per F/H invocation. Different function and question (work cost vs address-collision fiber); no statement reused."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #4547 SLH-DSA SHA2 total-bundle defect exact",
+      "relationship": "Rejected addresses deriving a public zero secret in the total bundle. Different cut (key derivation defect vs ADRSc tweak collision domain); disclosed as nearest SHA-2 neighbour."
+    },
+    {
+      "reference": "post-quantum-signatures in-flight PR #4691 SLH-DSA MerkleExtractor log charging (this account)",
+      "relationship": "Exact query-log charging decomposition for merkleNodeLog. Same exact-frontier form, different function (extractor projection vs address compression) and different consumer. Disclosed as sibling work by the same account."
+    },
+    {
+      "reference": "post-quantum-signatures credited #4538 level Merkle tweak dependence and #4270 sync-signer epoch capacity (this account)",
+      "relationship": "Same credited form (pinned declaration, necessity direction, sharp witness) in different families: tweak dependence and signer epoch capacity. This submission is ADRSc compression fiber; no statement or proof is reused."
+    }
+  ],
+  "research_direction": "Exact collision fiber and checked-domain injectivity boundary for the pinned SLH-DSA SHA-2 ADRSc address compression.",
+  "provenance": {
+    "discovery_basis": "Prior-art search 2026-12-25: fresh GitHub search on post-quantum-signatures for compressSha2 (0), isCanonical (0), AddrType (0); ADRSc (4, cost/defect results on different functions). Proof via exact fromCompressedSha2 normalization (fields reduce mod compressed widths), toByte mod-invariance for the converse, concrete canonical collision witnesses, and double-shift necessity against the checked domain. Compiled against the real pinned VCVio HashSig.SLHDSA.Address module (de1c84d6) in verifier assembled form (imports separate, source without imports, namespace Contribution), lean --trust=0, axioms propext/Classical.choice/Quot.sound only, no match splitter dependency.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-adrsc-compression-fiber-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slhdsa-adrsc-compression-fiber-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection by fresh dedup search, derivation of the exact compression fiber with per-field canonical collision witnesses and the checked-domain injectivity iff, Lean formalization anchored to the pinned SLHDSA.Adrs.compressSha2/isCanonical with no self-defined notions in the root statement, local kernel verification against the real pinned VCVio module, and submission packaging. AI-assisted throughout."
+  },
+  "limitations": "Address-level result only: the theorem characterizes exactly when two structured ADRS values share the 22-byte ADRSc tweak, but proves no hash-function security bound; downstream SHA-2 SLH-DSA proofs must still restrict to the checked domain, which is exactly the boundary proved necessary and sufficient. Canonicality is the pinned Adrs.isCanonical predicate; no claim is made about parameter sets whose layer/tree ranges already fit, beyond the iff covering them."
+}

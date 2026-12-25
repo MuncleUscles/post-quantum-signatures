@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Partition XMSS requests by key and reconstruct exact sequential replies, counters and per-key EthLib signer runs",
+  "claim": "Routed.result proves that two independent workers running stable partitions of the same batch give exactly sequential execution after merging by key ownership and weaving replies into request order. The input stores may disagree arbitrarily. The sequential initial store selects each key from its owner. Equality includes the final counter function, the requested leaf and signature bytes on success and the position of every overflow. For every key the released indices together with the initial and final persisted counters form an EthLib XmssSignerRun.",
+  "novelty": "This is an executable partition, run and inverse scatter for a batch of mixed keys. A checked weave rejects missing and extra replies and treats an overflow as a real output position. The two local transition laws show why even divergent inactive replicas cannot affect the result. Simulation then projects the assembled execution into native restart, persist, sign and crash steps for each key. It does not require the two stores to agree before the batch or assume all draws succeed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Defines the restart, persist, sign and crash steps and the native no-repeat theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4008",
+      "relationship": "Reuses my single-draw restart and persist proof pattern. The new work partitions distinct keys and reconstructs a global ordered output. There is no receipt cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1587",
+      "relationship": "Partitions one key between two instances. Here each key has exactly one owner and the result concerns a whole mixed batch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3948",
+      "relationship": "My earlier replay test concerns overlapping observations of one counter. Here the implementation generates exact replies for multiple keys."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2954",
+      "relationship": "Registry replacement updates keys. This batch uses a fixed key map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4237",
+      "relationship": "Separates counter range and scheme lifetime. The new result preserves native overflow behavior without conflating those limits."
+    }
+  ],
+  "research_direction": "Functional correctness of key-affine XMSS signing services using the EthLib persistent leaf counter",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "relationship": "Defines the restart, persist, sign and crash steps and the native no-repeat theorem.",
+        "title": "EthLib signer proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4008",
+        "relationship": "Reuses my single-draw restart and persist proof pattern. The new work partitions distinct keys and reconstructs a global ordered output. There is no receipt cache.",
+        "title": "Durable XMSS receipts",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1587",
+        "relationship": "Partitions one key between two instances. Here each key has exactly one owner and the result concerns a whole mixed batch.",
+        "title": "Exact two-instance leanXMSS sharding dichotomy: persist cap at the boundary is necessary and sufficient (formal)",
+        "authors": [
+          "mariyakho35-bot"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3948",
+        "relationship": "My earlier replay test concerns overlapping observations of one counter. Here the implementation generates exact replies for multiple keys.",
+        "title": "A single sorted replay decides linearizability of overlapping EthLib XMSS leaf draws including overflow",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared the native signer transition system with my single-key receipt and replay proofs and prior two-instance sharding work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/shard-run.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/shard-run.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa implemented and proved the two-worker refinement and per-key projection, adapting the single-draw persistence simulation from my earlier receipt proof."
+  },
+  "limitations": "Ownership is fixed and exclusive per key for the batch. The theorem assumes stable order within each worker and abstracts persistence as atomic. It does not license two writers on one key or prove migration or crash recovery of a physical system. The UInt64 overflow check is the native counter rule. Scheme-specific lifetime restrictions are separate. Signatures are those of the supplied prover, with no claim of verification under arbitrary checks. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

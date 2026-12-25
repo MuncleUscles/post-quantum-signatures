@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS H_msg one-call truncation exact index collapse: 34-byte digest cut to 32 leaves 1024 indices, reuse forced by signature 1025 (formal)",
+  "claim": "Proves HmsgOneCallIndexCollapse.result in Lean 4.36.0, imports [Statement.LeanSphincs], anchored at Sphincs.indexBits, Sphincs.digestByteCount and Sphincs.leafIndexByteCount (pinned leanSPHINCS: H_msg is a 34-byte digest from two Keccak calls, 30 bytes of FORS message md, a 3-byte big-endian tree field at bytes 30-32 cut to 18 bits, and a 1-byte bottom leaf field at byte 33, giving a 26-bit hypertree index idx = (treeField % 2^18) * 256 + leafByte). Fault model: only the first Keccak call is written into a zero-initialised 34-byte buffer, so bytes 32 and 33 read as zero and the index from the surviving byte pair (b30, b31) is ((b30*65536 + b31*256) % 2^18) * 256 = 65536 * ((256*b30 + b31) % 1024). Five conjuncts: (1) any list of byte pairs with distinct faulty indices has length at most 1024 = 2^(26 - 8*(34-32)); (2) 1024 is attained, with every attained index below 2^26 and divisible by 65536; (3) any 1025 byte pairs repeat a faulty index; (4) every reachable index 65536*k (k < 1024) has exactly 64 preimages b30 in 0..255 for a suitable b31, so the collapse is uniform over the reachable indices; (5) every faulty index list is 65536 times a list of quotients below 1024, and every faulty index has idx % 256 = 0 and (idx/256) % 256 = 0, i.e. bottom leaf 0 and middle leaf 0. Security consequence: dropping the second digest call leaves the FORS message intact but collapses the hypertree index space from 2^26 to 1024 reachable indices, so the same FORS instance and the same bottom and middle one-time keys are deterministically reused by the 1025th signature -- a pigeonhole bound, not a birthday bound. Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "Resubmission of closed unmerged #4615, whose proof was rejected by the isolated lean4lean kernel checker for deep recursion before merit review; the statement is unchanged and the proof is restructured (no omega certificates, no concrete List.range 1024 term in any declaration, general sharpness/capacity lemmas instantiated at 1024). Duplicate search 2026-12-25, rechecked 2026-12-26 over MuncleUscles repos (open pq-sig PRs up to #4836): 'H_msg truncation leaf index zero', 'zero filled digest bytes index collapse', 'one-call truncation index collapse' and 'digest truncation hypertree index reuse' return no matching open or merged PR. Nearest neighbours differ in kind: closed unmerged #2427 is the message-digest sizing law (266 bits needed, 34 bytes and 2 calls exact minima, 6 slack bits), not a truncation fault or its reuse consequence; closed unmerged #1231 counts the 64-element fibres of the honest digest partition, not the faulty reachable set; open #4672 counts honest H_msg digest outcomes/branching, not a truncation fault; closed #2400 is the fibre law of truncateMessageDigest over the two calls; closed #1128 is digest parsing semantics; closed unmerged #3742 is the honest layer-key reachable domain. None proves that writing only the first call collapses the index to 1024 multiples of 65536 with bottom and middle leaves pinned to 0, uniform 64-element byte-pair fibres, and reuse forced by signature 1025. AI-assisted formalization disclosed.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #2427 (closed unmerged, leanSPHINCS message-digest sizing law)",
+      "relationship": "Proves 34 bytes / 2 calls are exact minima with 6 slack bits in the tree field; does not analyse dropping the second call or the resulting index collapse and forced reuse."
+    },
+    {
+      "reference": "post-quantum-signatures PR #1231 (closed unmerged, message digest uses 266 of 272 bits, every fibre exactly 64)",
+      "relationship": "Honest digest partition fibres from the 6 discarded bits; not the faulty zero-filled reachable set of 1024 indices."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3742 (closed unmerged, layer-key reachable domain rectangles)",
+      "relationship": "Honest reachable layer-key domain; not a digest truncation fault pinning bottom and middle leaves to 0."
+    },
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), H_msg digest split",
+      "relationship": "Defines the md / tree-index / leaf-index digest split whose pinned leanSPHINCS instance (30+3+1 bytes, 26-bit index) is perturbed here."
+    }
+  ],
+  "research_direction": "Hash-based signature implementation faults: exact index-space collapse and forced one-time-key reuse from H_msg digest-call truncation in pinned leanSPHINCS",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-25, rechecked 2026-12-26; no matching merged PR, open #4672 is honest H_msg branching): title searches for H_msg truncation, zero-filled digest bytes, one-call index collapse and digest truncation index reuse returned no matching open or merged PR across the MuncleUscles repos; nearest closed #2427 (digest sizing), closed #1231 (honest fibres), closed #2400 (truncateMessageDigest fibre), closed #1128 (digest parsing) and closed #3742 (honest reachable domain) checked and distinguished. Candidate inside the track objective (stateless hash-based scheme mechanics and hypertree geometry at pinned parameters, Policy v7). Proof by list capacity/pigeonhole, a general sharpness lemma (n <= 1024) instantiated at 1024, and a mod-4 fibre count, with no omega and no concrete List.range 1024 term after the lean4lean deep-recursion rejection of #4615; local Lean 4.36.0 compile against a faithful stub of Sphincs.indexBits/digestByteCount/leafIndexByteCount, axioms propext/Classical.choice/Quot.sound, no sorry, root statement uses only baseline symbols and list operations, no decidable numeric conjuncts, triviality self-test 0/5 root parts fixed-tactic closable.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Statement.LeanSphincs (pinned leanVM)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned digestByteCount 34, digestCallCount 2, forsMessageByteCount 30, treeIndexByteCount 3, leafIndexByteCount 1, indexBits 26 and the digestIndex formula characterised here.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6bef8baae539a0426fe48 in post-quantum-signatures Policy v7 libraries."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-hmsg-one-call-index-collapse.json",
+    "reproduce": "pnp check research/submissions/leansphincs-hmsg-one-call-index-collapse.json for format; then pnp preflight PR --wait (imports [Statement.LeanSphincs], theorem HmsgOneCallIndexCollapse.result, root anchored at Sphincs.indexBits)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the leanSPHINCS H_msg one-call truncation exact index collapse: 1024 reachable indices, bottom and middle leaves pinned to 0, uniform 64-element byte-pair fibres, reuse forced by signature 1025. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The fault is modelled at the digest-byte level: bytes 32 and 33 of the 34-byte H_msg digest read as zero (only the first Keccak call written into a zero-initialised buffer), and the index is the pinned digestIndex formula (treeField % 2^18) * 256 + leafByte applied to the surviving byte pair (b30, b31); the FORS message bytes 0-29 are unaffected and not modelled. Reuse is stated as index repetition (same FORS instance and bottom/middle one-time keys); the resulting forgery probability after reuse is not computed. Local compile used a faithful stub of the pinned constants because the Statement library is not installed locally; hosted 6-checker preflight is authoritative."
+}

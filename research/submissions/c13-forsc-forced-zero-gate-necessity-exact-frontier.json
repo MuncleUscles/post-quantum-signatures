@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned C13 FORS+C forced-zero gate exact necessity: omitted-path recovery for all primitives iff last index 0, sharp at 1 and 2^19-1 (formal)",
+  "claim": "The pinned C13 FORS+C recovery SLHDSA.C13.forsCPkFromSig (VCVio@de1c84d6, HashSig/SLHDSA/C13/ForsC.lean) omits the last tree's 19-node (304-byte) authentication path, and the forced-zero gate is exactly the price: for every digest, honest recovery forsCPkFromSig prims (forsCSign prims digest sk pk adrs) digest pk adrs = forsPkGen prims sk pk adrs holds for all primitive bundles, seeds and addresses iff forsIdx digest (params.k - 1) = 0, with sharp failures at last index 1 and at the maximal last index 2^19 - 1. Consumer: SLHDSA.C13.slhVerifyInternal checks forcedZeroOk digest before reconstructing the FORS public key, and the signer grinds the randomizer for that gate; upstream proves only sufficiency (forsCPkFromSig_forsCSign assumes the gate). The necessity direction shows no nonzero last index -- 524287 of the 524288 possible values -- can be admitted uniformly over primitive bundles: dropping or weakening the gate breaks honest recovery itself, not only unforgeability, so the 19-bit grind is precisely the omission boundary.",
+  "novelty": "Fresh GitHub search 2026-12-25 on post-quantum-signatures: 'forsCPkFromSig' 0 PRs, 'forsCSign' 0, 'forsPkGen' 0, 'forcedZeroOk' 1 (closed #2860 gate digit extraction/reconstruction, which classifies the gate predicate but not recovery necessity), 'forced-zero necessity' 0. Nearest neighbours: closed #2860 (base-8/base-2^19 reconstruction and both verifier gates as predicates), closed #3046 (WOTS+C digit-sum gate sole obstruction, closed unsigned on an import-allowlist preflight, different scheme component and gate), and grinding-density results for the 2^-19 gate. Upstream proves only sufficiency under the gate hypothesis; the iff over all primitive bundles with sharp index-1 and maximal-index failures is new.",
+  "prior_art": [
+    {
+      "reference": "VCVio upstream HashSig/SLHDSA/C13/ForsC.lean (forsCPkFromSig_forsCSign, forcedZeroOk, forsIdx)",
+      "relationship": "Upstream proves honest recovery reproduces forsPkGen provided forsIdx digest (params.k - 1) = 0, and defines the verifier gate forcedZeroOk. No necessity statement is proved: whether any nonzero last index could still recover uniformly is left open there and settled here."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #2860 Exact C13 WOTS+C/FORS+C gate digit extraction",
+      "relationship": "Classifies both verifier gates as predicates via digit/index reconstruction (digit-sum extremes, gate iff forms). It does not state recovery correctness as an iff in the last index, and gives no primitive-bundle witness separating forsCPkFromSig from forsPkGen."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #3046 Pinned C13 WOTS+C recovery and signing exact frontier (closed unsigned, import-allowlist preflight)",
+      "relationship": "Analogous gate-obstruction form for the WOTS+C digit-sum gate on chain recovery, a different component, gate and function; it was never signed or judged. This submission is the FORS+C forced-zero gate for forsCPkFromSig; no statement is reused."
+    },
+    {
+      "reference": "post-quantum-signatures FORS+C grinding results (closed #1501 tail-quantile sandwich, #3004 joint signer grinding, #2256 subset-exposure and forced-zero grinding trade-off)",
+      "relationship": "Quantify how often the forced-zero gate is hit under randomizer grinding. Here the question is deterministic correctness: exactly which last-index values admit uniform honest recovery when the auth path is omitted. Density and necessity are complementary, neither implies the other."
+    },
+    {
+      "reference": "post-quantum-signatures credited #4538 level Merkle tweak dependence and #4270 sync-signer epoch capacity, in-flight #4691 MerkleExtractor log charging and #4740 ADRSc compression fiber (this account)",
+      "relationship": "Same credited form (pinned declaration, necessity direction, sharp witness) in different families: tweak dependence, signer epoch capacity, extractor charging, address compression. This submission is C13 FORS+C gate necessity; technique/cut/function differ from each credited or in-flight neighbour."
+    }
+  ],
+  "research_direction": "Exact necessity of the pinned C13 FORS+C forced-zero gate for omitted-auth-path public-key recovery.",
+  "provenance": {
+    "discovery_basis": "Prior-art search 2026-12-25: fresh GitHub search on post-quantum-signatures for forsCPkFromSig (0), forsCSign (0), forsPkGen (0), forcedZeroOk (1, closed #2860), forced-zero necessity (0), digitSumOk (2, closed #2860/#3046). Proof: sufficiency is the upstream forsCPkFromSig_forsCSign; necessity by witness primitives whose leaf hash returns the global leaf index in address word 3 and whose compression returns the seventh root, so recovery computes (k-1)*2^a + forsIdx digest (k-1) while key generation computes (k-1)*2^a, forcing the last index to 0; sharp digests realize last index 1 and 2^a - 1. Compiled against the real pinned VCVio HashSig.SLHDSA.C13.ForsC module (de1c84d6) in verifier assembled form (imports separate, source without imports, namespace Contribution, B_ wrapped), lean --trust=0, axioms propext/Classical.choice/Quot.sound only, no match splitter dependency.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/c13-forsc-forced-zero-gate-necessity-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/c13-forsc-forced-zero-gate-necessity-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection by fresh dedup search, identification of the missing necessity direction for the FORS+C forced-zero gate, construction of index-revealing witness primitives separating recovery from key generation at every nonzero last index, Lean formalization anchored to the pinned SLHDSA.C13.forsCPkFromSig/forsCSign/forsPkGen/forsIdx with no self-defined notions in the root statement, local kernel verification against the real pinned VCVio C13 module, and submission packaging. AI-assisted throughout."
+  },
+  "limitations": "Necessity is uniform over primitive bundles: for one fixed bundle (e.g. the concrete keccak instantiation) a nonzero last index could in principle still recover by an accidental hash collision, and no such concrete collision is claimed or excluded. The theorem characterizes honest recovery correctness only; it proves no unforgeability bound and does not re-derive the grinding density of the gate. Parameters are the pinned C13 values (k = 7, a = 19) carried by SLHDSA.C13.params."
+}

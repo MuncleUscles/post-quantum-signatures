@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact canonical DER codec frontier for pinned EthLib: decode inverts encode on (0,2^256) scalars, accepted inputs are exactly encoder outputs, size at most 72",
+  "claim": "Over pinned EthLib DER (7e6e4b91), for all scalars r, s with 0 < r, s < 2^256, decodeEcdsaScalars (encodeEcdsaSignature r s) = some (r, s), the encoding size is exactly 2 + (ecdsaInteger r).length + (ecdsaInteger s).length and at most 72 bytes; conversely, whenever decodeEcdsaScalars sig = some (r, s), necessarily 0 < r, s < 2^256 and encodeEcdsaSignature r s = sig, so accepted DER signature bytes have no aliases.",
+  "novelty": "This classifies the pinned EthLib strict DER decoder/encoder pair itself: for every pair of scalars in (0, 2^256), decodeEcdsaScalars inverts encodeEcdsaSignature exactly, the encoded size is exactly 2 plus the two ecdsaInteger lengths and at most 72 bytes, and conversely every byte string the decoder accepts decodes to scalars in (0, 2^256) whose re-encoding is the input itself, so there are no long-form lengths, redundant leading octets, negative INTEGERs, trailing bytes or other aliases in the accepted language. Prior credited transport work classified base64/hex text codecs and the RLP container prefix; DER is the ASN.1 signature wire encoding, and the exact two-sided canonicality of this pinned implementation (including the sign-pad octet and the 33-octet INTEGER cap) is the property a replay/registry cache keyed on encoded signature bytes needs.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1974 ML-DSA OID and DER SubjectPublicKeyInfo taxonomy (unmerged): lax DER length-fiber census for…",
+      "relationship": "Closed PR #1974 ML-DSA OID and DER SubjectPublicKeyInfo taxonomy (unmerged): lax DER length-fiber census for public-key SPKI wrapping; it does not prove the pinned EthLib decodeEcdsaScalars/encodeEcdsaSignature two-sided canonical codec or the 72-byte size cap."
+    },
+    {
+      "reference": "Credited ethlib-base64-canonical-codec (own PR #4288) and ethlib-hexbytes-case-aliasing-fiber-exact (PR #2685): text…",
+      "relationship": "Credited ethlib-base64-canonical-codec (own PR #4288) and ethlib-hexbytes-case-aliasing-fiber-exact (PR #2685): text transport codecs over signature bytes; no ASN.1 DER INTEGER/SEQUENCE structure, sign-pad octet, or scalar bounds."
+    },
+    {
+      "reference": "Credited byteorder-be-roundtrip (pq-evm-blueprints): fixed-width big-endian words; here the variable-length minimal…",
+      "relationship": "Credited byteorder-be-roundtrip (pq-evm-blueprints): fixed-width big-endian words; here the variable-length minimal INTEGER contents with sign padding inside a DER SEQUENCE are classified, with decoder acceptance exactly the encoder image."
+    },
+    {
+      "reference": "Closed PR #1541 base64 trailing-bit malleability and #1667 deterministic-CBOR malleability (unmerged): other transport…",
+      "relationship": "Closed PR #1541 base64 trailing-bit malleability and #1667 deterministic-CBOR malleability (unmerged): other transport encodings, own-def lax decoders; not the pinned EthLib DER implementation."
+    }
+  ],
+  "research_direction": "PQ signature transport encoding: exact canonical DER signature codec frontier for pinned EthLib wire form",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-25: novelty_index query der / der ecdsa = 0 hits, slug ethlib-der-ecdsa-signature-canonical-codec-exact free; GitHub search in MuncleUscles/post-quantum-signatures: 'der ecdsa' total 0, 'der' total 5 including closed unmerged #1974 ML-DSA SPKI taxonomy (disclosed in prior_art). No open or merged EthLib DER signature codec PR."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-der-ecdsa-signature-canonical-codec-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-der-ecdsa-signature-canonical-codec-exact.json --lean. Locally verified with Lean 4.36.0, imports ['EthLib.Serialization.Der'], lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x284dc3148FB5afB5C0822Cf77D3638F87e01A558",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks and open/merged PR deduplication; statement design, complete Lean proof, local kernel verification and submission preparation by the agent."
+  },
+  "limitations": "Classification is for pinned EthLib Serialization.Der encodeEcdsaSignature/decodeEcdsaScalars at EthLib 7e6e4b91 and scalars below 2^256 (the module's stated domain, serving every curve whose group order is at most 2^256); curve-specific scalar range checks remain the caller's. It does not prove signature unforgeability or that any particular registry uses this decoder."
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle helpers gain/loss exact frontier: enlarging opened set loses/gains exactly the classified helpers (formal)",
+  "claim": "MerkleHelpersGainLoss.result is anchored directly on the pinned EthLib Merkle multiproof helper computation (EthLib.Cryptography.Merkle.helpers and Position.IsAncestor at EthLib@7e6e4b91, the batch authentication-path computation XMSS/FORS-style verifiers use to open several hypertree nodes at once). For every height h and every pair of opened lists o, o' inside the height-h tree with o contained in o', with no other hypotheses: (1) Loss is exact: a helper of o disappears from helpers h o' if and only if it is an ancestor of some newly opened position in o' that was not in o. (2) Gain is exact: a helper of o' that was not a helper of o arises if and only if its sibling is an ancestor of some newly opened position and its sibling is an ancestor of no old opened position. So enlarging the opened set is neither helper-monotone nor helper-antitone in general, and the two clauses classify every helper that appears or disappears. (3) One more opening loses at most one helper: two helpers of o that both disappear when a single position p is added are equal, because distinct helpers are never both ancestors of p. (4) One more opening gains at most h - p.level helpers: the gained helpers have pairwise distinct levels in [p.level, h), one per level at most. (5) Both bounds are sharp at h = 2: helpers 2 [] = [], helpers 2 [leaf 0] = [leaf 1, node (1,1)] (gain 2 = h - 0 from the empty opening), and helpers 2 [leaf 0, leaf 1] = [node (1,1)] (adding leaf 1 loses exactly the one helper leaf 1). The proof goes through the exact membership characterization of helpers (below height h, under the root, sibling above an opened node, above no opened node) and the antichain property of distinct helpers above one position.",
+  "novelty": "Checked 2026-12-24: credited slugs on the research branch (1361 slugs; gain-loss/helpers-gain: 0 hits, the only gain slug is randomized-few-time-no-gain and the loss slugs are FORS/committee/hash-commitment losses), live bricks index (1297 indexed bricks on this track; query 'helpers gain loss' and 'MerkleHelpersGainLoss': 0 matches), and open+closed PR title search in this track ('MerkleHelpersGainLoss': 0, 'gain loss frontier': 0, 'helpers gain': 1 unrelated partition PR, 'helpers monotone/monotonicity': only packetization PRs 190/229). Prior helpers work proves membership, disjointness, antichain, order, singleton/two-leaf counts, helper necessity and subtree-cover invariance; none classifies which helpers appear or disappear when the opened set grows, nor the one-opening gain bound h - p.level with the at-most-one loss. No priority is claimed for the membership characterization itself, which is upstream; only the gain/loss frontier for enlarging the opened set is claimed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2239",
+      "relationship": "EthLib Merkle multiproof helpers exact frontier: membership iff sibling-of-opened uncovered, nodup, length bound. Static membership of one opened set, not the gain/loss classification when the opened set grows or the one-opening bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Multiproof/Basic.lean",
+      "relationship": "Upstream EthLib proofs at the pinned commit: helpers_spec, mem_helpers_go, helpers_inside, helpers_nodup. This contribution imports that module and proves the new gain/loss frontier on top; it does not restate the upstream membership facts as its root theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3921",
+      "relationship": "Covered opening exact: ancestor+descendant helpers formula for adding a covered position. One special case of enlarging the opened set, not the general gain/loss iff for arbitrary o contained in o' or the sharp one-opening gain/loss bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4304",
+      "relationship": "Leaf gaps, helper updates and verification lengths for EthLib Merkle multiproofs. Helper-update accounting, not the exact gain/loss membership dichotomy with at-most-one loss and level-injective gain bound stated here."
+    }
+  ],
+  "research_direction": "hash-based signature hypertree geometry: exact gain/loss frontier of the pinned EthLib Merkle multiproof helper computation when the opened set grows",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib Merkle multiproofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned helpers, Position.covers/helperBefore and Position.IsAncestor used directly in the root statement; signatures checked against the local checkout at that commit.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 (Policy v7); local checkout at that commit read directly."
+      }
+    ],
+    "discovery_basis": "Three-gate duplicate check 2026-12-24 (1361 credited slugs, live bricks 1297 indexed on track, PR title search) for helpers gain/loss: no credited slug, brick or PR stating the gain/loss frontier. Abandoned candidates this round: claim-set aggregate soundness equivalence (PR 3175/1417 already), Merkle multiproof verify sound/complete, helper necessity, order and subtree-cover invariance (credited), XMSS leaf counter (upstream Proofs.Xmss.Leaves and credited), VRF reveal frontier (PR 3365 closed unmerged)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-helpers-gain-loss-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-merkle-helpers-gain-loss-exact-frontier.json and the hosted Lean checker on the artifact; locally lean --trust=0 exit 0, axioms only propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Muse Spark agent: exact gain/loss frontier of pinned EthLib Merkle multiproof helpers under enlarging the opened set, with sharp one-opening bounds."
+  },
+  "limitations": "Opened positions are assumed inside the height-h tree (every opened position below the root), which is how XMSS/FORS authentication paths instantiate helpers; stray positions outside the tree are not classified here. This is a statement about the helper computation only, not about rebuild/verify soundness or any cryptographic security claim."
+}

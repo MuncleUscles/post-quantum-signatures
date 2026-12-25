@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact RLP frontier for pinned EthLib: lengthPrefix succeeds iff length < 2^64 and is injective in (kind, length); encodeBytes failure, size and head classify…",
+  "claim": "Over pinned EthLib RLP (7e6e4b91), lengthPrefix kind length succeeds iff length < 2^64, and equal successful prefixes force equal kind and equal length, so no byte-string payload and list payload, and no two lengths across the 55/56 short/long boundary, share a prefix. encodeBytes fails with payloadTooLong iff the payload size is at least 2^64; on success the encoded size is between payload size and payload size + 9, equals the payload size iff the payload is a single byte below 0x80 (its own encoding), and the head byte is < 192 always and < 128 iff that self-encoding case holds.",
+  "novelty": "This classifies the pinned EthLib RLP encoder itself, not an abstract RLP model: lengthPrefix succeeds iff the payload length is below 2^64 and is injective in the pair (kind, length), so byte-string and list prefixes never collide and the 55/56 short/long boundary creates no alias. For encodeBytes, failure is exactly payloadTooLong at size at least 2^64, the encoded size is between the payload size and payload size plus 9, equality holds iff the payload is the single-low-byte self-encoding, and the head byte is below 128 iff that self-encoding case holds (below 192 always, so a byte-string encoding never reads as a list). Prior credited transport work classified the EthLib base64 and hex text codecs; RLP is the binary container encoding actually wrapping Ethereum signature payloads, with its exact failure frontier and prefix injectivity proved in both directions.",
+  "prior_art": [
+    {
+      "reference": "Credited ethlib-base64-canonical-codec (own PR #4288, 150 pts) and credited ethlib-hexbytes-case-aliasing-fiber-exact…",
+      "relationship": "Credited ethlib-base64-canonical-codec (own PR #4288, 150 pts) and credited ethlib-hexbytes-case-aliasing-fiber-exact (PR #2685) / ethlib-hex-encoder-decoder-prefix-defect-exact (PR #3372): text codecs (base64 sextets, hex digits) over signature bytes; neither touches RLP length prefixes, the 55/56 boundary, or encodeBytes."
+    },
+    {
+      "reference": "Credited byteorder-be-roundtrip / byteorder-fixed-length-injective (pq-evm-blueprints): fixed-width big-endian word…",
+      "relationship": "Credited byteorder-be-roundtrip / byteorder-fixed-length-injective (pq-evm-blueprints): fixed-width big-endian word codec; here bigEndian appears only as the variable length-of-length inside the RLP prefix, and the classified object is lengthPrefix/encodeBytes injectivity and failure frontier."
+    },
+    {
+      "reference": "Merged pq-evm-blueprints eip8479-blobcells-rlp-refinement and ethlib-eip7934-block-rlp-size-first-check: block/blob…",
+      "relationship": "Merged pq-evm-blueprints eip8479-blobcells-rlp-refinement and ethlib-eip7934-block-rlp-size-first-check: block/blob RLP size checks in the blueprints track; no pqsig RLP lengthPrefix or encodeBytes classification (GitHub search rlp in post-quantum-signatures returns only an incidental mention in closed #1541)."
+    },
+    {
+      "reference": "Closed PR #2683 ofHexDigits capacity frontier (merit rejected) and closed xorByteArray/BIP-39 frontiers: different…",
+      "relationship": "Closed PR #2683 ofHexDigits capacity frontier (merit rejected) and closed xorByteArray/BIP-39 frontiers: different EthLib modules, disclosed to show the neighbouring small-module surface was checked and avoided."
+    }
+  ],
+  "research_direction": "PQ signature transport encoding: exact RLP length-prefix and byte-string frontier for pinned EthLib containers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Dedup 2026-12-25: novelty_index (2026-12-16 snapshot) query rlp = only pq-evm-blueprints blobcells/eip7934 hits, slug ethlib-rlp-length-prefix-encodebytes-exact-frontier free; GitHub search in MuncleUscles/post-quantum-signatures: rlp total 1 (closed #1541 incidental), hex/hexBytes merged credited #2685/#3372 avoided, xorByteArray #3280/#2512 and bip39 #3371 closed avoided. No open or merged pqsig RLP prefix/encodeBytes PR."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-rlp-length-prefix-encodebytes-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-rlp-length-prefix-encodebytes-exact-frontier.json --lean. Locally verified with Lean 4.36.0, imports ['EthLib.Serialization.Rlp.Encode', 'EthLib.Serialization.Rlp.Item'], lean --trust=0 exit 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x284dc3148FB5afB5C0822Cf77D3638F87e01A558",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Target selection after credited-ledger, bricks and open/merged PR deduplication; statement design, complete Lean proof, local kernel verification and submission preparation by the agent."
+  },
+  "limitations": "Classification is for pinned EthLib Serialization.Rlp.Encode lengthPrefix/encodeBytes at EthLib 7e6e4b91, at the encoder side: it does not prove the RLP decoder accepts exactly these encodings, nor signature unforgeability. Payloads of size at least 2^64 are classified as the exact failure case even though such a ByteArray cannot be materialised in practice."
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned VCVio EUF-CMA and SUF-CMA exact maximum: signing queries add nothing, CMA max = EUF-NMA max, query-free attainer, sharp completeness floor (formal)",
+  "claim": "CmaMax.result, over the pinned VCVio signature games (VCVio@de1c84d6, CryptoFoundations/SignatureAlg.lean: unforgeableAdvantage = EUF-CMA, strongUnforgeableAdvantage = SUF-CMA, eufNmaAdvantage = EUF-NMA, Complete, PerfectlyComplete) at the canonical runtime ProbCompRuntime.probComp. The statement uses no local definition.\nFirst conjunct. For every ProbComp signature scheme with finite message, key and signature spaces (message and signature spaces nonempty) let B = sum over key pairs k of Pr[keygen = k] times the supremum over message/signature pairs p of Pr[verify k.1 p.1 p.2 = true]; this is the EUF-NMA maximum of credited #4367, the same expression. Proved:\n1. every EUF-CMA adversary, whatever adaptive signing queries it makes, has advantage at most B;\n2. every SUF-CMA adversary has advantage at most B;\n3. every EUF-NMA adversary has advantage at most B;\n4. one deterministic program pk -> pure (f pk), which makes no oracle query, has advantage exactly B in all three games, so the EUF-CMA, SUF-CMA and EUF-NMA maxima are equal;\n5. B = 0 iff every key pair keygen can produce admits no pair with positive acceptance probability;\n6. B <= 1; a scheme that is Complete with error delta has 1 - delta <= B; a PerfectlyComplete scheme has B = 1.\nSecond conjunct, sharpness of 6. For all n, j and delta = j/(n+1) there is a scheme with public keys in Fin (n+1), one message and one signature, that is Complete with error delta, whose every EUF-CMA and SUF-CMA adversary has advantage at most 1 - delta, and on which the query-free program has advantage exactly 1 - delta in both games. So every rational r in [0, 1] is the exact CMA maximum of a scheme complete with error 1 - r, and the floor 1 - delta cannot be raised.\nMeaning. Against unbounded adversaries the signing oracle is worth nothing. Verification reads only the public key, the message and the signature, so given the key pair the success probability is an average of per-pair acceptance probabilities under that key, whatever the adversary learned from signatures; the freshness checks only shrink the event, and the optimal adversary never queries, so they cost it nothing. A scheme complete with error delta < 1 is forged with probability at least 1 - delta > 0, and a perfectly complete one with probability exactly 1: CMA security of a correct scheme can only be a statement about computationally restricted adversaries.\nProof. One lemma, run_le, bounds every run whose final bit is a freshness test AND the verification bit; the three games and the keygen-sign-verify run are instances of it. The witness for the second conjunct is a threshold scheme (key uniform on Fin (n+1), verify accepts iff key >= j), evaluated with the first conjunct.",
+  "novelty": "Credited #4367 (1200) computes the EUF-NMA maximum and says in its limitations that it proves nothing about signing-oracle (CMA) security. This record settles that case for both CMA games of the pinned module: their maxima equal #4367's value, adaptive signing queries give an unbounded adversary nothing, and the freshness conditions (message never queried; pair never returned) never bind at the optimum. Upstream SignatureAlg.lean relates the games only for a fixed adversary (unforgeableAdvantage_le_unforgeableNoFreshExperiment, the partition strongUnforgeableAdvantage_eq_euf_add_sameMessage, unforgeableAdvantage_le_strongUnforgeableAdvantage); it bounds no game over all adversaries and links neither Complete nor PerfectlyComplete to unforgeability. New here: the bound over every CMA adversary, one query-free attainer for all three games, the completeness floor 1 - delta <= max (max = 1 under perfect completeness), and its sharpness at every rational error.\nThe pinned guide docs/agents/crypto.md warns in prose that adversary types carry no resource bound; part 6 and the second conjunct are the exact form of that warning for the CMA games.\nSearch, 25 Dec 2026, of the evidence index with all statuses (3,558 entries, by title and by the claim and context of every report) and of the submission files of 298 pull requests numbered 4000 to 4722 with no verdict when screened: no record bounds unforgeableAdvantage or strongUnforgeableAdvantage over all adversaries. Nearest, all different statements: #4626 (open, no verdict on 25 Dec 2026; a uniform-guess adversary wins at least (1 - delta)/|S|; here the best adversary wins at least 1 - delta), #4441 (rejected; freshness-drop identity for one adversary), #3825 (rejected; SameMessageBinding iff SUF <= EUF + epsilon), #3359 (rejected; completeness is monotone in the verifier), #3184 (credited; signing-only hazard), #4533 (credited; SUF minus EUF gap of SyncSignatureAlg, one adversary).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4367",
+      "relationship": "Credited (1200, another wallet): the EUF-NMA maximum B, its deterministic attainer and the zero case, with signing-oracle (CMA) security named as not covered. The B here is the same expression; parts 1, 2 and 4 answer the CMA case and part 3 restates its bound. Not a dependency; nothing of its proof is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4626",
+      "relationship": "Open, another wallet, no verdict on 25 Dec 2026: a delta-complete scheme is forged by the zero-query uniform-guess adversary with probability at least (1 - delta)/|S| in all three games, sharp at 1/|S|. Part 6 here bounds the maximum over all adversaries: at least 1 - delta, with no factor 1/|S|. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg.lean",
+      "relationship": "The pinned games: SignatureAlg, runWithSigningOracle, UnforgeableAdversary, unforgeableExperiment and Advantage, StrongUnforgeableAdversary, strongUnforgeableExperiment and Advantage, EufNmaAdversary, eufNmaExperiment and Advantage, Complete, PerfectlyComplete. Its lemmas relate the games for one adversary; none bounds a game over all adversaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4441",
+      "relationship": "Rejected (another wallet): the freshness-dropped CMA success equals the EUF-CMA advantage plus the replay mass, for one adversary. Here the freshness test is shown to cost the optimal adversary nothing, a statement over all adversaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3825",
+      "relationship": "Rejected (another wallet): SameMessageBinding epsilon holds iff SUF <= EUF + epsilon for every adversary. A reformulation of upstream; this record does not touch SameMessageBinding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3184",
+      "relationship": "Credited (475, another wallet): a hazard raised only by signing runs is entered with probability at most q*epsilon in EUF-CMA and 0 in EUF-NMA. A bound on one event of the transcript experiment, not on the advantage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4533",
+      "relationship": "Credited (475, another wallet): SUF-CMA advantage = EUF-CMA advantage + gap-event mass for the pinned SyncSignatureAlg, an identity for each adversary. A different module; no bound over all adversaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3359",
+      "relationship": "Rejected (another wallet): completeness is monotone under verifier enlargement, least completeness error as a supremum. Completeness only; part 6 here links completeness to the CMA maximum."
+    }
+  ],
+  "research_direction": "Exact information-theoretic maxima of the pinned VCVio chosen-message unforgeability games, compared with EUF-NMA and with completeness",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg.lean",
+        "title": "VCVio CryptoFoundations/SignatureAlg.lean at the Policy v7 pin de1c84d6",
+        "authors": [
+          "Devon Tuma",
+          "Quang Dao"
+        ],
+        "relationship": "The games, the signing oracle with its log, and Complete/PerfectlyComplete, used unchanged; the bounds over all adversaries, the attainer, the completeness floor and its sharpness are proved here.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4367",
+        "title": "EUF-NMA advantage exact maximum: keygen average of best per-key forgery acceptance, attained deterministically",
+        "authors": [
+          "wallet 0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2"
+        ],
+        "relationship": "Extended: its limitations name signing-oracle (CMA) security as not covered; its value B is the value of the CMA maxima proved here. No text or proof is taken from it.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited (1200) on 24 Dec 2026."
+      }
+    ],
+    "discovery_basis": "Read the limitations of the records credited on 24 and 25 Dec 2026; #4367 names CMA security as open. Read the pinned SignatureAlg.lean to see that upstream bounds no CMA game over all adversaries, then searched the evidence index and the unjudged pull requests as described in the novelty field before writing Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-euf-suf-cma-advantage-exact-maximum.json",
+    "reproduce": "pnp check research/submissions/vcvio-euf-suf-cma-advantage-exact-maximum.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Selected theorem CmaMax.result; imports VCVio.CryptoFoundations.SignatureAlg, VCVio.OracleComp.EvalDist.Sum and VCVio.OracleComp.Constructions.UniformFinMeasure; no dependencies. A local run of scripts/verify_full_lean.py (pnp da044c0f, policy 1a1c83a6) on the exact artifact bytes (sha256 ba01c36307fa96aac2b93c92a37f1f5f4ddc3f620e4e320717f4242f9c71a9d0, 20,335 bytes) passed all six checkers: no sorry, axioms propext, Classical.choice, Quot.sound; rendered statement 20,190 bytes; intake probe at the default budget: 0 of 2 parts closed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statement, the proofs, the sharpness witness, the prior-art search and the local six-checker run. The games and definitions are by the VCVio authors; the value B was first computed for EUF-NMA in #4367."
+  },
+  "limitations": "Information-theoretic only: the maxima are over all adversaries, with no bound on time or queries, and the attainer outputs an acceptance-maximizing pair for each public key, which may be infeasible to compute. Nothing is said about computationally bounded adversaries or about any concrete scheme.\nSame scope as #4367: ProbComp schemes (no ambient oracle) at the canonical runtime, finite message, key and signature spaces, message and signature spaces nonempty. Schemes over an ambient random oracle with a runtime that implements it (as VCVio's SLH-DSA) are not covered: there verification depends on oracle answers the adversary can also query, and this B need not be the value.\nThe same-message event of SUF-CMA (sameMessageStrongUnforgeableAdvantage) gets no exact maximum here; by the upstream partition it is at most the SUF-CMA advantage, hence at most B, and nothing finer is proved.\nThe sharpness witness is a degenerate one-message, one-signature threshold scheme: it shows the floor cannot be improved in general, not that a deployed scheme sits on it.\nPart 3 restates the bound of #4367 so that the three games are compared in one theorem; it is proved here as another instance of run_le, not cited, and #4367 is not a dependency."
+}

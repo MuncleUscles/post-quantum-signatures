@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS sorted-pair auth path: commutative hashing loses leaf-index binding at all 2^h indices, ordered binds it exactly (formal)",
+  "claim": "XmssSortedPair.result models an XMSS authentication path over upstream EthLib.Base.Hash32 digests: the leaf digest is a WOTS+ public-key digest, the sibling list is its authentication path, and the bit list is the claimed leaf index (which one-time key the opening is presented as); climb folds the leaf up through the siblings, ordering each pair by the index bit. Proved as one conjunction for every node hash H, leaf and path: (1) If H is commutative (sorted-pair hashing, as in widely used Merkle proof libraries that hash the unordered pair), the reconstructed root is completely independent of the claimed leaf index. (2) Hence one opening is accepted at every one of the 2^h leaf indices of a height-h tree (exact count): leaf-index binding is lost entirely, so a single WOTS+ one-time key can be presented as a fresh leaf at any index, defeating the one-time-use accounting XMSS aggregation relies on. (3) If instead H is ordered and pair-injective (collision-free ideal), two claimed indices reconstruct the same root iff they differ only at levels where the path node equals its sibling digest (Compat, exact both directions). (4) On a strict path (no node equals its sibling) the opening therefore binds the leaf index uniquely. (5) Sharpness: at a sibling-equal level the index bit really can flip for every H. Design rule for aggregate XMSS/SPHINCS+ verifiers: node hashing must be ordered (position-tweaked or left/right distinguished); importing a sorted-pair Merkle verifier silently destroys index binding.",
+  "novelty": "Surveyed 2026-12-25: all 1450 merged research submission slugs on the research branch contain zero hits for 'commutative', 'sorted' or 'openzeppelin', and no open PR by title addresses sorted-pair index binding. Closest credited work is different in mechanism: the EthLib Merkle multiproof binding dichotomy prices extractor silence for batch openings of an ordered position-tweaked verifier; the VCVio salted Merkle position-binding frontier prices conflicting openings of a vector commitment by collisions; XMSS leaf-reuse forgery work assumes the index is bound and studies signer state reuse. None states that commutative node hashing makes the reconstructed XMSS root independent of the claimed index, the exact 2^h acceptance count, or the exact iff characterization of index ambiguity under ordered pair-injective hashing (differ only at sibling-equal levels) with strict-path uniqueness and sharpness. That dichotomy is the new content here.",
+  "prior_art": [
+    {
+      "reference": "https://docs.openzeppelin.com/contracts/5.x/api/utils#MerkleProof",
+      "relationship": "OpenZeppelin MerkleProof hashes pairs commutatively (sorted pairs), so its proofs carry no leaf index. This submission proves exactly what that design choice costs when transplanted to XMSS authentication paths: total loss of leaf-index binding, 2^h accepted indices per opening."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "RFC 8391 XMSS: authentication path reconstruction orders each pair by the leaf index bits and the address/tweak binds position. The ordered side of the dichotomy formalizes why that ordering is load-bearing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+      "relationship": "Credited EthLib multiproof binding dichotomy and VCVio position-binding frontier on this track study ordered verifiers and collision-priced binding; neither treats commutative node hashing or the sibling-equal ambiguity frontier."
+    }
+  ],
+  "research_direction": "XMSS/SPHINCS+ authentication-path verifier design: ordered vs sorted-pair node hashing and exact leaf-index binding for aggregate verification",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://docs.openzeppelin.com/contracts/5.x/api/utils#MerkleProof",
+        "title": "OpenZeppelin Contracts MerkleProof",
+        "authors": [
+          "OpenZeppelin"
+        ],
+        "relationship": "Commutative (sorted-pair) Merkle proof verification widely deployed on-chain; the mechanism whose index-binding cost for XMSS is proved here.",
+        "priority_evidence": "OpenZeppelin Contracts 5.x documentation, MerkleProof section."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Defines XMSS authentication paths with index-ordered pair hashing; the ordered construction contrasted with sorted-pair hashing.",
+        "priority_evidence": "RFC 8391 published May 2018, XMSS specification."
+      }
+    ],
+    "discovery_basis": "Run 6 of the pnp-ethpq series. Surveyed all 1450 merged submission slugs on 2026-12-25 (commutative/sorted/openzeppelin: 0 hits) after run 5 (hash-puzzle) was rejected as out of scope; chose a mechanism inside XMSS authentication itself. Model and proof written from scratch, anchored on EthLib.Base.Hash32, verified locally with Lean 4.36.0 (stub Hash32) exit 0, axioms propext/Classical.choice/Quot.sound only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-sorted-pair-authpath-index-binding-loss.json",
+    "reproduce": "Run pnp check research/submissions/xmss-sorted-pair-authpath-index-binding-loss.json on the pinned verifier, and pnp preflight on the PR for the hosted checker run. Selected theorem: XmssSortedPair.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the XMSS authentication-path climb model over EthLib Hash32 digests and proved the commutative-vs-ordered index-binding dichotomy (index independence, exact 2^h acceptance count, iff sibling-equal ambiguity, strict-path uniqueness, sharpness) in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The ordered side assumes pair-injectivity of H (collision-free ideal); a concrete hash inherits only computational binding under collision resistance, and sibling-equal levels are exactly where even the ideal ordered verifier cannot distinguish indices from this opening alone. The model folds one authentication path with a fixed sibling list; it does not model address tweaks, WOTS+ chain verification, L-tree compression, or multi-opening batching, and the 2^h count is over claimed indices for the same opening, not over distinct valid signatures. Sorted-pair hashing remains sound for plain membership proofs where index binding is not required; the loss proved here is specific to one-time-key index accounting in XMSS-style schemes."
+}

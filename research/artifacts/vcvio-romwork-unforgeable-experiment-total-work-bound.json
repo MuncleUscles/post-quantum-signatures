@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg.RomWork"
+  ],
+  "theorem": "result",
+  "dependencies": [],
+  "source": "open OracleComp OracleSpec SignatureAlg\n\n/-- Whole-ROM-work certificate for `unforgeableExperiment` (ordinary EUF-CMA), plus combined\nwhole-ROM-work bound when followed by an oracle-querying post-processing stage `post`. -/\ntheorem result :\n    (∀ {ι : Type} {hs : OracleSpec ι} {M PK SK S : Type}\n      (alg : SignatureAlg (OracleComp (unifSpec + hs)) M PK SK S)\n      (adv : UnforgeableAdversary alg) {qh qs keygen sign verify : ℕ},\n      adv.RomQueryBound qh qs → RomWorkBounds alg keygen sign verify →\n      IsQueryBoundP (unforgeableExperiment adv) (IsAmbientHashQuery (hs := hs))\n        (keygen + (qh + qs * sign) + verify)) ∧\n    (∀ {ι : Type} {hs : OracleSpec ι} {M PK SK S : Type}\n      (alg : SignatureAlg (OracleComp (unifSpec + hs)) M PK SK S)\n      (adv : StrongUnforgeableAdversary alg) {qh qs keygen sign verify : ℕ},\n      adv.RomQueryBound qh qs → RomWorkBounds alg keygen sign verify →\n      IsQueryBoundP (strongUnforgeableExperiment adv) (IsAmbientHashQuery (hs := hs))\n        (keygen + (qh + qs * sign) + verify)) := by\n  refine ⟨?_, ?_⟩\n  · intro ι hs M PK SK S alg adv qh qs keygen sign verify hadv honest\n    unfold unforgeableExperiment\n    refine (isQueryBoundP_bind (m := qh + qs * sign + verify)\n      honest.keygen_bound ?_).mono (by omega)\n    intro keys _\n    apply isQueryBoundP_bind\n      (isQueryBoundP_runWithSigningOracle alg keys.1 keys.2 (adv.main keys.1)\n        (hadv keys.1).1 (hadv keys.1).2 (honest.sign_bound keys.1 keys.2))\n    intro result _\n    simpa using honest.verify_bound keys.1 result.1.1 result.1.2\n  · intro ι hs M PK SK S alg adv qh qs keygen sign verify hadv honest\n    exact isQueryBoundP_strongUnforgeableExperiment alg adv hadv honest\n"
+}

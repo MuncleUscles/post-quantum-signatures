@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS domain-separation replay frontier: cross-domain acceptance iff tagged messages collide, injective tags iff no replay (formal)",
+  "claim": "For pinned EthLib XMSSChecks, a domain tag f : Bytes32 -> Bytes32 turns a check c into the domain check accepting (k,m,s) exactly when c.verify accepts the tagged message f m. Acceptance in domain f at message m implies acceptance in domain g at message m' for every check, key and signature if and only if f m = g m', so cross-domain replay is possible exactly at tagged-message collisions and no weaker condition suffices. For any list of domain tags, the number accepting a fixed key, message and signature plus the number accepting under the negated check equals the number of tags. A tag f is injective if and only if no signature accepted in domain f at one message is forced to be accepted at a different message under every check, the exact no-replay characterization of domain separation for leanXMSS verification.",
+  "novelty": "First exact frontier for domain-tagged acceptance over the pinned EthLib XMSSChecks.verify itself (zero merged artifacts mention XMSSChecks): sharp cross-domain replay iff f m = g m' quantified over all checks with a distinguishing-check witness, tag-list acceptance/rejection counting, and injectivity of the tag characterized as exactly the no-forced-replay property. Distinct from merged leanXMSS/leanSPHINCS cross-separation and tweak-address results, which classify concrete hash-input encodings of the deployed schemes, and from SLH-DSA context domain separation, which concerns context strings; here the tag is an arbitrary Bytes32 transform composed with the pinned verifier interface and the frontier is exact for every check.",
+  "prior_art": [
+    {
+      "reference": "Merged leanxmss-leansphincs-cross-separation: leanXMSS verification/parameter hash inputs vs leanSPHINCS addressed inputs",
+      "relationship": "Classifies concrete deployed hash-input encodings across two schemes; this candidate composes an arbitrary domain tag with pinned XMSSChecks.verify and characterizes cross-domain replay for every check, with no hash-input encoding reproved."
+    },
+    {
+      "reference": "Merged leanxmss-tweak-address-exact / slh-dsa-context-domain-separation",
+      "relationship": "Tweak-address injectivity and SLH-DSA context strings are concrete encoding results; this candidate is the verifier-interface frontier: replay implication over all checks iff tagged messages collide, plus tag injectivity iff no forced replay."
+    },
+    {
+      "reference": "Open PR #4217 leanXMSS prover-fallback exact frontier over XMSSChecks",
+      "relationship": "Fallback combines checks pointwise-or for completeness; this candidate transforms the message by a domain tag inside one pinned check and counts accepting tags, a different operator with replay sharpness."
+    },
+    {
+      "reference": "Open PR #2479 EthLib leanXMSS checks/prover placeholders exact (rejectAll/acceptAll uniqueness)",
+      "relationship": "Placeholder uniqueness only; no domain tag, replay implication, counting or injectivity characterization is reproved here."
+    }
+  ],
+  "research_direction": "leanXMSS domain-separation replay frontier over pinned EthLib XMSSChecks.verify (sharp cross-domain iff, tag counting, injectivity iff no forced replay)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "2026-12-24: grep merged artifacts+submissions in repos/post-quantum-signatures-research: 'XMSSChecks' 0 artifact hits; domain hits are leanxmss-leansphincs-cross-separation, leanxmss-tweak-address-exact, slh-dsa-context-domain-separation, leansphincs-adrs-domain-hypertree-spec (concrete hash-input/context encodings), none composes a domain tag with pinned XMSSChecks.verify or proves replay sharpness over all checks. GitHub API search 2026-12-24 via custom.github-api connector (repo:MuncleUscles/post-quantum-signatures is:pr is:open): 'domain' total 39 (leanSPHINCS ADRS/FORS/WOTS address separation, ChaCha, SHA-512, seed-derivation inputs; none XMSSChecks domain-tag replay); 'replay XMSS' total 4 (RFC8391 log replay, archived paths, QROM transcript, receipts); 'XMSSChecks' total 9 (#4217 prover-fallback, #2479 placeholders, others disclosed/distinct). Re-scan at submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-domain-separation-replay-frontier.json",
+    "reproduce": "Fetch EthLib/Base/Bytes.lean, EthLib/Cryptography/Xmss/Types.lean and EthLib/Cryptography/Xmss/Checks.lean at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c into lib/ mirroring module paths, compile each with lean --root=lib -o <module>.olean (LEAN_PATH=lib), assemble Cand.lean = import Init + import EthLib.Cryptography.Xmss.Checks + namespace B_test + source + end B_test + #print axioms B_test.D.result, run LEAN_PATH=lib lean --trust=0 -DwarningAsError=true Cand.lean: exit 0, axioms [propext, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7EB480005AeA8015fFA3C425Ceb0a3713cB38d75",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after credited-ledger and open/merged PR deduplication; wrote and locally verified the Lean 4.36 proof against pinned EthLib Xmss.Checks, checked axioms and triviality, and prepared this submission with AI assistance."
+  },
+  "limitations": "The tag is an arbitrary Bytes32 transform and the check is an arbitrary pinned XMSSChecks value: this is the exact interface frontier for domain separation, not a claim that any concrete deployed tag is injective or that leanXMSS itself is sound. Aggregate proof checking is passed through unchanged and out of scope. Duplicate tags in the list count with multiplicity, as the counting component states."
+}

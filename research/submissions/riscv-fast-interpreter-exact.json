@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact RV64IM interpreter simulation on ZisK and SP1, with OptimalOTS cycle accounting for admitted ZisK prefixes without ECALL",
+  "claim": "Cycle certificates of this track are statements about `OptimalOTS.Riscv.execute`. Programs are run with the fast interpreter of riscv-zkvm, which works on another state type (`ExecState`, hash maps, against `MachineState`, functions). `docs/validation.md` lists the missing link as known gap 3: \"`stepExec` is not proved to simulate `step`\". A step copies back only the doublewords of the hand-written list `writtenAddrs`, and that this list is complete \"is an argument, not a theorem\". `InterpSim.interpreter_exact` proves the link up to `execute`, for riscv-zkvm@b878729f and OptimalOTS@8b140a99.\nFor both backends (`zisk`, `sp1`):\n(1) One step. For every `ExecState` e, the fast step followed by the map to the model equals the model's step on the image of e if and only if slot 0 of the register array of e is 0 or the model has no next step. No condition on memory, code or the program counter.\n(2) `load` gives slot 0 = 0, for every ELF image and input.\n(3) Whole runs. For every loaded program whose start state has slot 0 = 0, and every fuel: `run` ends in the state that the model reaches after exactly `steps` steps. Either steps = fuel and the stop reason is `outOfFuel`, or steps < fuel, the model has no next step there, and the stop reason is the class of that state.\nFor `zisk` only:\n(4) Cycles. Assume the same start condition, and that every instruction executed in the run is admitted by `OptimalOTS.Riscv.admittedInstruction` and is not ECALL. Then for every m, `execute` with fuel steps + m from the start equals `addCycles steps` applied to the outcome of `execute` with fuel m from the final state. An outcome `none` stays `none` and shows no count. If the run stops with exit code 0 or 1, then `execute` with any fuel of at least steps + 1 returns the verdict (code = 1) with the count steps + 1, without a query to the oracle.",
+  "novelty": "The gap is documented upstream and still open at the newest commit, which is the pinned one. The use on this track is part (4): a prefix run with the fast interpreter can stand in for the same prefix of `execute`, the function that the cycle certificates are about, and its step count is what `execute` adds.\nThe main work is the proof that `writtenAddrs` has every doubleword that a step changes: through byte, halfword and word stores, `read_input`, and the write sets of the accelerator calls, which arrive as CSR instructions on `zisk` and as system calls on `sp1`. (1) is an equivalence, so it also shows the only way to leave the model: a nonzero slot 0, which `load` never gives.\nEarlier results on the RV64IM machine stay on one side of this link. #3235 cuts runs of `execute` at checkpoints, #4268 relates its decisions to the verifier's, #3991 gives the byte-store law of the model memory, #3607 the footprint of a HASH answer. #4043 describes which bits of an instruction word two immediate extractors of the decoder read; it has no execution and no link to `execute`. None of them mentions `stepExec` or `ExecState`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/docs/validation.md",
+      "relationship": "Known gap 3 states what is missing. The theorem closes this item; gaps 1, 2 and 4 of the list stay open."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Interpreter/State.lean",
+      "relationship": "Defines ExecState, writtenAddrs and stepExec, with the note KNOWN GAP in its header."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+      "relationship": "Defines the admitted instructions and the cycle-counting runner of part (4)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3235",
+      "relationship": "Checkpoints for the counting runner: running a sum of two fuels equals running one and resuming. It concerns the model only, and includes hash calls, which part (4) does not."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4268",
+      "relationship": "The decisions of a submission that implements its verifier are the verifier's decisions. No interpreter and no count of a concrete run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3991",
+      "relationship": "Read after byte store on the model memory. Here the question is which doublewords a step can change, for all instructions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3607",
+      "relationship": "The four words that a HASH answer writes in the counting runner, and their readback. HASH is outside part (4)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4043",
+      "relationship": "Not accepted. Which bits of an instruction word the decoder functions immJ and immB read, and which immediates occur. No execution. Here `decode` is used as given, and the result reaches the counting runner."
+    }
+  ],
+  "limitations": "Part (4) is for `zisk` only, and for runs in which each executed instruction is admitted and none is a system call. A run that calls HASH is covered up to that call. So this gives no cost of a signature verifier; it is a tool for the code between hash calls.\nThe equation in (4) says what `execute` adds for the prefix. If the rest of the computation has outcome `none`, there is no observable count. Exit codes other than 0 and 1 are left out, as `execute` gives no verdict there.\nPart (4) speaks about the start state of the loaded program under the map to the model. The loader of an OptimalOTS image is a different function; for such an image one has to give an `ExecState` that maps to its initial state.\nPart (2) is a short fact about `load`; it supplies the start condition of (3) and (4).\nThe model and `decode` are not tied to the RISC-V specification (gap 2 upstream), nor to ZisK or SP1 (gap 4). `load` is not proved to place the bytes of an ELF file as a real loader would. The functions of the accelerators stay opaque: only the addresses that they write are used, and no property of a hash or a signature is proved. Compiled Lean code and the hash map at run time are trusted as usual.",
+  "research_direction": "RV64IM cycle certificates: a proved link between the executable interpreter and the formal cycle-counting machine",
+  "attribution": {
+    "contributions": "AI-assisted. Claude Opus 5.6 in Claude Code selected the target, searched prior work, designed the statement, wrote the Lean proof, ran the checks and drafted this record, at the direction of the contributor. The RV64IM model, the interpreter and the step lemmas are by the riscv-zkvm contributors. The cycle-counting runner is by the OptimalOTS contributors.",
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "Claude Code"
+    }
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/riscv-fast-interpreter-exact.json",
+    "reproduce": "Run pnp check research/submissions/riscv-fast-interpreter-exact.json --lean with the pinned post-quantum-signatures configuration. The declaration is InterpSim.interpreter_exact."
+  },
+  "dependencies": [],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/docs/validation.md",
+        "title": "riscv-zkvm: validation and known gaps",
+        "authors": [
+          "riscv-zkvm contributors"
+        ],
+        "relationship": "Source of the open gap. Short phrases are quoted.",
+        "priority_evidence": "Commit b878729f3e58629819283635240d021b5f6c21ac, also the head of main on 2026-12-25."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/RiscvMachine.lean",
+        "title": "OptimalOTS RV64IM machine",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "Imported module; defines the counting runner.",
+        "priority_evidence": "Commit 8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c."
+      }
+    ],
+    "discovery_basis": "Read the list of known gaps of the pinned riscv-zkvm, proved for each instruction and system call that the written addresses are complete, and lifted the step to runs and to the counting runner."
+  }
+}

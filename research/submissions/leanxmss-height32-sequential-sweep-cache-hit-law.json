@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS height-32 sequential-sweep cache-hit exact law: one entry saturates, 1556-byte signatures (formal)",
+  "claim": "At the leanXMSS tree height H=32 (EthLib.Cryptography.Xmss.XMSSSignature is the byte vector of one height-32 tree; XMSS_SIGNATURE_SIZE.toNat=1556), sweep leaves 0..2^32-1 in order and fix an authentication-path level k<32, where leaf j needs sibling block node k j = flip (j / 2^k), flip swapping sibling blocks; there are 2^(32-k) distinct such nodes, each needed for one run of 2^k consecutive leaves. XmssSweepCache.result proves directly: (1) Any cold-start demand cache of any capacity c and any policy whose hits were accessed at an earlier leaf scores at most 0 hits if c=0 and at most 2^32-2^(32-k) hits if c>=1 over the full sweep, i.e. at least 2^(32-k) misses. (2) A one-entry last-node cache attains the bound exactly: exactly 2^32-2^(32-k) hits and exactly 2^(32-k) misses, missing exactly at the block starts j=b*2^k with b<2^(32-k); hence capacity beyond one entry buys exactly zero extra hits at a fixed level in a sequential sweep. (3) A pinned cache (preloaded, never inserting) holding c distinct level-k nodes, in the sense countP Q (2^(32-k))=c for its indicator Q, scores exactly c*2^k hits. (4) Byte accounting against the pinned EthLib types: for every sig : XMSSSignature and cached : EthLib.Base.Bytes32, (packBytes sig).size = XMSS_SIGNATURE_SIZE.toNat and exactBytes? XMSS_SIGNATURE_SIZE.toNat (packBytes sig) = some sig (exact 1556-byte size and roundtrip), (packBytes cached).size = 32 and exactBytes? 32 (packBytes cached) = some cached (one cached 32-byte node roundtrips), hit leaves weighted by signature size give countP (lastHit k) (2^32) * (packBytes sig).size = (2^32-2^(32-k))*1556, and misses weighted by cached-node size give (2^32-countP (lastHit k) (2^32)) * (packBytes cached).size = 2^(32-k)*32. The supporting sweep_law keeps the general height-H locality, first-access, occurrence and endpoint laws. No FORS predicate applies.",
+  "novelty": "Novelty sweep 2026-12-16: 462 open PR titles and 810 credited research/submissions slugs checked; slug leanxmss-height32-sequential-sweep-cache-hit-law absent from both. This is a revised resubmission of prior PR #1891 (xmss-sequential-sweep-cache-hit-exact-law), terminated invalid 2026-12-16 on intake-target grounds only (root used no pinned upstream declaration; no triviality failure): the root now instantiates H=32 and states the byte accounting through pinned EthLib@7e6e4b91 declarations EthLib.Cryptography.Xmss.XMSSSignature / XMSS_SIGNATURE_SIZE and EthLib.Base.packBytes / exactBytes? / Bytes32. Nearest neighbours remain: open PR #1789 verifier root-cache paging frontier (LRU stack distance over root requests; not fixed-level authentication-node reuse, no capacity-saturation-at-one law), open PR #1442 consecutive authentication paths share census at h=10 (shared-slot census across all levels; no cache policy model or any-policy hit bound), credited xmss-consecutive-authpath-delta-cache-law (transmitted delta nodes across consecutive paths; not a fixed-level capacity/hit-miss law), credited merkle-sequential-leaf-order-optimality (leaf order, not cache hits), and credited leanxmss signer-cache results (signer-side placement/rebuild, not verifier sweep hits). No checked title/slug states the fixed-level sequential-sweep one-entry saturation law at leanXMSS height 32 with signature-byte accounting.",
+  "prior_art": [
+    {
+      "reference": "XMSS/LMS Merkle authentication paths, classical (RFC 8391; RFC 8554)",
+      "relationship": "Classical authentication-path setting; the fixed-level sequential-sweep cache-hit law is formalized here. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1789 verifier root-cache paging exact frontier",
+      "relationship": "LRU stack-distance paging over root requests, cyclic C+1 roots miss every time. No fixed-level authentication-node sweep, capacity saturation at one entry, or pinned linear hit count. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures open PR #1442 consecutive authentication paths share census",
+      "relationship": "Shared-slot census across consecutive paths at h=10 over all levels. No cache policy model or hit/miss capacity law. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited xmss-consecutive-authpath-delta-cache-law",
+      "relationship": "Delta transmission total over all levels with reconstruction. This is a fixed-level cache hit/miss law in capacity c, cold-start demand versus pinned. Not used."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures credited merkle-sequential-leaf-order-optimality",
+      "relationship": "Sequential leaf-order optimality, not cache hit counts. Not used."
+    },
+    {
+      "reference": "EthLib@7e6e4b91 EthLib.Cryptography.Xmss.Types / EthLib.Base.Bytes (pinned upstream)",
+      "relationship": "Defines XMSS_SIGNATURE_SIZE=1556, XMSSSignature as its byte vector for one height-32 tree, Bytes32, packBytes and exactBytes?; the root statement uses these declarations directly. Size/roundtrip facts are proved here, not imported from EthLib proofs."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1891 xmss-sequential-sweep-cache-hit-exact-law (own prior submission)",
+      "relationship": "Same sweep core at general height; terminated invalid 2026-12-16 for intake-target (no pinned upstream declaration in root), no triviality failure. This submission revises the root to H=32 with EthLib byte accounting; not a duplicate of a credited result."
+    }
+  ],
+  "research_direction": "XMSS/LMS verifier caching: authentication-node reuse, sequential sweep hit/miss frontiers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "XMSS: eXtended Merkle Signature Scheme (RFC 8391)",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazdag",
+          "Rijneveld",
+          "Mohaisen"
+        ],
+        "relationship": "Classical XMSS Merkle tree and authentication-path setting whose fixed-level node reuse is analyzed here.",
+        "priority_evidence": "RFC 8391 published 2018, predates this formalization."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8554",
+        "title": "Leighton-Micali Hash-Based Signatures (RFC 8554)",
+        "authors": [
+          "McGrew",
+          "Curcio",
+          "Fluhrer"
+        ],
+        "relationship": "Classical LMS/HSS Merkle tree setting, same fixed-level sweep law.",
+        "priority_evidence": "RFC 8554 published 2019, predates this formalization."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib pinned commit 7e6e4b91 (EthLib.Cryptography.Xmss.Types, EthLib.Base.Bytes)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream declarations used in the root: XMSS_SIGNATURE_SIZE, XMSSSignature, Bytes32, packBytes, exactBytes?.",
+        "priority_evidence": "Pinned in the track policy stack before this submission."
+      }
+    ],
+    "discovery_basis": "Sweep of 462 open PR titles and 810 credited slugs on 2026-12-16; slug absent. Revised resubmission of own PR #1891, terminated invalid 2026-12-16 on intake-target grounds; nearest-neighbour titles/slugs checked, not full text of every bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-height32-sequential-sweep-cache-hit-law.json",
+    "reproduce": "Lean 4.36.0 with imports [EthLib.Base.Bytes, EthLib.Cryptography.Xmss.Types] (EthLib@7e6e4b91): prepend the imports to the artifact source and run lean; #print axioms XmssSweepCache.result gives [propext, Classical.choice, Quot.sound]. Then pnp check the submission."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8b9734619fd368721677d4c31520c4b0d9759db2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Authored fixed-level sibling-block node model, locality/first-access lemmas, any-policy cold-start hit bound, one-entry saturation with exact miss positions and pinned-cache count; revised the root after PR #1891's intake-target termination to leanXMSS height 32 with EthLib XMSSSignature/XMSS_SIGNATURE_SIZE/packBytes/exactBytes? byte accounting; ran novelty sweep; compiled locally and checked axioms."
+  },
+  "limitations": "Abstract node-identity model only: nodes are sibling-block indices, with no hash-function security, collision extraction, WOTS+ layer, or concrete cache implementation; the 32-byte cached object is a Bytes32 accounting unit, not a claim that a leanXMSS authentication node is 32 bytes in every parameterisation. The demand-cache validity predicate abstracts cache contents as: no hits at capacity zero, and every hit node was accessed at an earlier leaf (cold start, no preloading); it does not otherwise enforce eviction/capacity mechanics for c>=1, which makes the upper bound stronger, while the achiever explicitly uses one entry. A combined preload-plus-demand-insertion cache is not claimed. The law is per fixed level with a cache dedicated to that level; a cache shared across levels, non-sequential or partial leaf orders, and cache loss mid-sweep are out of model. Byte-weighted identities are accounting identities (hits x 1556 signature bytes, misses x 32 cached-node bytes), not gas or bandwidth pricing. Novelty sweep was titles/slugs plus nearest neighbours, not full text of every bundle."
+}

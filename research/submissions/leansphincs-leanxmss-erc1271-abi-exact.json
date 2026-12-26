@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem Erc1271AbiExact.erc1271_abi_exact, over the pinned leanSPHINCS and leanXMSS signatures (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). A smart account verifying a post-quantum signature on-chain exposes ERC-1271 isValidSignature(bytes32,bytes): the Solidity ABI lays the call out as a 4-byte selector, a head of three 32-byte words (hash, offset 64 of the bytes tail, tail length word), then the signature padded to whole 32-byte words -- a 100-byte head, total length 4 modulo 32, signature at bytes 100 onwards. The pinned serializations fix the signature lengths exactly, proved from the field layouts: Sphincs.SignatureFields.toBytes is 16 (R) + 24*176 (FORS openings) + 1156 + 1156 + 1188 (layers, heights 8/8/10) = 7740 bytes, and LeanXmss.SignatureFields.toBytes is 4 (index) + 16 (randomizer) + 64*16 (chain values) + 32*16 (path) = 1556 bytes. Padding to whole ABI words wastes exactly 32*242-7740 = 4 and 32*49-1556 = 12 bytes. Hence the shortest ERC-1271 call carrying a leanSPHINCS signature is exactly 100+7740+4 = 7844 bytes, attained with the signature slice at bytes 100..7840, and every encoding with the signature at that tail offset and ABI 4-mod-32 total length is at least 7844 bytes; leanXMSS is exactly 100+1556+12 = 1668 bytes likewise, attained and minimal. This is the encoding-size frontier of the deployed ERC-1271 consumer -- what a relayer, bundler, or account contract must carry, byte for byte -- with no gas pricing.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-erc1271-abi-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-erc1271-abi-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Encoding-size frontier only: the contents of the 100-byte head (selector, hash, offset and length words) are not modelled; the theorem pins the signature's placement at bytes 100 onwards, the padding waste, and the exact total under the ABI 4-mod-32 length shape. (2) No gas pricing: calldata/EIP-7623, KECCAK256 opcode and memory-materialization components are separate frontiers. (3) Byte counts are the pinned serializations proved in the bundle, not a re-execution of an account contract.",
+  "novelty": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for ERC-1271 / isValidSignature (0 PRs), for 7844 (0 PRs), and for 1668 with signature returns no matching PR. Neighbours are disjoint: the leanXMSS ABI batch framing (#4665, closed) prices bytes[] batch records under EIP-7623, not the single isValidSignature(bytes32,bytes) head/tail of either scheme; the verifier memory-gas exact (#4856, in judging) prices memory words, and the KECCAK256 gas exact (#4850, in judging) prices hash calls, neither the ABI encoding length; the wire-format bijection fixes the 7740/1556 serializations this theorem pads. No in-judging claim (#4676/#4679/#4680/#4681 branching family, #4850/#4856 gas components) touches ERC-1271 encoding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS SignatureFields serialization of 7740 bytes this theorem pads."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS SignatureFields serialization of 1556 bytes this theorem pads."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1271",
+      "relationship": "ERC-1271 isValidSignature(bytes32,bytes), the deployed smart-account consumer whose calldata this sizes."
+    },
+    {
+      "reference": "https://docs.soliditylang.org/en/latest/abi-spec.html",
+      "relationship": "Solidity ABI head/tail layout and 32-byte word padding of dynamic bytes this frontier applies."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4665",
+      "relationship": "leanXMSS ABI batch framing with EIP-7623 pricing (closed): bytes[] records, not single isValidSignature head/tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4856",
+      "relationship": "Verifier memory-gas exact 1566/298 (in judging): memory-word pricing, not ABI encoding length."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for ERC-1271 / isValidSignature (0 PRs), for 7844 (0 PRs), and for 1668 with signature returns no matching PR. Neighbours are disjoint: the leanXMSS ABI batch framing (#4665, closed) prices bytes[] batch records under EIP-7623, not the single isValidSignature(bytes32,bytes) head/tail of either scheme; the verifier memory-gas exact (#4856, in judging) prices memory words, and the KECCAK256 gas exact (#4850, in judging) prices hash calls, neither the ABI encoding length; the wire-format bijection fixes the 7740/1556 serializations this theorem pads. No in-judging claim (#4676/#4679/#4680/#4681 branching family, #4850/#4856 gas components) touches ERC-1271 encoding.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS signature serialization the theorem encodes.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS signature serialization the theorem encodes.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact ERC-1271 ABI calldata frontier of pinned leanSPHINCS/leanXMSS signatures: 7844 and 1668 bytes.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS ERC-1271 ABI exact: 7844 and 1668-byte isValidSignature calldata (formal)"
+}

@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem SignatureSha256GasExact.signature_sha256_gas_exact, over the pinned leanSPHINCS and leanXMSS signatures (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). A deployed consumer that keys a replay/deduplication registry by a SHA-256 fingerprint of the whole post-quantum signature -- the digest off-chain SHA-256 systems already index by, unlike EVM-native KECCAK256 -- makes one call to the SHA-256 precompile at 0x02 over the entire signature. The Yellow Paper prices that call at 60 gas plus 12 gas per 32-byte input word, monotone in the word count. The pinned serializations fix the byte counts exactly, proved from the field layouts: Sphincs.SignatureFields.toBytes is 16 (R) + 24*176 (FORS openings) + 1156 + 1156 + 1188 (layers, heights 8/8/10) = 7740 bytes = Sphincs.signatureByteCount, and LeanXmss.SignatureFields.toBytes is 4 (index) + 16 (randomizer) + 64*16 (chain values) + 32*16 (path) = 1556 bytes = LeanXmss.signatureByteCount. Covering them needs ceil(7740/32) = 242 words (32*241 = 7712 < 7740) and ceil(1556/32) = 49 words (32*48 = 1536 < 1556). The root iff states word counts n, m cover the two signatures exactly when the one-call SHA-256 precompile price reaches 60 + 12*242 = 2964 gas (leanSPHINCS) and 60 + 12*49 = 648 gas (leanXMSS), attained at the minimal covering word counts and at no smaller price -- the SHA-256-fingerprint component of the EVM cost of a post-quantum signature, disjoint from the calldata/EIP-7623 floor (per calldata byte), the KECCAK256 opcode component (different hash), memory materialization (per memory word), state storage (per slot) and event logs (per log byte).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-sha256-precompile-gas-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-sha256-precompile-gas-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) SHA-256-fingerprint component only: one precompile call over the whole signature at 60 + 12/word; CALL account-access, memory expansion, calldata/EIP-7623, KECCAK256, storage and event-log components are separate. (2) A consumer fingerprinting with KECCAK256, or hashing only a commitment/nullifier, is outside this statement. (3) Byte counts are the pinned serializations proved in the bundle, not a re-execution of an EVM contract.",
+  "novelty": "Dedup 2026-12-26: GitHub search for this slug, for 2964/648 with signature, and for SHA-256 fingerprint signature gas returns no matching PR; local open/merged title indexes likewise. Neighbours are disjoint: SLH-DSA-SHA2 compression cost (#2623 open, #1524) and LMS/XMSS SHA-256 verification cost (#2029) price the schemes' internal F/H hash-chain calls, not one whole-signature fingerprint call over the pinned leanSPHINCS/leanXMSS serializations; the KECCAK256 opcode gas exact (#4850, in judging) prices a different hash; memory materialization (#4856), signature storage gas, event-log gas, ERC-1271 ABI and calldata floors (#4032/#2848/#3617) price other components. No in-judging claim touches the SHA-256 precompile whole-signature fingerprint.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS SignatureFields serialization and signatureByteCount = 7740 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS SignatureFields serialization and signatureByteCount = 1556 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2623",
+      "relationship": "SLH-DSA-SHA2 internal F/H compression cost with SHA-256-precompile gas: internal hash-chain calls, not one whole-signature fingerprint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2029",
+      "relationship": "LMS/XMSS SHA-256 verification cost: internal chain calls, not a whole pinned-signature fingerprint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4850",
+      "relationship": "KECCAK256 opcode gas exact (in judging): a different hash component."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4856",
+      "relationship": "Memory materialization gas exact (in judging): memory-word pricing, not precompile pricing."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search for this slug, for 2964/648 with signature, and for SHA-256 fingerprint signature gas returns no matching PR; local open/merged title indexes likewise. Neighbours are disjoint: SLH-DSA-SHA2 compression cost (#2623 open, #1524) and LMS/XMSS SHA-256 verification cost (#2029) price the schemes' internal F/H hash-chain calls, not one whole-signature fingerprint call over the pinned leanSPHINCS/leanXMSS serializations; the KECCAK256 opcode gas exact (#4850, in judging) prices a different hash; memory materialization (#4856), signature storage gas, event-log gas, ERC-1271 ABI and calldata floors (#4032/#2848/#3617) price other components. No in-judging claim touches the SHA-256 precompile whole-signature fingerprint.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS signature serialization the theorem prices.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS signature serialization the theorem prices.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact SHA-256 precompile gas floor of fingerprinting pinned leanSPHINCS/leanXMSS signatures: 2964 and 648.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS SHA-256 precompile gas exact: 2964 and 648 (formal)"
+}

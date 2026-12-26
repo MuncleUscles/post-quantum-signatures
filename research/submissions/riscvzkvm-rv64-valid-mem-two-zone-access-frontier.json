@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "RiscvZkvm RV64 valid-memory exact frontier: two zones (input zone redundant), sharp access-width hierarchy, maximal ValidMemRange runs (formal)",
+  "claim": "Contribution.result proves, over the pinned RiscvZkvm.Rv64.isValidMemAddr, RiscvZkvm.Rv64.isValidDwordAccess, RiscvZkvm.Rv64.isValidMemAccess, RiscvZkvm.Rv64.isValidHalfwordAccess, RiscvZkvm.Rv64.isValidByteAccess and RiscvZkvm.Rv64.ValidMemRange declarations at RiscvZkvm@b878729f (import RiscvZkvm.Rv64.Word), the exact valid-memory frontier of the RV64IM verifier, in four quantified clauses with no hypotheses: (1) for every address, isValidMemAddr addr = true iff 0x20 <= addr.toNat <= 0x78000000 or 0xa0000000 <= addr.toNat <= 0xc0000000, and isValidMemAddr addr = false iff addr.toNat < 0x20, or 0x78000000 < addr.toNat < 0xa0000000, or 0xc0000000 < addr.toNat, so the pinned three-disjunct definition is exactly two zones and its input disjunct 0x40000000..0x40002000 adds no address; (2) the access-width hierarchy is sharp at every valid address: isValidDwordAccess = true implies the word, halfword and byte accesses are all true, while a valid address with addr.toNat % 8 = 4 has isValidMemAccess = true and isValidDwordAccess = false, with addr.toNat % 4 = 2 has isValidHalfwordAccess = true and isValidMemAccess = false, and with addr.toNat % 2 = 1 has isValidByteAccess = true and isValidHalfwordAccess = false; (3) the maximal consecutive doubleword runs are exact: ValidMemRange from 0x20 holds for k accesses iff k <= 251658237, and ValidMemRange from 0xa0000000 holds iff k <= 67108865; (4) ValidMemRange is monotone in its length and ValidMemRange addr (n+1) iff ValidMemRange addr n and the (n+1)-th doubleword access isValidDwordAccess (addr + 8*n) is true. The pinned declarations are the subject of every clause; there are no self-made definitions and no standalone pinned-constant leaves in the root statement.",
+  "novelty": "New exact frontier for the pinned RiscvZkvm.Rv64.isValidMemAddr/ValidMemRange pair at RiscvZkvm@b878729f. Dedup 2026-12-26 (first scan 2026-12-24, re-scanned 2026-12-26), all-history GitHub search in MuncleUscles/post-quantum-signatures over PR title and body (no in:title restriction): isValidMemAddr total 0, isValidDwordAccess total 0, ValidMemRange total 0, isValidByteAccess total 0, isValidHalfwordAccess total 0, isValidMemAccess total 0, MEM_START/MEM_END/INPUT_MEM_START/INPUT_MEM_END/RAM_MEM_START/RAM_MEM_END each total 0, the zone endpoints 0x78000000 and 0xc0000000 each total 0, the run bounds 251658237 and 67108865 each total 0, and the exact slug total 0. Upstream at the pin defines the three zone disjuncts and the four access predicates and states no theorem about them in Word.lean; its own module comment observes that the input zone is contained in the legacy zone, but no pinned theorem formalizes the resulting two-zone dichotomy, the exact false region (including the excluded 0x78000000..0xa0000000 window), the sharp width hierarchy at residues 4 mod 8, 2 mod 4 and 1 mod 2, or the exact maximal ValidMemRange lengths 251658237 and 67108865 from the two zone starts. The nearest track neighbours are the merged setByte byte-store frontier and the closed HASH-input framing frontier, different declarations with no memory-validity law. Those four quantified clauses over the pinned declarations are the content here, packaged as one exact frontier rather than a one-way guard bound or a constant readout.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Word.lean",
+      "relationship": "Upstream defines the three zone disjuncts (legacy 0x20..0x78000000, input 0x40000000..0x40002000, RAM 0xa0000000..0xc0000000), the four access predicates and ValidMemRange, and its module comment notes the input zone is contained in the legacy zone. It states no theorem about any of them in this module: no two-zone iff, no exact false region, no sharp width hierarchy and no maximal ValidMemRange lengths; this package formalizes exactly that frontier."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Logic/Sp1Mem.lean",
+      "relationship": "Upstream proves the one-way inclusion isValidDwordAccessSp1_of_isValidDwordAccess (every ZisK-valid dword address is SP1-valid) for the separate SP1 predicate. It does not characterize isValidMemAddr itself, the false region, the width hierarchy or ValidMemRange run lengths, which are the content here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3991",
+      "relationship": "Merged OptimalOTS RV64IM byte-store frontier: setByte changes exactly the byte at its address. Different declarations (store update, not isValidMemAddr/ValidMemRange); body search for every declaration named here is 0 across all history, so it states no validity dichotomy, hierarchy or run-length law. Disclosed and distinguished."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3971",
+      "relationship": "Closed OptimalOTS RV64IM HASH-input framing frontier (query bit i is bit i%8 of byte a0+i/8). Bit/byte framing of hash inputs, a different declaration family; it names none of isValidMemAddr, the access predicates or ValidMemRange and gives no memory-validity law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4262",
+      "relationship": "Open pinned RiscvZkvm packDword/alignToDword exact frontier from the same pinned library and module family. Different declarations (byte packing and address alignment decomposition, not memory validity); it states no zone dichotomy, access hierarchy or ValidMemRange law. Disclosed as the nearest same-library pinned-frontier neighbour and distinguished."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4043",
+      "relationship": "Closed pinned RiscvZkvm immJ/immB exact frontier: immediate-field fibers of the same pinned library. Different declarations (instruction immediates, not isValidMemAddr/ValidMemRange) and no memory-validity law; disclosed and distinguished."
+    }
+  ],
+  "research_direction": "OptimalOTS RV64IM verifier memory validity: pinned RiscvZkvm isValidMemAddr two-zone dichotomy and ValidMemRange maximal runs",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Word.lean",
+        "title": "Pinned RiscvZkvm RV64 source at RiscvZkvm@b878729f",
+        "relationship": "Pinned declarations isValidMemAddr/isValidDwordAccess/isValidMemAccess/isValidHalfwordAccess/isValidByteAccess/ValidMemRange proved about in the root statement.",
+        "priority_evidence": "Upstream comments note the input zone is contained in the legacy zone; it states no two-zone dichotomy, sharp access-width hierarchy, or maximal ValidMemRange run endpoints; see prior_art.",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/riscv-zkvm/blob/b878729f3e58629819283635240d021b5f6c21ac/RiscvZkvm/Rv64/Logic/Sp1Mem.lean",
+        "title": "Pinned RiscvZkvm RV64 source at RiscvZkvm@b878729f",
+        "relationship": "Pinned declarations isValidMemAddr/isValidDwordAccess/isValidMemAccess/isValidHalfwordAccess/isValidByteAccess/ValidMemRange proved about in the root statement.",
+        "priority_evidence": "Upstream comments note the input zone is contained in the legacy zone; it states no two-zone dichotomy, sharp access-width hierarchy, or maximal ValidMemRange run endpoints; see prior_art.",
+        "authors": [
+          "Verified-zkEVM contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "All-history GitHub search MuncleUscles/post-quantum-signatures 2026-12-26 (re-scan; first scan 2026-12-24), title and body: isValidMemAddr/isValidDwordAccess/isValidMemAccess/isValidHalfwordAccess/isValidByteAccess/ValidMemRange each total 0; zone constant names and endpoints 0x78000000/0xc0000000 and run bounds 251658237/67108865 each total 0; exact slug total 0; 'valid memory zone' total 2 (closed HASH-syscall guard, different declarations). RiscvZkvm@b878729f Rv64/Word.lean fetched at pin; upstream states no theorem about these predicates in that module, and Logic/Sp1Mem.lean proves only the one-way ZisK-to-SP1 dword inclusion for a different predicate. Live main .open-math/open-policy.json re-checked 2026-12-24: RiscvZkvm commit b878729f3e58629819283635240d021b5f6c21ac unchanged."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/riscvzkvm-rv64-valid-mem-two-zone-access-frontier.json",
+    "reproduce": "Lean 4.36.0 with bundle imports RiscvZkvm.Rv64.Word over pinned RiscvZkvm declarations. Locally verified against verbatim pinned-declaration stubs with lean --trust=0 exit 0; axioms propext/Classical.choice/Quot.sound only; no sorry, native_decide or bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x464867f43958BD60A52A3B0CE5021A057bb08AA1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Four quantified exact clauses over the pinned RiscvZkvm RV64 memory-validity declarations with no self-made definitions and no standalone pinned-constant leaves in the root: the two-zone true/false dichotomy of isValidMemAddr with the input disjunct shown redundant, the sharp dword/word/halfword/byte hierarchy at residues 4 mod 8, 2 mod 4 and 1 mod 2, the exact maximal ValidMemRange lengths 251658237 from 0x20 and 67108865 from 0xa0000000, and monotonicity plus the successor characterization of ValidMemRange."
+  },
+  "limitations": "Scope is exactly isValidMemAddr, isValidDwordAccess, isValidMemAccess, isValidHalfwordAccess, isValidByteAccess and ValidMemRange at RiscvZkvm@b878729f: the two-zone validity dichotomy, the sharp access-width hierarchy inside the zones, and the maximal consecutive doubleword runs from the two zone starts. No claim is made about load/store instruction semantics, the SP1 memory profile, code-memory immutability, cycle counts or any signature scheme executed on this verifier; the access predicates check the access start address and its alignment only, exactly as pinned, and nothing here asserts that the bytes beyond a valid start address lie inside a zone."
+}

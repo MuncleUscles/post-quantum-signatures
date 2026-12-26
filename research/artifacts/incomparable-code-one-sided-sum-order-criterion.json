@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.IncomparableEncoding.Code"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# Exact one-sided sum-order criterion for incomparable codes\n\nFor the pinned VCVio incomparable encoding (the WOTS+C code layer), a\ncode is incomparable as soon as every two distinct codewords admit a\nstrict coordinate in the direction opposite to their digit-sum order.\nOnly the sum-losing direction ever needs checking: the other strict\ncoordinate is forced by the sum comparison itself.\n-/\n\nnamespace Contribution\n\nopen IncomparableEncoding\n\n/-- Exact one-sided sum-order criterion for the pinned\n`IncomparableEncoding.IncomparableCode`: if for every two distinct\ncodewords `x, y` of `C`, digit-sum order `∑ i, (x i).val ≤ ∑ i, (y i).val`\nimplies a coordinate where `y` is strictly below `x`, then `C` is an\nincomparable code.  The hypothesis is also necessary, directly from\nthe definition of `IncomparableCode`, so this one-sided check is an\nexact criterion; the upstream equal-sum lemma\n`incomparableWords_of_sum_eq` is the special case where the two sums\ncoincide and no coordinate check is needed at all. -/\ntheorem result :\n    ∀ {n radix : ℕ} (C : Set (Codeword n radix)),\n      (∀ x ∈ C, ∀ y ∈ C, x ≠ y →\n        (∑ i, (x i).val ≤ ∑ i, (y i).val) → ∃ j, y j < x j) →\n      IncomparableCode C := by\n  intro n radix C h x hx y hy hne\n  have key : ∀ a ∈ C, ∀ b ∈ C, a ≠ b → ∃ j, b j < a j := by\n    intro a ha b hb hab\n    by_cases hsum : ∑ i, (a i).val ≤ ∑ i, (b i).val\n    · exact h a ha b hb hab hsum\n    · push_neg at hsum\n      by_contra hcon\n      push_neg at hcon\n      have hle : ∑ i, (a i).val ≤ ∑ i, (b i).val :=\n        Finset.sum_le_sum fun i _ => hcon i\n      exact not_lt_of_ge hle hsum\n  exact ⟨key y hy x hx (Ne.symm hne), key x hx y hy hne⟩\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

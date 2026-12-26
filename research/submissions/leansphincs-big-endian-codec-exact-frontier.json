@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS big-endian codec exact frontier: toByte/toInt bijection, cross-width gate, last-n-bytes fiber",
+  "claim": "Anchored on the pinned leanVM@b813e679 Statement.LeanSphincs declarations Sphincs.bigEndianBytes, Sphincs.ofBigEndianBytes and Sphincs.EncodingCounter (FIPS 205 toByte/toInt, the serialization of every ADRS address word and of the WOTS+C encoding counter), with HashSig.littleEndianBytes for the reversal duality. Contribution.result proves, for every width n and every value, with 0 hypotheses: (1) bigEndianBytes n v has length exactly n, ofBigEndianBytes n recovers v exactly, and byte i is exactly v.toNat / 256^(n-1-i) % 256 (most significant byte first); (2) every n-byte list is the encoding of its decoding, so encoding is a bijection between BitVec (8*n) and n-byte lists; (3) encoding is injective at fixed width; (4) cross-width gate: bigEndianBytes n v = bigEndianBytes m w forces n = m and v.toNat = w.toNat, so no address word or counter encoding aliases across widths; (5) exact decoder fiber for arbitrary input: (ofBigEndianBytes n bs).toNat is the big-endian foldl value of bs modulo 256^n, decoding depends only on the last n bytes (ofBigEndianBytes n bs = ofBigEndianBytes n (bs.drop (bs.length - n))), and leading zero bytes never change the decoding; (6) bigEndianBytes n v is exactly the reversal of HashSig.littleEndianBytes n v; (7) the pinned 32-bit EncodingCounter encodes to exactly 4 bytes and round-trips. Signature 5-tuple unchanged (codec theorem, no parameter change): leanSPHINCS sig_bytes=7740, verifier_hashes and signing_hashes as in the pinned scheme, eip7623_total_gas not claimed, q_s as in the pinned scheme; no FORS predicate is changed and no security reduction is claimed.",
+  "novelty": "First exact classification of the pinned leanSPHINCS big-endian codec (FIPS 205 toByte/toInt) on this ledger: bijection at every width, byte formula, cross-width non-aliasing gate, and the exact arbitrary-length decoder fiber (last-n-bytes dependence plus leading-zero invariance). Triple dedup 2026-12-15: 762 credited research slugs contain no big-endian/toByte card, 691 post-quantum-signatures bricks contain no bigEndianBytes entry, and 2021 open+closed base=research PR titles contain no big-endian codec result (the only endian cards are the credited HashSig little-endian codec, the base_2b byte-reversal digit law, and H_msg digest parsing). The credited little-endian codec classifies HashSig.littleEndianBytes/ofLittleEndianBytes and truncateHash; it does not state the Sphincs big-endian encoding used for ADRS words and the encoding counter, its cross-width gate, or its decoder fiber. This is not a parameter variant: the object is a different pinned declaration with a different fiber law (prefix bytes are forgotten, suffix bytes are kept).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1268",
+      "relationship": "Credited HashSig codec exact: little-endian roundtrip, 16n digest payload parsing, truncateHash fiber. It classifies HashSig.littleEndianBytes/ofLittleEndianBytes, not Sphincs.bigEndianBytes/ofBigEndianBytes (FIPS 205 toByte/toInt for ADRS words and the counter), and has no cross-width gate or last-n-bytes decoder fiber; here the reversal duality to that codec is one conjunct of seven."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1527",
+      "relationship": "Credited base_2b digit law: leanSPHINCS digits are little-endian digits under byte reversal. A digit-permutation statement about base2bDigits, not the big-endian byte codec, its bijection, or its decoder fiber."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1128",
+      "relationship": "Credited H_msg digest parsing: truncation bytes, MSB-first bits, big-endian split of the message digest into index and FORS leaves. It parses one fixed 34-byte digest layout; it does not classify Sphincs.bigEndianBytes/ofBigEndianBytes at arbitrary width or arbitrary input length."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned Sphincs.bigEndianBytes, Sphincs.ofBigEndianBytes and Sphincs.EncodingCounter definitions the theorem is stated over; upstream defines them as FIPS 205 toByte/toInt and uses them for address words and counters, without the exact bijection/cross-width/fiber classification proved here."
+    }
+  ],
+  "research_direction": "leanSPHINCS/SPHINCS- hash-input layout exactness: pinned FIPS 205 big-endian serialization of address words and encoding counters",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS statement (pinned LeanVM@b813e679)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned Sphincs.bigEndianBytes/ofBigEndianBytes/EncodingCounter definitions; exact codec classification statement and Lean proof are new.",
+        "priority_evidence": "Policy v7 pin LeanVM@b813e679 in track open-policy.json; triple dedup 2026-12-15 (762 credited slugs, 691 bricks, 2021 PR titles) returns no big-endian codec card."
+      }
+    ],
+    "discovery_basis": "Target rule requires a pinned upstream declaration in the root statement; the in-judging scan candidate and the derangement reserve are imports[] core-Lean results at risk under that rule. Searched pinned declarations for an untouched exact frontier: leaf counter, digest digits, little-endian codec, walkChain/foldPath, hypertree index decomposition and aggregate checks are all credited or occupied by open PRs, while Sphincs.bigEndianBytes/ofBigEndianBytes had zero hits in all three dedup gates. Proved the full codec classification (bijection, byte formula, cross-width gate, arbitrary-length fiber, reversal duality, counter instance) over the pinned declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-big-endian-codec-exact-frontier.json",
+    "reproduce": "Lean 4.36.0: compile a module wrapper public-importing Statement.LeanSphincs (LeanVM@b813e679) plus the bundle source with lean --trust=0: exits 0; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound only. Then pnp format and pnp check on the submission record."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x228cB5c79Ec05a39590f0B3Db097EB365a0373ae",
+    "contributions": "AI-assisted theorem design, Lean formalization and proof checking.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Classifies the pinned big-endian byte codec itself (bijection, cross-width gate, decoder fiber) at arbitrary width and input length; it does not prove ADRS address separation, counter-search success, or any security bound, and it does not change any leanSPHINCS parameter or FORS predicate. The decoder fiber law describes the pinned ofBigEndianBytes on arbitrary byte lists, including over-long inputs that the scheme itself never produces."
+}

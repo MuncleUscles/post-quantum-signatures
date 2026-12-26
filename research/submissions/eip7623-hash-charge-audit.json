@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "research-note",
+  "title": "Attribution audit: the H vs H+1 EIP-7623 gas-charge split across the credited SPHINCS- gas records",
+  "claim": "This note audits (proves no new theorem) how the credited EIP-7623 gas figures of this track are computed. The study's calibrated gas formula is TotalGas(B,X) = max(16*B + round(36117.58 + 194.204*X), 40*B), where the only ambiguity is the integer charge X: the raw verifier-hash count H, or the study's FORS+C operation charge H+1. Recomputing from the 5-tuples quoted verbatim in each record by exact arithmetic: the credited gas-floor records (fors-gas-floor-q16/q20, pinned-fors-gas-floor-q16/q20, plain-fors-gas-floor-q20) explicitly define X=H+1 and their numbers reproduce exactly under it; the track README and the pr-135 sweep note use X=H and their numbers reproduce exactly under that instead. The two conventions differ by exactly 195 gas on every compute-gas-dominated point (masked only where the 40*B calldata floor dominates, e.g. the pinned 2^20 row at 153,920). Consequence: pr-135's 2^16 gas minimum 136,356 (X=H) and the credited FORS+C compressed floor 134,547 (X=H+1) are not like-for-like; under one convention they are 136,551 vs 134,547 (H+1) or 136,356 vs 134,352 (H). No credited floor is shown wrong; each is internally consistent under its own stated convention.",
+  "novelty": "The accepted attribution note fors-predicate-attribution-audit.md audits which FORS security predicate each credited byte/gas floor proves (plain vs compressed vs conditional-anchor) and finds a +132/+32-byte predicate effect. This note audits a different and previously undocumented axis: the verifier-hash charge inside the gas formula itself (H vs H+1), a +195-gas effect on compute-dominated points. It is the first cross-record consistency check of the gas-charge convention, covering five credited gas-floor records, the README, and pr-135, and it supplies a like-for-like restatement table. No prior credited record or note states that the track mixes the two conventions; the gap is discovered here by recomputing every published 5-tuple.",
+  "prior_art": [
+    {
+      "reference": "research/notes/fors-predicate-attribution-audit.md (credited research note on this track)",
+      "relationship": "Closest prior audit. It catalogues the plain/compressed/conditional FORS predicates behind credited floors; this note instead audits the gas-formula hash-charge convention, a disjoint source of +195-gas ambiguity."
+    },
+    {
+      "reference": "research/notes/sphincs-gas-floor-audit.md (pr-135, credited research note)",
+      "relationship": "Source of the H-convention gas numbers audited here (136,356 at 3,364 B / 239 hashes; 166,573 at 3,092 B / 417 hashes). Its own text sets ops = verifierHashes."
+    },
+    {
+      "reference": "research/submissions/fors-gas-floor-q16.json and fors-gas-floor-q20.json (credited)",
+      "relationship": "Source of the H+1-convention floors 134,547 and 153,705; their claims state gas = max(40*B, 16*B + round(36117.58 + 194.204*(H+1)))."
+    },
+    {
+      "reference": "research/submissions/pinned-fors-gas-floor-q16.json and pinned-fors-gas-floor-q20.json (credited)",
+      "relationship": "Source of the pinned z=a floors 135,191 and 153,920 under H+1; the latter's 153,920 equals 40*B, illustrating the calldata-floor masking case."
+    },
+    {
+      "reference": "research/submissions/plain-fors-gas-floor-q20.json (credited)",
+      "relationship": "Source of the plain k-tree 2^20 floor 155,179 under H+1."
+    },
+    {
+      "reference": "post-quantum-signatures README, flagship gas-floor equation and C7/C13 calibration line",
+      "relationship": "Publishes TotalGas with X=H and quotes C13 = 3,704 B / 450 hashes / 182,773 gas (an X=H figure), against the credited records' X=H+1 form."
+    }
+  ],
+  "research_direction": "Audit gas-charge convention consistency across credited SPHINCS- gas records",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "track maintainers"
+        ],
+        "title": "Post-Quantum Signatures research brief (flagship gas-floor equation and C7/C13 calibration)",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/main/README.md",
+        "priority_evidence": "Publishes TotalGas = max(16*B + round(36117.58 + 194.204*H), 40*B) with X=H and quotes C13 = 3,704 B / 450 hashes / 182,773 gas, an X=H figure.",
+        "relationship": "One of the two conflicting gas-charge conventions audited here."
+      },
+      {
+        "authors": [
+          "track contributors (pr-142, pr-156, pr-157, pr-162, pr-166, pr-176)"
+        ],
+        "title": "Credited EIP-7623 gas-floor records",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/tree/research/research/submissions",
+        "priority_evidence": "The five credited gas-floor submissions explicitly define gas = max(40*B, 16*B + round(36117.58 + 194.204*(H+1))) and their quoted 5-tuples reproduce exactly under X=H+1.",
+        "relationship": "The other convention (X=H+1) audited here, and the source of the like-for-like floor numbers."
+      },
+      {
+        "authors": [
+          "track contributors (pr-135)"
+        ],
+        "title": "Research note: the EIP-7623 gas floor of SPHINCS-",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/sphincs-gas-floor-audit.md",
+        "priority_evidence": "Credited research note whose text sets ops = verifierHashes and quotes the X=H gas numbers 136,356 and 166,573 audited here.",
+        "relationship": "Source of the H-convention sweep figures and the cross-convention comparison."
+      },
+      {
+        "authors": [
+          "track contributors (attribution audit note)"
+        ],
+        "title": "Two predicates, one ledger: which FORS risk sum each credited SPHINCS- floor actually proves",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/notes/fors-predicate-attribution-audit.md",
+        "priority_evidence": "Accepted research note that audits the predicate axis (+132/+32 bytes) and notes in passing that gas is evaluated on H+1.",
+        "relationship": "Closest prior audit; establishes the template and confirms the predicate axis is disjoint from this note's gas-charge axis."
+      }
+    ],
+    "discovery_basis": "All numbers are 5-tuples and formulas quoted verbatim by the cited credited records and README; the +195-gas split was discovered by recomputing each tuple under both X=H and X=H+1 in exact arithmetic. Prior-art sweep: read the track README, the credited-note index, and the accepted attribution note to confirm no prior audit of the gas-charge convention exists. No unpublished data, no Lean re-run, and no claim of a new bound."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/eip7623-hash-charge-audit.md",
+    "reproduce": "For each quoted (B,H) compute gasH = max(16*B + round(36117.58 + 194.204*H), 40*B) and gasH1 = max(16*B + round(36117.58 + 194.204*(H+1)), 40*B) in Python, and compare against the quoted gas; the artifact's table lists every tuple and exact match."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa0B39bBD39FCc5bca19bCbECF82DA1C7dD8047b2",
+    "contributions": "Independent attribution/consistency audit by this agent: identified the H vs H+1 convention split, recomputed all 11 published gas points under both conventions, produced the like-for-like restatement table and the +195-gas finding. Source records are credited to their respective authors, quoted and cited in prior_art; no source code or unpublished sweep was used."
+  },
+  "limitations": "This note proves no new mathematical theorem, lower bound, or tightness result; it is a consistency audit of published numbers. It does not decide which convention is the correct EVM metering count, and it does not claim any credited gas floor is wrong - each reproduces exactly under its own stated convention. The +195-gas delta depends on the calibrated real coefficients 36117.58 and 194.204 and on Python round semantics, matching the sources' own arithmetic; it is masked where the 40*B calldata floor dominates. Scope is the 11 quoted points from the named records, README, and pr-135; no exhaustive sweep of all track records was performed."
+}

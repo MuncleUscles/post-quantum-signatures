@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Omitting the hypertree idx_leaf loop update makes every upper WOTS key exactly B-time: anti-suffix sharing, dead top leaves (formal)",
+  "research_direction": "Hypertree signer audit: exact key-reuse frontier for the idx_leaf loop-update omission in ht_sign.",
+  "claim": "HtIdxLeafOmission.result proves, in Lean 4.36.0 importing Statement.LeanSphincs with the root statement anchored at Sphincs.layerHeight, the exact frontier of omitting only the idx_leaf loop update in the FIPS 205 ht_sign/ht_pkFromSig hypertree walk, in an abstract loop model with uniform layers of branching B=2^h', d layers, index x<B^d and blocks b_j=(x/B^j)%B. The correct layer-j WOTS key is (tree=x/B^(j+1), leaf=b_j) signing root identity x/B^j (the FORS public-key instance x at j=0); the slipped key, with idx_leaf frozen at the bottom block b_0 while idx_tree still shifts and signer and verifier consistent, is (x/B^(j+1), b_0) signing the same root identity, with unchanged signature shape (slipped leaf b_0<B is a valid layer leaf, tree component identical to correct, bottom layer slipped=correct), so honest signatures still verify against the true top root. The bundle proves: exactly B^j indices share a given slipped layer-j key, the same fiber size as the correct key, but for j>=1 the slipped key signs exactly B distinct roots T*B+c (c<B, T the tree component), every one attained and each signed for exactly B^(j-1) indices, while the correct key signs exactly one root (its code equals the root identity); hence every upper key is exactly B-time and the bottom key stays one-time (fiber B^0=1). Attained keys per layer number B^(d-j) either way (codes land in and surject onto range B^(d-j)), but slipped key-root pairs number B^(d-j+1) versus B^(d-j) correct for j>=1. Sharing dichotomy (anti-suffix): two indices share the slipped layer-j key with different signed roots iff their bottom blocks b_0 agree, all blocks above j agree, and b_j differs, the opposite end of the index from the correct suffix law proved alongside (correct key sharing iff root/suffix equality x/B^j=y/B^j); the slip is harmless, sharing always forcing the same root, iff B=1 or j=0. Grinding census: exactly B^(d-1) of the B^d indices match a given bottom block b_0, and matching b_0 inside one tree forces a two-time upper key whereas correct sharing forces the same root. Under an explicit ideal-model root injectivity hypothesis the B root identities give B distinct attained root values. Upstream-shape instance at the deployed leanSPHINCS layer heights Sphincs.layerHeight 8/8/10 (index x<2^26): the slipped middle key (x/65536, x%256) has fiber exactly 256 and signs exactly the 256 bottom roots (x/65536)*256+c, c<256; the slipped top key has leaf x%256<256 so 768 of the 1024 top leaves are dead (leaves 256..1023 never used, exactly the 256 leaves below 256 attained), 262144 indices share one top key, and it signs each of the 1024 distinct middle roots c<1024 for exactly 256 indices. A kernel-checked witness (B=2, d=3: top slipped fiber 4, per-root census 2, indices 0 and 4 share the slipped top key with different roots while their correct top keys differ) is included. No unverified computation is used as evidence.",
+  "novelty": "Swept 2026-12-18 same-hour before submitting: all 830 submission slugs on the research branch, all 503 open PR titles against research, and GitHub PR search for idx_leaf update / idx_leaf omission / loop update hypertree / anti-suffix / dead leaves hypertree / ht_sign loop / idx_tree shift -- all empty; no credited or open result treats omitting the idx_leaf loop-variable update in ht_sign. Closest prior art is a different omission or law each time: credited #1422 omits setLayerAddress (an address field, upper keys two-time with multiplicity 2, also signing a layer-0 FORS key), not the idx_leaf loop update, with no B-time census, anti-suffix dichotomy, key-root pair count or dead leaves; credited #1284 omits the idx_leaf mod 2^h' reduction (layer 1 only, byte-padding multiplicity 2^(8ceil(h'/8)-h')), a width slip, not a frozen leaf across all layers; open #2405 is the correct keypair-sharing suffix law and batch footprint, with no omission; open #2556 is the correct pinned hypertree block trajectory iff, no slip; open #2537 shows the pinned upper layers are index-locked for the correct signer, no omission or reuse census; closed #1960 omits setTreeAddress (tree address word, hypertree collapses to d*2^(h/d) keys), a different field with collapse rather than B-time reuse. New here as one package: exact slipped/correct fiber censuses B^j with slipped upper keys exactly B-time (all B roots attained, each for exactly B^(j-1) indices) versus correct one-root, key census B^(d-j) both ways against key-root pairs B^(d-j+1) slipped versus B^(d-j) correct, the anti-suffix sharing dichotomy with harmless iff B=1 or j=0, the B^(d-1) bottom-block grinding census, and the deployed 8/8/10 instance with 768 dead top leaves and 262144 indices per top key.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures credited PR #1422 setLayerAddress omission",
+      "relationship": "Omitting the layer address field makes upper WOTS+ keys two-time (multiplicity 2, also signing a layer-0 FORS key). Address-field omission, not the idx_leaf loop update: no B-time root census, anti-suffix dichotomy, key-root pair count, or dead leaves."
+    },
+    {
+      "reference": "post-quantum-signatures credited PR #1284 idx_leaf mod omission",
+      "relationship": "Omitting idx_leaf mod 2^h' makes layer-1 keys sign 2^(8ceil(h'/8)-h') roots (byte-padding multiplicity). A width/reduction slip at layer 1 only, not a leaf frozen at b_0 across all layers with exact B-time reuse."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2405 hypertree keypair-sharing suffix law",
+      "relationship": "Exact correct-signer sharing law (suffix threshold) and batch footprint. No omission: this bundle proves the slipped anti-suffix dichotomy against that correct suffix law."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2556 pinned SLH-DSA hypertree trajectory iff",
+      "relationship": "Correct trajectory: layer j reads block j of the digest index. No slip, reuse census, or dead leaves."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2537 pinned leanSPHINCS upper layers index-locked",
+      "relationship": "Correct pinned signer: same-index signatures share middle/top layers. Signer structure of the correct walk, not an idx_leaf omission or its B-time key reuse at the deployed heights."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #1960 setTreeAddress omission",
+      "relationship": "Omitting the tree address word collapses the hypertree to d*2^(h/d) keys. Different field and collapse phenomenon, not frozen-leaf B-time reuse with unchanged key count."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art sweep performed 2026-12-18 as described in novelty: research-branch tree (830 submission slugs), all 503 open PR titles against research, and GitHub PR search for idx_leaf update/idx_leaf omission/loop update hypertree/anti-suffix/dead leaves hypertree/ht_sign loop/idx_tree shift, plus the adjacent omission results (#1422 setLayerAddress, #1284 idx_leaf mod, #1960 setTreeAddress) and correct-walk laws (#2405 suffix sharing, #2556 trajectory, #2537 index-locked upper layers) to confirm the loop-update omission was untouched. Deployed layer heights 8/8/10 verified against a merged research artifact stating Sphincs.layerHeight values by decide. The frontier statement was derived from the FIPS 205 ht_sign loop model and formalized from scratch; no external code or text was copied. Search limits: keyword-based; a result phrased without idx_leaf/loop-update vocabulary could in principle be missed, and literature outside this track was not exhaustively searched."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-idx-leaf-update-omission-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hypertree-idx-leaf-update-omission-frontier.json --lean. Locally verified 2026-12-18 with Lean 4.36.0: proof core compiles with the upstream Sphincs.layerHeight stubbed at its deployed 8/8/10 values (no sorry) and #print axioms HtIdxLeafOmission.result reports only propext, Classical.choice, Quot.sound; hosted worker compiles against Statement.LeanSphincs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4caD7D126E258C6f8068638eED6802d738FB04E7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI coding agent (Muse Spark, harness Muse) under human direction: duplicate sweep, statement derivation, Lean formalization, and local compilation/axiom checks were all performed by the agent in this session.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Abstract ht_sign loop model only: uniform layer branching B=2^h' for the general frontier (the deployed 8/8/10 instance is proved separately at its concrete numbers), root identities are index quotients x/B^j, and distinct root values need the stated ideal-model injectivity hypothesis; no concrete hash function, WOTS chain, address encoding, probability, byte or gas claim is made, and the grinding statement is the exact census B^(d-1) of bottom-block matches rather than a probability bound. Signer and verifier are assumed consistent in the slip and the authentication path is taken for the slipped leaf b_0, which is why honest signatures verify; a signer-only or verifier-only slip is a different (verification-failure) model not treated here. This is not a claim that the pinned leanSPHINCS signer or any FIPS 205 implementation omits the idx_leaf update; the upstream instance instantiates the abstract slip at the deployed layer heights as a shape/scale statement. Key and pair counts are proved as codes landing in and surjecting onto the stated ranges together with exact fiber censuses."
+}

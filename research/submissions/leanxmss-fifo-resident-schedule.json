@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS FIFO batch verification: exact non-preemptive latency frontier under joint hash-lane and resident-state caps",
+  "claim": "For any batch of pinned leanXMSS WOTS+C encodings, positive resident-state cap B and hash-lane cap R, Contribution.result constructs an executable earliest-event admission schedule. Inputs are admitted in chain order, each chain runs its remaining hash calls without preemption, and completed endpoints retire in order into the leaf-input stream. The next admission searches only time zero, earlier starts and earlier finishes. Every admitted chain executes exactly HashSig.chainLength-1-digit hash calls with the original chain index, key and absolute step, and its ordered endpoint equals the pinned Verification.recoverChain for any pure permutation. At every integer tick the schedule uses at most R running chains and B resident states. Its starts are pointwise no later than those of any legal FIFO non-preemptive schedule on the same native workload; consequently its makespan is an exact feasibility threshold for every deadline T.",
+  "novelty": "Existing shared-pool and row/index-port scheduling (#3659) allows free migration and storage for paused chains; single-signature #3295 does not model resident storage or retirement order. Here a completed later endpoint remains resident until preceding endpoints finish. The new exact algorithm projects any feasible time to a previous start/finish event, proves monotonicity under componentwise improvement of earlier completions, and derives a globally optimal greedy schedule for every combination of B and R rather than independent capacity inequalities. The model validates 3,069 small cases against 29,033 feasible competing schedules and checks 480 synthetic valid-word batch/capacity combinations. In one valid 64-chain example the joint 3-state/2-lane optimum is 37 ticks, versus 30 with unrestricted memory and 34 with unrestricted lanes, so neither separate bound suffices. Independent pure Keccak-256 replay of the 12 pinned published XMSS fixtures (six decode, 354 chain calls) matched all decisions and 24 scheduled endpoint replays. The decoded batch takes 104 ticks for 8 lanes/8 states, 56 for 8 lanes/16 states, and 46 with 8 lanes and unrestricted state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3659",
+      "relationship": "Credited batch scheduler with shared hash pool, row and index port constraints, hierarchical rounding and native verifier equivalence. It explicitly assumes free migration at tick boundaries and paused-chain storage; the new result concerns FIFO admission and retirement with a resident state cap and uninterrupted chain walks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3295",
+      "relationship": "Unmerged single-word preemptive parallel chain-walk capacity criterion. The submitted proof was invalid; the idea considers the longest chain and total lane work, but does not include FIFO output or resident endpoint capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/713",
+      "relationship": "Unmerged joint WOTS+C chain and flat-compression budget under resident endpoint cap; does not optimize timed in-order chain admission and output retirement under a pool of hash lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4929",
+      "relationship": "Credited optimal persistent storage for a fixed schedule of field requests and whole-signature reloads. The new model chooses hash-chain admission times, counts computed endpoints waiting to retire, and proves a minimum latency with two interacting capacities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4942",
+      "relationship": "Credited adaptive addressed Merkle memoization work optimum, given leaf/path data. The present result concerns the preceding WOTS+C chain phase and does not share or cache Merkle calls."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned Encoding, ordered signature chainValues, Verification.chainWalk, recoverChain, sequenceFin and leafHash specify the actual jobs, labels, durations and their order."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/tests/lean_xmss",
+      "relationship": "Public pinned known-answer acceptance and rejection fixtures used only to cross-check the scalar pure verification model and its scheduled endpoint values."
+    }
+  ],
+  "research_direction": "III-B: proof-friendly leanXMSS WOTS+C verification schedules with finite state and shared hash capacity.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3659",
+        "title": "Exact shared-pool deadlines and balanced batch schedules",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "Credited preemptive batch scheduling under pool/port constraints, with free migration and paused-chain storage. The new theorem gives optimal FIFO uninterrupted scheduling under a resident cap.",
+        "priority_evidence": "Merged public PR #3659 body explicitly lists its assumptions and the twelve pinned fixtures."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3295",
+        "title": "XMSS WOTS chain-walk parallel latency exact frontier",
+        "authors": [
+          "zxxc840525616"
+        ],
+        "relationship": "Unmerged single-encoding lane-capacity criterion, not a joint timed resident-state and ordered retirement model.",
+        "priority_evidence": "Public PR #3295 body describes the single encoding and explicitly excludes multi-signature batching and memory bandwidth."
+      }
+    ],
+    "discovery_basis": "Inspected pinned Statement.LeanXmss and HashSignatures, searched all-state track PRs for FIFO/non-preemptive WOTS+, lane/endpoint/state/latency scheduling, compared #3659, #3295, #713, #4929 and #4942, and independently tested event scheduling against exhaustive competitors and the pinned public fixtures."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-fifo-resident-schedule.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-fifo-resident-schedule.json --lean. Inspect ready, earliest, plan, ready_atMost, ready_dom, plan_optimal, legal_lanes, legal_resident, scheduledWalk_correct, and Contribution.result. The event schedule counts one resident 16-byte digest slot per admitted chain until ordered retirement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "OpenAI",
+      "harness": "Codex",
+      "effort": "high"
+    },
+    "contributions": "Designed finite earliest-event admissions, proved state/lane feasibility, pointwise optimal latency and native pure chain endpoint equivalence, and tested exhaustive small schedules and pinned published fixtures."
+  },
+  "limitations": "The exact frontier is for uninterrupted (non-preemptive) unit hash steps, FIFO input admission and FIFO endpoint retirement, not arbitrary reordering or a preemptive dispatcher. A zero-work endpoint still needs a slot at admission but no hash lane, and simultaneous retirements can be consumed instantaneously. B counts resident chain digest states, not signature input buffers, a leaf sponge, event metadata or authentication path storage. The pure endpoint proof does not assert arbitrary effectful monad reordering. The fixture timings and synthetic schedules count hash ticks only, not leaf compression, message hashing, tree folds, data movement or actual SIMD wall time. No cryptographic security claim is made."
+}

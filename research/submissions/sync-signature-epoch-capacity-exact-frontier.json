@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Synchronized-signature epoch-capacity exact frontier: qs signing queries burn at most min qs |E| epochs, failures included, cap attained (formal)",
+  "claim": "Epoch-capacity exact frontier for pinned VCVio synchronized signatures (SyncSignatureAlg.runWithSigningKernel, signingKernelOracle, emptyHistory, and the SigningQueryBound predicate q.isRight = true). For every ambient oracle spec, epoch/message/signature types with finitely many epochs, signing kernel, program and budget qs: if the program makes at most qs signing queries, then every reachable final history has at most min qs |E| burned epochs (epochs whose first request is recorded), whatever the ambient answers and whatever the kernel returns; a failure answer none burns its epoch exactly like a success. Hence when qs < |E| some epoch is still unburned after every run. The cap is exact for every qs: some qs-bounded program against an always-failing signer burns exactly min qs |E| epochs, so no fresh epoch can be promised once qs >= |E|. This prices the signing-query budget of SY-UF-CMA against the epoch count of a synchronized hash-based multi-signer: its one-signature-per-epoch state is exhausted exactly at min qs |E| first requests, failures included.",
+  "novelty": "First budget-versus-epoch-count accounting for the pinned SyncSignatureAlg signing oracle. Upstream proves per-step record/history invariants and the EUF<=SUF comparison but never bounds how many epochs a query-bounded adversary can burn. Merged PR #4270 bounds successful signatures by distinct epochs (equality iff no first request failed); it does not price the SigningQueryBound budget, does not count failed first requests as burned capacity, and gives no min qs |E| cap or attainment. Closed PR #3214 identifies recorded epochs with distinct requested epochs without a query budget. Here the induction over the adversary program charges each signing query at most one new burned epoch (ambient queries none, used-epoch queries none), giving burned <= min qs |E| and an unburned-epoch guarantee iff qs < |E| in the worst case, with a distinct-epoch querying program against an always-failing signer attaining the cap for every qs.",
+  "prior_art": [
+    {
+      "reference": "Pinned VCVio CryptoFoundations/SyncSignatureAlg/Unforgeability.lean (signingKernelOracle, record, runWithSigningKernel, SigningQueryBound, unforgeableAdvantage_le_strongUnforgeableAdvantage)",
+      "relationship": "Upstream defines the epoch discipline and history invariants; no burned-epoch count, no query-budget cap, no attainment."
+    },
+    {
+      "reference": "Merged PR #4270 epoch-reuse capacity: successes at most distinct epochs, equality iff no first request failed",
+      "relationship": "Counts successes only and has no signing-query budget; here failures burn capacity and the exact cap is min qs |E|, attained against an always-failing signer."
+    },
+    {
+      "reference": "Closed PR #3214 epoch-schedule frontier: recorded epochs are exactly the distinct requested epochs; closed PR #4166 failure burns its epoch",
+      "relationship": "Neither prices a SigningQueryBound budget against |E| nor proves the min-cap attainment or unburned-epoch threshold."
+    },
+    {
+      "reference": "PR search 2026-12-26: signingKernelOracle (0), SyncSignatureAlg (12, SUF/EUF gap and record-invariant family), epoch-capacity (no min qs |E| burned-epoch result)",
+      "relationship": "No same-statement artifact or PR found."
+    }
+  ],
+  "research_direction": "Synchronized hash-based multi-signatures (SY-UF-CMA) epoch/state exhaustion accounting for post-quantum Ethereum",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Original program-induction charging argument over the pinned signingKernelOracle (one new burned epoch per signing query, none per ambient or used-epoch query) plus distinct-epoch attainment against an always-failing kernel; duplicate search recorded in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-signature-epoch-capacity-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sync-signature-epoch-capacity-exact-frontier.json --lean. Local: timeout 180 lake env lean --trust=0 exit 0 no warnings, axioms propext/Classical.choice/Quot.sound, pp.all root statement about 5.6KB."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7cf503dC16AC7C46EE21159d10D2afda71C88dc9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after duplicate search, proved the burned-epoch charging induction, the unburned-epoch threshold, and exact cap attainment, and prepared the formal bundle."
+  },
+  "limitations": "Burned epochs are counted in the pinned History after runWithSigningKernel from emptyHistory; the attainment program queries distinct epochs at one fixed message against an always-failing kernel, which is exactly the worst case for capacity consumption."
+}

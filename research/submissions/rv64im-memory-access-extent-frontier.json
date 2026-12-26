@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact extent frontier of the RV64IM memory-access predicates: two zone tops and no others, and the input zone is not disjoint",
+  "claim": "Over the pinned RiscvZkvm@b878729f RV64IM development, for the predicates every load and store of a guest program goes through. First, the three address zones are not disjoint: every address of the input zone lies in the legacy zone, so that disjunct of isValidMemAddr decides no address the first has not already accepted. Second, the exact extent frontier, uniformly for each multi-byte width the model defines, two, four and eight bytes: for an address the predicate accepts and whose alignment the width requires, every byte of the access is accepted exactly when the start address is neither the legacy zone's top nor the RAM zone's top. A companion theorem in the same artifact reaches both tops, 0x78000000 and 0xc0000000: each is accepted by the doubleword predicate while the eighth byte of the access it starts lies outside all three zones. The exception set of the frontier is therefore inhabited, and is not an artefact of its alignment hypothesis.",
+  "novelty": "The library states this gap about itself, verbatim, with an issue number: \"KNOWN GAP (GH #10560): the access predicates below check only the access's START address, never its extent, so at a zone top an aligned multi-byte access is admitted whose bytes lie outside every zone. Do not read `isValidDwordAccess` as “this 8-byte access is in bounds”.\" (Rv64/Word.lean:78). This settles it: the exception set is two addresses and nothing else, for every multi-byte width at once, and both are reachable. The bound runs in the direction that favours the model: an aligned access one word below a zone top is wholly in bounds, so the caveat cannot spread to a region of addresses. The input zone contributes no exception, which is a second correction the same file invites: its comment calls the three zones disjoint, \"one of three disjoint zones (see issue #5164)\". They are not: 0x20 <= 0x40000000 and 0x40002000 <= 0x78000000, so the input zone sits strictly inside the legacy one. An overflow at the input top therefore stays inside the legacy zone, and the redundancy of that disjunct is what makes the frontier two addresses rather than three. The library's only theorems about these predicates are the definitional unfoldings at Word.lean:130-137, which restate each as its own body by rfl; no theorem states a property of the accepted set. On this track no record states a result about the predicates at all. These predicates are what the credited post-quantum signature verification certificates on this track run on: OptimalOTS.RiscvMachine calls isValidDwordAccess in hashArgumentsValid, and four credited records reach it, one directly and three transitively: optimalots-rv64im-hash-buffer imports OptimalOTS.RiscvMachine itself, while ots-upper-riscv-340 imports OptimalOTS.Riscv and ots-upper-riscv-hint-293 and ots-upper-riscv-hint-309 import OptimalOTS.RiscvHint, so what the predicates accept bounds what those certificates may assume of an accepted access.",
+  "prior_art": [
+    {
+      "reference": "RiscvZkvm@b878729f RiscvZkvm/Rv64/Word.lean:78, the KNOWN GAP note for GH #10560, and the zone definitions MEM_START, MEM_END, INPUT_MEM_START, INPUT_MEM_END, RAM_MEM_START, RAM_MEM_END at the same file",
+      "relationship": "The gap this record settles, in the library's own words, and the constants it is settled over. The file states that an access at a zone top is accepted with bytes out of every zone; it does not say how many such addresses there are, nor that the input top is not one of them."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures records ots-upper-riscv-340, ots-upper-riscv-hint-293, ots-upper-riscv-hint-309 and optimalots-rv64im-hash-buffer",
+      "relationship": "Credited RV64IM verifier certificates for one-time signatures whose artifacts call isValidDwordAccess. They are why this predicate is the memory-soundness layer under signature-verification certificates on this track, and they assume accesses are in bounds without the frontier that says where that assumption holds."
+    },
+    {
+      "reference": "The companion record rv64im-exec-interpreter-simulates-model",
+      "relationship": "Proves the executable interpreter simulates the model on both backends, which is about where a step writes. This record is about which accesses the model admits in the first place, a hypothesis that sits upstream of the simulation and is discharged nowhere."
+    }
+  ],
+  "research_direction": "Whether an accepted access of an OptimalOTS post-quantum signature certificate can reach either zone top, making the caveat concrete.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Grepping the pinned library for every gap it states about itself, then keeping the ones that bear on what a signature verifier executes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rv64im-memory-access-extent-frontier.json",
+    "reproduce": "Formal Lean over RiscvZkvm at the pinned commit b878729f3e58629819283635240d021b5f6c21ac, Lean v4.36.0, axioms [propext, Classical.choice, Quot.sound] and no others, no sorry, no admit, no native_decide. Build: lake env lean -M 14000 on the artifact source as its only file, with RiscvZkvm.Rv64.Word compiled; the build returns exit 0 with no output and no warnings. No Mathlib is needed. The selected theorem is the zone containment and the extent frontier, two conjuncts, and contains no assignment; the frontier is closed by linear arithmetic over the zone constants, uniformly in the width. The companion reachability theorem is closed by kernel evaluation. The submitted artifact is 4745 bytes, sha256 c8ec81cfc790ccc2689ff90839a4546e1051c8fb01dcd0f9ff02b00c9ed6c0ae; its embedded Lean source is 4483 bytes, sha256 2f5d7916f1a56658ba66c80d0e609d40d6dbdcaa1c5d5382aaa763382c4b96f3."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact size of a gap the pinned library states about itself, the two addresses that realize it, and the correction that the three address zones are not disjoint."
+  },
+  "limitations": "Data accesses only. The library excludes code from these predicates on purpose, and proves separately that code is immutable, so nothing here concerns the instruction stream. The frontier is about the predicates, not about any particular program: it says which accesses the model accepts, not that a verifier's accesses stay inside a zone. It also does not say that the zones match the real machine's page protection, which the library lists as a separate open gap at StepOn.lean:55. Byte accesses are outside the statement, having no extent to overflow, and the halfword, word and doubleword cases are exactly the widths the model defines. The selected theorem states only which addresses are the exceptions, not that any exception exists: the non-emptiness of the exception set, that both zone tops are accepted at every one of the three widths, is established by the companion theorem zone_tops_accepted in the same artifact and not by the selected statement."
+}

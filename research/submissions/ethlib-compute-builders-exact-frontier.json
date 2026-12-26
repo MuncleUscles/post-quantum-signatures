@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "computeBuilders exact: PQ upgrade keeps builder count, registered iff a surviving registration names the key, unregistered withdrawable = min old epoch (formal)",
+  "claim": "Formal Lean 4.36 proof over pinned EthLib.Consensus.computeBuilders and getBuilderPqRegistrations (Heze-to-PQ builder key migration, EIP-8530): the upgrade keeps the builder count exactly; a builder is registered iff some surviving registration names its key, with the last such registration winning and only the two key fields changing (48-byte field = request form of the registered leanXMSS key, withdrawable epoch unchanged); an unregistered builder takes the legacy leanXMSS key derived from its BLS key and its withdrawable epoch becomes exactly min old epoch, so it is withdrawable by the fork epoch; version, execution address, balance and deposit epoch are preserved at every index; every upgraded builder satisfies the PQ key layout (key field is the request form of its leanXMSS key); and a registration survives the filter iff it was registered and its PQ data is not the legacy-derived key of any builder, so forgeable legacy-key registrations never survive.",
+  "novelty": "First exact characterization of the pinned PQ builder upgrade: count preservation, registered-iff-surviving-registration with last-wins, sharp min-old-epoch withdrawable frontier for unregistered builders, PQ key-layout invariant for every upgraded builder, and the legacy-key filter iff.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2415",
+      "relationship": "Same-track neighbour (own active): exact frontier for processValidatorPqRegistrationRequest (error iff position >= 2^64, dedup keeps first 32 of 64 bytes). That is the validator registration request path; this result is the builder-side upgrade function computeBuilders/getBuilderPqRegistrations at the Heze-to-PQ fork, a different pinned declaration and conclusion."
+    },
+    {
+      "reference": "pq-evm-blueprints slug ethlib5566-pq-upgrade-builder-keys-distinct",
+      "relationship": "Cross-track neighbour over the same upgrade: builder keys stay distinct iff BLS keys are distinct and no two unregistered builders share a legacy key, under the PqRegistrationsDistinct invariant. Distinctness only; this result needs no distinctness hypothesis and classifies each builder individually (count kept, registered iff a surviving registration names the key, last registration wins, unregistered withdrawable epoch = min old epoch, PQ key layout)."
+    },
+    {
+      "reference": "pq-evm-blueprints slug pq-registration-shadowed-fiber-aliasing-exact",
+      "relationship": "Cross-track neighbour: fiber/aliasing law for registration selection (shadowed registrations invisible, selected-key aliasing iff). Selection invariance only; this result states the upgraded builder records themselves, including which fields change, the legacy-key fallback, the exact min-epoch withdrawable frontier and that legacy-key registrations never survive the filter."
+    },
+    {
+      "reference": "pq-evm-blueprints slug pq-builder-debt-at-upgrade",
+      "relationship": "Cross-track neighbour: builder debt/reserve coverage across upgradeToPq and the exiting-builder condition. Solvency invariant over balances and queued payments; this result is the exact per-index transformation of the builder list by computeBuilders, with no debt hypothesis."
+    },
+    {
+      "reference": "pq-evm-blueprints slug pq-boundary-registrations-discarded",
+      "relationship": "Cross-track neighbour: the first PQ block discards the last Heze payload's PQ registrations, so their validators exit. Block-boundary request processing; this result is about the fork upgrade's builder migration itself, before any PQ block is processed."
+    }
+  ],
+  "research_direction": "Heze-to-PQ builder key migration exact frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Consensus/Transition/UpgradePq.lean",
+        "title": "EthLib.Consensus.Transition.UpgradePq (pinned)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream computeBuilders/getBuilderPqRegistrations definitions the theorem is stated and proved over.",
+        "priority_evidence": "EthLib pin 7e6e4b91 for the post-quantum-signatures track (Policy v7); module and declarations verified present at pin in local git objects and compiled from pin sources."
+      }
+    ],
+    "discovery_basis": "Searched post-quantum-signatures pull requests 2026-12-16 via github helper: computeBuilders, getBuilderPqRegistrations, getValidatorPqRegistrations, validatorPqData, computeValidators, computePendingDeposits, upgradePq all total 0; keyword phrases 'PQ upgrade builders', 'leanXMSS builder registration', 'PQ migration validator', 'Heze PQ upgrade' all total 0, then GitHub 403 rate limit stopped further searches (one further phrase unsearched). Avoided covered families found in the same sweep: leanXMSS deposit pubkey dichotomy (#2166/#2167 closed), XMSS aggregate claims (#2242), plus Wots chain/findFirst, Merkle covers/Built, HashSig and pq-registration (reserve13)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-compute-builders-exact-frontier.json",
+    "reproduce": "Lean 4.36.0 local check exit 0 (--trust=0 -DwarningAsError=true) against EthLib pin 7e6e4b91 module EthLib.Consensus.Transition.UpgradePq built from pin sources (135-module closure); #print axioms Contribution.result = propext/Classical.choice/Quot.sound; no sorry/native_decide/bv_decide; source 9764 bytes, 0 self-created definitions (local notation macros only), 11 theorems."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x82d261B4bcc82b5145B6a550F05B71Faa62Cf1e5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Screened post-quantum-signatures prior art in the local novelty index and GitHub PR search (computeBuilders total 0), formalized the exact computeBuilders frontier over pinned EthLib definitions in Lean 4.36 with zero self-created definitions, and locally verified with no sorry/native_decide/bv_decide and axioms within propext/Classical.choice/Quot.sound."
+  },
+  "limitations": "Builder side of the Heze-to-PQ upgrade only; no validator migration, signature security, or key-validity claim. Registered means a surviving registration names the builder key; last-registration-wins is stated via the pinned findRev? selection."
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SP 800-230 SLH-DSA-FEW exact law: d=1 geometry, len2 minimality, digest slack, forced leaf reuse at the 2^24 cap, 25-bit state floor (formal)",
+  "claim": "For the six NIST SP 800-230 initial-public-draft (Apr 2026) limited-signature SLH-DSA parameter sets (three geometries, SHA2/SHAKE each: (n,h,d,a,k,w,m)=(16,22,1,24,6,4,21), (24,21,1,25,9,8,32), (32,21,1,25,12,4,41), cap 2^24 signatures/key), kernel-checked in core Lean: (1) census sig=n+k(a+1)n+(h+len)n is exactly 3856/7752/14944 B with pk=2n and sk=4n; the 128/192 sets are under half the smallest FIPS 205 signature of their category while 256-24 is just over half (29888>29792), and pk lengths equal FIPS 205 per category so pk length cannot distinguish the mode; (2) WOTS len2=4/3/5 is minimal for w=4/8/4: checksum maximum len1(w-1)=192/448/384 is attained by the all-zero digit vector and overflows every shorter checksum length, while w^len2 exceeds it; (3) d=1 digest parsing has idx_tree of 0 bits and exact slack 2/10/7 bits, and each masked idx_leaf fiber has exactly 4/8/8 preimages, so masking is necessary; (4) forced reuse: the cap 2^24 is exactly 4x/8x/8x the leaf count 2^h, so every assignment of 2^24 signatures to leaves loads some FORS instance at least 4/8/8 times, reuse begins exactly at signature 2^h+1, and the cyclic assignment attains the bound exactly; (5) enforcing the cap needs a 25-bit counter (2^24+1 states 0..2^24 admit no injective 24-bit encoding), and multi-device budgets are safe iff they sum to at most the cap; (6) exact hash-work census: keygen 1140850687/1124073471/1115684863 calls, FORS rebuild per signature 201326586/603979767/805306356, verify bound 376/724/732, signing over 500000x verify; (7) abstract d=1 composition correctness (FORS root recovered through WOTS at leaf idx climbs the single-tree auth path to the root) and binding necessity: dropping the leaf-index binding accepts a transplanted leaf signature, dropping the FORS-root binding accepts an arbitrary FORS root.",
+  "novelty": "Deduped 2026-12-16 against the post-quantum-signatures research branch (810 submission slugs), 460 open PR titles on base research, and credited slugs of pq-theory/keccak-proving/verified-ethereum/pq-evm-blueprints (3079 total): searches for 800-230, 128-24, slh-dsa-few, limited-signature, forced-reuse and few-signature return zero hits everywhere. SP 800-230 (Apr 2026 draft) postdates the FIPS 205 parameter work credited here; its regime is qualitatively different (d=1 single tree, w=4/8, tall-narrow FORS a=24/25, cap 2^24 above the leaf count), so the forced-reuse and hidden-state-floor laws have no FIPS 205 analogue. This is not a reskin of the author's credited HSS law (stateful LMS/HSS composition): different scheme, different reuse regime (deterministic forced load vs capacity), and new len2-minimality, digest-slack fiber and counter-floor clauses. Closest credited work is probabilistic (stateless-leaf-reuse-moments) or pinned-leanSPHINCS-specific; here the load bound is deterministic and exact for the draft geometries with sharpness.",
+  "prior_art": [
+    {
+      "reference": "NIST SP 800-230 initial public draft (13 Apr 2026), Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases, Table 1",
+      "relationship": "Defines the six parameter sets, the 2^24 signature cap and signature sizes formalized here; the draft states parameters and sizes but none of the len2-minimality, slack-fiber, forced-load, counter-floor or work-census laws proved in the bundle."
+    },
+    {
+      "reference": "FIPS 205 (SLH-DSA), Sections 5-11",
+      "relationship": "Defines WOTS+/FORS/hypertree algorithms, len1/len2 and digest parsing that SP 800-230 reparameterizes; this submission instantiates them at d=1, w=4/8 and proves the resulting exact laws, contrasting sizes with the FIPS 205 sets."
+    },
+    {
+      "reference": "stateless-leaf-reuse-moments (credited, this track)",
+      "relationship": "Probabilistic moments of leaf reuse for stateless signing. This submission is deterministic: at the SP 800-230 cap the maximum FORS load is forced to at least 4/8/8 for every assignment, with an attaining cyclic assignment; no moment computation is repeated."
+    },
+    {
+      "reference": "hss-multilevel-exact-law (credited, this track, author's PR #1332)",
+      "relationship": "Exact capacity/state/work law for stateful multi-level LMS/HSS. Different scheme and regime: SP 800-230 is stateless SLH-DSA whose cap exceeds its leaf count, forcing reuse; no HSS clause is reused."
+    },
+    {
+      "reference": "leanSPHINCS signature-limit index-reuse frontier (open PR, this track)",
+      "relationship": "Index-reuse frontier at pinned leanSPHINCS parameters (reuse 18/17). This submission covers the distinct SP 800-230 draft geometries (d=1, w=4/8) and adds len2 minimality, digest slack fibers, the 25-bit counter floor and the work census."
+    }
+  ],
+  "research_direction": "Limited-signature SLH-DSA (SP 800-230): exact geometry, forced FORS reuse and signer state floors",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/sp/800/230/ipd",
+        "title": "NIST SP 800-230 (initial public draft): Additional SLH-DSA Parameter Sets for Limited-Signature Use Cases",
+        "relationship": "Parameter sets, cap and sizes formalized in the bundle.",
+        "priority_evidence": "SP 800-230 Table 1 specifies the six limited-signature sets (n,h,d,a,k,w,m), the 2^24 signature cap and signature sizes 3856/7752/14944 censused here.",
+        "authors": [
+          "Quynh Dang",
+          "Dustin Moody"
+        ]
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "WOTS+/FORS/hypertree definitions, len1/len2, digest parsing.",
+        "priority_evidence": "FIPS 205 defines len1/len2 from w, the FORS and hypertree signature layout sig=n+k(a+1)n+(h+len)n and H_msg digest splitting into md, idx_tree and idx_leaf.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Formalization of the SP 800-230 draft geometries with new exact laws (len2 minimality, slack fibers, forced load with sharpness, counter floor, work census, binding necessity). Prior-art search 2026-12-16 over 810 credited slugs and 460 open PR titles in this track plus 3079 credited slugs across sibling tracks; keyword searches listed in novelty returned zero hits. Limit: slug/title search cannot see inside every credited proof body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sp800-230-slh-dsa-few-exact-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sp800-230-slh-dsa-few-exact-law.json --lean; locally the bundle source also compiles unchanged with the official Lean 4.36.0 toolchain and no imports, and #print axioms Contribution.sp800_230_few_exact_law gives only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2472C1FD576b0445F39E9AFa8183c21E3470aEb9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the SP 800-230 SLH-DSA-FEW exact law in core Lean 4.36.0 (1205 lines, no imports): parameter census, WOTS len2 minimality, d=1 digest slack fibers, deterministic forced-reuse bound with cyclic sharpness, 25-bit cap-counter floor and budget partition, hash-work census, abstract single-tree composition correctness and index/FORS binding necessity. AI-assisted drafting; all statements kernel-checked locally."
+  },
+  "limitations": "SP 800-230 is an initial public draft: parameters are pinned to the Apr 2026 draft Table 1 and may change before final publication. The hash function, PRF and H_msg are abstracted: composition correctness holds for every hash function under a WOTS recovery hypothesis, and no security reduction (FORS few-time security at the forced load, QROM bounds) is proved; the forced-load law quantifies the reuse the security analysis must tolerate, it does not certify it. Work counts are hash-call counts under the stated rebuild model, not wall-clock or gas measurements. Digest slack fibers count preimages of the masking map, not a distribution over real digests."
+}

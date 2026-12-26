@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem SignatureStorageGasExact.signature_storage_gas_exact, over the pinned leanSPHINCS and leanXMSS signatures (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). A deployed consumer that persists a whole post-quantum signature in contract state -- an on-chain signature registry or proof archive keeping the signature itself, not only its hash, for later audit or re-verification -- writes it into 32-byte storage slots. EIP-2200 prices an SSTORE setting a fresh (zero) slot to a nonzero value at 20000 gas per slot, and EIP-2929 adds a 2100 cold-access surcharge on a slot's first touch in a transaction, 22100 for a cold fresh slot; pre-warming removes only the surcharge, never the 20000 set price. The pinned serializations fix the byte counts exactly, proved from the field layouts: Sphincs.SignatureFields.toBytes is 16 (R) + 24*176 (FORS openings) + 1156 + 1156 + 1188 (layers, heights 8/8/10) = 7740 bytes = Sphincs.signatureByteCount, and LeanXmss.SignatureFields.toBytes is 4 (index) + 16 (randomizer) + 64*16 (chain values) + 32*16 (path) = 1556 bytes = LeanXmss.signatureByteCount. Covering them needs ceil(7740/32) = 242 slots (32*241 = 7712 < 7740) and ceil(1556/32) = 49 slots (32*48 = 1536 < 1556). Hence every slot count covering a leanSPHINCS signature pays at least 20000*242 = 4840000 gas of fresh-slot SSTORE set price, attained exactly at 242 slots, and 22100*242 = 5348200 if every slot is cold; every slot count covering a leanXMSS signature pays at least 20000*49 = 980000 gas, attained exactly at 49 slots, and 22100*49 = 1082900 cold -- the state-storage component of the EVM cost of a post-quantum signature, disjoint from the calldata/EIP-7623 floor (per calldata byte), the KECCAK256 opcode component (per hash call) and the memory-materialization component (per memory word).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-signature-storage-gas-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-signature-storage-gas-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Persistence component only: a consumer storing only a hash or nullifier, or keeping the signature in calldata, events or blobs, is outside this statement; the floor is over every fresh-slot count covering the whole signature. (2) Fresh-slot set price only (EIP-2200 SSTORE zero-to-nonzero 20000/slot, EIP-2929 cold surcharge 2100/slot stated separately as the cold totals); overwriting already-nonzero slots, refunds, calldata/EIP-7623, KECCAK256 and memory components are separate. (3) Byte counts are the pinned serializations proved in the bundle, not a re-execution of an EVM contract.",
+  "novelty": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for 5348200/1082900, for persisting signature storage slots, and for SSTORE with signature returns no matching PR (only keyword noise). Neighbours are disjoint: the XMSS subtree-root cut frontier (#1431/#2520/#2735) prices stored Merkle roots versus path length, not persisting a whole signature; the revoked-key registry encoding floor (#4800) prices revocation bits; the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls and the memory materialization exact (#4856, in judging) prices memory words, neither state slots; the leanXMSS wire calldata floor (#4032) prices calldata bytes. No in-judging claim (#4676/#4679/#4680/#4681 schedule/first-error family, #4850 keccak gas, #4856 memory gas) touches state-storage persistence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS SignatureFields serialization and signatureByteCount = 7740 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS SignatureFields serialization and signatureByteCount = 1556 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4856",
+      "relationship": "Memory materialization gas exact 1566/298 (in judging): memory-word pricing, not state-slot SSTORE pricing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4850",
+      "relationship": "KECCAK256 opcode gas exact 22896/4098 (in judging): hash-call component, not state storage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1431",
+      "relationship": "XMSS subtree-root cut frontier: stored Merkle roots versus path length, not persisting a whole signature."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4032",
+      "relationship": "leanXMSS wire calldata floor: calldata-byte pricing, not state-slot storage."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for 5348200/1082900, for persisting signature storage slots, and for SSTORE with signature returns no matching PR (only keyword noise). Neighbours are disjoint: the XMSS subtree-root cut frontier (#1431/#2520/#2735) prices stored Merkle roots versus path length, not persisting a whole signature; the revoked-key registry encoding floor (#4800) prices revocation bits; the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls and the memory materialization exact (#4856, in judging) prices memory words, neither state slots; the leanXMSS wire calldata floor (#4032) prices calldata bytes. No in-judging claim (#4676/#4679/#4680/#4681 schedule/first-error family, #4850 keccak gas, #4856 memory gas) touches state-storage persistence.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS signature serialization the theorem prices.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS signature serialization the theorem prices.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact EVM fresh-slot SSTORE gas floor of persisting pinned leanSPHINCS/leanXMSS signatures: 4840000 and 980000.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS signature storage gas exact: 4840000 and 980000 (formal)"
+}

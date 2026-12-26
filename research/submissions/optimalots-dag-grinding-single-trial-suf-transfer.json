@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS DAG strong forgery: reduce grinding to one trial and a no-sign game",
+  "claim": "Fix any OptimalOTS.Dag.Scheme S, adversary A and natural B <= 2^127 with CostAtMost (experiment S A) B on every path. Let P be probTrue as a real number and K = Dag.trials = 2^20. Both games start with an empty shared oracle, run S.keygen and obtain (m,st) from A.choose pk. (1) G1 costs at most B. It runs one S.signLoop trial on m with no tried nonces. Failure loses. On success with signature s, G1 wins exactly when S.verify accepts the pair from A.forge st (some s) and it differs from (m,s). (2) G0 skips signing, costs at most B - K and wins exactly when S.verify accepts the pair from A.forge st none. (3) For N = 2^128, D = N - K + 1 and r = 1 - (D - B)/(8192*D), P(experiment S A) <= 8192*N*(1 - r^K)/(D - B) * P(G1) + r^K * P(G0). At each induction step the first-hit term is at most N/D times the one-trial win probability from the current state.",
+  "novelty": "The new bound concerns rejection and a later win jointly. Move the index query past either comparison continuation. Just before that query, at most B eligible inputs are cached even on winning paths. Averaging over remaining nonces bounds the joint probability by r times the continuation's win probability. Iterating gives the geometric transfer without assuming independence or separate game budgets. Distinct from the output-only warm-cache distribution law (https://github.com/MuncleUscles/post-quantum-signatures/blob/fa0788ee57b103917624b0c1b0c2d668b2ef78eb/research/submissions/optimalots-warm-cache-signature-variation.json), which bounds only the signature distribution without continuation-sensitive forgery coupling.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Dag.lean",
+      "relationship": "Defines the retry loop and strong forgery experiment using Model's shared oracle and pathwise costs."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/Commute.lean",
+      "relationship": "Supplies the swap law for two lazy oracle reads."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/Witnesses/Generality1/SignRho.lean",
+      "relationship": "Uses SignIdx's low-bit count and a potential to bound index coincidences, not full-game wins."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/ac2eef3e47b25addcdfe5b73a5e745c421d46cb3/research/submissions/optimalots-multiuser-ro-suf-cma-and-key-collision.json",
+      "relationship": "My earlier multi-user reduction already proves mixed sampling/hash commutation and continuation swapping."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/ac2eef3e47b25addcdfe5b73a5e745c421d46cb3/research/submissions/hash-predicate-grinding-suf-cma.json",
+      "relationship": "Transfers SUF-CMA security for predicate grinding in leanVM's random-permutation game by charging each attempt to a signing oracle, not by geometric comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/ac2eef3e47b25addcdfe5b73a5e745c421d46cb3/research/submissions/optimalots-dag-to-oraclealgorithm-bridge.json",
+      "relationship": "Bounds signing failure. Its loopLower already proves a stronger cost bound: if the k-trial loop with continuation fits b and at least k nonces remain, the continuation fits b - k on failure and on every supported success."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/ac2eef3e47b25addcdfe5b73a5e745c421d46cb3/research/submissions/optimalots-signloop-freshness-frontier.json",
+      "relationship": "Classifies possible signer outputs, not win probabilities."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/ac2eef3e47b25addcdfe5b73a5e745c421d46cb3/research/submissions/optimalots-dag-operational-frontier.json",
+      "relationship": "Gives exact signLoop costs, not the budgets of the two complete games."
+    }
+  ],
+  "research_direction": "Strong unforgeability of OptimalOTS in the classical random oracle model",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the comparison from the pinned DAG experiment and oracle laws. I checked OptimalOTS, VCVio, merged records and open titles, not the full literature. No submission or witness bundle is imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/optimalots-dag-grinding-single-trial-suf-transfer.json",
+    "reproduce": "Run pnp check research/submissions/optimalots-dag-grinding-single-trial-suf-transfer.json --lean with the pinned Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the two-game reduction and formalized the probability and pathwise cost bounds in Lean with AI assistance."
+  },
+  "limitations": "N/D applies per step, not to the geometric sum. The reduction does not independently bound either win probability or prove Scheme.Secure. It models classical random oracle queries, not quantum access or a concrete hash. (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s): (<= 688 packed bytes, S.verifyCost i for a valid shape, not modeled, <= 2^20 one-block index queries, 1). Neither q_s = 2^16 nor q_s = 2^20 applies. No FORS predicate."
+}

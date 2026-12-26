@@ -1,0 +1,107 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS release logs between two specified signer states",
+  "claim": "For every starting signer, ordered list of released UInt64 leaves and ending signer, characterize XmssSignerRun by finite checks on those three inputs alone. The record must move weakly forward. Final memory, if present, must be at most the final record, except that an empty log may preserve identical memory. Every release must be below the final record. Append the final in-memory index to the list when present. These observations must increase strictly, and each observation at zero-based position i below the starting record must equal the starting memory index plus i in natural arithmetic, requiring that memory to exist. These conditions are jointly necessary and sufficient without an initial validity hypothesis.",
+  "novelty": "The endpoint criterion in #2837 quantifies over an unknown log. The history criterion in #2944 starts crashed and leaves the final memory unspecified. Treating the final memory as a last observation captures the extra constraint on where a run can stop. From record 4 and memory 1, a single release of 1 can leave memory 2 but cannot leave 3, even though 3 is reachable after a different log. Necessity tracks the forced observations through silent steps. Sufficiency constructs the run by consuming the original reservation exactly, then persisting, restarting and covering individual later leaves. The empty-log case also handles an unchanged oversized initial memory.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2433",
+      "relationship": "Direct verified dependency. Its selected theorem gives strict ordering and the upper record bound on a run’s released leaves. I append the final memory observation and prove an exact converse using the starting reservation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2837",
+      "relationship": "Characterizes whether an endpoint can be reached by some release list. I decide the joint constraint for a specified release list and both specified states."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2944",
+      "relationship": "Connects leaf histories to runs starting crashed with a prescribed final record. I allow arbitrary starting memory and constrain the final memory as well as the exact releases."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3189",
+      "relationship": "Splits a run through an existential intermediate state with two smaller run obligations. The new criterion eliminates every run obligation from the right side."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1390",
+      "relationship": "Establishes composition, monotonicity, signability and capacity. The present test decides which ordered log is feasible at the two fixed snapshots."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2885",
+      "relationship": "Gives a tight count bound under a record cap. Two logs of the same length can behave differently when the endpoints are fixed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3203",
+      "relationship": "Classifies individual signer steps. Here the number and locations of silent steps are unknown, and the result covers any finite number of them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean#L183-L236",
+      "relationship": "The pinned persist, sign, crash and restart model, including successful draw under a covering record. The theorem concerns only this model."
+    }
+  ],
+  "research_direction": "Exact recovery and audit conditions for leanXMSS signer logs with durable and in-memory leaf counters in EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2433",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "title": "EthLib leanXMSS signer run releases leaves strictly increasing: count at most final record, equality only 0..R-1, all attained",
+        "relationship": "Direct verified dependency. Its selected theorem gives strict ordering and the upper record bound on a run’s released leaves. I append the final memory observation and prove an exact converse using the starting reservation.",
+        "priority_evidence": "Public PR 2433 opened on 2026-12-16."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2837",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "title": "EthLib leanXMSS signer reachable states exact: record only forward, memory lost, unchanged, restart value, or signed on under final record",
+        "relationship": "Characterizes whether an endpoint can be reached by some release list. I decide the joint constraint for a specified release list and both specified states.",
+        "priority_evidence": "Public PR 2837 opened on 2026-12-18."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2944",
+        "authors": [
+          "lten033700473"
+        ],
+        "title": "EthLib leanXMSS signer-history equivalence exact: leaf history iff crashed signer run between the same records (formal)",
+        "relationship": "Connects leaf histories to runs starting crashed with a prescribed final record. I allow arbitrary starting memory and constrain the final memory as well as the exact releases.",
+        "priority_evidence": "Public PR 2944 opened on 2026-12-19."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3189",
+        "authors": [
+          "lten033700473"
+        ],
+        "title": "EthLib leanXMSS signer-run split exact: a run splits at every released-leaf checkpoint iff it is a run (formal)",
+        "relationship": "Splits a run through an existential intermediate state with two smaller run obligations. The new criterion eliminates every run obligation from the right side.",
+        "priority_evidence": "Public PR 3189 opened on 2026-12-19."
+      }
+    ],
+    "discovery_basis": "Checked the live proof index for XmssSignerRun, credited signer artifacts, open research PRs, and public PR searches for signer reachability, memory, endpoints and releases. No joint criterion for the full log and both full states was found. Indexing and naming can hide related work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-signer-exact-log-endpoints.json",
+    "reproduce": "Run pnp check research/submissions/xmss-signer-exact-log-endpoints.json --lean with the post-quantum-signatures Policy v7. The root theorem is SignerLog.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2433-d38bbf52f49b-0402d23af918",
+      "use": "Use the increasing-run result on the actual log for strict ordering and the final durable upper bound before adding the last memory observation.",
+      "importance": "The prior theorem discharges the release-only constraints in the necessary direction. The added final observation and forced positions refine them to a complete two-endpoint test."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x64Fd8122a56C09a6219C515d9261817D31E97Dd6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Codex formulated the endpoint observation test, proved necessity and constructive sufficiency, integrated the credited increasing-log result, and compared the criterion to finite reachability enumeration."
+  },
+  "limitations": "The theorem concerns one signer in the pinned EthLib model and a complete ordered log. It does not identify which silent steps actually occurred, authenticate snapshots, validate signatures, or establish behavior under storage rollback or concurrent writers."
+}

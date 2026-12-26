@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact reachable states of a bounded XMSS index FIFO across persistence and restarts",
+  "claim": "For any positive capacity, start at any EthLib signer with an empty FIFO. Advance volatile memory on checked index preparation, enqueue even before persistence, release only a covered head, retain the queue on forward persistence and flush on crash or restart. A given signer, queue and ordered output are reachable iff the queue fits and a native XmssSignerRun emits exactly that output to the same durable record with some cursor from which the queued draws lead exactly to the given memory. With an empty queue both endpoints coincide.",
+  "novelty": "An implementation can move index allocation ahead of persistence. Checking the released trace alone misses whether an in-flight queue is consistent with the actual volatile cursor. The left side expresses reachability by closure under five concrete operations. The right eliminates scheduling entirely. A logical cursor lags the producer by precisely the pending checked draws. A pop transfers one draw to the native run, while reset discards the whole lag. Conversely a one-slot replay followed by a tail fill realizes even partially drained endpoints. This gives an exact state oracle at every finite cut.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Uses the native draw function and all four signer transitions to prove exact correspondence with an explicit buffered allocator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4787",
+      "relationship": "Storage refinement concerns the representation of the durable counter. Here the durable counter is native and the volatile FIFO separates preparation from release."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4008",
+      "relationship": "Receipt replay concerns recorded events. Here pending indices can vanish without producing an event."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4582",
+      "relationship": "Block reservation concerns unused persisted leaves. Here a pending draw need not yet be covered by persistence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5070",
+      "relationship": "The related release log submission concerns native behavior. Here a different machine can run its producer ahead and the theorem characterizes the actual queue and both counters."
+    }
+  ],
+  "research_direction": "Functional refinement of stateful XMSS leaf allocation",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "relationship": "Uses the native draw function and all four signer transitions to prove exact correspondence with an explicit buffered allocator.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-fifo.json",
+    "reproduce": "Run pnp check research/submissions/xmss-fifo.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "Only indices are buffered. Signing is modeled at release. This assumes sequential transitions, atomic persistence and volatile queue erasure on reset. It proves no timing, concurrency or cryptographic security property."
+}

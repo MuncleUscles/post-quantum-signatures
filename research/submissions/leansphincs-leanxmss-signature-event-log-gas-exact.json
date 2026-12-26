@@ -1,0 +1,71 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem SignatureEventLogGasExact.signature_event_log_gas_exact, over the pinned leanSPHINCS and leanXMSS signatures (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). A deployed verifier or registry that makes a post-quantum signature auditable off-chain emits it in an event, so indexers and light clients recover the whole signature from the log without archive state; the canonical shape is one topic (the event signature hash) with the signature itself as log data. The EVM prices LOG1 at 375 gas base plus 375 gas for the single topic plus 8 gas per data byte, 750 + 8*d for d data bytes, and no pre-warming or access-list entry discounts this component. The pinned serializations fix the data lengths exactly, proved from the field layouts: Sphincs.SignatureFields.toBytes is 16 (R) + 24*176 (FORS openings) + 1156 + 1156 + 1188 (layers, heights 8/8/10) = 7740 bytes, and LeanXmss.SignatureFields.toBytes is 4 (index) + 16 (randomizer) + 64*16 (chain values) + 32*16 (path) = 1556 bytes. Hence the exact frontier stated as a single conjunction of two iff claims: 750 + 8*d reaches 62670 iff d covers the whole leanSPHINCS signature (750 + 8*7740 = 62670), and 750 + 8*e reaches 13198 iff e covers the whole leanXMSS signature (750 + 8*1556 = 13198) -- emitting either signature in a one-topic event costs exactly that much log gas, and one data byte less cannot carry it. This is the event-log component of the EVM cost of a post-quantum signature, disjoint from the calldata/EIP-7623 floor (per calldata byte), the KECCAK256 opcode component (per hash call), the memory-materialization component (per memory word) and the fresh-slot SSTORE component (per storage slot).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-signature-event-log-gas-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-signature-event-log-gas-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Event-log component only, for the canonical one-topic LOG1 shape (375 base + 375/topic + 8/data byte); extra topics add 375 each and LOG0 would save the topic price, neither is claimed. (2) A consumer emitting only a hash or nullifier, or keeping the signature in calldata, state or blobs, is outside this statement. (3) Memory expansion for staging the log data, calldata/EIP-7623, KECCAK256 and SSTORE components are separate. (4) Byte counts are the pinned serializations proved in the bundle, not a re-execution of an EVM contract.",
+  "novelty": "Dedup 2026-12-26: GitHub search API for this slug, for 62670, and for LOG1 gas with signature in MuncleUscles/post-quantum-signatures returns no matching PR; event-log-gas keyword search returns only unrelated noise. Local work records contain no event-log/LOG1 gas claim. Neighbours are disjoint: the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls, the memory materialization exact (#4856, in judging) prices memory words, the signature storage gas exact (fillAK reserve) prices fresh SSTORE slots, the ERC-1271 ABI exact (fillAL reserve) prices no gas at all, and the leanXMSS wire calldata floor (#4032) prices calldata bytes -- none prices LOG1 event emission. No in-judging claim (#4676/#4679/#4680/#4681 schedule/first-error family, #4850 keccak gas, #4856 memory gas) touches event logs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS SignatureFields serialization (7740 bytes) this theorem prices as LOG1 data."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS SignatureFields serialization (1556 bytes) this theorem prices as LOG1 data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4850",
+      "relationship": "KECCAK256 opcode gas exact 22896/4098 (in judging): hash-call component, not event-log emission."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4856",
+      "relationship": "Memory materialization gas exact 1566/298 (in judging): memory-word pricing, not LOG1 data pricing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4032",
+      "relationship": "leanXMSS wire calldata floor: calldata-byte pricing, not event-log data pricing."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-2929",
+      "relationship": "EIP-2929 access-list/cold-access pricing context: LOG pricing (375 + 375/topic + 8/byte) is not discounted by pre-warming."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search API for this slug, for 62670, and for LOG1 gas with signature in MuncleUscles/post-quantum-signatures returns no matching PR; event-log-gas keyword search returns only unrelated noise. Local work records contain no event-log/LOG1 gas claim. Neighbours are disjoint: the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls, the memory materialization exact (#4856, in judging) prices memory words, the signature storage gas exact (fillAK reserve) prices fresh SSTORE slots, the ERC-1271 ABI exact (fillAL reserve) prices no gas at all, and the leanXMSS wire calldata floor (#4032) prices calldata bytes -- none prices LOG1 event emission. No in-judging claim (#4676/#4679/#4680/#4681 schedule/first-error family, #4850 keccak gas, #4856 memory gas) touches event logs.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS signature serialization the theorem prices.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS signature serialization the theorem prices.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact EVM LOG1 event-log gas frontier of emitting pinned leanSPHINCS/leanXMSS signatures: 62670 and 13198.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS signature event-log gas exact: 62670 and 13198 (formal)"
+}

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Algebra.BigOperators.Intervals",
+    "Mathlib.Data.Finset.Lattice.Basic",
+    "Mathlib.Tactic.Linarith",
+    "EthLib.Cryptography.Xmss.Types"
+  ],
+  "source": "namespace Contribution\n\nopen Finset EthLib.Cryptography.Xmss\n\nprivate theorem sup_eq_iff {n : Nat} {f : Nat → Nat} {x : Nat}\n    (hx : ∃ k < n, f k = x) :\n    (range n).sup f = x ↔ ∀ k < n, f k ≤ x := by\n  constructor\n  · intro h k hk\n    rw [← h]\n    exact le_sup (mem_range.mpr hk)\n  · intro h\n    apply le_antisymm\n    · exact Finset.sup_le fun k hk => h k (mem_range.mp hk)\n    · obtain ⟨k, hk, rfl⟩ := hx\n      exact le_sup (mem_range.mpr hk)\n\ntheorem result :\n    (∀ a1 b1 a2 b2 : Nat,\n      a1 + max b1 a2 + b2 ≤ a2 + max b2 a1 + b1 ↔\n        min a1 b2 ≤ min a2 b1) ∧\n    (∀ n : Nat, ∀ a b : Nat → Nat, 1 ≤ n →\n      ((range n).sup (fun k =>\n        (∑ i ∈ range (k + 1), a i) + ∑ i ∈ Ico k n, b i) =\n        (∑ i ∈ range n, a i) + b (n - 1) ↔\n      ∀ k < n, (∑ i ∈ Ico k (n - 1), b i) ≤ ∑ i ∈ Ico (k + 1) n, a i)) ∧\n    (∀ m : Nat, m * XMSS_SIGNATURE_SIZE.toNat ≤ 131072 ↔ m ≤ 84) := by\n  refine ⟨?_, ?_, ?_⟩\n  · intro a1 b1 a2 b2\n    omega\n  · intro n a b hn\n    have hterm : ∀ k < n,\n        ((∑ i ∈ range (k + 1), a i) + ∑ i ∈ Ico k n, b i ≤\n          (∑ i ∈ range n, a i) + b (n - 1) ↔\n        (∑ i ∈ Ico k (n - 1), b i) ≤ ∑ i ∈ Ico (k + 1) n, a i) := by\n      intro k hk\n      have ha : (∑ i ∈ range n, a i) =\n          (∑ i ∈ range (k + 1), a i) + ∑ i ∈ Ico (k + 1) n, a i := by\n        rw [← sum_range_add_sum_Ico a (by omega : k + 1 ≤ n)]\n      have hb : (∑ i ∈ Ico k n, b i) =\n          (∑ i ∈ Ico k (n - 1), b i) + b (n - 1) := by\n        have h1 : Ico k n = insert (n - 1) (Ico k (n - 1)) := by\n          ext x\n          simp only [mem_Ico, mem_insert]\n          omega\n        rw [h1, sum_insert (by simp)]\n        omega\n      omega\n    rw [sup_eq_iff ⟨n - 1, by omega, by\n      have h1 : n - 1 + 1 = n := by omega\n      rw [h1]\n      congr 1\n      have h2 : Ico (n - 1) n = {n - 1} := by\n        ext x\n        simp only [mem_Ico, mem_singleton]\n        omega\n      rw [h2, sum_singleton]⟩]\n    exact forall_congr' fun k => imp_congr_right fun hk => hterm k hk\n  · intro m\n    show m * 1556 ≤ 131072 ↔ m ≤ 84\n    omega\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Prove exact spill budgets for interleaved EthLib Merkle multiproof verification",
+  "claim": "For each successful pure EthLib Merkle.verify tree parse, a recursive table decides exactly when a chosen digest can be returned within a fast-slot bound and a temporary storage budget. Every feasible output equals the native digest. Each hash position has a scratch requirement and a charge for parking its result. With eight input leaves, unit charges and no extra scratch, three slots need one spill and four need none.",
+  "novelty": "This is a formal integration of classical expression-tree optimization. The proof projects arbitrary value-carrying executions into two phases. Even when no fast slot remains occupied, the branch may have paid for stored partial results. Restart changes its future capacity without discarding those charges. The converse combines both preparations before ordering the final phases. The resulting budget decision characterizes precisely which digest the pinned pure verifier can return under position-dependent hash scratch and parking fees.",
+  "limitations": "Successful pure tree parse only. One evaluation per operation, arbitrary input access, parking at production, unlimited slow space, no shared memoization. A load takes a slot with its transfer cost prepaid for parked values. The sentinel B+1 decides budget B. Values above B need not be the true minimum. The table recurrence is proved without a memoized runtime claim. No measured hardware or throughput claim.",
+  "research_direction": "Verifier workspace and temporary traffic for signature multiproofs",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1249",
+      "relationship": "The last-empty argument supports an unrestricted black pebbling result. Here partial work may persist in slow storage across a zero occupancy boundary, with a charge that must survive projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1091",
+      "relationship": "Spill-free register fit. Also compare PR 4079 on byte-optimal nested evaluation of proof merges. Neither charges for storing partial hashes across arbitrary interleavings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2045",
+      "relationship": "Two-store caching on a fixed trace. Our legal hash order itself is optimized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3962",
+      "relationship": "A postorder trace supplies a buffer and read problem. Our operands carry values and their subtrees may interleave."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5082",
+      "relationship": "Our earlier fixed-order, no-spill result. Our concurrent MerkleArrivalEnvelope studies universal no-spill feasibility under bursts. We reuse the idea of pure verifier instrumentation. This model admits random access and paid intermediate storage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1272",
+      "relationship": "Ordered openings constrain query loads and give stack bounds. This theorem considers prices and position-dependent workspace without a prescribed order."
+    },
+    {
+      "reference": "https://www.cs.princeton.edu/~appel/papers/sun.pdf",
+      "relationship": "Appel and Supowit discuss expression tree ordering with register requirements. This result treats paid parking and derives an operational lower bound for the native expression."
+    },
+    {
+      "reference": "A. V. Aho and S. C. Johnson, Optimal Code Generation for Expression Trees, JACM 23(3), 1976",
+      "relationship": "The strong normal form and dynamic program already separate memory preparation from final register use. Credit those ideas. Here a cost-preserving restart argument and constructive converse apply directly to a small-step machine with local scratch and parking fees, with correctness at the native digest."
+    }
+  ],
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Merkle/Multiproof.lean",
+        "title": "EthLib Merkle multiproofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The native pure verifier builds the scheduled expression and evaluates its reference digest.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in Signatures v7."
+      },
+      {
+        "reference": "https://ks3-cn-beijing.ksyun.com/attachment/8a9d828783f921f031a668aecff9c53c",
+        "title": "Optimal Code Generation for Expression Trees",
+        "authors": [
+          "Alfred V. Aho",
+          "Stephen C. Johnson"
+        ],
+        "relationship": "Classical strong normal form and spill optimization motivate the two-phase comparison.",
+        "priority_evidence": "Journal of the ACM 23(3), 1976, pages 488–501."
+      }
+    ],
+    "discovery_basis": "Investigated what temporary transfers are unavoidable when the no-spill capacity fails. Earlier pagination and signer materialization work in PRs 5008 and 347 concern different operations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-spill-frontier.json",
+    "reproduce": "Verify Spill.frontier using the pinned Signatures version 7 stack without contribution imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin with Codex assistance. Formalized interleaved value-carrying transitions, paid preparation and restart, exact budget feasibility, and correspondence with pure Merkle verification."
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Multi-chain checkpoint allocation exact: shared budget iff sum of needs, minimax cliff (formal)",
+  "claim": "CheckpointAllocation.result prices splitting a shared checkpoint storage budget across n Winternitz chains of unequal lengths L_i (positions 0..L_i, secret start free; a placement of at most k checkpoints splits a chain into positive segment lengths summing to L+1, and a digit in a segment costs at most segment length minus 1 forward hashes). Writing need(L,t)=L/(t+1) and totalNeed(L,t)=sum_i need(L_i,t): a placement with worst signing work at most t exists on one chain iff need(L,t)<=k, equivalently L/(k+1)<=t, with need(L,t)=0 iff L<=t and 0<need(L,t) iff t<L. A shared budget K admits an allocation k_i with sum k_i<=K and every chain within worst work t iff totalNeed(L,t)<=K; hence minimum storage for budget t is exactly totalNeed(L,t), sharp because K=totalNeed(L,t)-1 is infeasible whenever totalNeed(L,t)>0. Feasible allocations are exactly those with k_i>=need(L_i,t) for every chain and sum k_i<=K; at exact budget K=totalNeed(L,t) the allocation is unique, k_i=need(L_i,t), and any larger budget can be spent exactly by dumping slack on one chain. The optimal minimax work under budget K is the least t with totalNeed(L,t)<=K, attained, and it is at most s iff totalNeed(L,s)<=K. Endpoints: totalNeed(L,0)=sum_i L_i, totalNeed(L,t)=0 iff every L_i<=t, equal chains give n*need(c,t), and appending a chain adds its need. Deployed cliff at Sphincs.chainCount=64 chains of length HashSig.chainLength-1=3: totalNeed is 192, 64, 64, 0 at t=0,1,2,3, so 63 shared checkpoints cannot reduce per-chain minimax work below 3 while 64 checkpoints drop it to 1. Mixed lengths 15 and 3 need 1 checkpoint for worst 7, 8 for worst 1 and 18 for worst 0, so a single shared checkpoint belongs on the long chain.",
+  "novelty": "Credited #893 proves the single-chain checkpoint tradeoff and states multi-chain checkpoint allocation under a shared storage budget is not claimed; credited #1219 minimizes total work over constant-sum words on 64 equal deployed chains in a budget window, and credited #1113 prices weighted average cost on one chain. This bundle closes the stated gap for arbitrary chain counts and unequal lengths: shared-budget feasibility iff sum_i L_i/(t+1) <= K, minimum storage sharp at K-1, feasible allocations exactly the pointwise need lower bounds (unique at exact budget, slack freely distributable), optimal minimax as the least feasible t, and the deployed 63/64-checkpoint cliff where partial budgets buy no minimax improvement. Live double collision search including closed PRs (checkpoint allocation, shared storage budget checkpoint, multi-chain checkpoint, checkpoint budget chains, allocation checkpoint) returned no matching record; checkpoint storage returns only #893 and #1219.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/893",
+      "relationship": "Single chain only; its limitations state multi-chain checkpoint allocation under a shared storage budget is not claimed. The shared-budget law for unequal chains is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+      "relationship": "Total work over constant-sum words on 64 equal radix-4 chains, budgets 64..192; not per-chain minimax for unequal lengths or arbitrary budgets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1113",
+      "relationship": "One chain, weighted average segment cost; no allocation across chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1494",
+      "relationship": "One chain under checkpoint erasures; its limitations state it does not optimize across chains."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2210",
+      "relationship": "Offline-plus-online total identity on deployed equal chains; no shared-budget minimax allocation law."
+    }
+  ],
+  "research_direction": "Hash-chain signer storage: exact shared checkpoint budget allocation across unequal Winternitz chains, minimax work and allocation classification.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/893",
+        "title": "Exact Winternitz hash-chain checkpoint tradeoff: k stored values give optimal worst-case ceil((L+1)/(k+1))-1 steps, with dual threshold",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Single chain only; its limitations state multi-chain checkpoint allocation under a shared storage budget is not claimed. The shared-budget law for unequal chains is proved here.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1219",
+        "title": "Sharp total signing work for leanSPHINCS WOTS+C checkpoint caches with a parity exception",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Total work over constant-sum words on 64 equal radix-4 chains, budgets 64..192; not per-chain minimax for unequal lengths or arbitrary budgets.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1113",
+        "title": "Weighted Winternitz checkpoint placement exact: balance iff optimal, threshold, tie census, greedy attainment",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "One chain, weighted average segment cost; no allocation across chains.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1494",
+        "title": "Sharp Winternitz signing capacity under simultaneous checkpoint erasure budgets",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "One chain under checkpoint erasures; its limitations state it does not optimize across chains.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Limitations-first: credited #893 proves the single-chain checkpoint tradeoff (optimal worst ceil((L+1)/(k+1))-1 and its dual threshold) and states multi-chain checkpoint allocation under a shared storage budget is not claimed. Mechanism: per-chain need L/(t+1) from the segment-length counting bound and balanced segment construction, summed over chains for the shared-budget feasibility iff, allocation classification by pointwise lower bounds and sum equality, and the least-t minimax law."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/checkpoint-shared-budget-allocation-exact.json",
+    "reproduce": "Lean 4.36.0, imports as listed; theorem CheckpointAllocation.result in the artifact source compiles with lake env lean against the pinned EthLib/Mathlib stack, no sorry, standard axioms only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt. The single-chain checkpoint tradeoff, the deployed total-work cache frontier and the weighted placement law are the cited precedents; the shared-budget allocation law for unequal chains, its classification and the minimax cliff are new formalization, and no theorem of another record is imported."
+  },
+  "limitations": "Segment-length model of signer-side checkpoint storage only: stored values are assumed available at segment starts with the secret start free, as in credited #893; no TreeHash or authentication-path traversal, FORS, hypertree, gas, byte-floor or unforgeability claim. The objective is per-chain minimax signing work under a shared budget, not total work over constant-sum words (credited #1219) or weighted average cost on one chain (credited #1113). Checkpoint storage is counted in values, not bytes."
+}

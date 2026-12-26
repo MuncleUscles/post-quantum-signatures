@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact MGF1 expansion frontier of pinned VCVio SHA-2: byte law, prefix, counter-wrap boundary, truncation/state kernel (formal)",
+  "claim": "Over the pinned VCVio.Algorithms.Sha2 engine (VCVio@de1c84d6, Policy v7; the SHA-2 family FIPS 205 SLH-DSA instantiates, with MGF1 as its H_msg expansion), mask generation is byte-exact with no hypotheses. For every seed and output length, mgf1 and mgf1Sha512 have exactly the requested size, byte i of mgf1 seed n is byte i % 32 of sha256 (seed ++ u32be (i / 32).toUInt32), byte i of mgf1Sha512 seed n is byte i % 64 of sha512 (seed ++ u32be (i / 64).toUInt32), and shorter outputs are exact prefixes of longer ones. Counter block inputs collide exactly modulo 2^32: seed ++ u32be a.toUInt32 = seed ++ u32be b.toUInt32 iff a % 2^32 = b % 2^32, with distinct counters 0 and 2^32 already colliding, so the checked boundaries are exact: mgf1Sha256Checked is ok iff n <= 2^32 * 32 and otherwise the exact maskTooLong error, and mgf1Sha512Checked is ok iff n <= 2^32 * 64 likewise. The truncated families have exact size min outLen 32 / min outLen 64 and are prefix-coherent in outLen. The 32-byte state serialization kernel is exact: stateBytes32 st = stateBytes32 st' iff the first eight words agree, and sharp: distinct states differing past word 7 serialize alike. No parameter set is claimed, so the signature 5-tuple and both FORS predicates are untouched; signature format, verifier/signing hash counts and gas are unchanged.",
+  "novelty": "Novelty checked 2026-12-22 against the full track corpus (4,060 PRs to #4074, title+body, open+closed+merged): Algorithms.Sha2, mgf1Sha512, mgf1Sha256Checked, mgf1Sha512Checked, sha256Family, sha512Family, stateBytes32 and u32be each occur 0 times. Nearest work differs in kind: closed PR #1983 is a parameter-table frontier for SLH-DSA-SHA2 H_msg (which sets need two MGF1 blocks, compression counts), not a byte law over the pinned definitions; credited PR #3702 is the EthLib SHA-256 padding frontier, and padding is not claimed here; EthLib HMAC block-key fiber attempts (#2905/#3420/#3747 closed, #4018 open) concern a different pinned library and key normalization, also not claimed. This candidate is substantively different from the author's credited Merkle tree-metric (#3114) and Keccak squeeze-resume (#3773) models: it is the SHA-2 MGF1 counter expansion and truncation/state-serialization kernel, not Merkle geometry or sponge squeeze.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1983",
+      "relationship": "Closed PR: SLH-DSA-SHA2 H_msg MGF1 parameter frontier (only 128f needs two blocks, compressions per block). Parameter-table accounting over FIPS 205 sets; no byte-exact law, prefix law, counter kernel or checked-boundary iff over the pinned VCVio.Algorithms.Sha2 definitions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3702",
+      "relationship": "Credited EthLib SHA-256 pad frontier (whole blocks, 55-byte threshold, length field, injective). Different pinned library and subject: this submission makes no padding claim."
+    },
+    {
+      "reference": "RFC 8017, PKCS #1 v2.2, Appendix B.2.1 (MGF1 mask generation function).",
+      "relationship": "Defines MGF1 as concatenated hash blocks over seed appended with a four-byte big-endian counter, truncated to the requested length, with the counter-wrap maximum output length. This submission proves that expansion byte-exactly over the pinned implementation, including that the checked maximum is exactly the counter-wrap boundary."
+    },
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, Sections 11.2.1-11.2.2 (SLH-DSA SHA2 instantiations, H_msg via MGF1).",
+      "relationship": "The signature setting whose message-hash expansion the pinned Sha2 module implements; the byte law identifies every expanded byte with its counter block."
+    }
+  ],
+  "research_direction": "Exact byte, prefix, counter-wrap and truncation frontier of the pinned VCVio SHA-2 MGF1 expansion.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8017",
+        "title": "RFC 8017: PKCS #1: RSA Cryptography Specifications Version 2.2 (MGF1, Appendix B.2.1)",
+        "authors": [
+          "K. Moriarty",
+          "B. Kaliski",
+          "J. Jonsson",
+          "A. Rusch"
+        ],
+        "relationship": "Defines the MGF1 counter expansion and its maximum output length that the pinned VCVio.Algorithms.Sha2 mgf1/mgf1Sha512 implement.",
+        "priority_evidence": "RFC 8017 published November 2016; MGF1 is established prior art referenced for the setting."
+      },
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "SLH-DSA SHA2 parameter sets select SHA-256/SHA-512 with MGF1 for H_msg (Sections 11.2.1-11.2.2), the signature use of the pinned definitions.",
+        "priority_evidence": "FIPS 205 published August 2024; the SHA2 instantiation is established prior art referenced for the setting."
+      }
+    ],
+    "discovery_basis": "Candidate for the post-quantum-signatures track built 2026-12-22 after PR #3773 (Keccak squeeze-resume) merged and credited, deliberately switching theme away from the author's credited Merkle tree-metric (#3114) and squeeze-resume (#3773) models to the pinned VCVio SHA-2 MGF1 expansion, whose identifiers (Algorithms.Sha2/mgf1Sha512/sha256Family/stateBytes32/u32be) occur 0 times in the 4,060-PR track corpus. The byte law comes from characterizing the block fold over counter range plus the div/mod decomposition of the byte index; the counter kernel reconstructs each UInt32 from its four big-endian bytes (base-256 digit reconstruction), which makes the checked maximum exactly the counter-wrap boundary. Root statement anchors only upstream VCVio.Algorithms.Sha2 symbols plus Mathlib/stdlib, 0 candidate-defined declarations in the statement, canonical statement 13421/32768 bytes measured locally, triviality probe replicated locally: 0/11 parts fallen."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-sha2-mgf1-expansion-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, pinned Mathlib and VCVio@de1c84d6 (Policy v7): check the artifact source (imports VCVio.Algorithms.Sha2, Mathlib.Tactic.Ring and Mathlib.Tactic.IntervalCases) with lean --trust=0 -DwarningAsError=true; it exits 0 and #print axioms Mgf1Frontier.result reports only propext, Classical.choice, Quot.sound. Root statement references only upstream VCVio.Algorithms.Sha2 mgf1/mgf1Sha512/mgf1Sha256Checked/mgf1Sha512Checked/sha256/sha512/sha256Family/sha512Family/stateBytes32/u32be plus Init/Mathlib (0 candidate-defined declarations; canonical statement 13421/32768 bytes; triviality probe replicated locally: 0/11 parts fallen). Static check: pnp check research/submissions/vcvio-sha2-mgf1-expansion-exact-frontier.json with OPEN_MATH_PROBLEM_DIR set to a post-quantum-signatures main checkout."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD29C8D9A14baa2139C81fdBc5f458874302858C1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Novelty search over the full 4,060-PR track corpus (2026-12-22), exact MGF1 byte/prefix/counter-wrap frontier and truncation/state kernel formalized over the pinned VCVio SHA-2 definitions, local canonical/triviality/axiom gates."
+  },
+  "limitations": "Theorem about the pinned VCVio.Algorithms.Sha2 definitions only: it does not prove SHA-256/SHA-512 compression or padding correctness against FIPS 180-4 test vectors, HMAC key-normalization fibers, or any SLH-DSA security statement. The counter kernel is about block inputs seed ++ u32be counter, not about hash collisions of distinct inputs. The state kernel identifies exactly the first eight words from 32 serialized bytes; words past index 7 are invisible. No parameter set, byte/hash floor or gas claim is made."
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned VCVio Fiat-Shamir with aborts, CMA-to-NMA: key-averaged commitment guessing suffices; pointwise form pays >= min(a, b), averaged form about a*b (formal)",
+  "claim": "FsAbortKeyAvg.result, over pinned VCVio@de1c84d6. Setting (VCVio/CryptoFoundations/FiatShamir/WithAbort/Security.lean): the Fiat-Shamir-with-aborts transform, the rejection-sampling signer of ML-DSA-type lattice signatures, in the random-oracle model. The pinned euf_cma_to_eufNma_of_good_hvzk bounds the EUF-CMA advantage of every adversary with at most qS signing and qH hash queries by the EUF-NMA advantage of the pinned reduction simulatedEufNmaAdv plus cmaToNmaLoss qS qH eps p zeta delta = 2 qS (qH+1) eps/(1-p) + qS eps (qS+1)/(2 (1-p)^2) + qS zeta/(1-p) + delta. Hypotheses: (hGood) a key pair is outside a set Good with probability at most delta; at every good key pair: (hGuess) every commitment has probability at most eps, (hAbort) an attempt aborts with probability at most p < 1, (hhvzk) the simulator is within zeta of an honest attempt. Docstring of the pinned euf_cma_to_nma: 'The pointwise form of `hGuess` on good keys is stronger than the key-averaged commitment-guessing condition of ePrint 2023/246; it is conservative and therefore sound, and the averaged form would matter only for tightness, not soundness.'\nThis entry proves the averaged form and prices its gain.\n(1) Key-averaged form. For every identification scheme with aborts, key generator, message type, attempt cap, simulator and adversary: the same bound and loss hold when hGuess is replaced by: for every function G from key pairs to commitments, Pr[x from key generation, w a commitment at x : x is good and w = G x] <= eps. So eps bounds the average over keys of the largest commitment probability at a good key, not the largest one. The other hypotheses are the pinned ones. The pinned theorem follows (pinned_recovered in the artifact).\n(2) Separation. For all n, m, h, l there is a scheme with n+1 equally likely keys, m of them heavy (commitment uniform on h+1 values) and the others light (uniform on l+1 values), that never aborts, with a simulator at distance 0, such that: the averaged hypothesis holds with every key good and eps = (m/(n+1)) (1/(h+1)) + 1/(l+1); and, if m <= n+1, for every Good, eps, p, zeta, delta that meet the pinned hGood and hGuess: A/(h+1) <= cmaToNmaLoss or m/(n+1) <= cmaToNmaLoss, where A = 2 qS (qH+1) + qS (qS+1)/2.\nReading. Put a = A/(h+1), b = m/(n+1). By (1) at p = zeta = delta = 0 the loss on this scheme is a b + A/(l+1); every instance of the pinned theorem has loss at least min(a, b). With a = b = 2^-40 and A/(l+1) = 2^-120: about 2^-80 against at least 2^-40.\nHow. (1): the three pinned per-key hops are chained at each key pair with that key's own guessing bound e(x), its largest commitment probability; the per-key loss is linear in e(x), so the sum over the key law is the pinned loss at the key-average of e, which the averaged hypothesis bounds at G = a most likely commitment (master in the artifact: one loss per key). (2): a pinned instance keeps a heavy key in Good (eps >= 1/(h+1), loss >= A eps) or excludes all m heavy keys (delta >= m/(n+1)).",
+  "novelty": "The gap is named twice: by the pinned docstring quoted in the claim, and by credited #4958 (another wallet, 475 points; the same reduction for a loop-level simulator), limitations: 'epsilon and p keep their upstream pointwise-on-good-keys form (the key-averaged epsilon form noted upstream is not claimed)'. This entry proves that form and shows, by (2), what it gains: a product against a minimum.\nUpstream main (f245a817, read 26 Dec 2026) still has the sentence and the pointwise hGuess, also in its new cap-aware theorems (..._bounded); 38 upstream branch heads on the subject hold no averaged form.\nNew: the theorem under the averaged hypothesis; the bound with one loss per key; the floor for every instance of the pinned hypotheses; the separating scheme.\nNot new: the three hops, the NMA bridge and the last step over the key law are pinned; (1) is their assembly with a parameter per key. 47 of the 501 code lines of the source also occur in the pinned file, whose proof master follows; 41 occur in the artifact of #4958, which follows the same proof (40 of them pinned lines). An average in place of the worst case of a guessing bound is the idea of credited #4309 (475 points, the wallet of #4958: pinned GPV programmed-preimage game) and of #5134 (open, no verdict as of 26 Dec 2026) of that wallet; neither is on Fiat-Shamir with aborts. The witness is a weak-key scheme, as in our own credited #1568.\nTrack screen, 26 Dec 2026 22:21 UTC, 23 terms, each alone: the pinned names that the artifact uses (hybridExpAtKey, perKeyLoss, cmaToNmaLoss, simulatedEufNmaAdv, hGuess and others) and words (key-averaged, commitment guessing, weak key): the 3,981 index verdicts in every status, the 1,617 records merged on research and the 344 record files of the 346 open PR heads (to #5157). On or near this reduction: credited #4958, #4892, #4939, #3966 and #5092, #5112, #5061 and #5057 (open, no verdict as of 26 Dec 2026). None has an averaged guessing hypothesis.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort/Security.lean",
+      "relationship": "Pinned upstream: euf_cma_to_nma_of_good_hvzk, euf_cma_to_eufNma_of_good_hvzk, simulatedEufNmaAdv, the loss, and the docstring that names the gap. Part (1) is the pinned theorem with hGuess in the averaged form; the pinned theorem follows from it. master follows the pinned proof (47 shared code lines)."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort/Security/HopLemmas.lean",
+      "relationship": "Pinned upstream: the per-key hops unforgeableAdvantage_eq_hybridExpAtKey_real, prEvent_hybridExpAtKey_real_le_prog, ..._prog_le_trans, ..._trans_le_sim and, in NMAReduction.lean, prEvent_hybridExp_sim_le_managedRoNmaAdvantage. Used as they are, at each key pair with its own guessing bound."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/246",
+      "relationship": "Barbosa et al., CRYPTO 2023: Theorem 3 is the reduction that the pinned file follows; by the pinned docstring its commitment-guessing condition is key-averaged. Not read here; no text or proof is taken from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4958",
+      "relationship": "Credited (475, another wallet): the same pinned reduction under a loop-level simulator hypothesis. Its limitations name the gap treated here (quoted in the novelty field). It changes the simulator hypothesis and keeps eps pointwise; this entry keeps the pinned simulator hypothesis and averages eps. Not a dependency; 41 shared code lines, 40 of them pinned lines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4309",
+      "relationship": "Credited (475, the wallet of #4958): in the pinned GPV hash-and-sign framework the exact value of the programmed-preimage game is the average posterior peak, where upstream uses the worst-case peak. The same idea for another scheme and game. #5134 (open, no verdict as of 26 Dec 2026) of that wallet: a kernel output is guessed with probability at most the row average. Neither is on Fiat-Shamir with aborts. Not dependencies; 0 and 0 shared code lines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5112",
+      "relationship": "#5112, #5092, #5061 and #5057 (open, no verdict as of 26 Dec 2026), other wallets: when one more signing query raises the pinned cmaToNmaLoss; a cap-independent collision term of the retry loop; the managed random-oracle NMA interface; a parallel-QROM model for ML-DSA. The open records near this reduction. 0, 3, 1 and 0 shared code lines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4892",
+      "relationship": "Credited (475, another wallet): abort probability of the cached retry loop with a commitment-repeat term. With credited #4939 (475: collision budget of one signing query) and #3966 (150: floor 1/|Commit| of the simulator's commit predictability in the plain Fiat-Shamir reduction): the credited records that price commitment guessing in these reductions, each at one key or statement. Not dependencies; 4, 1 and 2 shared code lines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1568",
+      "relationship": "Our own. Credited #1568 (260; leanVM): a scheme with a fraction of weak keys shows that a factor of a multi-key bound is needed; the witness of part (2) is of that kind. Credited #4793 (475; pinned GPV bound), limitations: 'the average over keys, or the posterior value of #4309, is not substituted'. #5072, #5087 and #5142 (open, no verdict as of 26 Dec 2026) are on pinned VCVio/Quantum. Not dependencies; 0, 1, 0, 0 and 0 shared code lines."
+    }
+  ],
+  "research_direction": "Tightness of the pinned Fiat-Shamir-with-aborts CMA-to-NMA reduction (ML-DSA-type signatures): key-averaged commitment guessing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/WithAbort/Security.lean",
+        "title": "VCVio CryptoFoundations/FiatShamir/WithAbort/Security.lean, Security/HopLemmas.lean and Security/Loss.lean at the Policy v7 pin de1c84d6",
+        "authors": [
+          "Quang Dao",
+          "Oleksandr Vovkotrub"
+        ],
+        "relationship": "State and prove the reduction, its per-key hops and the loss, and name the gap in a docstring. This entry assembles the hops with a parameter per key and adds the averaged hypothesis, the floor for the pinned hypotheses and the separating scheme, which were worked out here.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6a948a3f7f6b379d94dd4358904188b34."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2023/246",
+        "title": "Fixing and Mechanizing the Security Proof of Fiat-Shamir with Aborts and Dilithium",
+        "authors": [
+          "Barbosa et al. (cited so in the pinned VCVio files)"
+        ],
+        "relationship": "Theorem 3: the reduction that the pinned file follows, with a key-averaged commitment-guessing condition according to the pinned docstring. The paper was not read; no text or proof is taken from it.",
+        "priority_evidence": "IACR ePrint 2023/246; CRYPTO 2023 (as cited in the pinned files)."
+      }
+    ],
+    "discovery_basis": "Read the limitations of the credited records on the pinned Fiat-Shamir-with-aborts files for gaps they name; #4958 names the key-averaged epsilon form and points to the pinned docstring. Read the pinned proof: its last step averages a per-key bound over the key law with one constant ('Average the per-key bound over `hr.gen`, paying `δ` on the complement of `Good`.'), and the three hops are public lemmas at one key pair. Replaced the constant by a loss per key (master), then used that the per-key loss is linear in the guessing bound to reach the averaged hypothesis. Looked for the simplest scheme where the average is far below the maximum, a fraction of keys with predictable commitments, and proved what every instance of the pinned hypotheses must pay on it. A first form of part (2) compared the two conclusions; it was dropped, because the toy scheme accepts everything and the comparison said nothing; the selected theorem compares the hypotheses and the losses they certify. Checked upstream main (f245a817) and 38 branch heads on the subject for an averaged form (26 Dec 2026: none), and searched the evidence index, the merged records and the open pull requests as described in the novelty field; the search by words found #4309, #5134 and our own #1568 and #4793. A second pass read every field (prior art and provenance too) of the 1,617 merged records and the 344 record files of the open heads: of the records that speak of an average over keys, only #4958 is on this reduction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-fsabort-cma-nma-key-averaged-commitment-guessing.json",
+    "reproduce": "pnp check research/submissions/vcvio-fsabort-cma-nma-key-averaged-commitment-guessing.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier (image ba418ed1). Selected theorem FsAbortKeyAvg.result; imports VCVio.CryptoFoundations.FiatShamir.WithAbort.Security, VCVio.OracleComp.Constructions.SampleableType.Measure; no dependencies. A local run of scripts/verify_full_lean.py (pnp da044c0f, policy 1a1c83a6) on the exact artifact bytes (sha256 bfb8583eef510871c6127cfb7d1cb560d0e1ebf1f155e8e7c480955edfe24e01, 38,626 bytes) passed on 26 Dec 2026: no sorry, axioms propext, Classical.choice, Quot.sound; rendered statement 29,415 bytes; intake probe at the default budget: 0 of 2 parts closed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Stated, proved and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, who directed the work: the choice of the target, the statements, the proofs, the separating scheme, the prior-art search and the local verifier run. The reduction, its hops, the loss and the sentence that names the gap are by the VCVio authors; the second naming of the gap is by the author of #4958."
+  },
+  "limitations": "(1) averages the commitment-guessing bound only. The abort bound p and the simulator error zeta stay pointwise on good keys (master allows them per key, but the loss is not linear in p).\nNo hybrid hop and no loss term is new. The gain is in the hypothesis: when all good keys have equally unpredictable commitments the two forms give the same number.\nThe averaged hypothesis ranges over all functions G of the key pair. Whether it is word for word the condition of ePrint 2023/246 was not checked: the paper was not read; the condition is taken from the pinned docstring.\n(2) compares hypotheses, not advantages: it shows which loss each form of the theorem can certify, not that an adversary reaches the larger value, and it does not exclude a better bound by another proof. The witness is a toy scheme (keys Fin (n+1), commitments natural numbers, verification accepts everything): its advantages are trivial; only its key law and commitment laws are used. The floor for every scheme (pointwise_floor: a key set of probability b whose keys each have a commitment of probability at least t costs every pinned instance A t or b) is in the artifact. No exact optimum of the pinned form is claimed.\nNo real scheme is instantiated: nothing is proved about ML-DSA, the spread of its commitment min-entropy over keys, or a parameter set. The pinned ML-DSA development names this reduction as its generic first step and leaves its Theorem 4 open.\nClassical random-oracle model, as pinned; nothing on the QROM.\nmaster, pinned_recovered, pointwise_floor and witness_averaged are outside the selected theorem (statement size limit).\nNot an attack: no forgery, no key recovery; a hypothesis of a security reduction is weakened.\nThis account has other entries on pinned VCVio on this track (the nearest are in prior art 8); no statement is shared."
+}

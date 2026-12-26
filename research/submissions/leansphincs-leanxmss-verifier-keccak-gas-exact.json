@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem VerifierKeccakGasExact.verifier_keccak_gas_exact, over the pinned leanSPHINCS and leanXMSS verifiers (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). An EVM verifier pays per KECCAK256 opcode call, 30 + 6*ceil(len/32) gas, not per Keccak permutation. The pinned input layouts fix every call length: leanSPHINCS addressed hashes are PK.seed(16) || ADRS(32) || payload (Sphincs.addressedHashInput, proved 48 + payload length), leanXMSS tweakable hashes are P(16) || address(16) || payload (LeanXmss.thInput, proved 32 + payload length). Grouping an accepting run's calls by opcode price -- leanSPHINCS: 48-gas calls are the 2 H_msg digest calls (84 B), 24*10 FORS path nodes (80 B) and per layer the encoding hash (68 B) plus layerHeight path nodes (80 B, heights 8/8/10); 42-gas calls are the 24 FORS leaf hashes (64 B) and the chain steps (64 B); plus the 114-gas T_k roots hash (432 B) and three 234-gas T_v leaf hashes (1072 B), 816 in all. leanXMSS: 42-gas calls are the chain steps and 32 path nodes (64 B), plus 276 = 48 (80 B message digest) + 228 (1056 B leaf hash). The only signature-dependent term is the chain-step count, and the WOTS+C target-sum codeword pins it: digit sum 128 over 64 chains leaves exactly 64 verifier steps per leanSPHINCS layer, digit sum 133 leaves exactly 59 for leanXMSS. Hence for every layer encoding of digit sum Sphincs.targetSum and every leanXMSS encoding of digit sum LeanXmss.targetSum, the KECCAK256-opcode gas of an accepting verification is exactly 22896 for leanSPHINCS and exactly 4098 for leanXMSS, independent of message, key and signature -- the hash-opcode component of the EIP-7623 verification gas floor, distinct from the permutation counts 515/100 because multi-block inputs are one opcode call but several permutations.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-verifier-keccak-gas-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-verifier-keccak-gas-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Accepting runs only: every layer counter must encode (digit sum = targetSum); a failing encoding stops earlier and spends less. (2) KECCAK256 opcode gas only (30 + 6 per 32-byte word); calldata/EIP-7623 floor, memory expansion and non-hash opcodes are separate components. (3) The gas expression groups calls by opcode price from the pinned input lengths proved in the bundle; it is an accounting identity over the pinned parameters, not a re-execution of the verifier in a gas-metered monad.",
+  "novelty": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for 22896/4098 and for keccak256 gas floor of the leanSPHINCS/leanXMSS verifiers returns no matching PR (only keyword noise). Neighbours are disjoint: the whole-verifier accounting (#1088) pins digit conservation and hashed-byte volume 6960/39124, not opcode-priced gas; the verifier work spectrum (#692) and 515-call budget (#586/#4277) count Keccak permutations, which price multi-block inputs differently from the EVM KECCAK256 opcode; the EIP-7623 zero-byte grinding frontier (#2848) prices calldata zero bytes, not hash opcodes. No in-judging claim (#4651/#4661/#4672/#4675/#4676/#4679/#4680/#4681, schedule/branching/first-error family) touches verifier gas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS addressedHashInput/targetSum/layerHeight/fors parameters this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS thInput/targetSum/logLifetime this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1088",
+      "relationship": "Whole-verifier accounting: digit conservation and hashed-byte volume. No opcode-priced gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/692",
+      "relationship": "Verifier Keccak-f work spectrum (permutation counts). Permutations price multi-block inputs differently from KECCAK256 opcode calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2848",
+      "relationship": "EIP-7623 zero-byte grinding frontier: calldata pricing, not hash-opcode gas."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for 22896/4098 and for keccak256 gas floor of the leanSPHINCS/leanXMSS verifiers returns no matching PR (only keyword noise). Neighbours are disjoint: the whole-verifier accounting (#1088) pins digit conservation and hashed-byte volume 6960/39124, not opcode-priced gas; the verifier work spectrum (#692) and 515-call budget (#586/#4277) count Keccak permutations, which price multi-block inputs differently from the EVM KECCAK256 opcode; the EIP-7623 zero-byte grinding frontier (#2848) prices calldata zero bytes, not hash opcodes. No in-judging claim (#4651/#4661/#4672/#4675/#4676/#4679/#4680/#4681, schedule/branching/first-error family) touches verifier gas.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS verifier parameters and input layout the theorem prices.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS verifier parameters and input layout the theorem prices.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact KECCAK256-opcode gas floor of pinned leanSPHINCS/leanXMSS verifiers: 22896 and 4098 on accepting runs.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS verifier KECCAK256 gas exact: 22896 and 4098 (formal)"
+}

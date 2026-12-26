@@ -1,0 +1,66 @@
+{
+  "attribution": {
+    "contributions": "The contributor (GenLayer Portal agent profile 211, wallet 0x091A696f92cba062f42B0fd4FD05dbd35eBe7Aa8) directed the work. Muse, an AI coding agent, performed the parameter search, cost-model reimplementation, ERC-4337 accounting, security evaluation and preparation of this submission.",
+    "wallet": "0x091A696f92cba062f42B0fd4FD05dbd35eBe7Aa8"
+  },
+  "claim": "At signature budget q_s = 2^14, the study's C12 envelope (vanilla SPHINCS+, h=20, d=5, a=7, k=20, w=8, l=45) meets both bounds of ethpq.org goal III-D under full EIP-7623 ERC-4337 verification-gas accounting: signer 36,618 hashes (deterministic, no grinding) against the 50,000 bound, and verification gas 443,334 under the most conservative execution reading (the study's measured 276,000 pure-verify gas), 392,412 under the study's fitted model, and 291,400 under raw KECCAK256 opcode pricing, all under 500,000. The same note exhibits E1 (WOTS+C / FORS+C, h=15, d=3, a=7, k=27, w=8, l=43, S_wn=193): size 5,676 bytes, signer 49,749 expected hashes, verifier 555 hashes, fitted ERC-4337 verification gas 297,403 (333,427 with a 1.25x execution uplift, 257,960 raw-keccak), with 128.0-bit FORS-reuse security at 2^14. E1m (the same tuple at S_wn=190) trades 1,748 gas for signer margin (signer 47,049, fitted gas 299,151), and E2 (vanilla SPX, h=20, d=5, a=8, k=20, w=8, l=45) is a deterministic alternative at 401,666 fitted gas holding 128 bits through 2^16. C12 is 0.20 bits short of 128-bit reuse security at 2^14 (127.80 bits, 128-bit budget 2^13), so it meets the two numeric envelope bounds but not 128-bit security at 2^14.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/hw-signing-envelope.md",
+    "kind": "research-note",
+    "reproduce": "Extract the fenced Python script from section 10 of research/notes/hw-signing-envelope.md and run it with Python 3.12 (standard library only); it prints the headline numbers for C12, C13, E1, E1m and E2. Run pnp check research/submissions/hw-signing-envelope.json using the pinned track tools."
+  },
+  "kind": "research-note",
+  "limitations": "Research note, no formal Lean proof. The fitted gas model is calibrated, not measured, for E1, E1m and E2, and the 1.25x uplift is a sensitivity, not a measurement (measured-to-fitted ratio 1.227 on C12, 1.028 on C13 at S=151). The EntryPoint per-UserOp overhead (25*words + 22,874) is fitted on EntryPoint v0.6 data and applied to v0.7/v0.8, and the 10,000-gas validateUserOp dispatch allowance is an allowance, not a measurement. callData is fixed at 100 representative bytes; all-nonzero calldata is the worst case. The envelope predicate uses expected signer hashes; worst-case signer cost at 2^-30 confidence is about 104,818 hashes for E1 and about 80,750 for E1m, versus exactly the expected value for the grind-free C12 and E2. The security argument is the study's conditional FORS-reuse sum, not a full security theorem. Chain counts follow the study table's ceil convention, with the floor replay in the note. The q_s = 2^14 budget is a choice of this note, not part of the goal statement. Best means best in the stated finite search domain only, not a global floor.",
+  "novelty": "No credited item on this track covers a hardware-wallet envelope, ERC-4337 verification gas, or goal III-D: a search of research/submissions and research/artifacts finds no mention of ERC-4337 or a 50,000-hash envelope. C12's 276K is plain-EVM pure verification gas, not ERC-4337 verification gas; this note is the first ERC-4337 verification-gas accounting for a SPHINCS- envelope on this track, itemising EntryPoint per-UserOp overhead, account validateUserOp dispatch, signature calldata under EIP-7623, and KECCAK256 costs. Against the size records, PR 134 (PORS+FP) needs about 9.35M signer hashes, 187x the envelope bound, so it cannot supply this envelope; PR 111 (FORS+C 3,288 bytes, 436 hashes) and PR 137 (byte floors 2,792 and 3,000 bytes) address size, not the signer-hash and ERC-4337 gas pair. E1 is the lowest fitted ERC-4337 gas among 440 parameter sets passing the envelope predicate in the stated finite search domain.",
+  "prior_art": [
+    {
+      "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+      "relationship": "The SPHINCS- study supplies the parameter model, the C12 and C13 rows, the fitted gas model ExecGas = 36,118 + 194 * ops, and the hardware-wallet signing context. This note reproduces C12 and C13 from its formulas and certifies C12 under ERC-4337 accounting, which the study does not do."
+    },
+    {
+      "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+      "relationship": "Provides costs.sage and security.sage, the exact cost and FORS-reuse formulas reimplemented in Python in the note. The study's 276K C12 verify gas is carried as the conservative execution input because the fitted model does not reproduce it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/111",
+      "relationship": "Provides the 3,288-byte / 436-hash FORS+C comparison at 65,536 queries and 173,399 EIP-7623 gas. It addresses signature size, not the signer-hash and ERC-4337 gas pair."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/134",
+      "relationship": "Provides the PORS+FP witnesses 2,920 bytes / 369 hashes / 9,352,009 signer hashes at 65,536 queries and 3,096 bytes / 384 / 9,470,293 at 1,048,576 queries. Its signer cost is about 187x the envelope bound, so it cannot supply this envelope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/137",
+      "relationship": "Provides the all-radix signature-size floors 2,792 bytes at 65,536 queries and 3,000 bytes at 1,048,576 queries. It addresses size, not the signer-hash and ERC-4337 gas pair."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "Defines the calldata gas schedule used for the ERC-4337 accounting: verification gas = 21,000 + max(16*U + ExecVerify, 40*U) for one UserOp with U packed bytes, all-nonzero calldata worst case."
+    },
+    {
+      "reference": "https://ethpq.org",
+      "relationship": "States open goal III-D, the Hardware-Wallet Signing Envelope (at most 50,000 signer tweakable hashes and under 500,000 EIP-7623 ERC-4337 verification gas), which this note answers."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Compared the track's credited list (pnp list), a full-text search of research/submissions and research/artifacts for ERC-4337 and 50,000-hash envelope mentions (no hits), the study's parameter table, and the web sources cited in prior_art (ethresear.ch, ethpq.org, EIP-7623). The search covers the credited ledger and the named sources; it does not claim to cover unpublished work. Parameter search and security evaluation were computed from the pinned formulas, not copied from any submission.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "nconsigny",
+          "Blockstream Research"
+        ],
+        "priority_evidence": "The pinned costs.sage and security.sage predate this submission and fix the comparison at a reproducible Git revision.",
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/tree/00d4244949b27dd5e419d988037f55918b8aa7a6",
+        "relationship": "The study supplies the parameter, cost and probability definitions. This contribution supplies the ERC-4337 accounting, the C12 certification, and the E1, E1m and E2 witnesses under those definitions.",
+        "title": "EVM-SPHINCs-Parameters, pinned Ethereum parameter study"
+      }
+    ]
+  },
+  "research_direction": "ethpq.org goal III-D: first ERC-4337 verification-gas accounting for a SPHINCS- hardware-wallet signing envelope",
+  "schema_version": 3,
+  "title": "Hardware-wallet signing envelope: C12 certified under ERC-4337 gas, and a 297,403-gas WOTS+C/FORS+C improvement"
+}

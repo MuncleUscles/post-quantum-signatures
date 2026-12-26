@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Multi-bit counter corruption exact: u rewind masks, floor(u/2) parity-undetected (formal)",
+  "claim": "MultiBitCounter.result prices multi-bit corruption of a persisted stateful-signer leaf counter exactly. Width h, counter u < 2^h, nonzero mask m < 2^h, corrupted word u xor m: exactly u of the 2^h-1 masks rewind the counter onto already-consumed one-time leaves and exactly 2^h-1-u jump it forward wasting fresh leaves. Direction is decided by the highest set bit j of the mask: rewind iff bit j of u is set, magnitude of a highest-bit-j move lies in [1, 2^(j+1)-1] with higher bits preserved. Weight split: even-weight masks, which a parity bit cannot detect, rewind in exactly floor(u/2) cases and jump forward in floor((2^h-1-u)/2); odd-weight counts are the complements; single-bit rewind masks number exactly popcount(u) and single-bit waste masks h-popcount(u). Rewind masks form the strict majority iff u >= 2^(h-1), so past half-life most corruptions reuse leaves; extremes u=0 (no rewind mask), u=2^h-1 (every mask rewinds), mask m=u rewinds to 0, complement symmetry, and the h=32 instantiation (parity-undetected rewinds floor(u/2), majority from u=2^31) are included.",
+  "novelty": "Credited #1382 proves the single-bit flip frontier (bit j set rewinds exactly 2^j leaves, clear wastes 2^j) and states multi-bit faults are not formalized; credited #1102 proves one parity bit is exactly the price of single-bit-flip detection and leaves multi-bit corruption out of scope. This bundle closes both stated gaps: the full mask census u rewind versus 2^h-1-u waste, highest-bit direction law, even-weight parity-undetected rewinds exactly floor(u/2), single-bit popcount(u) stratum, and the half-life majority threshold u >= 2^(h-1). Live double collision search including closed PRs (multi-bit counter, counter corruption reuse, multi-bit corruption leaf, xor mask counter reuse, multi-bit fault signer, even weight mask counter, parity undetected reuse) returned no mask-census record; nearest are #1382, #1102, torn-write counters #917/#925 and watermark rollback #413.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1382",
+      "relationship": "Single-bit flips only; its limitations state multi-bit faults are not formalized, which this bundle prices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1102",
+      "relationship": "Detection capacity for single-bit flips; multi-bit corruption out of scope, and the even-weight rewind residual floor(u/2) is priced here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+      "relationship": "Torn writes of successive thermometer words; not arbitrary mask corruption of a binary counter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/925",
+      "relationship": "Gray encoding change for torn-write safety; not a direction/weight census of binary-counter masks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Whole-value rollback and watermark recovery; not bitwise corruption masks."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer counter integrity: exact rewind-versus-waste census of multi-bit corruption masks by direction, highest bit and weight parity.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1382",
+        "title": "XMSS counter single-bit-flip exact frontier: upward waste vs downward one-time reuse (formal)",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Single-bit flips only; its limitations state multi-bit faults are not formalized, which this bundle prices.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1102",
+        "title": "One parity bit is exactly the price of single-bit-flip detection for XMSS leaf-index storage, at every width",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Detection capacity for single-bit flips; multi-bit corruption out of scope, and the even-weight rewind residual floor(u/2) is priced here.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+        "title": "Flash thermometer XMSS leaf-index counter: torn writes decode to n or n+1 and b bits allow exactly b no-erase increments",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Torn writes of successive thermometer words; not arbitrary mask corruption of a binary counter.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/925",
+        "title": "Erase-capable XMSS leaf-index counter: Gray code attains 2^b capacity with one-bit increments and torn-write safety",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Gray encoding change for torn-write safety; not a direction/weight census of binary-counter masks.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Limitations-first: credited #1382 prices single-bit counter flips and states multi-bit faults are not formalized; credited #1102 proves one parity bit detects single-bit flips and leaves multi-bit corruption out of scope. Mechanism: the mask-to-corrupted-word bijection gives the u versus 2^h-1-u census; the highest set mask bit decides direction against the counter bit; pairing corrupted words by bit-0 flip splits even-weight rewind masks as exactly floor(u/2)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multi-bit-counter-corruption-mask-census-exact.json",
+    "reproduce": "Lean 4.36.0, imports as listed; theorem MultiBitCounter.result in the artifact source compiles with lake env lean against the pinned EthLib/Mathlib stack, no sorry, standard axioms only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt. Single-bit counter flips, parity detection capacity, torn-write counters and watermark rollback are the cited precedents; the multi-bit mask census, highest-bit strata, even-weight parity-undetected rewind count floor(u/2) and half-life majority threshold are new formalization, and no theorem of another record is imported."
+  },
+  "limitations": "Persisted-word mask model only, as in the cited single-bit records: corruption is xor with a nonzero h-bit mask, with no device error-rate distribution, torn-write mixing of successive words, whole-word rollback, ECC correction dynamics, or hash-function security claim. Counts are over masks, so a probability reading needs a mask distribution; the parity residual floor(u/2) is exactly the even-weight rewind census a one-bit parity check misses."
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight Multi-User Parallel-QROM (MAXDEPTH) Two-Way Hedged Signing (PRF_msg) for SLH-DSA & leanSPHINCS: Salted vs Unsalted Separation and Witnesses",
+  "research_direction": "Multi-user Parallel-QROM (MAXDEPTH) two-way hedging for SLH-DSA / leanSPHINCS PRF_msg: PK.seed-salted vs unsalted separation and min-entropy resilience",
+  "claim": "Proves `ParallelQromHedgedPrfMsgTight.result` (dependencies `[]`, 0 self-definitions in the statement, baseline-only over pinned `VCVio` and `QuantumFoundations`).\n\nModel. Across `u` users (`Fin u`) and `m` signatures per user (`Idx = Fin u x Fin m`), a parallel-QROM (`MAXDEPTH`) adversary queries a `w`-slot XOR oracle `H` with depth at most `q` rounds and at most `Q` total queried points, given the vector of hedged message randomizers `R : Idx -> Y` derived by `PRF_msg` in three regimes:\n1. Direction 1 (`PK.seed`-salted `PRF_msg`, adversarial/deterministic `opt_rand`, secret `SK.prf`): `R(i,j) = H(pk_i, sk_i, opt_{i,j}, msg_{i,j})` with pairwise distinct `pk_i` and per-user distinct `(opt, msg)`. For every event `E`, `sqrt(P_real) <= sqrt(P_ideal) + 2 sqrt(qQ/|S|)` and `P_real <= 2 P_ideal + 8 qQ/|S|` — completely independent of both user count `u` and signature count `m`. Labeled key recovery `(i_hat, sk_hat)` (`sk_hat = sk_{i_hat}`) satisfies `P_real <= (1 + 2 sqrt(qQ))^2 / |S|` (`u`-free), and unlabeled recovery (`exists i, k = sk_i`) satisfies `P_real <= (sqrt(u) + 2 sqrt(qQ))^2 / |S|` (no `u` inside `2 sqrt(qQ)`).\n2. Direction 2 (Reverse hedging: completely public/leaked `SK.prf`, arbitrary min-entropy `opt_rand` distributions `mu_{i,j}` with `max_r mu_{i,j}(r) <= pmax`): for fixed public `(pk, sk, msg)` with distinct `(pk_i, msg_{i,j})`, `sqrt(P_real) <= sqrt(P_ideal) + 2 sqrt(qQ * pmax)`, `P_real <= 2 P_ideal + 8 qQ * pmax`, and nonce recovery `<= pmax * (1 + 2 sqrt(qQ))^2` — again completely independent of `u` and `m`.\n3. Direction 3 (Unsalted FIPS 205 `PRF_msg` without `PK.seed`): `R(i,j) = H(sk_i, opt_{i,j}, msg_{i,j})` satisfies `P_real <= 2 P_ideal + 8 u q Q / |S| + u(u-1)/(2|S|)`.\n4. Constructive Parallel-Grover witnesses & exact `q = 0` floors over `LocalSig.instruments.{0}`:\n   - Multi-user unsalted FIPS 205 witness: when `u >= 1` users sign one common `(opt0, msg0)`, a `(2d+1)`-round `(2d+1)w`-query algorithm recovers an exact labeled pair `(i_hat, sk_{i_hat})` with probability `>= u (2d+1)^2 w / (16 |S|)` (whenever `8 u (2d+1)^2 w <= min(|S|, |Y|)`), proving the sharp `Theta(u)` multi-user separation against `PK.seed`-salted `PRF_msg`.\n   - Salted Direction 1 witness (`>= (2d+1)^2 w / (8 |S|)`), leaked-`SK.prf` min-entropy witness (`>= (2d+1)^2 w / (8 K_opt)` for `pmax = 1/K_opt`), and exact `q = 0` floors (`1/|S|` key recovery and `1/|Y|` hedged randomizer prediction).\n5. Concrete Ethereum Hegota 144-bit `leanSPHINCS` (`|S| = |Y| = 2^144`, `u = 2^30` accounts) & FIPS 205 `SLH-DSA-256` (`|S| = 2^256`) bounds: at `q <= 2^32, Q <= 2^56`, `PK.seed`-salted loss is `<= 2^-53` (recovery `<= 2^-52`, `u`-free) vs unsalted `<= 2^-22`; and at `q = 2^32+1, Q = (2^32+1)*2^44`, the unsalted FIPS 205 witness recovers a labeled user key w.p. `>= 2^-10` while every `PK.seed`-salted adversary is capped at `<= 2^-30` (a `>= 2^20x` separation). At `|S| = 2^256, q <= 2^64, Q <= 2^96`, `PK.seed`-salted loss is `<= 2^-93` and recovery `<= 2^-92`.",
+  "novelty": "First machine-checked multi-user Parallel-QROM (`MAXDEPTH`) two-way hedging theorem and sharp salted-vs-unsalted separation for FIPS 205 `SLH-DSA` and Hegota 144-bit `leanSPHINCS` `PRF_msg`.\n\nClosest prior art: `#1245` (`leanSPHINCS` hash-input framing injectivity) and `#1668` (`H_msg` input injectivity) prove deterministic wire-level domain separation; `#1952` proves sequential QROM SUF-CMA of upstream `leanSPHINCS`; `#1240` (closed) considered deterministic injectivity of randomizer inputs; none formalize parallel-QROM (`MAXDEPTH`) two-way hedging, reverse hedging under leaked `SK.prf` with arbitrary min-entropy `opt_rand`, or the exact `Theta(u)` multi-user separation between FIPS 205's unsalted `PRF_msg(SK.prf, opt_rand, M)` and `PK.seed`-salted `PRF_msg(PK.seed, SK.prf, opt_rand, M)`.\n\nNew proof steps: (1) A unified generic lazy-sampling bijection (`ptsEquiv`) and parallel-QROM hybrid for arbitrary weighted injective evaluation schedules, instantiated across all three regimes (salted Direction 1 with `delta = 1/|S|`, reverse-hedged Direction 2 with product-weight marginalization `delta = pmax` independent of `u, m`, and unsalted Direction 3 via injective-key restriction + exact birthday collision bound `u(u-1)/(2|S|)`). (2) A direct-averaging multi-user Parallel-Grover witness over `LocalSig.instruments.{0}` with pairwise-disjoint single-user isolation events `Esk i0` that recovers an exact labeled `(i_hat, sk_{i_hat})` pair with probability `>= u (2d+1)^2 w / (16 |S|)` without requiring lazy sampling, establishing an explicit `>= 2^20x` concrete gap on Hegota 144-bit.\n\nDistinct from our prior PRs (`#5094` XMSS seed ratchet, `#5057` ML-DSA FS-aborts, `#5012` GPV/Falcon, `#4957` QS-BU FORS, `#4857` threshold XMSS, `#4811` r-time WOTS+C), none of which model `PRF_msg`, two-way hedging, leaked-key min-entropy `opt_rand`, or salted-vs-unsalted multi-user `PRF_msg`.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205 (SLH-DSA, Algorithm 19: PRF_msg) & EF Hegota 144-bit leanSPHINCS",
+      "relationship": "Defines hedged randomizer derivation R = PRF_msg(SK.prf, opt_rand, M) without PK.seed. This PR proves both the two-way hedging guarantees and the exact Theta(u) multi-user separation between unsalted FIPS 205 PRF_msg and PK.seed-salted PRF_msg in Parallel-QROM (MAXDEPTH)."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #1245, #1668, and #1952",
+      "relationship": "Prove deterministic framing injectivity (#1245, #1668) and sequential QROM SUF-CMA of leanSPHINCS (#1952). This PR isolates and tightly characterizes two-way hedged PRF_msg security in the multi-user Parallel-QROM (MAXDEPTH) model with matching quantum witnesses."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #5094, #5057, #5012, #4957, #4857, #4811",
+      "relationship": "Our earlier parallel-QROM bundles for other signature primitives (ratchets, ML-DSA, GPV, QS-BU FORS, threshold XMSS, r-time WOTS+C). The core O2H and parallel-Grover engines are self-contained here; the two-way hedging models, generic lazy-sampling schedule engine, multi-user labeled Grover witness, and Hegota 144-bit separation are new."
+    },
+    {
+      "reference": "Verified-zkEVM/VCVio@de1c84d6 & lean-crypto-foundations/QuantumFoundations@5ecbeec2",
+      "relationship": "Imported unchanged: parallel quantum oracle runtime, hybrid lemmas, query and charge bounds."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "title": "Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies hedged signing via PRF_msg(SK.prf, opt_rand, M). This PR proves tight multi-user Parallel-QROM two-way hedging bounds and the exact Theta(u) salted-vs-unsalted separation.",
+        "priority_evidence": "NIST FIPS 205 (2024), Section 10.2 / Algorithm 19."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2016/104",
+        "title": "The Multi-User Security of Authenticated Encryption: AES-GCM in TLS 1.3",
+        "authors": [
+          "Mihir Bellare",
+          "Bjorn Tackmann"
+        ],
+        "relationship": "Establishes the multi-user security framework and salt-based domain separation against multi-target key recovery; extended here to Parallel-QROM (MAXDEPTH) two-way hedged PRF_msg with matching Parallel-Grover witnesses.",
+        "priority_evidence": "CRYPTO 2016 / IACR ePrint 2016/104."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/904",
+        "title": "Quantum security proofs using semi-classical oracles",
+        "authors": [
+          "Andris Ambainis",
+          "Mike Hamburg",
+          "Dominique Unruh"
+        ],
+        "relationship": "O2H methodology adapted here to weighted parallel-query square-root O2H over injective evaluation schedules.",
+        "priority_evidence": "CRYPTO 2019 / IACR ePrint 2018/904."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1309.6116",
+        "title": "Optimal parallel quantum query algorithms",
+        "authors": [
+          "Stacey Jeffery",
+          "Frederic Magniez",
+          "Ronald de Wolf"
+        ],
+        "relationship": "Parallel Grover search achieving Omega(d^2 w / N); extended here to multi-user labeled key recovery on unsalted PRF_msg achieving Omega(u d^2 w / N).",
+        "priority_evidence": "ESA 2014 / Algorithmica 2017, arXiv:1309.6116."
+      }
+    ],
+    "discovery_basis": "On 2026-12-26 we surveyed MuncleUscles/post-quantum-signatures (open, merged, and closed PRs matching hedged, prf_msg, opt_rand, randomness, deterministic, nonce, min-entropy). No Parallel-QROM (MAXDEPTH) two-way hedging theorem or salted-vs-unsalted PRF_msg separation exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-hedged-prfmsg-slhdsa-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-hedged-prfmsg-slhdsa-tight.json --lean` (Policy v7, `lean4:4.36.0`, dependencies `[]`). Local: axioms `['Classical.choice', 'Quot.sound', 'propext']`, `bundle_hash` `9cd61f7951098828e9e9be52f847992c26428598087f593e96b5cfdafbd3a312`, `statement_hash` `8feb7ad20aa9f09d19008fcb8028539999e347a9e2802f0a5c851a5ac91459cf` (32407 B), source 248510 B, bundle 252505 B, `leanexport` 251.89 MB / 4,640,485 interned nodes, `IntakeProbe` `truncated: false, fallen: 0`, kernels: leanchecker 42.59s, leanchecker-paranoid 50.39s, lean4lean 51.14s, nanoda_bin 12.79s, con-leche 33.49s, con-ron 42.51s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `ParallelQromHedgedPrfMsgTight.result` (zero dependencies), ran Policy v7 export, audit_driver, IntakeProbe, and all 6 independent kernel checks."
+  },
+  "limitations": "Models `PRF_msg` as a random oracle (QROM) rather than instantiating SHAKE256 or Poseidon2; downstream `H_msg`/FORS/hypertree verification enters via abstract events `E` on `(secret, R, output)`. The message and optional-randomness schedules `(opt, msg)` are fixed prior to the adversary's quantum queries (non-adaptive schedule, though `opt` can be arbitrary/deterministic/zero-entropy in Direction 1 and independently drawn from arbitrary min-entropy distributions `mu_{i,j}` in Direction 2). Direction 1 assumes pairwise distinct `PK.seed` values across users; identical `PK.seed` across users would incur the unsalted factor. The constructive Parallel-Grover witnesses require `8 u (2d+1)^2 w <= min(|S|,|Y|)` (unsalted) or `8 (2d+1)^2 w <= min(|S|,|Y|)` (salted) and leave a constant-factor gap (`1/16` or `1/8` vs `4`) to the upper bounds."
+}

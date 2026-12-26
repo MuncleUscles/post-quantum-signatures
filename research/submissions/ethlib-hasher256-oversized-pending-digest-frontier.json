@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Hasher256 oversized-pending digest frontier: digest truncates pending at one rate block, absorb-empty exactly normalizes (formal)",
+  "claim": "Anchored at the pinned EthLib Hasher256 incremental Keccak-256 hasher (rate RATE_256 = 136 bytes, the streaming sponge inside leanXMSS/leanSPHINCS hash-based signing), this proves the exact oversized-pending digest frontier. (1) Whenever a hasher's pending buffer holds at least one full rate block, its digest is exactly squeeze256 of keccakF applied to absorbBlock of the pending buffer's first rate block alone: appending arbitrary further bytes to the pending buffer never changes the digest, so every pending byte from position RATE_256 onward, and the padding the digest appends, are silently ignored. (2) Absorbing the empty byte string is the exact normalization: the resulting pending buffer is precisely the suffix of the old pending buffer after its whole rate blocks, of size strictly below RATE_256; and absorbBlock at RATE_256 depends on a byte string only through its first RATE_256 bytes, byte-for-byte. So digest and absorb disagree on oversized pending buffers in an exact, classified way: digest truncates to one block, absorb-empty first absorbs every whole block and keeps only the sub-rate suffix. No hypotheses, no claim about Keccak-f[1600] or collision resistance.",
+  "novelty": "Collision sweep 2026-12-26: slug contents API research/submissions and research/artifacts both 404; GitHub PR search on this track returned exactly one Hasher256 result, merged #3468 chunking frontier (absorb associativity and split-digest invariance, whose digest statement covers pending below the rate), and 0 for 'incremental hashing digest pending' and 'oversized pending digest truncation'. The new content is the complementary regime #3468 does not state: pending at or above one rate block, where digest truncates to the first block and ignores all later pending bytes and its own padding, while absorb-empty normalizes by absorbing whole blocks and keeping the exact sub-rate suffix. Nearest neighbours are disclosed in prior_art.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged PR #3468: Exact EthLib Hasher256 chunking frontier (absorb a then b equals absorb (a ++ b) from any hasher, split digest and pending are chunk-boundary invariant)",
+      "relationship": "Same pinned Hasher256 entry, different regime: #3468 states absorb associativity for every starting hasher and digest/pending invariance for splits, with its same-state digest clause conditioned on pending below the rate. Here the pending buffer is at or above one rate block and digest is taken with no absorb: it truncates to the first block, which #3468 does not state; the absorb-empty suffix formula is the exact normalization contrast."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #3137: Exact EthLib Keccak pad10*1 frontier (padding length, whole extra block iff rate divides len, merged 0x81 iff len % rate = rate - 1)",
+      "relationship": "Padding length/byte classification for the sponge. Here the point is that for oversized pending the padding bytes appended by digest fall past the first rate block and never reach the state at all; no padding length or byte value is classified."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed PR #602: Stream leanSPHINCS verifier compression with a sharp 128-byte carry",
+      "relationship": "Streaming verifier carry bound in the signature verifier. Here the object is the pinned EthLib Hasher256 digest/absorb pair itself and its exact oversized-pending truncation versus normalization, not verifier streaming state size."
+    }
+  ],
+  "research_direction": "Pinned EthLib incremental Keccak-256 hasher semantics inside hash-based signing: exact digest-versus-absorb frontier for oversized pending buffers.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Cryptography.Hash.Keccak (pinned)",
+        "relationship": "Pinned Hasher256.digest/absorb, RATE_256, squeeze256, keccakF and Internal.absorbBlock/laneAt are the declarations in the root statement; imports are EthLib.Cryptography.Hash.Keccak and Mathlib.Tactic only.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Track policy pins EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c; root statement directly contains Hasher256.digest, Hasher256.absorb and RATE_256 under open EthLib.Cryptography.Hash.Keccak."
+      }
+    ],
+    "discovery_basis": "GitHub PR search 2026-12-26: Hasher256 total 1 (merged #3468 chunking); 'incremental hashing digest pending' 0; 'oversized pending digest truncation' 0; slug submissions+artifacts 404."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hasher256-oversized-pending-digest-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-hasher256-oversized-pending-digest-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb77a532c41D155bD011cFb56ea8Aeee11994D1A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Exact oversized-pending truncation law for pinned Hasher256.digest (appending arbitrary bytes past one rate block never changes the digest; closed form squeeze256 (keccakF (absorbBlock RATE_256 state (laneAt pending) 0))); exact absorb-empty normalization suffix formula with sub-rate size; byte-for-byte first-rate-block dependence of absorbBlock at RATE_256. Zero-simp proof, assembled-form compiled."
+  },
+  "limitations": "Hashers built from Hasher256.empty by absorb always keep pending below RATE_256, so the oversized regime arises only for directly constructed or deserialized Hasher256 values; the result classifies that regime exactly and contrasts it with absorb-empty normalization, and makes no claim about Keccak-f[1600], collision resistance, or reachable-state behaviour beyond the normalization formula."
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight Multi-User Two-Stage Adaptive Parallel-QROM (MAXDEPTH) MM-eTCR of Randomized Message Hashing (H_msg) for SLH-DSA & leanSPHINCS",
+  "research_direction": "Multi-user two-stage adaptive Parallel-QROM (MAXDEPTH) MM-eTCR of keyed vs unkeyed & deterministic H_msg for FIPS 205 SLH-DSA and leanSPHINCS",
+  "claim": "Proves `ParallelQromHmsgEtcrTight.result` (dependencies `[]`, 0 self-definitions in the statement, baseline-only over pinned `VCVio` and `QuantumFoundations`).\n\nModel. Across `u` users (`Fin u`) and `m` adaptive message commitments per user (`Idx = Fin u x Fin m`), a two-stage Parallel-QROM (`MAXDEPTH`) adversary runs Stage 1 (`(q1, Q1)` parallel queries to `H`) to output classical commitments `msgFn` and a quantum post-state; the challenger samples independent uniform per-signature randomizers `R : Idx -> Rand`, reveals `(R, y)` where `y(a) = H(inp(R, msgFn, a))`, and Stage 2 (`(q2, Q2)` parallel queries from Stage 1's quantum post-state) outputs `(a*, R', M')` seeking a fresh target collision (`forall j, (R', M') != (R(i*, j), M(i*, j))`) or full eTCR collision (`(R', M') != (R(a*), M(a*))`) with `H(inp(R', M')) = y(a*)`:\n1. Keyed `H_msg(PK, R, M)` (pairwise distinct `PK`): Fresh win probability is at most `u m(m-1)/(2|Rand|) + 4(m/|Y|)(1 + 2 sqrt((q1+q2)(Q1+Q2)))^2 + 8 m q1 Q1/|Rand|`, and Full win probability adds only `u m(m-1)/|Y|`. At `m = 1`, the bound is completely independent of user count `u`: `<= 4/|Y| (1 + 2 sqrt((q1+q2)(Q1+Q2)))^2 + 8 q1 Q1/|Rand|`. For post-reveal (`q1 = 0`), a sharper constant-1 bound eliminates the factor-4 O2H overhead and Stage-1 `|Rand|` loss: Fresh `<= u m(m-1)/(2|Rand|) + (m/|Y|)(1 + 2 sqrt(q2 Q2))^2` (Full adds `u m(m-1)/(2|Y|)`).\n2. Unkeyed `H_msg(R, M)` (omitting `PK`): all `u` users merge into one `um`-target bucket (`um = u*m`), incurring `um(um-1)/(2|Rand|) + 4(um/|Y|)(1 + 2 sqrt((q1+q2)(Q1+Q2)))^2 + 8 um q1 Q1/|Rand|`.\n3. Constructive witnesses & exact `q = 0` floors over `LocalSig.instruments.{0}`:\n   - Unkeyed `Theta(u)` Parallel-Grover witness (`q1 = 0, q2 = 2d+1, Q2 = (2d+1)w`): achieves fresh win `>= u (2d+1)^2 w / (16 |Y|)` (proving the exact factor-`u` separation vs keyed `H_msg`).\n   - Keyed `Theta(m)` Parallel-Grover witness: achieves fresh win `>= m (2d+1)^2 w / (16 |Y|)`.\n   - Fixed-randomizer (deterministic) `H_msg(PK, r0, M)` depth-1 parallel birthday witness (`q1 = 1, Q1 = w`): for any `(pk0, r0)`, finds `M1 != M2` with `H(pk0, r0, M1) = H(pk0, r0, M2)` w.p. `>= w(w-1)/(4|Y|)`.\n   - Exact `q1 = q2 = 0` fresh floors (`= 1/|Y|` keyed & unkeyed) and internal-collision witness (`>= m(m-1)/(8|Y|)` for full keyed `MM-eTCR`).\n4. Concrete Hegota 144-bit `leanSPHINCS` (`|Rand| = |Y| = 2^144`) & FIPS 205 `SLH-DSA-256` (`2^256`): on Hegota 144-bit (`m = 1`), keyed `MU-eTCR <= 2^-51` (`u`-free, `q1,q2 <= 2^20, Q1,Q2 <= 2^64`); keyed vs unkeyed exhibits a `>= 2^21x` gap (`<= 2^-34` vs `>= 2^-13` at `u = 2^30, d = 2^24, w = 2^55`); randomized vs deterministic exhibits a `>= 2^60x` single-round gap (`<= 2^-65` vs `>= 2^-5` at `q1 = 1, Q1 = 2^71`). On `SLH-DSA-256` (`u = 2^32, m = 2^20, q1,q2 <= 2^40, Q1,Q2 <= 2^120`), keyed `MM-eTCR <= 2^-67`.",
+  "novelty": "First machine-checked multi-user two-stage adaptive Parallel-QROM (`MAXDEPTH`) `MU-MM-eTCR` theorem for randomized message hashing `H_msg(PK, R, M)` in FIPS 205 `SLH-DSA` and Ethereum Hegota 144-bit `leanSPHINCS`, together with matching Parallel-Grover & depth-1 birthday witnesses proving exact keyed-vs-unkeyed (`Theta(u)`) and randomized-vs-deterministic (`2^60x` depth-1) separations.\n\nClosest prior art: `#1668` (`H_msg` wire-level input injectivity) proves deterministic framing; `#1952` proves sequential QROM SUF-CMA of upstream `leanSPHINCS`; `#5125` proves non-adaptive Parallel-QROM two-way hedging for `PRF_msg`. None formalize two-stage adaptive quantum composition (`reducedPost` carried across randomizer reveal), two-stage Parallel-QROM `MU-MM-eTCR` of `H_msg`, keyed-vs-unkeyed multi-user separation, or randomized-vs-deterministic depth-1 birthday separation.\n\nNew proof steps: (1) A reusable two-stage quantum composition engine (two-stage parallel square-root O2H, oracle-shift functor, and domain-transport functor) that decouples an adaptive Stage-1 quantum state from Stage-2's reprogrammed randomizer slice `S_R` with `u`-free hit probability `m/|Rand|`, then merges Stage 1 and shifted Stage 2 into a single `(q1+q2, Q1+Q2)` parallel search on `S_R^c`. (2) An exact subset multi-target Parallel-QROM search bound preserving substate trace across `reducedPost` branches. (3) Unified `k`-target fresh Parallel-Grover and fixed-randomizer depth-1 birthday witnesses over `LocalSig.instruments.{0}` establishing sharp `>= 2^21x` and `>= 2^60x` concrete gaps on Hegota 144-bit.\n\nDistinct from our prior PRs (`#5125` `PRF_msg` hedging, `#5094` XMSS seed ratchet, `#5057` ML-DSA FS-aborts, `#5012` GPV/Falcon, `#4957` QS-BU FORS, `#4857` threshold XMSS, `#4811` r-time WOTS+C), which address different signature components and do not formalize two-stage adaptive `H_msg` `MU-MM-eTCR`.",
+  "prior_art": [
+    {
+      "reference": "NIST FIPS 205 (SLH-DSA, Section 10.2: H_msg) & EF Hegota 144-bit leanSPHINCS",
+      "relationship": "Specifies randomized message hashing H_msg(R, PK.seed, PK.root, M). This PR proves tight multi-user two-stage adaptive Parallel-QROM (MAXDEPTH) MM-eTCR bounds and concrete keyed-vs-unkeyed and randomized-vs-deterministic separations."
+    },
+    {
+      "reference": "Hulsing, Kudinov, & Mittelbach (ASIACRYPT 2022 / ePrint 2022/1061) & Hulsing-Rijneveld-Song (PKC 2016)",
+      "relationship": "Introduced multi-target eTCR (MM-eTCR / DM-eTCR) for SPHINCS+ randomized message hashing in sequential ROM/QROM. This PR lifts MM-eTCR to two-stage adaptive multi-user Parallel-QROM (MAXDEPTH) with matching Parallel-Grover and depth-1 birthday witnesses."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #1668, #1952, and #5125",
+      "relationship": "Prove H_msg input framing injectivity (#1668), sequential QROM SUF-CMA of leanSPHINCS (#1952), and non-adaptive Parallel-QROM two-way hedging for PRF_msg (#5125). This PR formalizes the complementary H_msg pillar in two-stage adaptive Parallel-QROM."
+    },
+    {
+      "reference": "Verified-zkEVM/VCVio@de1c84d6 & lean-crypto-foundations/QuantumFoundations@5ecbeec2",
+      "relationship": "Imported unchanged: parallel quantum oracle runtime, hybrid lemmas, query and charge bounds."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf",
+        "title": "Stateless Hash-Based Digital Signature Standard (SLH-DSA)",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Specifies keyed randomized message hashing H_msg(R, PK.seed, PK.root, M). This PR proves tight two-stage adaptive multi-user Parallel-QROM MM-eTCR bounds and concrete separations.",
+        "priority_evidence": "NIST FIPS 205 (2024), Section 10.2 / Algorithm 19."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2022/1061",
+        "title": "Recovering the Tight Security Proof of SPHINCS+",
+        "authors": [
+          "Andreas Hulsing",
+          "Mikhail Kudinov"
+        ],
+        "relationship": "Analyzes multi-target extended target collision resistance (eTCR) for SPHINCS+ H_msg; extended here to two-stage adaptive multi-user Parallel-QROM (MAXDEPTH) with constructive quantum and birthday witnesses.",
+        "priority_evidence": "ASIACRYPT 2022 / IACR ePrint 2022/1061."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/904",
+        "title": "Quantum security proofs using semi-classical oracles",
+        "authors": [
+          "Andris Ambainis",
+          "Mike Hamburg",
+          "Dominique Unruh"
+        ],
+        "relationship": "O2H framework extended here to two-stage adaptive parallel-query square-root O2H with oracle-shift composition across quantum post-states.",
+        "priority_evidence": "CRYPTO 2019 / IACR ePrint 2018/904."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1309.6116",
+        "title": "Optimal parallel quantum query algorithms",
+        "authors": [
+          "Stacey Jeffery",
+          "Frederic Magniez",
+          "Ronald de Wolf"
+        ],
+        "relationship": "Parallel Grover search achieving Omega(d^2 w / N); extended here to multi-user and multi-target fresh H_msg eTCR witnesses achieving Omega(u d^2 w / |Y|) and Omega(m d^2 w / |Y|).",
+        "priority_evidence": "ESA 2014 / Algorithmica 2017, arXiv:1309.6116."
+      }
+    ],
+    "discovery_basis": "On 2026-12-26 we surveyed MuncleUscles/post-quantum-signatures and pq-theory (open, merged, and closed PRs matching eTCR, MM-eTCR, MU-eTCR, H_msg, randomized hashing, target collision). No Parallel-QROM (MAXDEPTH) two-stage adaptive MU-MM-eTCR theorem for H_msg exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-hmsg-etcr-slhdsa-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-hmsg-etcr-slhdsa-tight.json --lean` (Policy v7, `lean4:4.36.0`, dependencies `[]`). Local: axioms `['Classical.choice', 'Quot.sound', 'propext']`, `bundle_hash` `c3c75adac629bc5701c97c024966e7053e122e3b05f3697105960b4a657c7a67`, `statement_hash` `fe362d42a0e6237acd1f4056145ce53633393feadb1c5249e965288cd6ababe2` (32071 B), source 248071 B, bundle 252092 B, `leanexport` 257.58 MB / 4,750,401 interned nodes, `IntakeProbe` `truncated: false, fallen: 0`, kernels: leanchecker 43.32s, leanchecker-paranoid 51.51s, lean4lean 51.98s, nanoda_bin 13.73s, con-leche 34.36s, con-ron 43.68s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `ParallelQromHmsgEtcrTight.result` (zero dependencies), ran Policy v7 export, audit_driver, IntakeProbe, and all 6 independent kernel checks."
+  },
+  "limitations": "Models `H_msg` as a random oracle (QROM) rather than instantiating SHAKE256, SHA-256/MGF1, or Poseidon2, and models the per-signature randomizers `R` as independent uniform draws (matching idealized `PRF_msg` outputs; composing with `#5125` adds the `PRF_msg` hedging loss). Stage 1 commits to all `u * m` target messages in a single batch before `(R, y)` is revealed, rather than interleaving `m` sequential adaptive signing rounds. Keyed bounds assume pairwise distinct `PK` values across users. The constructive Parallel-Grover witnesses require `2 <= |Msg|`, `4(2d+1)^2 w <= |Rand|`, `k(k-1) <= |Rand|`, and `8 k (2d+1)^2 w <= |Y|`, and leave constant-factor gaps (`1/16` vs `4` or `1`, and `1/4` vs `1`) to the upper bounds."
+}

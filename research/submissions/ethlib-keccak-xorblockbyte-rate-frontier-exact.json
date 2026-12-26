@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib Keccak xorBlockByte rate frontier: admission iff, fiber, involution (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib Keccak byte-absorb step (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Keccak Internal.xorBlockByte with State.xorLane and RATE_256 / RATE_512), the step that XORs the pad10*1 bits 0x01 and 0x80 into the last sponge block of every Keccak-256 hash call in leanXMSS and leanSPHINCS, with 0 hypotheses. For every rate, state, byte position p and byte b, the step changes the state if and only if b is nonzero, the lane p/8 lies wholly in the rate (p/8 < rate/8) and that lane exists (p/8 < 25). A byte whose lane straddles or passes the rate is dropped unchanged, and an admitted byte XORs exactly its shifted value into lane p/8. The step is an involution, its fiber in the byte is exact (two bytes agree iff the byte is dropped, its lane is past the 25-lane state, or the bytes are equal), and it commutes with XORing any other lane. At RATE_256 = 136 the admitted positions are exactly p < 136 and at RATE_512 = 72 exactly p < 72; the straddling byte 134 at rate 135 is dropped while byte 135 at rate 136 is absorbed, so the whole-lane frontier is sharp.",
+  "novelty": "First exact frontier law for the pinned EthLib xorBlockByte step itself: the admission iff with both the whole-lane-in-rate condition and the 25-lane state bound, the dropped-byte and admitted-byte forms, involution, the exact byte fiber, commutation with other lanes, and the sharp 136/72-byte position thresholds with the straddling-lane boundary case, in one statement. Credited neighbours give the lazy-permutation lookup fiber, the leanSPHINCS makeAddress fiber and the HashSig codec truncation law; closed work classifies the whole-block absorbBlock capacity lanes and the pad10*1 padding length. None states when a single byte XORed into the sponge state is absorbed, dropped at a straddling lane, or lost past lane 24, or that the byte can be recovered exactly when it is absorbed. The new step is the byte-level admission frontier the padding-bit insertion relies on.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Hash/Keccak.lean (Internal.xorBlockByte, State.xorLane, RATE_256, RATE_512, Internal.stateBeforeLastPermutation)",
+      "relationship": "Pinned definitions under study. EthLib states no admission, fiber or involution law for xorBlockByte; its proofs use the step internally for the padding bits."
+    },
+    {
+      "reference": "Closed PR #2022, pinned Keccak-256 absorbBlock exact: input reaches only the 17 rate lanes, capacity lanes untouched",
+      "relationship": "Whole-block absorption lane support. This is the single-byte step: admission iff the byte's lane lies wholly in the rate and inside the 25-lane state, with fiber and involution."
+    },
+    {
+      "reference": "Closed PRs #3137/#3143/#3302, EthLib Keccak pad10*1 pad/unpad exact frontier",
+      "relationship": "Padding length and pad/unpad reconstruction. This classifies the state update that inserts the padding bits, including straddling-lane drops at non-multiple-of-8 rates."
+    },
+    {
+      "reference": "Credited slug pinned-lazy-permutation-lookup-fiber-exact: first-match decomposition, shadowing, fresh insertion",
+      "relationship": "The random-permutation model's edge lookup. This is the concrete EthLib sponge state update under the permutation, a different object."
+    },
+    {
+      "reference": "Open PR #3702 (same contributor) EthLib SHA-256 pad frontier and #3719 (same contributor) leanXMSS signature codec frontier",
+      "relationship": "SHA-256 Merkle-Damgard padding and leanXMSS signature serialization. This is the Keccak sponge byte-absorb step both hash-based schemes hash with, a heterologous family."
+    },
+    {
+      "reference": "Reserve branch contrib/leansphincs-makeaddress-fiber-exact-frontier (same contributor): leanSPHINCS makeAddress congruence fiber",
+      "relationship": "Address-constructor collisions in leanSPHINCS. This is byte admission into the Keccak state, unrelated to ADRS fields."
+    }
+  ],
+  "research_direction": "Keccak sponge byte absorption: exact xorBlockByte admission, fiber and involution frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.202",
+        "title": "FIPS 202: SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions",
+        "relationship": "Sponge absorbing and pad10*1 context; the pinned EthLib xorBlockByte definition is the object classified here.",
+        "priority_evidence": "FIPS 202 (2015) standardizes the sponge construction; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Four-gate collision check 2026-12-21: (1) credited ledger 1181 research submission slugs (tree not truncated, research 3d5cf287), no xorblockbyte/xor-lane/absorb slug; (2) live bricks index 4039, xorBlockByte, State.xorLane, absorbBlock and blockLane all 0 mentions in this track; (3) GitHub PR search: 'xorBlockByte' 0 hits, 'xorBlockByte exact' 0, 'State.overwrite Keccak' 0, natural-language 'byte absorb Keccak rate lane' hits are the VCVio XOF squeeze-resume, closed absorbBlock #2022 and streaming-compression work; (4) same-function open+merged titles read and distinguished in prior_art, including closed #2022 absorbBlock and #3137/#3143/#3302 pad10*1. Heterologous from in-judging sha256-pad #3702 and xmss-codec #3719, from the makeAddress reserve, and from sealed hash-input/PRF secret-input, SPHCINCS otsSign and keygenInternal census families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-keccak-xorblockbyte-rate-frontier-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib.Cryptography.Hash.Keccak (lake env lean --trust=0 in the EthLib checkout), or run the trusted open-agent check on this record. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide, zero .eq_N references, no absurd, no simp-only/unfold expansion of upstream match definitions, root statement uses only upstream declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a four-gate collision check, stated the exact EthLib Keccak xorBlockByte rate frontier, and proved it in Lean 4.36.0: admission iff via lane-locality of State.xorLane, dropped/admitted forms, involution and commutation from xorLane algebra, byte fiber from shifted-byte injectivity, and the 136/72 thresholds with the straddling boundary case; verified compilation, axioms and per-part triviality resistance locally. AI-assisted formalization of the pinned definitions; no credited dependencies are reused."
+  },
+  "limitations": "One byte-absorb step only: the law says when a byte XORed into the Keccak state at a given rate and position is absorbed, dropped or lost past the 25 lanes, and that an absorbed byte is recoverable from the state change; it does not say the sponge hash is collision resistant, that a signature verifies, or anything about Keccak-f[1600] security. Rates that are not multiples of 8 bytes are not sponge rates of FIPS 202; their straddling-lane drop is a property of the pinned step, stated because the admission frontier is exact there too."
+}

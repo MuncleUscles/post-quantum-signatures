@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SigmaProtocol.ChallengeRestriction"
+  ],
+  "source": "namespace Contribution\n\ntheorem result : ∀ (C Chal : Type) (encode : C → Chal),\n    Function.Injective encode ↔\n      ∀ σ : SigmaProtocol Id Unit Bool Unit Unit Chal Unit (fun _ w => w),\n        σ.SpeciallySound → (σ.restrictChallenges encode).SpeciallySound := by\n  intro C Chal encode\n  constructor\n  · intro hinj σ hss\n    exact hss.restrictChallenges encode hinj\n  · intro hpres\n    by_contra hninj\n    rw [Function.Injective] at hninj\n    push Not at hninj\n    obtain ⟨c₁, c₂, henc, hne⟩ := hninj\n    classical\n    let σ₀ : SigmaProtocol Id Unit Bool Unit Unit Chal Unit (fun _ w => w) :=\n      { commit := fun _ _ => pure ((), ()),\n        respond := fun _ _ _ _ => pure (),\n        verify := fun _ _ _ _ => true,\n        sim := fun _ => pure (),\n        extract := fun ω₁ _ ω₂ _ => pure (decide (ω₁ ≠ ω₂)) }\n    have hss : σ₀.SpeciallySound := by\n      intro x pc ω₁ ω₂ p₁ p₂ hω _ _ w hw\n      have : w = true := by\n        simpa [σ₀, support_pure, hω] using hw\n      exact this\n    have hbad := hpres σ₀ hss () () c₁ c₂ () () hne rfl rfl false\n    have hmem : false ∈ support ((σ₀.restrictChallenges encode).extract c₁ () c₂ ()) := by\n      simp [SigmaProtocol.restrictChallenges, σ₀, henc]\n    exact absurd (hbad hmem) (by decide)\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

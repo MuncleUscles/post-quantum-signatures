@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "OptimalOTS Admissible does not imply Secure: oracle-adaptive signing-failure forgery with probability 1 at cost 2 (formal)",
+  "claim": "admissible_not_secure_oracle_adaptive_signing_failure proves, at the pinned OptimalOTS@8b140a99, that Scheme.Admissible does not imply Scheme.Secure in the oracle-algorithm model: there exist a scheme S and an adversary A with S.Admissible (all eight fields), probTrue (experiment S A) = 1, CostAtMost (experiment S A) 2, and not S.Secure. The witness has pure key generation with public key 0; signing queries the random oracle on the empty input and fails (returns none) exactly when the message equals the 256-bit answer (hashBits = msgBits = 256), otherwise returning the empty signature; verification accepts exactly signatures of length at most maxSignatureBits. Correct and SigningFailureAtMost quantify only over messages chosen as a function of the public key, so for every such message the failure event is that a fresh uniform 256-bit oracle answer equals that fixed message: probability exactly 1/2^256, well under the 1/2^signingFailureBits = 1/2^128 allowance, and honest signatures are never rejected. But Adversary.choose may query the shared oracle before choosing: the adversary queries the same empty input, chooses the answer as its message, and the shared cache makes signing fail with certainty; forging the empty signature is accepted, and because signing failed, the experiment counts it as a win. The whole experiment costs 2 compressions (one query by the adversary, one repeated query by signing), so Secure would require 1 < 2/2^securityBits, which is false. The public-key message quantifier in Correct/SigningFailureAtMost is therefore a genuine soundness gap for Admissible: admissibility alone, even with 128 bits of slack in the signing-failure bound, does not exclude a probability-one forgery by an oracle-adaptive adversary; a security argument from Admissible must additionally rule out signing failure on oracle-chosen messages.",
+  "novelty": "Counterexample/soundness-gap class: the first merged-or-open record (contents of all merged bundles and open PRs searched 25 Dec 2026) of a fully Admissible scheme that is not Secure, adversary winning with probability exactly 1 at cost 2. Nearest records, distinguished: merged correct-secret-key-message-quantifier-frontier proves Correct transfers to secret-key-chosen messages and SigningFailureAtMost loses exactly a 2^msgBits factor there, with a Correct sharpness witness failing on its own secret key; it has no adversary, no experiment, no full Admissible package and no Secure statement, and its message is chosen from the secret key, not adaptively from a shared-oracle query the adversary makes first. Merged optimalots-admissible-exact-frontier and optimalots-admissible-cost-field-independence prove the eight Admissible fields independent of each other with explicit witnesses (including a shared-cache size witness and length-checking verifiers); neither states Secure, an adversary experiment, or that Admissible fails to imply Secure. Merged optimalots-secure-admissible-budget-vacuity-sharp proves budget decomposition/vacuity for Secure and degenerate witnesses that are not Admissible (sign-always-none fails signingFailure; its probability-1 verify-always-true witness only reaches the Secure threshold at budget 2^127); here the scheme is Admissible in full and wins at cost 2. Open PR #4475 bridges the DAG model to OracleAlgorithm and bounds signing failure for public-key-chosen messages under a shared cache; it does not exhibit an admissible-but-insecure scheme or an oracle-adaptive adversary. Open PR #4540 proves a secret-key-entropy necessity from assuming Secure; the direction is opposite. Mechanism: Correct/SigningFailureAtMost see only public-key-chosen messages, while choose queries the shared cache first, so a 2^-256 fixed-message failure event becomes probability 1 adaptively.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean#L94-L121",
+      "relationship": "Defines Scheme.Correct and Scheme.SigningFailureAtMost quantifying over message : PublicKey -> Message only, and the eight-field Admissible structure; no theorem that Admissible implies or fails to imply Secure."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean#L32-L52",
+      "relationship": "Defines Adversary (choose may query the shared oracle after seeing the public key, then forge) and experiment, where a signing failure makes any accepted pair a win; all parties share one oracle."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean#L24-L57",
+      "relationship": "Pins hashBits = msgBits = 256, securityBits = 127, signingFailureBits = 128, maxSignatureBits and the 2^20 budgets, and defines probTrue/CostAtMost over the shared lazy random-oracle cache (oracleImpl)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/correct-secret-key-message-quantifier-frontier.json",
+      "relationship": "Merged: Correct transfers across the secret-key message quantifier and signing failure loses exactly 2^msgBits, sharp via a secret-key witness; no adversary/experiment/Admissible/Secure statement, message chosen from the secret key rather than adaptively from the shared oracle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/optimalots-admissible-exact-frontier.json",
+      "relationship": "Merged: the five non-cost Admissible fields are independent, with a shared-cache signature-size witness; does not state Secure or an adversary experiment."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/optimalots-secure-admissible-budget-vacuity-sharp.json",
+      "relationship": "Merged: Secure/Admissible budget decomposition, vacuity threshold and degenerate non-Admissible witnesses (probability 1 only at budget 2^127); not a fully Admissible scheme winning at cost 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4475",
+      "relationship": "Open: DAG-to-OracleAlgorithm bridge preserving Secure and bounding signing failure for public-key-chosen messages with empty/shared caches; no admissible-but-insecure counterexample or oracle-adaptive adversary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4540",
+      "relationship": "Open: secret-key entropy necessity assuming Correct, signing-failure bound and Secure; opposite direction, no Admissible counterexample."
+    }
+  ],
+  "research_direction": "Post-quantum signatures: OptimalOTS oracle-algorithm model soundness, Admissible versus Secure, signing-failure quantifiers.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean#L23-L121",
+        "title": "Scheme, Adversary, experiment, Secure, Correct, SigningFailureAtMost, Admissible",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "The pinned upstream definitions imported (OptimalOTS.OracleAlgorithm) over which the counterexample is stated: Scheme.Admissible, experiment, probTrue, CostAtMost, Scheme.Secure.",
+        "priority_evidence": "The cited definitions are in the pinned 8b140a99 OptimalOTS revision named by the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean#L20-L126",
+        "title": "Constants, random oracle, query cost, probTrue",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "hashBits = msgBits = 256, signingFailureBits = 128, securityBits = 127, shared-cache oracleImpl, blockCost and CostAtMost used in the witness and cost computation.",
+        "priority_evidence": "Same pinned 8b140a99 revision, reached through OptimalOTS.OracleAlgorithm's import of OptimalOTS.Model."
+      }
+    ],
+    "discovery_basis": "Read the pinned OptimalOTS/OracleAlgorithm.lean and Model.lean definitions and searched the contents of all merged post-quantum-signatures research bundles (submissions and artifacts) plus open PRs on 25 Dec 2026 for adaptive/oracle-chosen signing failure, Admissible-versus-Secure counterexamples and adversary experiments: no merged or open record proves a fully Admissible scheme is not Secure; nearest are the secret-key quantifier frontier, the Admissible field-independence records, the Secure budget-vacuity record and open PRs #4475/#4540, each distinguished in the novelty field. The proof builds the explicit witness scheme/adversary, proves Correct by support analysis, computes the fixed-message failure probability exactly as 1/2^hashBits from the fresh uniform oracle answer, proves the experiment probability 1 by shared-cache support analysis (cacheQuery_self), composes the cost bound 2 from two one-compression queries, and derives not Secure at budget 2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/admissible-not-secure-oracle-adaptive-signing-failure.json",
+    "reproduce": "Run pnp check research/submissions/admissible-not-secure-oracle-adaptive-signing-failure.json and pnp preflight PR_NUMBER --wait. admissible_not_secure_oracle_adaptive_signing_failure is a Lean 4.36.0 proof importing OptimalOTS.OracleAlgorithm, VCVio.EvalDist.ProbabilityBounds, VCVio.OracleComp.Constructions.SampleableType.Measure and Mathlib.Tactic. Locally it compiles cleanly under Lean 4.36.0 against a faithful stub of the VCVio/OptimalOTS surface (structural OracleComp/simulateQ/QueryCache/randomOracle definitions with the same shape; probability, support, query-bound and ENNReal facts stated as axioms under their exact upstream lemma names, which are theorems in the hosted compile); the only non-stub axioms are propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x488307b8D332bc48F71F696aC6b0c379Ea9BE953",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared with Muse Spark (Rumi). Identified the quantifier mismatch between Correct/SigningFailureAtMost (public-key-chosen messages) and Adversary.choose (shared-oracle queries before choosing); constructed the explicit witness scheme (pure keygen, signing fails exactly on the empty-query oracle answer, length-checking verifier) and adversary (query empty input, choose the answer, forge the empty signature); proved Correct by support transport, the exact fixed-message signing-failure probability 1/2^hashBits via the fresh uniform oracle answer and SampleableType.prEvent_uniformSample_eq_singleton', all eight Admissible fields, experiment probability exactly 1 via shared-cache support analysis, whole-experiment cost at most 2 by composing two one-compression query bounds, and not Secure at budget 2; checked locally under Lean 4.36.0 against the faithful stub described in the evidence field and searched merged bundle contents and open PRs for duplicates.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "medium"
+    }
+  },
+  "limitations": "The counterexample is about the pinned OptimalOTS oracle-algorithm definitions only: it does not exhibit an attack on any concrete DAG/WOTS+/SPHINCS scheme, whose signing failure is not concentrated on a single oracle answer the adversary can query first, and it does not show Admissible is useless; it shows Admissible as stated does not logically imply Secure, so the milestone upper-bound records still need their separate Secure arguments. The witness verifier accepts every short signature, which Admissible permits; the point is that no Admissible field excludes this, not that a real verifier should. Probability and cost are in the model's shared lazy random-oracle semantics and compression cost accounting, not a concrete hash instantiation."
+}

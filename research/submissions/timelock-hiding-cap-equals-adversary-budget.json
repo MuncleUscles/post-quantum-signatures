@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The challenger's cap and the adversary's challenge budget define the same time-lock hiding security, in both directions",
+  "claim": "Over the pinned VCVio@de1c84d6 time-lock development. For a time-lock puzzle tlp, a DEM dem, a leakage function leak and budgets Q, b, qEnc and epsilon, HidingSecure tlp dem leak Q b qEnc epsilon holds if and only if every adversary within the query budget (Q, b) has capped hiding advantage at most epsilon, with no restriction at all on its challenge count. The forward direction is the step the library states in prose and never proves. The converse rests on a stronger statement proved here: for every adversary asking at most qEnc challenge pairs, the capped and uncapped hiding experiments are equal computations at each hidden bit, hence the two advantages are equal. Its engine is a counter-indexed induction: run from a counter j with at most qEnc - j challenge queries left, interpreting the capped challenger and interpreting the challenger give the same computation. Unequal-leakage pairs agree because the cap answers them locally with none and the challenger answers them with none when interpreted, and the counter never reaches the cap because a challenge query consumes one unit of the remaining budget.",
+  "novelty": "The library defines two hiding games, one restricting the adversary and one capping the challenger, and leaves the relation between them open. The docstring of HidingAdversary.capChallenges observes only that a bound on the first bounds the second; no theorem performs even that step, and nothing in the library addresses the converse. The equivalence proved here is what makes the cap a definition of hiding rather than a sufficient condition for it: the capped formulation quantifies over every adversary, so it carries no side condition to discharge at the point of use, and this record shows nothing is lost. The proof's content is the equality of the two experiments as computations, not merely in distribution, which is stronger than the probability-level statement the games are ultimately read at and transfers to any interpretation of the ambient oracles. The counter-indexed invariant is the part that cannot be shortcut: a run-level agreement cannot be had from the library's unconditional state-projection principles, since the handlers genuinely disagree once the counter reaches qEnc, and the agreement holds only under a hypothesis that decreases along the computation. The accounting is exact rather than generous: the cap is never met, not merely met rarely, so the conclusion is an equality and the equivalence needs no error term.",
+  "prior_art": [
+    {
+      "reference": "VCVio@de1c84d6 VCVio/CryptoFoundations/TimeLockPuzzle/Hiding.lean, the docstring of HidingAdversary.capChallenges and the lemma cappedHidingAdvantage_eq_hidingAdvantage_capChallenges",
+      "relationship": "The gap this record closes: the docstring asserts the forward implication in prose and the library proves only the rewriting of one advantage into the other, never the implication itself nor its converse."
+    },
+    {
+      "reference": "VCVio@de1c84d6 VCVio/OracleComp/SimSemantics/StateT/StateProjection.lean, run'_simulateQ_eq_of_query_map_eq",
+      "relationship": "The unconditional state-projection principle that does not apply here, since the capped and uncapped handlers disagree at and above the cap; the induction proved here carries the hypothesis that rules that case out."
+    },
+    {
+      "reference": "VCVio@de1c84d6 VCVio/CryptoFoundations/LeftOrRight.lean, run_cappedOracle_apply and run'_cappedOracle_apply_of_lt",
+      "relationship": "The single-step facts about the capped challenge oracle that this record's induction consumes at each challenge query."
+    }
+  ],
+  "research_direction": "The same equivalence for the two-message hiding game, and for a cap whose acceptance test is coarser than equality of leakage.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screening the pinned signatures libraries for predicates and definitions that no filed submission mentions, then reading the docstrings of the surviving ones for assertions the library states about itself and does not prove. HidingAdversary and HidingSecureAgainst have no mentions across the 1541 records at research tip 763ed1ce, and the capChallenges docstring names its own unproved step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/timelock-hiding-cap-equals-adversary-budget.json",
+    "reproduce": "Formal Lean over VCVio at the pinned commit de1c84d6a948, Lean v4.36.0, axioms exactly [propext, Classical.choice, Quot.sound], no sorry, no admit, no native_decide, build exit 0 with an empty log including warnings. Place the artifact source in the VCVio checkout and run lake env lean on it after lake exe cache get. The submitted artifact is 7978 bytes, sha256 384c2a3958f62126ade45991cadd5e7864d7edba2bfe3c3ba943dc0bc3c70e22; its embedded Lean source is 7635 bytes, sha256 85a01d7dfefe8ddb3ca2f280c04f0e9b7a68ac55cbb91ca85372bc33cf6576d5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof that capping the time-lock challenger and bounding the adversary's challenge count define the same hiding security, together with the equality of the two hiding experiments as computations for every adversary within the challenge budget, and the counter-indexed induction that proves it."
+  },
+  "limitations": "The equivalence is stated at the fixed challenge budget qEnc and the fixed query budget (Q, b); it says nothing about how either budget may be varied. The experiment equality is proved for the capped challenger of LeftOrRight.cap, whose acceptance test is equality of leakage; a cap with a different acceptance test would need its own single-step facts. Nothing here bounds any hiding advantage: the record relates two definitions of hiding security and proves no scheme secure. The preprocessing and key-generation phases are shared by the two experiments and are not analysed, and the result is for the game as the library defines it, with local coins unrestricted."
+}

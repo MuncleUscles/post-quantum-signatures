@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Heterogeneous-cost pooled retry budget exact: order-free, dominates caps (formal)",
+  "claim": "HetPool.result prices sharing one signing-retry cost budget across n jobs with heterogeneous acceptance probabilities p_i in [0,1] and heterogeneous per-attempt costs c_i >= 1, where unused attempts are reassigned after each success (pooling). Writing pooled for the completion probability by first-job decomposition over attempt counts g_i >= 1 with sum c_i g_i <= C of prod p_i (1-p_i)^(g_i-1), and prealloc for reserving attempt caps in advance: pooled is between 0 and 1, monotone in the budget, and invariant under any permutation of the job list, so the order in which jobs are attempted does not matter. Every preallocated cap list whose total cap cost sum c_i b_i fits C is dominated, prealloc <= pooled, hence even greedily optimal caps lose to pooling; for two jobs the loss is strict whenever cap cost fits C and one extra attempt on the first job plus one attempt on the second also fits C. The zero frontier is exact: pooled = 0 iff C < sum c_i or some p_i = 0, and if every p_i = 1 and C >= sum c_i then pooled = 1. Lower and upper bounds: prod p_i <= pooled once C >= sum c_i, and pooled <= 1-(1-p)^(C/c) for the head job. Closed forms: one job gives 1-(1-p)^(C/c) with exact budget increment p (1-p)^(C/c) per extra c budget; two jobs give the displayed one-dimensional sum; two equal unit-cost jobs give 1-(1-p)^C-C p (1-p)^(C-1). Scaling every cost and the budget by the same factor leaves pooled unchanged, and raising a cost never helps. An anchor instance prices a single job at attempt cost HashSig.chainLength, and pooled completion is monotone in budget augmented by an EthLib Merkle position level.",
+  "novelty": "Credited #946 optimises preallocated heterogeneous retry caps and states pooling is not claimed; credited #2266 pools identical jobs at unit cost and states heterogeneous acceptance probabilities and grinding-cost differences are not formalized; credited #933 pools exactly two heterogeneous jobs at equal attempt cost by transcript counting. This bundle closes the named quadrant for arbitrary n, arbitrary p_i and arbitrary c_i: exact pooled probability, permutation/order invariance, dominance over every preallocated cap list with strict two-job extra-attempt form, exact zero frontier C < sum c_i or some p_i = 0, all-ones endpoint, prod p_i lower bound, head-job upper bound, single/two-job closed forms and cost-scaling invariance. Live double collision search including closed PRs (heterogeneous pooled retry, pooled retry heterogeneous, heterogeneous pooling signing, sum of geometrics signing retry, pooled budget heterogeneous, heterogeneous cost pooled retry, grinding cost pooled budget) returned no matching record; retry pooling returns only #2266.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/946",
+      "relationship": "Preallocated caps at equal attempt cost only; its limitations state pooling (reassigning unused attempts after an early success) is not claimed. Pooling with heterogeneous costs is proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2266",
+      "relationship": "Identical jobs at unit cost; its limitations state heterogeneous acceptance probabilities and grinding-cost differences are not formalized. Both heterogeneities are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/933",
+      "relationship": "Exactly two jobs at equal attempt cost, transcript counts; no arbitrary n, no per-attempt costs, no cap-list dominance or zero frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/295",
+      "relationship": "Static preallocated caps only; adaptive reassignment outside the result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1189",
+      "relationship": "Single signer retry lifecycle; no multi-job shared budget."
+    }
+  ],
+  "research_direction": "Signer retry budgets: exact pooled completion law for heterogeneous acceptance probabilities and per-attempt costs, cap dominance.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/946",
+        "title": "Heterogeneous retry-cap greedy allocation is exactly optimal for every budget, machine-checked core-Lean",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Preallocated caps at equal attempt cost only; its limitations state pooling (reassigning unused attempts after an early success) is not claimed. Pooling with heterogeneous costs is proved here.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2266",
+        "title": "Pooled signing-retry budget exact law: negative-binomial tail dominates every preallocated cap partition (formal)",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Identical jobs at unit cost; its limitations state heterogeneous acceptance probabilities and grinding-cost differences are not formalized. Both heterogeneities are proved here.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/933",
+        "title": "Exact completion gain from pooling two heterogeneous WOTS+C or FORS+C retry budgets",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Exactly two jobs at equal attempt cost, transcript counts; no arbitrary n, no per-attempt costs, no cap-list dominance or zero frontier.",
+        "priority_evidence": "The cited record precedes this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/295",
+        "title": "Exact retry-cap allocation for heterogeneous signing jobs",
+        "authors": [
+          "Contributors"
+        ],
+        "relationship": "Static preallocated caps only; adaptive reassignment outside the result.",
+        "priority_evidence": "The cited record precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Limitations-first: credited #946 proves greedy optimality among preallocated heterogeneous retry caps and states pooling is not claimed; credited #2266 proves the pooled law for identical jobs and states heterogeneous acceptance probabilities and grinding-cost differences are not formalized. Mechanism: first-job decomposition over geometric attempt counts with cost-weighted budget sum c_i g_i <= C, Finset sum comparisons for cap dominance, double-sum swap for order invariance, geometric identity for closed forms."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/heterogeneous-cost-pooled-retry-budget-exact.json",
+    "reproduce": "Lean 4.36.0, imports as listed; theorem HetPool.result in the artifact source compiles with lake env lean against the pinned EthLib/Mathlib stack, no sorry, standard axioms only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for halihalibt. The heterogeneous preallocated-cap greedy law, the identical-job pooled budget law and the two-job pooling gain are the cited precedents; the heterogeneous-probability heterogeneous-cost pooled law, its order invariance, cap dominance and zero frontier are new formalization, and no theorem of another record is imported."
+  },
+  "limitations": "Independent attempts with fixed acceptance probabilities p_i and fixed per-attempt costs c_i >= 1, as in credited #946/#2266/#933; correlated attempts, acceptance probabilities that change after failures, counter/leaf exhaustion, and cryptographic security of any concrete scheme are not claimed. Budget units are abstract cost units (hashes or grinding trials); converting to bytes or gas needs a deployment cost model. Strict dominance is proved in the stated two-job extra-attempt form; the n-job dominance is weak in general because equality can hold when no extra attempt fits."
+}

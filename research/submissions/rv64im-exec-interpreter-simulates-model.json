@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The RV64IM interpreter is proved to simulate step on both backends, closing the library's KNOWN GAP, with its write footprints proved complete",
+  "claim": "Over the pinned RiscvZkvm@b878729f RV64IM development, for either backend. First, writtenAddrs is complete: if a step from a machine state under a backend reaches another, the two agree at every memory address outside the doubleword list reported for that instruction. On ZisK that covers the whole instruction set, the four stores and the accelerator call included; on SP1 it covers that again under a different memory guard, plus all four syscall paths. Second, and as a consequence, the executable interpreter simulates the model on either backend: whenever the model takes a step from the machine state an ExecState denotes, stepExec takes one too, and the state it reaches denotes exactly the state the model reaches, at every memory address and on every register, the program counter, the committed outputs, the public and private buffers and the input base address.",
+  "novelty": "The library states the gap about itself, verbatim: \"KNOWN GAP: `stepExec` is not *proved* to simulate `step`. The construction above is an argument, not a theorem.\" (Interpreter/State.lean:28). Taking b = .zisk closes that gap exactly as stated, because stepOn_zisk (Rv64/StepOn.lean:290) makes stepOn .zisk s = step s true by rfl; taking b = .sp1 goes beyond it, to the backend SP1 guests run. It also names where the argument is weakest, writtenAddrs, which lists the addresses an instruction may write and which nothing verifies; the file observes that a wrong entry would silently drop a memory update. Nothing in the pinned library proves either part. The Interpreter tree is seven modules, two of them tests; none of the five definition modules carries a theorem, and no theorem anywhere in the library mentions stepExec or writtenAddrs. This matters for what is already filed on this track: every credited RV64IM certificate for post-quantum signature verification, the OptimalOTS hash-buffer ones included, is measured by running the executable interpreter, and until now nothing connected that interpreter to the semantics the certificates are stated over. Completeness is a case analysis over the whole instruction set, not a uniform argument. The stores write at a doubleword base that only the memory guard forces to be the address itself. On SP1 the three extra memory paths each carry their own hand-written footprint: the accelerator calls write a contiguous block whose length depends on operand data read from guest memory, the hint-read syscall writes a byte block and then one zero-padded remainder word, so its extent is n / 8 + 1 doublewords rather than n / 8, behind four separate trapping guards, and the host syscalls fall through to the model's own step, so the two backends' reported footprints must be shown to agree there. The simulation half then needs the copy-back to be faithful at the recorded addresses and inert everywhere else, which is where the halves meet.",
+  "prior_art": [
+    {
+      "reference": "RiscvZkvm@b878729f RiscvZkvm/Interpreter/State.lean, the KNOWN GAP note and the writtenAddrs docstring",
+      "relationship": "The gap this record closes, named by the library in its own words, together with the informal argument for it and the admission that writtenAddrs is hand-written and unverified. Both are turned into theorems here, for both backends."
+    },
+    {
+      "reference": "RiscvZkvm@b878729f RiscvZkvm/Rv64/StepOn.lean, stepOn_zisk and stepOn_sp1, hintRead, hintWindowOk and hintWrittenAddrs; RiscvZkvm/Rv64/Sp1Accel.lean, execSp1Accel and sp1AccelWrite",
+      "relationship": "The backend dispatch and the SP1 memory paths whose hand-written footprints are verified here. hintWrittenAddrs is described in the source as the single source of truth for the hint extent, and this record is what makes that description a theorem."
+    },
+    {
+      "reference": "RiscvZkvm@b878729f RiscvZkvm/Rv64/SailEquiv/StepSim.lean, step_execute_sail_sim",
+      "relationship": "The library's consolidated equivalence between its own model and the generated Sail specification, for all 62 mapped instruction forms. That result starts from a decoded instruction and says nothing about the executable interpreter; this record supplies the other link in the chain, from the interpreter down to the model."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures, the filed RV64IM records: the 309-cycle and 293-cycle certificates, exact checkpoint resumption, and the exact byte-store frontier",
+      "relationship": "The filed work this record underwrites. Each of those is a statement about runs of the executable interpreter or about its state, and each takes for granted that the interpreter denotes the proof model. That assumption is what is proved here."
+    }
+  ],
+  "research_direction": "Value-level writes of the accelerator syscalls these post-quantum signature certificates run through, whose footprints are verified here.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Counting filed submissions per admitted library, keeping only libraries the objective's in-scope clauses name, then screening the surviving library for the gaps its own files announce."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rv64im-exec-interpreter-simulates-model.json",
+    "reproduce": "Formal Lean over RiscvZkvm at the pinned commit b878729f3e58629819283635240d021b5f6c21ac, Lean v4.36.0, axioms [propext, Classical.choice, Quot.sound] and no others, no sorry, no admit, no native_decide. Build: lake env lean -M 14000 on the artifact source as its only file, in a checkout at that commit with RiscvZkvm.Interpreter and RiscvZkvm.Rv64.Logic.ByteOps compiled; the build returns exit 0 with no output and no warnings. The library needs no Mathlib: its only dependency is Sail. The selected theorem's signature is 675 bytes and the uniform completeness theorem's is 187, neither containing an assignment, so each judged statement is whole. The submitted artifact is 14805 bytes, sha256 7c7e28df71e327b455e71a3cf94ff7805f20928cdd08dc4e588252492c123e86; its embedded Lean source is 14284 bytes, sha256 46ecc8f56250f3993cd96ea2f3dc51e295e13efb21960be431217cfa84faa6c9."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof that the pinned RV64IM interpreter's hand-written write footprints are complete on both backends, across the instruction set and all four SP1 syscall paths, and that the executable interpreter consequently simulates the proof model exactly, closing the gap the library records about itself."
+  },
+  "limitations": "The footprints are verified as footprints. Nothing outside a reported block changes; the values written inside an accelerator block are not shown to be the right curve or permutation outputs, and neither are the bytes of a hint block. One step, not a run: iterating over a run is immediate but not stated. The code map is not compared, since neither stepper writes it. Nothing here bounds cycles or image size, and nothing here relates either stepper to the generated Sail decoder, which the library records as a separate roadmap item and places explicitly out of scope."
+}

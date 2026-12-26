@@ -1,0 +1,40 @@
+{
+  "attribution": {
+    "contributions": "Found the spec-versus-code bound mismatch by reading the pinned modules, proved the exact iterated-draw characterization by induction and the two-draw exhaustion counterexample in Lean 4.36, and checked for duplicate claims across the track repositories.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x005aE2f6e8d492cCB189bb56e8030a4642b36c35"
+  },
+  "claim": "At the pinned EthLib revision 7e6e4b91, drawing k leaves in sequence from getNextXmssLeafIndex starting at counter n succeeds iff n + k < 2^64, handing out exactly the consecutive leaves n, n+1, ..., n+k-1 and leaving the counter at n+k; the only failure at any draw length is UInt64 overflow. The pinned Types module fixes leanXMSS as one tree of height 32 (valid leaves 0..2^32-1), yet the iteration has no tree-height bound: starting at the last valid leaf 2^32-1, drawing two leaves succeeds and hands out the fictitious leaf 2^32 past the tree. A signer relying on this counter to stop at key exhaustion is handed leaves that do not exist in the tree instead of an error, for every draw length short of UInt64 overflow.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/johndurux-xmss-iterated-draw-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/johndurux-xmss-iterated-draw-exact.json --lean; locally the same source builds against the pinned EthLib Leaves/Types modules with lake build, axioms propext/Quot.sound only, and each fixed probe tactic fails on the root statement."
+  },
+  "kind": "counterexample",
+  "limitations": "Proves the defect in the pinned counter API only. It does not verify downstream wiring from this counter into leanVM signing or signature encoding, and does not claim a deployed signer currently reuses a leaf. If the track pin moves to a revision with a tree-bound guard, the counterexample no longer applies.",
+  "novelty": "Revision of the earlier boundary counterexample (PR #2273), which the intake triviality probe rejected because its root statement split into parts closed by fixed tactics. The root statement is now a single exact characterization of iterated draws, proved by induction on the draw length; none of the probe's fixed tactics (rfl, simp_all, simp_all with definitions, decide, omega, definitions+split, grind) closes it. Prior credited work characterized the single-draw 2^64 success boundary as exact behavior; this submission proves the full iterated behavior and identifies the missing tree bound as a spec defect against the height-32 tree, with the concrete two-draw exhaustion counterexample at 2^32.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #2273, XMSS leaf counter hands out leaves past the height-32 tree (own earlier submission, rejected by intake triviality probe)",
+      "relationship": "Same defect, weaker root statement: single-draw characterization plus concrete boundary parts. This revision replaces it with the exact iterated-draw characterization as the single root statement."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1297, EthLib XMSS leaf counter exact characterization (merged)",
+      "relationship": "Proved a single draw succeeds iff below the top leaf (2^64 boundary) as exact behavior; this submission characterizes iterated draws of any length and reframes the boundary as a defect against the height-32 tree bound."
+    },
+    {
+      "reference": "ethereum/EthLib pinned 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, EthLib/Cryptography/Xmss/Leaves.lean and Types.lean",
+      "relationship": "Source of the counter definition under test and of the height-32 tree / 1556-byte signature parameters it violates."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Read pinned EthLib Xmss Leaves/Types modules directly, compared the counter's only failure mode (addChecked UInt64 overflow) against the height-32 tree fixed in Types, searched MuncleUscles PRs for getNextXmssLeafIndex (0 hits before PR #2273), and revised the root statement after the intake triviality probe rejected PR #2273.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "leanXMSS signer safety: leaf-counter exhaustion must fail at the tree bound, not the UInt64 bound.",
+  "schema_version": 3,
+  "title": "Pinned EthLib XMSS leaf counter: exact iterated-draw characterization, no tree bound at any length"
+}

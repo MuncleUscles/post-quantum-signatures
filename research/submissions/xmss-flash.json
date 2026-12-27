@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Two-page XMSS flash journal with exact erase budget and recoverable record after every command",
+  "claim": "For two pages of C positive slots each, initially one record and a blank page, a final signer and ordered releases with k explicit persistence requests are realizable within B page erases iff the counted native run exists and 1+k <= 2C+B*C. Each explicit request consumes one slot even at equal value. Record-preserving native steps can run directly. Every physical endpoint, including immediately after erase, projects to a native run and its record is present at a page head and dominates all stored counters.",
+  "novelty": "The two pages have no selector. Recovery takes the largest present head, justified even if an intervening crash erased volatile memory. The proof gives a packing strategy: use remaining room first, then erase the page opposite a current head only when both are full. After the first erase the strategy keeps strictly more than C occupied slots at native command boundaries. This gives the exact ceiling with the initial slot charged. An independent occupancy inequality rules out any improvement by early erases. At C=3 the sixth and ninth explicit appends require the first and second erases.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Embeds the native signer step relation between appends, projects to XmssSignerRun, and lifts counted executions with a sharp page budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4787",
+      "relationship": "Two split-word banks have a selector and separate staging operations. Here erase safety depends on current heads, and the theorem optimizes reclamation under a finite erase budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/917",
+      "relationship": "Unary one-way bits price advances without erases. This treats arbitrary forward jumps, finite reusable pages and ordered native runs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1941",
+      "relationship": "The log-structured submission counts levels and compaction scans. This is a two-page atomic append machine with a prefix recovery invariant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5170",
+      "relationship": "Persistence minimization selects which requests to issue. Here their count is fixed and the implementation must survive page reclamation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5298",
+      "relationship": "My quorum counter implementation uses only forward writes. Page erases destroy entries, so it does not supply the capacity bound or recovery argument."
+    }
+  ],
+  "research_direction": "Storage implementation of counted durable writes in the native EthLib signer",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "relationship": "Embeds the native signer step relation between appends, projects to XmssSignerRun, and lifts counted executions with a sharp page budget.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Leaves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-flash.json",
+    "reproduce": "Run pnp check research/submissions/xmss-flash.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "Atomic counter-slot programming and whole-page erasure, with crashes between commands. Lists are newest first and the logical record is a ghost field reconstructed by the head invariant. Erasing a noncurrent page can be followed by a crash before the next append. The model counts explicit append requests, not all possible record-preserving no-ops. No torn program within a slot, endurance balancing or asynchronous hardware assumptions."
+}

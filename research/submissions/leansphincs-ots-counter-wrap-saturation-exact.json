@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS WOTS+C counter search wraps and saturates at one period: deployed attempt limit is exactly the saturation point (formal)",
+  "claim": "OtsCounterWrap.result is about the pinned leanSPHINCS signer, LeanVM@b813e679 Statement.LeanSphincs: Sphincs.KeyGenerationAndSigning.otsSignFrom and otsSign, the WOTS+C one-time signer of the 3-layer hypertree (64 chains, target-sum codewords), with Sphincs.Verification.encode, counterBits = 32 and encodingAttemptLimit = 2^32. The search takes its starting counter and attempt budget as natural numbers but encodes only BitVec.ofNat counterBits counter, the 32-bit encoding counter. Proved in one conjunction, no hypotheses, for every permutation, expanded key, hypertree layer/tree/leaf and message digest: (1) Periodicity: starting the search at counter + 2^counterBits returns exactly the same result for every attempt budget; trials repeat verbatim after one period. (2) Saturation: 2^counterBits + k attempts return exactly what 2^counterBits attempts return for every k and starting counter, so attempts beyond one full period are provably useless and no larger budget can find a counter a full period misses. (3) Failure is exact: the search returns none iff every tried counter fails to encode to a target-sum codeword. (4) Success is a first hit: the returned counter encodes the first tried counter that encodes, all earlier tried counters fail, and the hit index lies inside the attempt budget. (5) Deployed instance: otsSign is the search with encodingAttemptLimit attempts from counter 0, and encodingAttemptLimit = 2^counterBits with counterBits = 32, so the deployed budget is exactly the saturation point of (2), neither short of a full period nor wastefully beyond it.",
+  "novelty": "Surveyed 2026-12-26: 1574 merged research slugs and 355 open PRs. Closest credited work: leansphincs-canonical-ots-signer identifies the least counter in deployed signFields, wotsc-finite-counter-alias-law treats a generic finite counter model, leanxmss-ots-sign-from-first-hit-frontier is the XMSS analogue, and finite-wots-counter-exhaustion covers exhaustion counting. None states that the pinned leanSPHINCS search itself, whose counter and budget are natural numbers truncated to 32 bits at encoding time, is periodic in its starting counter, saturates after exactly one period for arbitrary start and excess attempts, or that the deployed encodingAttemptLimit sits exactly at that saturation point. That wrap/saturation frontier, with exact failure and first-hit characterizations, is the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS scheme: otsSignFrom searches natural-number counters encoding BitVec.ofNat counterBits counter, otsSign budgets encodingAttemptLimit attempts. This submission proves the search wraps and saturates at one period."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leansphincs-canonical-ots-signer.json",
+      "relationship": "Credited least-counter identification for deployed signFields; it does not state periodicity or saturation of otsSignFrom for arbitrary start/budget."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 SLH-DSA, the standard leanSPHINCS instantiates with WOTS+C and a 32-bit encoding counter."
+    }
+  ],
+  "research_direction": "leanSPHINCS WOTS+C signer: encoding-counter search periodicity, saturation and deployed attempt-limit optimality",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanSPHINCS scheme statement",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines otsSignFrom, otsSign, Verification.encode, counterBits and encodingAttemptLimit, the pinned declarations proved periodic/saturating here.",
+        "priority_evidence": "LeanVM pinned at b813e679 in the track Policy v7 library list."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "SLH-DSA standard whose WOTS+ one-time keys leanSPHINCS instantiates as WOTS+C with counter search.",
+        "priority_evidence": "FIPS 205 published August 2024."
+      }
+    ],
+    "discovery_basis": "Run 9 of the pnp-ethpq series. Surveyed 1574 merged slugs, 355 open PRs and recent rejection reasons (synthetic models over abstract verifiers/digest types rejected; claim-set area crowded and adjacent to the run 8 resubmission). The pinned otsSignFrom takes Nat counter/budget but truncates to counterBits at encode time, leaving wrap/saturation unexamined. Proof written from scratch over the pinned declarations, verified locally with Lean 4.36.0 against a faithful stub of the pinned LeanSphincs declarations, exit 0, axioms propext/Classical.choice/Quot.sound only, no splitter/match constant in any declaration, triviality probe 0/5 parts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-ots-counter-wrap-saturation-exact.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-ots-counter-wrap-saturation-exact.json on the pinned verifier, and pnp preflight on the PR for the hosted checker run. Selected theorem: OtsCounterWrap.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified counter-wrap periodicity and attempt saturation of the pinned leanSPHINCS WOTS+C counter search and proved the exact frontier, including deployed attempt-limit optimality, in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The permutation is a parameter, as in the pinned scheme statement, and the search is analyzed in the identity monad (the deployed signer instantiation); the proof uses only that encode depends on the counter through its counterBits truncation, so it holds for every key, layer, tree, leaf and message. Saturation is about the search result, not signer failure probability: whether a full period contains an admissible counter for a given message is the separate grinding/failure analysis. Chain values returned on success are characterized only through the first-hit counter and encoding existence, not re-derived from chain walks."
+}

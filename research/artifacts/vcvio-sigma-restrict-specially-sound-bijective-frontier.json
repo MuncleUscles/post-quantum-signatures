@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic",
+    "VCVio.CryptoFoundations.SigmaProtocol.ChallengeRestriction"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# Exact special-soundness frontier of pinned Σ-protocol challenge restriction\n\nFor the pinned VCVio Σ-protocol challenge restriction\n`SigmaProtocol.restrictChallenges`, re-encoding the challenge space by a\nbijection preserves special soundness exactly: the restricted protocol\nis specially sound at every statement iff the original protocol is.\nInjectivity is what transports distinct restricted challenges to\ndistinct original challenges for the extractor, and surjectivity is\nwhat reaches every pair of original challenges from the restricted\nprotocol, so a bijective challenge re-encoding (the Fiat-Shamir\nchallenge-space relabelling case) neither creates nor destroys witness\nextraction from two accepting transcripts.\n-/\n\nnamespace SigmaRestrictSoundFrontier\n\nuniverse u\n\ntheorem result : ∀ {m : Type → Type u} [MonadAttach m]\n    {Stmt Wit Commit PrvState Chal C Resp : Type}\n    {rel : Stmt → Wit → Bool}\n    (σ : SigmaProtocol m Stmt Wit Commit PrvState Chal Resp rel)\n    (encode : C → Chal) (_hbij : Function.Bijective encode),\n    (σ.restrictChallenges encode).SpeciallySound ↔ σ.SpeciallySound := by\n  intro m _ Stmt Wit Commit PrvState Chal C Resp rel σ encode hbij\n  constructor\n  · intro h x pc ω₁ ω₂ p₁ p₂ hne hv₁ hv₂ w hw\n    obtain ⟨c₁, rfl⟩ := hbij.2 ω₁\n    obtain ⟨c₂, rfl⟩ := hbij.2 ω₂\n    exact h x pc c₁ c₂ p₁ p₂ (fun he => hne (congrArg encode he)) hv₁ hv₂ w hw\n  · intro h\n    exact h.restrictChallenges encode hbij.1\n\nend SigmaRestrictSoundFrontier\n",
+  "theorem": "SigmaRestrictSoundFrontier.result",
+  "dependencies": []
+}

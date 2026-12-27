@@ -1,0 +1,67 @@
+{
+  "attribution": {
+    "contributions": "williamscarried0-netizen, with Muse Spark. The pinned definitions are leanEthereum's; the statement and proof are original to this bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xA7C8C87ce00157B89F81A7F1a40aa44023991d89"
+  },
+  "claim": "Selected theorem VerifierMemoryGasExact.verifier_memory_gas_exact, over the pinned leanSPHINCS and leanXMSS signatures (leanEthereum/leanVM@b813e679, formal/Statement/LeanSphincs.lean and LeanXmss.lean, imported via Statement.LeanSphincs and Statement.LeanXmss). A deployed EVM verifier (e.g. an ERC-1271 isValidSignature account contract) receives the signature in calldata, but the consumers that hash or parse it read memory, so the signature is materialized in memory by an ABI bytes decode / CALLDATACOPY. The Yellow Paper prices that in 32-byte words: CALLDATACOPY costs 3 gas per word copied and expanding memory to a words costs C_mem(a) = 3*a + floor(a^2/512), together 6*a + floor(a^2/512), monotone in a (proved in the bundle). The pinned serializations fix the byte counts exactly, proved from the field layouts: Sphincs.SignatureFields.toBytes is 16 (R) + 24*176 (FORS openings) + 1156 + 1156 + 1188 (layers, heights 8/8/10) = 7740 bytes = Sphincs.signatureByteCount, and LeanXmss.SignatureFields.toBytes is 4 (index) + 16 (randomizer) + 64*16 (chain values) + 32*16 (path) = 1556 bytes = LeanXmss.signatureByteCount. Covering them needs ceil(7740/32) = 242 words (32*241 = 7712 < 7740) and ceil(1556/32) = 49 words (32*48 = 1536 < 1556). Hence every word count covering a leanSPHINCS signature pays at least 6*242 + floor(242^2/512) = 1566 gas of copy-plus-expansion, attained exactly at 242 words, and every word count covering a leanXMSS signature pays at least 6*49 + floor(49^2/512) = 298 gas, attained exactly at 49 words -- the memory-materialization component of the EVM verification gas floor, disjoint from the calldata/EIP-7623 floor (per calldata byte) and the KECCAK256 opcode component (per hash call).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/leansphincs-leanxmss-verifier-memory-gas-exact.json",
+    "kind": "formal",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-leanxmss-verifier-memory-gas-exact.json --lean (Policy v7 image, LeanVM@b813e679, Lean 4.36.0). Locally verified with the same pinned modules: lean --trust=0 exit 0, #print axioms within propext, Classical.choice, Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Materialization component only: a verifier that streams the signature from calldata without holding it in memory in full is outside this statement; the floor is over every memory word count covering the whole signature. (2) Copy-plus-expansion only (CALLDATACOPY 3/word + C_mem(a) = 3a + floor(a^2/512) from empty memory); calldata/EIP-7623 floor, KECCAK256 opcode gas and non-memory opcodes are separate components, and memory already expanded by earlier work in the same call frame can only lower the incremental expansion part. (3) Byte counts are the pinned serializations proved in the bundle, not a re-execution of an EVM verifier.",
+  "novelty": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for CALLDATACOPY (0 PRs), for memory expansion / quadratic memory gas, and for 1566/298 with signature returns no matching PR (only keyword noise). Neighbours are disjoint: the leanXMSS wire calldata floor (#4032) and the batch EIP-7623 regime frontier (#3617) price calldata bytes, not memory words; the EIP-7623 zero-byte grinding frontier (#2848) prices zero calldata bytes; the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls, not the copy/expansion that materializes the signature those calls read. No in-judging claim (#4661/#4672/#4675/#4676/#4679/#4680/#4681 schedule/branching/first-error family, #4850 keccak gas) touches memory materialization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Pinned leanSPHINCS SignatureFields serialization and signatureByteCount = 7740 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS SignatureFields serialization and signatureByteCount = 1556 this theorem is stated over."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4850",
+      "relationship": "KECCAK256 opcode gas exact 22896/4098 (in judging): hash-call component, not memory copy/expansion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4032",
+      "relationship": "leanXMSS wire calldata floor: calldata-byte pricing, not memory-word copy/expansion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2848",
+      "relationship": "EIP-7623 zero-byte grinding frontier: calldata pricing, not memory materialization."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Dedup 2026-12-26: GitHub search (gh.py authenticated) for this slug, for CALLDATACOPY (0 PRs), for memory expansion / quadratic memory gas, and for 1566/298 with signature returns no matching PR (only keyword noise). Neighbours are disjoint: the leanXMSS wire calldata floor (#4032) and the batch EIP-7623 regime frontier (#3617) price calldata bytes, not memory words; the EIP-7623 zero-byte grinding frontier (#2848) prices zero calldata bytes; the KECCAK256 opcode gas exact (#4850, in judging) prices hash calls, not the copy/expansion that materializes the signature those calls read. No in-judging claim (#4661/#4672/#4675/#4676/#4679/#4680/#4681 schedule/branching/first-error family, #4850 keccak gas) touches memory materialization.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "relationship": "The pinned leanSPHINCS signature serialization the theorem prices.",
+        "title": "LeanSphincs: leanSPHINCS scheme definitions"
+      },
+      {
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission.",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "relationship": "The pinned leanXMSS signature serialization the theorem prices.",
+        "title": "LeanXmss: leanXMSS scheme definitions"
+      }
+    ]
+  },
+  "research_direction": "Exact EVM memory copy+expansion gas floor of pinned leanSPHINCS/leanXMSS signatures: 1566 and 298.",
+  "schema_version": 3,
+  "title": "Pinned leanSPHINCS/leanXMSS verifier memory gas exact: 1566 and 298 (formal)"
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanSPHINCS uniform-height top-key collapse: height-8 extraction leaves 256 of 1024 top keys, each signing 4 middle roots (formal)",
+  "claim": "Proves UniformHeightTopKeyCollapse.result in Lean 4.36.0, imports [Statement.LeanSphincs], anchored at Sphincs.indexBits and Sphincs.layerCount (pinned leanSPHINCS: 3 hypertree layers of heights 8, 8 and 10 from the bottom, so a 26-bit index idx splits as bottom leaf idx % 256, middle leaf (idx / 256) % 256, and top leaf L = idx / 65536 < 1024 = 2^(indexBits - 8*(layerCount-1)); L is also the middle tree whose root the top one-time key signs, since treeOfIndex at the middle layer is idx / 65536). Fault model: an implementation that assumes every layer has height 8 extracts the top leaf as (idx / 65536) % 256 instead of idx / 65536, discarding the top two index bits. Five conjuncts: (1) any list of indices below 2^indexBits with distinct faulty top keys has length at most 256 = 2^((indexBits - 8*(layerCount-1)) - 2); (2) 256 is attained by indices with idx % 65536 = 0 and top leaf below 1024; (3) any 257 indices repeat a faulty top key (the faulty-key map is not Nodup); (4) every faulty key t < 256 has exactly the four top leaves t, t+256, t+512, t+768 below 1024 mapping to it, as a Nodup list, so the collapse is uniform with fibre size exactly 4; (5) every index list maps to its top-leaf list (same length, every top leaf below 1024, faulty keys are the top leaves mod 256), and every top leaf decomposes as L = 256*(L/256) + L%256 with L/256 < 4, i.e. exactly two discarded bits. Security consequence: only 256 of the 1024 top one-time keys are reachable and each one deterministically signs the roots of four distinct middle trees (t, t+256, t+512, t+768), turning a one-time key into a four-time key across the full index range, with reuse forced by the 257th distinct top index; the matching 8-level authentication path also stops two levels below the height-10 top root. Axioms propext/Classical.choice/Quot.sound only.",
+  "novelty": "Duplicate search 2026-12-27 over the MuncleUscles repos (gh, think0988, read-only): slug file absent on research (404); searches for 'uniform height top key collapse', 'top layer leaf modulo 256', 'layerHeight top 10 leaf truncation', 'hypertree top key reuse four', 'leafOfIndex top layer fault', 'bitsBelowLayer fault top', 'height 8 assumption SPHINCS layer' and 'auth path length eight top layer' return no matching open or merged PR. Nearest neighbours differ in kind: open #2697 omits the hypertree idx_leaf loop update (upper keys B-time by anti-suffix sharing), not the uniform-height leaf extraction; closed unmerged #3742 is the honest layer-key reachable domain rectangles; merged #4216 is the honest hypertree node address image/injectivity; closed unmerged #1295 is honest sequential hypertree index geometry; open #2405 is the honest keypair-sharing suffix law for index sets; merged #5020 is the H_msg one-call digest truncation collapsing the index itself to 1024 values, a different subsystem and fault (digest bytes, not layer-height extraction) with a different reachable set (256 top keys, fibre exactly 4 over middle trees). None proves that assuming height 8 at the top layer leaves exactly 256 reachable top keys, each serving exactly four middle trees, with reuse forced at 257. AI-assisted formalization disclosed.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #2697 (open, omitting the hypertree idx_leaf loop update)",
+      "relationship": "Upper WOTS keys become B-time by a loop-update omission; not the uniform-height top-leaf extraction or its exact 256-key / 4-middle-tree frontier."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3742 (closed unmerged, layer-key reachable domain rectangles)",
+      "relationship": "Honest reachable layer-key domain; not a height-assumption fault collapsing the top layer to 256 keys."
+    },
+    {
+      "reference": "post-quantum-signatures PR #5020 (merged, H_msg one-call truncation index collapse)",
+      "relationship": "Digest-call truncation collapses the hypertree index to 1024 multiples of 65536; this fault is in layer-height leaf extraction and collapses 1024 top keys to 256 with fibre 4 over middle trees."
+    },
+    {
+      "reference": "NIST FIPS 205, Stateless Hash-Based Digital Signature Standard (2024), hypertree layer heights",
+      "relationship": "Defines the hypertree index split across layers whose pinned leanSPHINCS instance (heights 8, 8, 10; 26-bit index) is perturbed here."
+    }
+  ],
+  "research_direction": "Hash-based signature implementation faults: exact top-key collapse and four-time one-time-key reuse from a uniform-height assumption in pinned leanSPHINCS",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Prior-art search before writing (2026-12-27; no matching merged or open PR, slug absent on research): searches for uniform-height top-key collapse, top leaf modulo 256, layerHeight truncation, top key reuse over middle trees, leafOfIndex/bitsBelowLayer faults and height-8 layer assumption returned no match across the MuncleUscles repos; nearest open #2697 (idx_leaf loop omission), closed #3742 (honest reachable domain), merged #4216 (honest node address), closed #1295 (honest index geometry), open #2405 (honest keypair-sharing suffix law) and merged #5020 (H_msg digest truncation, different subsystem) checked and distinguished. Candidate inside the track objective (stateless hash-based scheme mechanics and hypertree geometry at pinned parameters, Policy v7). Proof by list capacity/pigeonhole, a general sharpness lemma (n <= 256), an exact four-element fibre characterisation by quotient case split, and a direct-induction map congruence helper, with no omega, no decide, no sorry and no List.map_map/Function.comp; local Lean 4.36.0 compile against a faithful stub of Sphincs.indexBits/layerCount, axioms propext/Classical.choice/Quot.sound, root statement uses only baseline symbols and list operations, no decidable numeric conjuncts, triviality self-test 0/5 root parts fixed-tactic closable.",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "Statement.LeanSphincs (pinned leanVM)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned layerCount 3, indexBits 26, layerHeight 8/8/10, bitsBelowLayer and leafOfIndex/treeOfIndex formulas characterised here.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6bef8baae539a0426fe48 in post-quantum-signatures Policy v7 libraries."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-uniform-height-top-key-collapse.json",
+    "reproduce": "pnp check research/submissions/leansphincs-uniform-height-top-key-collapse.json for format; then pnp preflight PR --wait (imports [Statement.LeanSphincs], theorem UniformHeightTopKeyCollapse.result, root anchored at Sphincs.indexBits)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalised the leanSPHINCS uniform-height top-key collapse: 256 reachable top keys of 1024, exact four-element fibres over middle trees, reuse forced by the 257th distinct top index. Written with AI assistance (Muse) under the contributor's direction; checked locally with Lean 4.36.0.",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    }
+  },
+  "limitations": "The fault is modelled at the index-extraction level: the top leaf is read as (idx / 65536) % 256 (uniform height-8 assumption) instead of idx / 65536, and reuse is stated as faulty-key repetition over the four middle trees t, t+256, t+512, t+768; the resulting WOTS+C forgery probability from four-time reuse and the authentication-path root mismatch are stated as consequences, not computed. Local compile used a faithful stub of the pinned constants because the Statement library is not installed locally; hosted 6-checker preflight is authoritative."
+}

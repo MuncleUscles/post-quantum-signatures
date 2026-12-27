@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS verification-cache key omission dichotomy: every omitted field admits a forged acceptance, the full triple key is exact",
+  "claim": "Exact XMSS verification-cache key omission dichotomy, proved in Lean 4.36.0 over the pinned EthLib declarations EthLib.Cryptography.Xmss.XMSSChecks (whose verify field checks an XMSSPubkey, a Bytes32 message and an XMSSSignature), XMSSPubkey, XMSSSignature and XMSS_SIGNATURE_SIZE. A verification-result cache accepts a presented triple when some previously checked triple with the same cache key had the cached verdict. Proved: if one triple verifies, a cache whose key omits the signature accepts every signature for that key and message, including a distinct forged signature that was never verified; a key omitting the message accepts that key and signature for every message, including a distinct unverified message; a key omitting the public key accepts that message and signature under every public key, including a distinct unverified key. So each of the three fields is necessary: omitting any one turns one genuine verification into acceptances the verifier never made. The full triple key is exact in both directions: positive cache acceptance holds if and only if the presented triple itself verifies, and negative cache rejection holds if and only if it itself fails. Negative caching has the dual poisoning boundary: one rejected signature under a signature-omitting key makes the cache reject a distinct signature for the same key and message even when that signature verifies, so an attacker who first presents garbage blocks the honest signature. Finally three full cache keys of 32 plus 32 plus the pinned 1556 signature bytes fit a 4860-byte budget exactly, and no fourth does.",
+  "novelty": "The failure surface is the verification-result cache key for XMSS checks, not the signature scheme equations: no credited brick on this track studies memoized verification verdicts. Cache and signer-state results here concern tree traversal, path deltas and key storage; anti-replay windows concern leaf freshness. What is new is the exact field-necessity classification over the pinned XMSSChecks.verify triple: omitting signature, message or public key each admits an explicit distinct forged acceptance from a single genuine verification, the full triple key is iff-exact for both positive and negative verdicts, and a signature-omitting negative cache provably rejects a distinct verifying signature after one garbage presentation.",
+  "prior_art": [
+    {
+      "reference": "XMSS verifier anti-replay window law (credited brick pr-1292 on this track)",
+      "relationship": "That classifies acceptance by leaf-index freshness against a replay window. This classifies acceptance by verification-cache key fields over the pinned XMSSChecks.verify triple; no leaf index, window or replay state appears."
+    },
+    {
+      "reference": "EthLib XMSS leaf counter exactness (credited brick pr-1297 on this track)",
+      "relationship": "That proves the pinned signer leaf counter draw succeeds iff below the top leaf. This is the verifier side: memoized verdicts keyed by subsets of the public key, message and signature fields, with forged acceptance and honest rejection boundaries. No counter or leaf draw appears."
+    },
+    {
+      "reference": "XMSS signature trailing-byte malleability dichotomy (in flight on this track)",
+      "relationship": "That is the presented-length parser boundary for the pinned XMSSSignature bytes. This assumes exact-length signatures and studies which triple fields a verdict cache key must contain; no parser or trailing byte appears."
+    },
+    {
+      "reference": "Rerandomizable signatures quotient SUF-CMA (credited brick pr-1354 on this track)",
+      "relationship": "That shows byte-level strong unforgeability fails when signatures can be rerandomized. Here the scheme and its signatures are fixed; the forgery is created by the verifier cache accepting a distinct signature, message or key that was never verified, and the full triple key restores exactness."
+    },
+    {
+      "reference": "Sampling audits cannot replace verification in aggregates (credited brick pr-221 on this track)",
+      "relationship": "That bounds escape probability when aggregate verification samples signatures. This is deterministic: a single cached verdict under an omitting key accepts every value of the omitted field, with an exact iff for the full key and a dual negative-cache poisoning boundary. No sampling or aggregate appears."
+    },
+    {
+      "reference": "XMSS WOTS codeword target-window forgery dichotomy (reserve on this track)",
+      "relationship": "That classifies forgery inside the WOTS digit-sum acceptance window from one revealed signature. This classifies forgery created by memoized XMSSChecks.verify verdicts; no codeword, digit sum or chain reveal appears."
+    },
+    {
+      "reference": "Batched leanSPHINCS verification cache capacity frontier (credited brick pr-682 on this track)",
+      "relationship": "That prices cache capacity for batched verification under a time-varying budget. This proves which fields the cache key must contain for verdict soundness: omitting any of public key, message or signature admits a distinct forged acceptance, and the full triple key is iff-exact. No capacity or budget appears."
+    },
+    {
+      "reference": "EthLib leanXMSS checks/prover placeholders exactness (open PR #2479 on this track)",
+      "relationship": "That characterizes the pinned rejectAll and acceptAll placeholder checks and the zero prover. This quantifies over every XMSSChecks value and classifies memoized verdicts by cache key fields; no placeholder check or prover appears."
+    }
+  ],
+  "research_direction": "XMSS verification deployment: exact cache-key field necessity for memoized XMSSChecks.verify verdicts and poisoning boundaries.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Selected 2026-12-27 as the next pq-sig reserve after the FORS root prefix-verification piece was merit-rejected, so a wholly new family is required: transplant, downgrade, reorder, prefix-verification, dyadic subtree, FORS index-chunk reuse, trailing-byte, WOTS codeword target window, hypertree, Lamport subcube, bitmask reuse, chameleon, MuSig, stealth, Shamir, batch-verification and generic-protocol-object families are all avoided. Local bricks index searched for memoization, poisoning, verification result and result cache: zero hits; cache hits are tree traversal, path delta and key storage results distinguished in prior_art. Statement stated and proved directly over the pinned XMSSChecks.verify triple; six root conjuncts so the single byte-fit conjunct against the pinned XMSS_SIGNATURE_SIZE is one sixth of the statement, with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Xmss.XMSSChecks.verify field, XMSSPubkey and XMSSSignature types and XMSS_SIGNATURE_SIZE declaration anchor the root theorem: the cached verdict is over that pinned triple.",
+        "priority_evidence": "EthLib/Cryptography/Xmss/Checks.lean defines XMSSChecks.verify : XMSSPubkey -> Bytes32 -> XMSSSignature -> Bool; Types.lean defines XMSS_SIGNATURE_SIZE = 1556."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazin",
+          "Kiefer"
+        ],
+        "relationship": "Defines XMSS verification as a function of the public key, message and signature, the three fields whose cache-key necessity is classified.",
+        "priority_evidence": "RFC 8391 XMSS verification algorithm inputs."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "Defines SLH-DSA verification over public key, message and signature, the same triple a verification-result cache must key on in full.",
+        "priority_evidence": "FIPS 205 signature verification algorithm inputs."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-verification-cache-key-omission-forgery-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Checks (lean --trust=0); exit code 0 and #print axioms XmssCache.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the XMSS verification-cache key omission target avoiding credited, rejected, in-flight and competing families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Abstract cache model: a cache accepts or rejects a presented triple exactly when a previously checked triple with the same key had that verdict, for the pinned XMSSChecks.verify function; cache eviction, expiry, concurrency, hash collisions in a hashed cache key, and timing side channels are not claimed. Distinct forged field values exist because each pinned field type has at least two elements, proved from explicit zero and one byte vectors."
+}

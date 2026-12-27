@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanXMSS digest-input binding exact frontier: fields and leaf index jointly injective, both relaxations collide (formal)",
+  "claim": "The pinned leanXMSS message digest binds every field exactly, and both hypotheses are necessary. For LeanXmss.digestInput (EthLib.Cryptography.Proofs.HashSignatures at EthLib e01e5968, the 124-byte input R || P || root || frame(ctx) || M || BE_32(e) that LeanXmss.verify hashes to obtain the WOTS+C digits): (1) joint injectivity - if R, P, root and R', P', root' are each 20 bytes and e, e' < 2^32, then digestInput R P root m e = digestInput R' P' root' m' e' forces R = R', P = P', root = root', m = m' and e = e', so no two distinct (randomizer, public parameter, root, message, leaf index) tuples ever hash the same digest input; (2) sharpness in the index: digestInput at e + 2^32 equals digestInput at e for every e, so the 2^32 lifetime bound is the exact period of the index binding; (3) sharpness in the field lengths: moving one byte across the R/P boundary, digestInput (R ++ [b]) P root m e = digestInput R (b :: P) root m e, so dropping the fixed 20-byte field lengths admits explicit cross-field collisions. Consumer: LeanXmss.verify's digit extraction - the constant-sum gate and chain walk are driven by a digest that provably commits to the randomizer, both public-key halves, the message and the one-time-key index, with aliasing exactly at the two stated relaxations and nowhere inside the deployed parameter range.",
+  "novelty": "Fresh GitHub search 2026-12-27 on post-quantum-signatures: 'digestInput' 0 PRs, 'messageDigestInput' 0, 'address aliasing ADRSc' 0; title-keyword searches 'digest binds leaf' (10, unrelated: Merkle domain separation, quorum capacity, two-signature exposure) and 'leaf index alias' (20; nearest closed #2629 is EthLib toLE/ofLE wire fibres of the leaf index alone, and open #5144/#3144 are leanSPHINCS digest bit partitions). Upstream LeanXmss defines digestInput and verify with no binding lemma: nothing states that the 124-byte concatenation is injective in its five fields, that the deployed field lengths and leafIndex range are exactly the injective regime, or where aliasing begins outside it. This submission proves joint injectivity over all five fields plus both sharp relaxations (index period exactly 2^32, one-byte cross-boundary shift). Nearest credited neighbours are HashChain strong-payload decoder necessity (in flight #5189, antichain extraction) and logCounted distinct-vs-total (#5054): different function, technique (fixed-length append peeling plus big-endian period/roundtrip at width 4) and consumer (leanXMSS verify digit extraction); no statement or proof is reused.",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned LeanXmss.digestInput, LeanXmss.verify, Signature.randomizer/leafIndex, PublicKey.parameter/root (Spec/Schemes/LeanXmss.lean via EthLib.Cryptography.Proofs.HashSignatures at e01e5968)",
+      "relationship": "Definitions only: verify hashes digestInput randomizer parameter root message leafIndex and gates on the digit sum. No injectivity or aliasing statement upstream. This submission proves the digest input is jointly injective in all five fields in the deployed regime and exactly where that fails outside it."
+    },
+    {
+      "reference": "EthLib pinned HashSig.bigEndian / HashSig.ofBigEndian (Spec/Schemes/HashSignatures.lean at e01e5968)",
+      "relationship": "The BE_32 index suffix. Upstream gives no roundtrip or period lemma at width 4; the proof establishes ofBigEndian (bigEndian 4 e) = e for e < 2^32 and bigEndian 4 (e + 2^32) = bigEndian 4 e as auxiliary steps toward the digestInput frontier, not as the submitted statement."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #2629 (leanXMSS leaf-index wire aliasing, EthLib toLE/ofLE fibres)",
+      "relationship": "Leaf-index encoding fibres in isolation, little-endian EthLib codec. This submission is about the pinned digestInput concatenation: joint binding of randomizer, parameter, root, message and index, with the big-endian suffix period and the cross-field boundary shift as the two sharp relaxations."
+    },
+    {
+      "reference": "post-quantum-signatures closed PR #2385 (exact big-endian word codec for pinned leanSPHINCS)",
+      "relationship": "Codec roundtrip/truncation at every width for the SLH-DSA surface. Here the width-4 codec facts are only proof steps; the statement is the five-field digest-input binding frontier for leanXMSS verify, including field-length necessity, which no codec result states."
+    },
+    {
+      "reference": "post-quantum-signatures in-flight HashChain strong-payload decoder-injectivity necessity #5189 and credited logCounted #5054 (this account)",
+      "relationship": "Same necessity-plus-sharp-witness form, different pinned function and consumer: antichain extraction and extraction-log counting versus leanXMSS digest-input binding. No statement, witness or proof is reused."
+    }
+  ],
+  "research_direction": "Exact field-binding frontier for the pinned leanXMSS verifier's digest input.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search 2026-12-27: digestInput 0 PRs, messageDigestInput 0, 'digest binds leaf' and 'leaf index alias' title searches show only unrelated or single-field codec neighbours (closed #2629 toLE/ofLE fibres, closed #2385 big-endian codec). Proof: fixed-length append peeling from the suffix (bigEndian width 4, message 40 bytes, frame context, then root/P/R at 20 bytes each), width-4 big-endian roundtrip and 2^32 period by explicit four-byte form and omega,  the two sharp witnesses by period rewrite and append associativity. Compiled in verifier assembled form (imports separate: EthLib.Cryptography.Proofs.HashSignatures; source without imports, namespace Contribution, B_-wrapped) against the real pinned EthLib e01e5968 checkout (pinned/EthLib-e01e, HashSignatures module built from pinned source), lean --trust=0, axioms propext/Quot.sound only, no w[i] notation, no match-splitter dependency."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-digest-input-binding-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanxmss-digest-input-binding-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5a429cb8f2A7565bdf61c99c5599BfA0F9C3c640",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Target selection by fresh dedup search on the HashSignatures surface, derivation of the joint five-field injectivity frontier with both sharp relaxations, Lean formalization anchored to pinned LeanXmss.digestInput with no self-defined notions in the root statement, local kernel verification against the real pinned EthLib e01e5968, and submission packaging. AI-assisted throughout."
+  },
+  "limitations": "Binding is at the digest-input level: equal digest inputs force equal fields in the deployed regime, but nothing is claimed about Keccak-256 collision resistance of the digest itself, the digit-sum gate, or chain/root verification. The index period and boundary-shift collisions are outside the deployed regime (in verify, randomizer/parameter/root are the fixed 20-byte fields and leafIndex is read from 4 bytes); they delimit the frontier, they are not deployed attacks."
+}

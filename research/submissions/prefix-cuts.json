@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Compute every accepted byte prefix of a fixed EthLib XMSS claim-set buffer from two entry bounds",
+  "claim": "PrefixCuts.result proves for arbitrary raw input, requested statements and signature verifier that a prefix within the buffer passes native aggregate verification iff its byte size is entry-aligned and its entry count lies in the computed inclusive interval. Inverted bounds mean no accepted prefix.",
+  "novelty": "The lower endpoint takes the latest first occurrence among requested claims, using a past-end sentinel for a missing claim. The upper endpoint counts entries before the first foreign or rejected signature. A decoder refinement proves all partial cuts fail and each aligned cut uses exactly the corresponding initial segment of a single shared list of complete frames, even when the original buffer is malformed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L63-L94",
+      "relationship": "Requires complete entries, verified membership and coverage of every claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3982",
+      "relationship": "My earlier diagnostic reports an error for a given proof. Here two indices decide all byte cuts, including earlier accepted prefixes of a malformed proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3838",
+      "relationship": "My streaming checker decides a final verdict over chunks. Here a single interval describes all prefix verdicts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Possible sizes over all proofs differ from the cut set of one fixed arbitrary buffer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2746",
+      "relationship": "Set invariance concerns complete entries. Prefix boundaries depend on the actual order and incomplete cuts."
+    }
+  ],
+  "research_direction": "Implementation correctness of framing and exact claim coverage for EthLib XMSSChecks.claimSet",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L63-L94",
+        "relationship": "Requires complete entries, verified membership and coverage of every claim.",
+        "title": "EthLib claim-set decoder and verifier",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3982",
+        "relationship": "My earlier diagnostic reports an error for a given proof. Here two indices decide all byte cuts, including earlier accepted prefixes of a malformed proof.",
+        "title": "Certified first-error reporting for the EthLib XMSS claim-set checker",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3838",
+        "relationship": "My streaming checker decides a final verdict over chunks. Here a single interval describes all prefix verdicts.",
+        "title": "Bounded streaming acceptance for EthLib XMSS claim-set aggregate proofs at every byte split",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+        "relationship": "Possible sizes over all proofs differ from the cut set of one fixed arbitrary buffer.",
+        "title": "EthLib claim-set XMSS aggregate proofs are exact: accepted sizes are 1620*n for n>=distinct claims, duplicate padding free, foreign padding rejected",
+        "authors": [
+          "jinlimen956-lgtm"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared native framing and claim coverage with first-error diagnostics, streaming verification, possible proof lengths and set invariance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/prefix-cuts.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/prefix-cuts.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa developed the shared frame decoder, byte-cut refinement, interval computation and native equivalence theorem and checked a separate finite model."
+  },
+  "limitations": "Prefix queries start at byte zero and preserve the original bytes. Bounds apply to a fixed verifier and statement array. The reference implementation can rescan the decoded list per requested claim. This does not infer an intended transport boundary or permit ignoring trailing data in a protocol requiring full consumption. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

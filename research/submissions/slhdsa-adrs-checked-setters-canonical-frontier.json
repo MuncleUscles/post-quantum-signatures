@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned SLH-DSA ADRS checked-setter exact frontier: width gates, alias words, type-and-clear canonicalization, ADRSc gate order",
+  "claim": "Contribution.result (Lean 4.36, imports [Mathlib.Tactic], with the pinned HashSig/SLHDSA/Address.lean definitions transcribed verbatim in-source because the HashSig.* prefix is outside the pinned import set, dependencies []) characterizes the external-construction boundary of the pinned VCVio SLHDSA.Adrs tweak address with zero hypotheses. (1) setLayerAddressChecked succeeds with exactly the unchecked setter iff the layer is below 256^4 and fails with exactly outOfRange 4 l iff 256^4 <= l, both endpoints sharp; setTreeAddressChecked is the same frontier at the 96-bit width 256^12. (2) All five checked word setters (key-pair, chain, tree-height, hash, tree-index) share the exact 32-bit frontier, and the FIPS aliases are indistinguishable checked or not: setChainAddress = setTreeHeight and setHashAddress = setTreeIndex as values and as checked computations, so chain-vs-height and hash-vs-index domain separation rests only on the type word. (3) Sequential layer-then-tree checked construction succeeds iff both fields fit, the first failing gate masks the second, and when both overflow the two orders report different errors, so the error identifies the construction order. (4) setTypeAndClear remembers exactly layer, tree and type (fiber iff), is idempotent, and its result is canonical iff layer < 256^4 and tree < 256^12 for every one of the seven types: it repairs the type code and all type-dependent padding and never repairs a layer or tree overflow. (5) encodeChecked succeeds exactly on canonical addresses with the exact 32-byte toBytes value, sole error noncanonicalAddress. (6) compressSha2Checked has three gates in exact order: noncanonicalAddress masks both width errors, then outOfRange 1 layer at layer >= 256, then outOfRange 8 tree at tree >= 256^8, with the exact 22-byte compressSha2 value iff canonical, layer < 256 and tree < 256^8. This is an address/tweak component law, not a full signature parameter set, so no sig_bytes, EIP-7623 gas, signing-hash or q_s figure is claimed.",
+  "novelty": "Searched open and merged PRs of MuncleUscles/post-quantum-signatures on 2026-12-27 for setLayerAddressChecked, setTypeAndClear, requireFits, compressSha2Checked, encodeChecked, AddrType.ofCode and ADRS checked setters: no hits. Closest work is the closed PR 3343 on the ADRS wire decode boundary (accept iff 32 bytes and canonical, error split) and credited leanSPHINCS Address.toBytes frontier PR 2988; neither treats the checked setters, their sequential first-failure masking, the alias-word indistinguishability, setTypeAndClear canonicalization fiber, or the compressSha2Checked gate order. Upstream VCVio proves only fits_iff, per-field simp projections and canonical serialization roundtrips; the exact ok/error dichotomies with sharp endpoints, order-observable errors, and the canonical-iff-layer/tree-fit characterization of setTypeAndClear are new here.",
+  "prior_art": [
+    {
+      "reference": "Exact FIPS 205 SLH-DSA ADRS wire decode boundary: accept iff 32 bytes and canonical, complete 3-way error split (PR 3343, closed)",
+      "relationship": "Closest ADRS boundary result: decoding wire bytes. This submission is the complementary construction side: checked setters, sequential masking, alias words, type-and-clear canonicalization and checked serialization gate order, none of which PR 3343 states."
+    },
+    {
+      "reference": "leanSPHINCS Address.toBytes exact frontier: 32-byte ADRS injective, zero pad, type word at most 7 (PR 2988, merged)",
+      "relationship": "Serialization injectivity for the leanSPHINCS address type. This submission is over the pinned VCVio SLHDSA.Adrs checked construction and ADRSc checked compression gates, not byte injectivity."
+    },
+    {
+      "reference": "VCVio HashSig/SLHDSA/Address.lean at de1c84d6: Adrs.Fits, requireFits, checked setters, isCanonical, encodeChecked, compressSha2Checked definitions",
+      "relationship": "Pinned upstream definitions the statement is over. Upstream proves fits_iff and canonical roundtrips only; the exact frontiers proved here are not upstream lemmas."
+    }
+  ],
+  "research_direction": "Defensive tweak-address boundary: exact checked ADRS setter widths, alias words, type-and-clear canonicalization, ADRSc gate order.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/HashSig/SLHDSA/Address.lean",
+        "title": "SLH-DSA Addresses (ADRS): checked setters, isCanonical, encodeChecked, compressSha2Checked",
+        "authors": [
+          "VCVio contributors"
+        ],
+        "relationship": "Pinned upstream declarations the root statement is over: SLHDSA.Adrs, AddrType, CodecError and the checked construction/serialization gates.",
+        "priority_evidence": "Pinned in Policy v7 stack (VCVio@de1c84d6) per track policy."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3343",
+        "title": "Exact FIPS 205 SLH-DSA ADRS wire decode boundary",
+        "authors": [
+          "track contributor"
+        ],
+        "relationship": "Closest prior ADRS boundary work, decode side only; checked-setter construction frontier not covered.",
+        "priority_evidence": "Closed PR 3343 checked 2026-12-27 before drafting."
+      }
+    ],
+    "discovery_basis": "Inventoried pinned VCVio HashSig/SLHDSA and EthLib Cryptography helpers 2026-12-27, duplicate-checked open/merged PRs by helper name (base2b, leaf counter, Merkle covers/helpers, WOTS checksum all covered; setLayerAddressChecked/compressSha2Checked/requireFits zero hits), and picked the uncovered checked-setter sibling. Proof typechecked against verbatim mirror definitions with Lean 4.36.0, axioms propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slhdsa-adrs-checked-setters-canonical-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/slhdsa-adrs-checked-setters-canonical-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10254777bf3cAf01aE19E432cc94fC0D203Fd099",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent inventoried pinned VCVio/EthLib signature helpers, duplicate-checked open and merged PRs by helper name, selected the uncovered SLH-DSA ADRS checked-setter frontier, designed the six-part exact statement (width dichotomies with sharp endpoints, alias indistinguishability, sequential first-failure masking with order-observable errors, setTypeAndClear fiber and canonicalization iff, encodeChecked and compressSha2Checked gate order), proved it in Lean, verified against verbatim mirror definitions with Lean 4.36.0 (axioms propext, Classical.choice, Quot.sound), and wrote this record. Human direction: Brown delegated the ethpq PQS exact-frontier submission."
+  },
+  "limitations": "Component law for the structured SLHDSA.Adrs record only: no concrete hash, tweakable-hash security, signer/verifier code or full SLH-DSA parameter set is modelled, and canonicality is the pinned isCanonical predicate, not a claim about any external implementation. The alias indistinguishability is a statement about the address words themselves; domain separation in a full scheme also depends on how callers set the type word before hashing, which is outside this statement. No signature 5-tuple is claimed."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "QuantumFoundations.MatrixMap.Kraus"
+  ],
+  "source": "namespace Contribution\n\ntheorem result :\n    ∀ {A B : Type} [Fintype A] [Fintype B] [DecidableEq A]\n      (Φ : Quantum.MatrixMap A B),\n      (Φ.IsCP ∧ Φ.IsTP) ↔\n        ∃ S : Matrix (B × (B × A)) A Complex,\n          Φ = LinearMap.comp\n              (Quantum.MatrixMap.traceRight B (B × A))\n              (Quantum.MatrixMap.conj S) ∧\n            Matrix.conjTranspose S * S = 1 := by\n  intro A B _ _ _ Φ\n  constructor\n  · rintro ⟨hcp, htp⟩\n    exact hcp.exists_stinespring_of_isTP htp\n  · rintro ⟨S, hΦ, hS⟩\n    let K : (B × A) → Matrix B A Complex :=\n      fun r => S.submatrix (fun b => (b, r)) id\n    have hst : Quantum.MatrixMap.stinespring K = S := by\n      funext ⟨b, r⟩ a\n      rfl\n    have hsum :\n        Finset.sum Finset.univ\n            (fun r => Quantum.MatrixMap.conj (K r)) = Φ := by\n      rw [hΦ, ← hst]\n      exact Quantum.MatrixMap.sum_conj_eq_traceRight_comp_conj K\n    have hgram :\n        Finset.sum Finset.univ\n            (fun r => Matrix.conjTranspose (K r) * K r) = 1 := by\n      rw [← Quantum.MatrixMap.conjTranspose_stinespring_mul_stinespring,\n        hst]\n      exact hS\n    constructor\n    · rw [← hsum]\n      exact Quantum.MatrixMap.isCP_sum_conj K\n    · rw [← hsum]\n      exact Quantum.MatrixMap.isTP_sum_conj_iff.mpr hgram\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

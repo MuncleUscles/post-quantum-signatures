@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact deadline oracle for ordered EthLib XMSS proof merges with staggered arrivals",
+  "claim": "Let f(t,i) denote a proposed exclusive endpoint. Initialize with the singleton if ready at zero, otherwise i. At each round take the larger of the ready singleton endpoint (i if unavailable) and f(t,f(t,i)). For every nonempty interval [i,j), j <= f(t,i) iff there exists an accepted proof for that ordered batch reachable by deadline t from the given leaf bytes using only waiting and unit-time adjacent binary native merges. Leaf batches may contain several statements.",
+  "novelty": "The oracle removes split search. Two lookups per position per round suffice, despite arbitrary arrival order and a merger whose bytes may depend on bracketing. The key is monotonicity in the starting position even across readiness discontinuities. It bounds every competing split and justifies taking the longest earlier left prefix when waiting alone fails. Simultaneous induction realizes every shorter endpoint too, constructing an accepted native proof at the selected split. This applies ordered minimax scheduling to actual proof-producing transitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+      "relationship": "Instantiates MergeSoundOn on two different interval batches at each internal node and threads the real mergeProofs output through the reachability witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2158",
+      "relationship": "Composition proves acceptance under regrouping. Here the existence of an ordered derivation by a deadline is decided exactly without enumerating regroupings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5071",
+      "relationship": "The row compiler uses a sequential accumulator. Here arrivals are arbitrary and binary subtrees can execute in parallel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4777",
+      "relationship": "Worker placement addresses out-of-order storage rather than the earliest possible ordered proof tree."
+    }
+  ],
+  "research_direction": "Scheduling native binary aggregation under arbitrary release times",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Checks.lean",
+        "relationship": "Instantiates MergeSoundOn on two different interval batches at each internal node and threads the real mergeProofs output through the reachability witness.",
+        "title": "EthLib.Cryptography.Proofs.Xmss.Checks",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public source pinned in the Signatures policy before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned declarations with the related Signatures repository submissions and PRs cited here. No global priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-deadline.json",
+    "reproduce": "Run pnp check research/submissions/xmss-deadline.json --lean with the pinned isolated checker."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x083f342c872b945e7f1c6ecbf9c4bb0fa66ff5b8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex"
+    },
+    "contributions": "Codex for tumhi4 selected the implementation question, developed the criterion and wrote the Lean proof using the cited EthLib declarations."
+  },
+  "limitations": "Unbounded parallelism, integer times and one round per binary merge. Assumes valid leaf proofs, interval concatenation and native merge soundness. The recurrence specifies the table, with no machine runtime or byte cost result. It does not compare unrestricted prover calls."
+}

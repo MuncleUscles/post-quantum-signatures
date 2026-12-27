@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned HashSig buildTree leaf+node call trace exact: keygen budget 2^(l+1)-1, window census, schedule value-independent",
+  "claim": "Contribution.result (Lean 4.36, imports [EthLib.Cryptography.Proofs.HashSignatures], dependencies []) instruments the pinned HashSig.OverPermutation.buildTree with logging leaf/node wrappers that record each invoked call as a (level, index) pair in a StateT (List (Nat x Nat)) Id computation, leaf calls tagged level 0 and node calls tagged by the level of the node they compute, for every level l, index j, leaf function and node function over HashSig.Digest = BitVec 128. Every part is a property of the actual logged run Id.run ((buildTree (logLeaf leaf) (logNode node) l j).run []): (1) exact trace and value transport: the run returns exactly the plain Id buildTree value paired with the postorder trace (left subtree, right subtree, own node call); (2) exact keygen call budget: trace length + 1 = 2^(l+1), so a height-l build makes exactly 2^(l+1)-1 leaf+node calls, no more, for arbitrary leaf/node functions; (3) exact leaf-call count: exactly 2^l of the recorded calls are leaf calls; (4) window census: a call (k, i) occurs in the trace iff k <= l and j*2^(l-k) <= i < (j+1)*2^(l-k), so leaf calls are exactly the window [j*2^l, (j+1)*2^l) and node calls exactly the internal positions below (l, j); (5) the trace is duplicate-free, no leaf or node position is ever computed twice in one build; (6) schedule independence: for every other leaf and node function the trace is identical, so the call schedule depends only on l and j, never on leaf or hash values; (7) first call is the leftmost leaf (0, j*2^l) and last call is the root call (l, j); (8) subtree split law: the height-(l+1) trace is the left subtree trace, then the right subtree trace, then the root call. Five-tuple context: this is a component call-budget law for the shared Merkle build, not a full signature parameter set, so sig_bytes, EIP-7623 gas and q_s are not claimed; signing/keygen hashes for one height-l buildTree call are exactly 2^l leaf evaluations plus 2^l-1 node hashes.",
+  "novelty": "Search 2026-12-27 of 1,641 credited submissions on origin/research and 300 open PR titles: no HashSig buildTree call trace, leaf-call schedule or leaf+node budget result (0 credited, 0 open for buildTree). Closest credited work: the EthLib Merkle node hash-call trace records only internal hash positions of EthLib node, where leaves are pure values, not monadic computations, so it states no leaf evaluations, no leaf/node interleaving and no total keygen call count; the buildTree dependency window proves which leaves the value depends on, not which calls happen or in what order; the buildTree worklist machine counts interpreter ticks for pure leaf/node functions, not the native call trace; the HashSig/EthLib Merkle bridge identifies values, not schedules; own credited PR 5073 gives the walkChain chain-walk schedule, a different component. Increment: instrumenting both monadic arguments of the pinned buildTree itself to get the exact interleaved postorder leaf+node trace, the 2^(l+1)-1 total budget, the 2^l leaf count, the unified (k, i) window census, duplicate-freeness, schedule independence, first/last calls and the subtree split, proved by induction through the StateT logging monad with value transport to the plain Id build.",
+  "prior_art": [
+    {
+      "reference": "Pinned EthLib Merkle node exact hash-call trace: value-independent postorder, length 2^l-1, no repeats, sharp window iff (credited)",
+      "relationship": "Closest trace result, but for EthLib Merkle node where leaves are pure values: only internal hash positions are recorded. This submission instruments HashSig buildTree, whose leaf argument is a monadic computation (one WOTS keypair generation per leaf in keygen), and records leaf calls interleaved with node calls, the total 2^(l+1)-1 budget and the leaf census."
+    },
+    {
+      "reference": "Pinned HashSig buildTree exact dependency window: window agreement is sufficient, every window leaf sharp, same-level windows tile exactly (credited)",
+      "relationship": "Value-dependence of the build root on its leaf window. No call order, call count, duplicate-freeness or schedule independence is stated there."
+    },
+    {
+      "reference": "An explicit worklist for pinned HashSig buildTree with effect preservation and exact digest stack and step budgets (credited)",
+      "relationship": "Interpreter tick budget for pure leaf/node functions. This submission traces the native monadic build itself for arbitrary leaf/node functions, including which positions are invoked and in what order."
+    },
+    {
+      "reference": "Pinned HashSig walkChain hash-call schedule exact: verifier cost capped at table size, schedule value-independent, checkpoint split (own PR 5073, credited 150 points)",
+      "relationship": "Own credited chain-walk schedule for the verifier component. This submission is the complementary keygen-side component, the Merkle build, with a branching postorder trace rather than a linear index range."
+    }
+  ],
+  "research_direction": "Defensive keygen-cost law: exact HashSig buildTree leaf+node call trace, total budget, window census, schedule independence.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/HashSignatures.lean",
+        "title": "HashSig declarations: Digest, nodePayload, buildTree (re-exported by EthLib.Cryptography.Proofs.HashSignatures)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned upstream declarations the root statement is over: HashSig.Digest (BitVec 128), HashSig.OverPermutation.nodePayload and HashSig.OverPermutation.buildTree. Leaf and node functions universally quantified; no hash distribution assumed.",
+        "priority_evidence": "Pinned in Policy v7 stack per track AGENTS.md (EthLib@7e6e4b91, LeanVM@b813e679)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5073",
+        "title": "Own attempt 10: walkChain call schedule cap (credited 150 points 2026-12-27)",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Own credited predecessor in the defensive cost-law direction for the chain-walk component; this submission applies the logging instrumentation to the distinct Merkle-build component with a branching trace.",
+        "priority_evidence": "PR 5073 credited 150 points, novelty/significance/reusability 1/1/1, decided 2026-12-27T02:19:08Z."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions (1,641 on origin/research) and 300 open PR titles 2026-12-27 for buildTree, call schedule, trace, logging, leaf-call: buildTree appears only in dependency-window, worklist-machine and bridge results; the only Merkle call trace is EthLib node hash positions with pure leaves. No leaf+node interleaved trace or total keygen call budget for the pinned HashSig build. Classical Merkle build cost intuition conceded; formalization mode."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-hashsig-buildtree-call-trace-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-hashsig-buildtree-call-trace-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent scouted novelty across 1,641 credited submissions and 300 open PR titles, designed the logging leaf/node instrumentation of pinned buildTree, proved exact postorder trace, total budget, leaf count, window census, duplicate-freeness, schedule independence, first/last calls and subtree split by induction, verified against verbatim mirror HashSig definitions with Lean 4.36 (axioms propext, Classical.choice, Quot.sound; fixed-tactic triviality self-test 0 of 8 parts closed), and wrote this record. Human direction: Newton directed defensive restart on 2026-12-25 and the standing ethpq pipeline; PR 5073 credit freed the slot on 2026-12-27."
+  },
+  "limitations": "leaf and node are universally quantified: no concrete hash, random-oracle distribution, ADRS/tweak separation or full keygen code is modelled, and the count is buildTree leaf/node invocations only, not Keccak permutations inside a leaf evaluation or node hash. The budget bounds keygen work for one build; it does not by itself prove root correctness against a verifier path, which is credited bridge work not reproved here. No full signature 5-tuple is claimed."
+}

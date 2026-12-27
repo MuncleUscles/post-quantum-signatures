@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Salted hash-then-sign (#867): its linear N·T·2^-256 hashing term is tight up to a factor of about 3 in its own random-permutation game (formal)",
+  "claim": "Proves Slb.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), a matching lower bound for the linear multi-target term of credited #867 (Salted.result, salted hash-then-sign in the random-permutation SUF-CMA game). For every base scheme over answers Option Sig that is Correct, with key generation and signing within K and S calls of pi, N distinct non-empty messages ms of at most L bytes and Q distinct 32-byte salts cs, h = floor((L+32)/136) + 1, T = K + N(h+S) + h and T + Q <= 2^1500, the adversary adv ms cs makes at most Q + N h calls of pi and N signing requests (QueryCostAtMost) and wins #867's own game forgeryGame (saltedScheme base toMsg mkF L) under runWithRandomPermutation with probability at least 1 - (1 - (N 2^1344 - T - Q) 2^-1600)^(Q - T) - ((3 + 2^-98) N T 2^-256 + T(T+1) 2^-510). The adversary asks for signatures on ms, hashes each signed message under its returned salt, then hashes the empty message under each salt of cs and returns the first whose digest equals a signed digest, with that signature; the empty message was never signed, so the forgery is fresh. Correct means: the signer always answers, and the verifier accepts its answer on every permutation table that keeps the forward answers of the signing run (KeccakCollision.Keeps of #867), itself started from a table keeping those of key generation. For N Q 2^-256 small and Q much larger than T and #867's V the bound is about N Q 2^-256; under its hypotheses #867 bounds this adversary's hashing loss by (3 + 2^-98) N T' 2^-256 + T'(T'+1) 2^-510 with T' >= Q + T, so #867's linear term is tight up to a factor of about 3 (this comparison is arithmetic, not part of the theorem). Game and model: Statement/SufCma.lean lines 51-66 (forgeryGame), Statement/RandomPermutation.lean lines 108-115 (lazily sampled pi over Keccak-f[1600] states). Parts: jg_eq, pre_good, pre_supp, tgs_run, digs_nodup, fd_miss, fresh_ge, win_of_hit, qca_adv.",
+  "novelty": "New: (1) the first lower bound in #867's game, whose record says 'No matching lower bound (generic multi-target attack) is proved here': an explicit adversary with proved costs and success probability. (2) Its parts: a signing-phase invariant through an arbitrary base scheme (every answer logged with its digest in the table and, by Correct, accepted later); distinct target digests derived from #867's good-log event rather than assumed; a product-form miss bound for the candidate search in the lazily sampled permutation, with a lower count of 2^1344 states per digest (#867 proves only the upper count) and candidates already hashed charged to Q - T. Reused by name through the declared dependency #867: the scheme, the joint game (gameH, implX), the good-log bounds (goodRun, goodAdv, total_le, clean_le) and no_coll. The per-call hit argument is the mechanism of #548 part (3) (leanXMSS message hash, fixed returned signatures and given distinct targets); its lower bound for a uniform draw outside a list (pr_ua_ge) is copied and adapted.",
+  "limitations": "Correct is perfect correctness over every table that extends the honest runs; a base whose verifier needs pi calls that signing did not make, or inverse calls, may not satisfy it, and it is not checked for leanSPHINCS or leanXMSS. The error subtracted is #867's own at T, so the bound says something only when N Q is well above 3 N T. The comparison with #867's upper bound, and the factor of about 3, are arithmetic outside the theorem. As in #867: the salt is 32 bytes before the message, messages are at most L bytes, K and S are hypotheses, T + Q <= 2^1500, classical adversaries, Keccak-f[1600] modelled as a random permutation; the capacity term T(T+1) 2^-510 is not matched. The forgery is on the empty message, so ms must not contain it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/867",
+      "relationship": "misaka-eth, credited: the salted scheme, its SUF-CMA game and the upper bound with the linear N T 2^-256 term, stated without a matching lower bound. Declared dependency; this record gives the lower bound in the same game."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/548",
+      "relationship": "misaka-eth, credited: leanXMSS message hash across N keys, exact multi-target law and an attack attaining it (part 3) for given signatures and distinct targets. Same per-call mechanism; its uniform-draw lower bound is copied and adapted here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1156",
+      "relationship": "Lord-Bogdanoff, credited: two-sided adaptive multi-target preimage and collision bounds for the Keccak signature sponge. Another game, without a signer or salts; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4154",
+      "relationship": "PowerVANO, closed: one call and one signing request forge a scheme over precomputed one-time keys (necessity of an n-fold loss). Another scheme and loss; not used."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean#L51-L66",
+      "relationship": "The pinned SUF-CMA game forgeryGame, imported unchanged; #867's salted scheme is played in it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean#L108-L115",
+      "relationship": "The pinned random-permutation model (lazily sampled pi over Keccak-f[1600] states) under which the probability is taken."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned hash-based SUF-CMA games: matching lower bounds that show where proved losses are tight",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/867",
+        "title": "Salted hash-then-sign keeps SUF-CMA in the random-permutation game with a linear N·T·2^-256 hashing loss instead of the birthday 2T²·2^-256 (formal)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Its stated limitation (no matching lower bound) is the gap closed.",
+        "priority_evidence": "Credited record salted-hash-then-sign-linear-suf-cma."
+      }
+    ],
+    "discovery_basis": "Credited records and PR titles and bodies of every state up to #5398 were searched on 2026-12-27 for salted hash-then-sign, multi-target lower bounds and #867: no lower bound for #867's game exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/salted-hash-then-sign-linear-term-tight.json",
+    "reproduce": "Run pnp check research/submissions/salted-hash-then-sign-linear-term-tight.json --lean on the pinned Policy v7 verifier. The selected theorem is Slb.result; its parts are jg_eq, qca_adv, pre_good, pre_supp, tgs_run, digs_nodup, fd_miss, fresh_ge and win_of_hit, over #867's Salted.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-867-fc1c88671cec-200096e7047f",
+      "use": "saltedScheme and the game state the theorem; gameH, goodRun, goodAdv, no_coll, total_le and clean_le give the joint game and the good-log error.",
+      "importance": "Essential: the theorem is the matching lower bound for this record's own game and term, so the two are directly comparable."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter designed the adversary and proved the lower bound in Lean on #867's game and lemmas."
+  }
+}

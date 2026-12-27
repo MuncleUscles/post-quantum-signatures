@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Proofs.Xmss.Leaves"
+  ],
+  "source": "namespace Contribution\n\nopen EthLib.Cryptography.Xmss\n\n/-- Exact liveness frontier of a pinned leanXMSS signer: it can release a\nsignature in one step iff it is running and its persisted record is strictly\nahead of the counter in memory. In particular a signer restarted from its\nrecord alone can never sign: the record must first be persisted strictly\nahead of the in-memory counter. -/\ntheorem result :\n    (∀ signer : XmssSigner,\n      (∃ leaf next, XmssSignerStep signer [leaf] next) ↔\n        ∃ counter, signer.memory = some counter ∧\n          counter.nextLeafIndex < signer.record.nextLeafIndex) ∧\n    (∀ signer : XmssSigner,\n      ¬∃ leaf next,\n        XmssSignerStep { signer with memory := some signer.record } [leaf] next) := by\n  have liveness : ∀ signer : XmssSigner,\n      (∃ leaf next, XmssSignerStep signer [leaf] next) ↔\n        ∃ counter, signer.memory = some counter ∧\n          counter.nextLeafIndex < signer.record.nextLeafIndex := by\n    intro signer\n    constructor\n    · rintro ⟨leaf, next, step⟩\n      cases step with\n      | sign running drawn covered =>\n        obtain ⟨-, rfl, -⟩ := getNextXmssLeafIndex_ok_iff.mp drawn\n        exact ⟨_, running, covered⟩\n    · rintro ⟨counter, running, ahead⟩\n      exact ⟨counter.nextLeafIndex, _, XmssSignerStep.sign_of_lt running ahead⟩\n  refine ⟨liveness, fun signer stuck => ?_⟩\n  obtain ⟨counter, running, ahead⟩ := (liveness _).mp stuck\n  simp only [Option.some.injEq] at running\n  subst running\n  simp at ahead\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

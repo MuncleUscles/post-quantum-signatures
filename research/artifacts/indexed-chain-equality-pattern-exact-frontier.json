@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.Algorithms.IndexedChain.Basic"
+  ],
+  "source": "namespace Contribution\n\nopen VCVio.Algorithms.IndexedChain\n\nprivate theorem chain_pred (start d v : Nat) :\n    chain (fun _ w => w - 1) start d v = v - d := by\n  induction d with\n  | zero => rfl\n  | succ d ih => rw [chain_succ, ih]; omega\n\nprivate theorem chain_id (start d v : Nat) :\n    chain (fun _ w => w) start d v = v := by\n  induction d with\n  | zero => rfl\n  | succ d ih => rw [chain_succ, ih]\n\n/-- The equality pattern of two indexed-chain trajectories is exactly a tail:\nonce the trajectories meet they stay equal, every threshold tail is realized\n(by the decrement chain), and the empty pattern is realized (by the identity\nchain). -/\ntheorem indexedChain_equality_pattern_exact (start steps : Nat) :\n    (∀ {H : Type} (step : Nat → H → H) (x y : H) (d e : Nat),\n      d ≤ e → e ≤ steps →\n      chain step start d x = chain step start d y →\n      chain step start e x = chain step start e y) ∧\n    (∀ k : Nat, k ≤ steps →\n      ∃ (step : Nat → Nat → Nat) (x y : Nat),\n        ∀ d : Nat, d ≤ steps →\n          (chain step start d x = chain step start d y ↔ k ≤ d)) ∧\n    (∃ (step : Nat → Nat → Nat) (x y : Nat),\n      ∀ d : Nat, d ≤ steps → chain step start d x ≠ chain step start d y) := by\n  refine ⟨?_, ?_, ?_⟩\n  · intro H step x y d e hde _ heq\n    have hx := chain_add step start d (e - d) x\n    have hy := chain_add step start d (e - d) y\n    rw [Nat.add_sub_of_le hde] at hx hy\n    rw [hx, hy, heq]\n  · intro k _\n    refine ⟨fun _ w => w - 1, 0, k, fun d _ => ?_⟩\n    rw [chain_pred, chain_pred]\n    simp only [Nat.zero_sub]\n    constructor\n    · intro h; omega\n    · intro h; omega\n  · exact ⟨fun _ w => w, 0, 1, fun d _ => by rw [chain_id, chain_id]; exact Nat.zero_ne_one⟩\n\nend Contribution\n",
+  "theorem": "Contribution.indexedChain_equality_pattern_exact",
+  "dependencies": []
+}

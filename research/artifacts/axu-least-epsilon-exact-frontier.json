@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.UniversalHash"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The exact optimal epsilon for almost-XOR-universal hashing\n\nFor a keyed hash family, the pinned\n`UniversalHash.IsAlmostXorUniversal` predicate says every XOR\ndifference of the hashes of two distinct inputs occurs with\nprobability at most `ε` over a uniform key.  This result identifies\nthe exact frontier of that predicate: the least admissible `ε` is\nthe supremum, over distinct inputs and differences, of the\ndifference probability itself.  No smaller epsilon can work, and\nthe supremum always does, including the degenerate case of a\nsubsingleton input space, where the supremum is `0`.\n-/\n\nnamespace Contribution\n\nopen OracleComp\nopen scoped ENNReal\n\n/-- Exact least-epsilon frontier for pinned almost-XOR-universal\nhashing: the set of admissible epsilons has a least element, namely\nthe supremum of all XOR-difference probabilities at distinct\ninputs.  Upstream bounds this optimum from below by the inverse\noutput-space size and counts it for rational epsilons, but never\nidentifies the optimum itself. -/\ntheorem result {K D T : Type} [SampleableType K] [XorOp T]\n    (hash : K → D → T) :\n    IsLeast {ε : ℝ≥0∞ | UniversalHash.IsAlmostXorUniversal hash ε}\n      (⨆ x : D, ⨆ y : D, ⨆ _ : x ≠ y, ⨆ Δ : T,\n        Pr{let k ← $ᵗ K}[hash k x ^^^ hash k y = Δ]) := by\n  constructor\n  · intro x y hxy Δ\n    exact le_iSup_of_le x (le_iSup_of_le y\n      (le_iSup_of_le hxy (le_iSup\n        (fun Δ : T => Pr{let k ← $ᵗ K}[hash k x ^^^ hash k y = Δ]) Δ)))\n  · intro ε hε\n    apply iSup_le\n    intro x\n    apply iSup_le\n    intro y\n    apply iSup_le\n    intro hxy\n    apply iSup_le\n    intro Δ\n    exact hε x y hxy Δ\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

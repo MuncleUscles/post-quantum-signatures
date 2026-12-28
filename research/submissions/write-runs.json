@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Minimum setup and byte costs for refreshing a native XMSS proof merge across part boundaries",
+  "claim": "For every previous buffer, part array and natural setup charge, the segmented planner computes a mask that emits the native merge followed by the untouched old suffix. Its reported cost equals actual mask cost and fits a budget iff any correct byte mask does. Missing old bytes must be written.",
+  "novelty": "A run may cross empty parts and deliberately overwrite equal bytes to avoid another setup charge. The two-state suffix calculation composes directly over native proof parts without first flattening them. It is optimal even against masks chosen with access to the entire flattened target.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+      "relationship": "Defines the native ordered serialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+      "relationship": "Native merge length accounting provides the baseline for fully materialized output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5204",
+      "relationship": "My earlier fixed destination jobs address copy order. This planner chooses which bytes to copy and where runs begin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4739",
+      "relationship": "Changed authentication path blocks are a different objective. Here even equal bytes can be worth copying to avoid an additional setup charge."
+    }
+  ],
+  "research_direction": "Update an existing byte buffer from the ordered ByteArray parts of XMSSProver.claimSet.mergeProofs with a fixed setup charge per write run.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+        "relationship": "Defines the native ordered serialization.",
+        "title": "EthLib XMSSProver.claimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+        "relationship": "Native merge length accounting provides the baseline for fully materialized output.",
+        "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+        "authors": [
+          "ujfbeohmtahl"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5204",
+        "relationship": "My earlier fixed destination jobs address copy order. This planner chooses which bytes to copy and where runs begin.",
+        "title": "Exact completion criterion for out-of-order copies of native EthLib XMSS proof parts",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4739",
+        "relationship": "Changed authentication path blocks are a different objective. Here even equal bytes can be worth copying to avoid an additional setup charge.",
+        "title": "Exact dirty blocks for a masked XMSS authentication path copy at arbitrary buffer alignment",
+        "authors": [
+          "tumhi4"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared fixed copy assignments and changed-block marking with a reusable native merge destination, then formalized a two-state write-run cost recurrence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/write-runs.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/write-runs.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa derived and proved segmented planner composition, operational byte preservation, exact accounting and optimality against all correct masks."
+  },
+  "limitations": "Pure reference planner on known byte arrays with available destination capacity. Each true bit costs one unit and each maximal true run incurs one setup charge. Excludes comparisons, metadata, allocation and timing. No signature validity claim. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

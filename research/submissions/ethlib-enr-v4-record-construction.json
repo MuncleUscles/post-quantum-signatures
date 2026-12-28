@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "ENR v4 record construction accepted: makeRecordV4 output verifies, key unshadowed, node ID bound to signer (formal)",
+  "claim": "Given EthLib EIP-778 v4 node records: every record makeRecordV4 sk seq pairs returns verifies under verifyV4, keeps the caller's sequence number, has strictly increasing unique keys, encodes within the decoder's 300-byte bound, reads back id=v4 and the signer's compressed secp256k1 key with no shadowing by caller pairs, has public key exactly sk G, has node ID the Keccak-256 hash of the signer's key coordinates, and carries a 64-byte signature. Consumer: a discv5/devp2p node publishing its ENR and peers trusting its endpoints; a successfully constructed record needs no re-verification, and endpoints in a verifying record are attributable to the node ID bound to the signing key.",
+  "novelty": "Upstream EthLib.Networking.Enr.V4 defines makeRecordV4/verifyV4/nodeId with no theorem connecting them: nothing states the constructor's output is accepted by the verifier, that the inserted id/secp256k1 pairs cannot be shadowed by caller pairs, or that the node ID is bound to the signer. This bundle proves the joint construction-acceptance law: checkKeys success is pairwise strict key increase, lookup in such a list returns the inserted value (no shadowing), signing preserves seq/pairs, compressed-key decoding returns sk G, and ECDSA verification of the content hash closes verifyV4. Live closed/open search for verifyV4, makeRecordV4, ENR signature, discv5 identity returned 0 hits; no exact occupation. Different family from the queued ecrecover/DLR/claim-set/XMSS-replica pieces.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib.Networking.Enr.V4 makeRecordV4/verifyV4/nodeId definitions (EIP-778 v4 identity scheme)",
+      "relationship": "Definitions only; no construction-acceptance, no-shadowing, or node-ID binding theorem."
+    },
+    {
+      "reference": "Upstream EthLib secp256k1 Ecdsa.verify_sign_rfc6979 and Point.decode_encodeCompressed",
+      "relationship": "Signature verifies under sk G and compressed decoding round-trips; neither says anything about ENR pair lookup, key uniqueness, or record acceptance."
+    },
+    {
+      "reference": "Closed PR #3820 secp256r1 verify exact frontier",
+      "relationship": "P-256 ECDSA acceptance frontier; different curve, no ENR record construction or node identity."
+    }
+  ],
+  "research_direction": "EIP-778 ENR v4 identity scheme: record construction acceptance and node-ID binding",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "EthLib Networking.Enr.V4 (EIP-778 v4 identity scheme)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Upstream makeRecordV4/verifyV4/nodeId/checkKeys/insertPair definitions are the anchor; this bundle adds the joint acceptance law.",
+        "priority_evidence": "Pinned upstream module defines constructor and verifier with no connecting theorem."
+      }
+    ],
+    "discovery_basis": "ENR v4 constructor/verifier/nodeId defined upstream with no connecting theorem; live gh search verifyV4/makeRecordV4/ENR signature/discv5 identity 0 hits. Proof: checkKeys pairwise strict increase, lookup no-shadowing, signV4 preservation, decode_encodeCompressed, verify_sign_rfc6979."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-enr-v4-record-construction.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-enr-v4-record-construction.json. Local Lean --trust=0 clean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "limitations": "Construction acceptance only: no unforgeability, no statement about records not produced by makeRecordV4, no seq monotonicity across record versions, and no decoder round-trip for the text form."
+}

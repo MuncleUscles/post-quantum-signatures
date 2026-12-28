@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Zero-delimited COBS framing across native EthLib XMSS merge parts with a proved byte bound",
+  "claim": "Frame.result proves that the encoded body contains no zero, uses at most N + floor(N/254) + 1 bytes for N native merge bytes, and that the reader consumes the body and one zero delimiter and returns exactly the native merge and any following suffix.",
+  "novelty": "This is an implementation proof for an existing COBS technique. A continuation carries incomplete blocks across arbitrary part boundaries. A joint invariant relates code-byte fit, delimiter exclusion, overhead and fuel-bounded decoding for every pending nonzero prefix. It covers empty parts, embedded zeros and full blocks at the end.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+      "relationship": "Defines the native ordered serialization."
+    },
+    {
+      "reference": "https://www.stuartcheshire.org/papers/COBSforToN/",
+      "relationship": "Source of the COBS block technique. The formal implementation and EthLib linkage are the contribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3279",
+      "relationship": "Fixed-length base-255 frames for one signature, including a comparison with COBS. Here the input is arbitrary merge parts and the proof covers an executable streaming codec and its suffix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+      "relationship": "Native merge length and order supply the specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3075",
+      "relationship": "The native claim-entry codec operates at record boundaries. This transport accepts arbitrary byte parts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5346",
+      "relationship": "My sidecar restores nested inputs from unchanged bytes and metadata. This frame restores the native joined output alone."
+    }
+  ],
+  "research_direction": "Serialize XMSSProver.claimSet.mergeProofs into a single delimiter-safe frame directly from its ordered input parts.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+        "relationship": "Defines the native ordered serialization.",
+        "title": "EthLib XMSSProver.claimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://www.stuartcheshire.org/papers/COBSforToN/",
+        "relationship": "Source of the COBS block technique. The formal implementation and EthLib linkage are the contribution.",
+        "title": "Consistent Overhead Byte Stuffing",
+        "authors": [
+          "Stuart Cheshire",
+          "Mary Baker"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3279",
+        "relationship": "Fixed-length base-255 frames for one signature, including a comparison with COBS. Here the input is arbitrary merge parts and the proof covers an executable streaming codec and its suffix.",
+        "title": "leanXMSS signature zero-free framing exact frontier",
+        "authors": [
+          "goutao221"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+        "relationship": "Native merge length and order supply the specification.",
+        "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+        "authors": [
+          "ujfbeohmtahl"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared fixed-size zero-free coding and COBS with carrying a partial block across arbitrary native merge boundaries."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cobs-merge.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/cobs-merge.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa implemented the part-wise COBS variant and proved native correspondence, framing and size bounds."
+  },
+  "limitations": "Always emits a final code, including after an exact full block. The external delimiter costs one further byte. No malformed-input, part boundary recovery, heap usage, optimality or signature validity claim. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

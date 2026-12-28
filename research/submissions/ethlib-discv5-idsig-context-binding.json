@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Discv5 ID-signature context binding: signed input injective, replay needs SHA-256 collision or second-hash signature (formal)",
+  "claim": "Given EthLib discv5 identity proofs: the signed input text||challenge-data||ephemeral-pubkey||node-id-B is injective at 33-byte ephemeral keys (equal inputs force equal challenge, ephemeral key and recipient node ID despite the variable-length challenge); equal ID-signature hashes in two contexts give identical contexts or a SHA-256 collision on distinct inputs; and a signature idSign produces is 64 bytes and verifies under idVerify in its own context. Replay across a different challenge, ephemeral key or recipient therefore requires a SHA-256 collision or an ECDSA signature verifying on a second distinct hash.",
+  "novelty": "Upstream EthLib.Networking.Discv5.Identity defines idSign/idVerify/idSignatureHash and proves only the roundtrip idVerify_idSign; nothing states the bare concatenation binds its context. The fixed 33-byte ephemeral key and 32-byte node ID form a fixed-length suffix, making the encoding injective.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib.Networking.Discv5.Identity idSign/idVerify/idSignatureHash definitions",
+      "relationship": "Definitions only; no context-binding or injectivity theorem"
+    },
+    {
+      "reference": "Upstream idVerify_idSign roundtrip",
+      "relationship": "Own-context verification only; silent on cross-context replay"
+    },
+    {
+      "reference": "ENR v4 record construction (queued)",
+      "relationship": "Different object: EIP-778 record construction, not discv5 handshake identity proof"
+    },
+    {
+      "reference": "ecrecover sender uniqueness (queued)",
+      "relationship": "Different proposition: recovery classification, not signed-input encoding binding"
+    }
+  ],
+  "research_direction": "Discv5 handshake identity proof: ID-signature context binding and replay resistance",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "EthLib Networking.Enr.V4 (EIP-778 v4 identity scheme)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Upstream makeRecordV4/verifyV4/nodeId/checkKeys/insertPair definitions are the anchor; this bundle adds the joint acceptance law.",
+        "priority_evidence": "Pinned upstream module defines constructor and verifier with no connecting theorem."
+      }
+    ],
+    "discovery_basis": "ENR v4 constructor/verifier/nodeId defined upstream with no connecting theorem; live gh search verifyV4/makeRecordV4/ENR signature/discv5 identity 0 hits. Proof: checkKeys pairwise strict increase, lookup no-shadowing, signV4 preservation, decode_encodeCompressed, verify_sign_rfc6979."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-discv5-idsig-context-binding.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-discv5-idsig-context-binding.json; root Contribution.discv5_idSignature_context_binding, canonical 5307B definition_lines 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "limitations": "Binding of the signed input only: no ECDSA unforgeability, no statement that a signature verifying on a second hash is infeasible, ephemeral keys other than 33 bytes are outside the injectivity claim, and challenge-data freshness is the caller's duty."
+}

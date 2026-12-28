@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS claim-set sharding past the 647-signature beacon limit: ceil(d/647) accepted proofs, each at most 1 MiB, and optimal",
+  "claim": "For EthLib's claim-set model (XMSSChecks.claimSet / XMSSProver.claimSet), any list of d distinct signed claims (distinct key-message pairs, each signature accepted by the single-signature check) shards into exactly ceil(d/647) shards whose concatenation is the claim list; the claim-set prover proof of each shard, stated with singleton statements, is accepted by the claim-set checks and has size exactly 1620*shard.length, at most 1 MiB (1048576 bytes). The count is optimal at proof level: any family of accepted claim-set proofs, each at most 1 MiB, whose statements cover every claim has at least ceil(d/647) proofs, via an accepted-size floor of 1620 bytes per distinct claim re-derived from the public entry encoding.",
+  "novelty": "Upstream ClaimSet proves single-proof completeness and merge soundness and notes in its docstring that more than 647 signatures exceed the beacon limit, but gives no aggregation form past that limit. Merged #1448 prices one accepted proof exactly (1620n) and merged #4759 selects a whole aggregate of minimum input bytes with no final proof-size conclusion; neither constructs shards nor bounds their number. This piece is the construction plus matching proof-level lower bound a beacon aggregator needs once distinct claims pass 647: ceil(d/647) publishable proofs of at most 1 MiB each, and no fewer.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1448",
+      "relationship": "Merged: accepted claim-set proof sizes are exactly 1620n with n at least the distinct-claim count, for a single proof. No sharding construction, no shard-count bound past the 647 limit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4759",
+      "relationship": "Merged: selects a whole aggregate of minimum input bytes accepted under MergeSoundOn; its limitations state no final proof-size conclusion. No per-shard size cap or optimality of shard count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2079",
+      "relationship": "Closed: 1620-byte encoding and 647-entry 1 MiB capacity constant. This piece does not claim the constant; it constructs the sharding and proves the shard count optimal."
+    }
+  ],
+  "research_direction": "Claim-set aggregation capacity for beacon-chain XMSS aggregation past the single-proof size limit.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Upstream EthLib ClaimSet docstring states the 647-signature beacon limit with only a single-proof model; merged #4759 limitations leave final proof size open. Sharding construction with matching lower bound fills that gap."
+  },
+  "limitations": "Model-level: proofs are EthLib claim-set entry lists, not leanVM STARK proofs; shard statements are singletons (one key per statement), so a multi-key statement must be split into singleton claims first. Optimality is among accepted claim-set proofs of at most 1 MiB covering the same distinct claims.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-claim-set-sharding-beacon-limit.json",
+    "reproduce": "Run pnp check on this submission; source compiles against pinned EthLib Cryptography.Proofs.Xmss.ClaimSet with only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated and proved the claim-set sharding construction past the 647-signature beacon limit: ceil(d/647) accepted shard proofs of at most 1 MiB each, with a matching proof-level lower bound from a re-derived accepted-size floor."
+  }
+}

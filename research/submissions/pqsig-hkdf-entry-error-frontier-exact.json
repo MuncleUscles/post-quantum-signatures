@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib HKDF entry exact error frontier: hkdf fails iff length over 8160, error exactly outputTooLong, keyTooShort unreachable (formal)",
+  "claim": "For every salt, input keying material, info and requested length, pinned EthLib hkdf fails with error e if and only if the length exceeds 8160 = 255 * 32 and e is exactly outputTooLong length. In particular the keyTooShort regime of expand is unreachable through the hkdf entry point, because extract always returns a 32-byte pseudorandom key, and every length at most 8160 succeeds, 0 hypotheses.",
+  "novelty": "First exact error classification of the pinned hkdf entry point itself. Nearest prior: #2217/#4015 price expand acceptance in terms of a caller-supplied PRK, where keyTooShort is a live regime with priority; they do not state the error taxonomy of hkdf, where extract fixes the PRK size at 32 and that regime disappears. #2475 notes HKDF error unreachability inside BLS ERC-2333 derivation at its fixed output length, not the iff over all lengths with the exact outputTooLong payload. GitHub search 2026-12-27 in this track: hkdf entry total 0, hkdf outputTooLong only #2217/#3516/#2489 (expand/labelled/ConcatKdf); novelty_index (8528 docs, scout refreshed 2026-12-27, rebuilt same day) compound 0 for HkdfError and outputTooLong.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #2217: Pinned EthLib HKDF-SHA-256 exact frontier (expand accepts iff PRK and length bounds)",
+      "relationship": "Expand-level acceptance with caller-supplied PRK and live keyTooShort priority; does not classify errors of the hkdf entry point, where extract makes keyTooShort unreachable."
+    },
+    {
+      "reference": "post-quantum-signatures PR #4015: Exact EthLib HKDF RFC 5869 acceptance iff and expandBlocks size conservation",
+      "relationship": "Acceptance/size laws for expand and its blocks; not the exact error iff of hkdf over all salt/ikm/info/length with the outputTooLong payload."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2475: Pinned BLS key generation and ERC-2333 derivation exact (HKDF error unreachable)",
+      "relationship": "Unreachability at the fixed derivation length inside BLS key generation; not the length-by-length error classification of hkdf itself."
+    }
+  ],
+  "research_direction": "post-quantum-signatures key derivation for hash-based signer seeds: exact error frontier of pinned EthLib HKDF entry point, 0 hypotheses.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Cryptography.Hash.Hkdf (EthLib@7e6e4b91): hkdf = expand (extract salt ikm) info length; extract is HMAC-SHA-256, always 32 bytes, so expand's keyTooShort test (size < HASH_LEN = 32) never fires through hkdf and only the 255 * HASH_LEN = 8160 ceiling can fail, with payload outputTooLong length. Dedup 2026-12-27: novelty_index 8528 docs (scout refreshed 2026-12-27 05:57, index rebuilt 2026-12-27) compound 0 for HkdfError/outputTooLong; GitHub search in post-quantum-signatures: hkdf entry total 0, hkdf outputTooLong only expand/labelled/ConcatKdf priors diffed in prior_art. Eliminated neighbours with prior exact results: expand acceptance (#2217/#4015), expandBlocks splice (#4583), labelled HKDF (#3516), ConcatKdf (#2489), PBKDF2 (#2495), HMAC key fiber, SHA-256/SHA-512 pad and chain frontiers, Blake2b compression/rotr, Merkle helpers/covers/pathTo, XMSS checks placeholders/assumptions, leaf counter, exactBytes/siblings/mask-xor/authpath/eip8530 families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqsig-hkdf-entry-error-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pqsig-hkdf-entry-error-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact iff for pinned EthLib hkdf errors over all salt, ikm, info and length: failure iff length > 8160 with error exactly outputTooLong length, keyTooShort unreachable. Proof through the real pinned extract/expand definitions against real EthLib oleans."
+  },
+  "limitations": "Exact error classification of hkdf only; does not prove pseudorandomness, extract/expand output values, or security of any scheme deriving keys with it."
+}

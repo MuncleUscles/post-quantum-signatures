@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Hash.Hkdf"
+  ],
+  "source": "/-\npost-quantum-signatures candidate (local only, not submitted).\nExact error frontier of the pinned EthLib HKDF entry point: for every\nsalt, input keying material, info and requested length, `hkdf` fails\nwith error `e` iff the length exceeds the RFC 5869 ceiling\n255 * 32 = 8160 and `e` is exactly `outputTooLong length`. The\n`keyTooShort` regime of `expand` is unreachable through `hkdf`,\nbecause `extract` always returns a 32-byte pseudorandom key.\nBundle imports: EthLib.Cryptography.Hash.Hkdf.\n-/\nopen EthLib.Cryptography.Hash.Hkdf\n\ntheorem result (salt ikm info : ByteArray) (length : Nat)\n    (e : HkdfError) :\n    hkdf salt ikm info length = .error e ↔\n      8160 < length ∧ e = .outputTooLong length := by\n  have hsize : (extract salt ikm).size = 32 :=\n    (EthLib.Cryptography.Hash.Hmac.hmac32 salt ikm).size_toArray\n  have hlen : HASH_LEN = 32 := rfl\n  unfold hkdf expand\n  rw [hsize, hlen]\n  constructor\n  · intro h\n    by_cases hlong : 255 * 32 < length\n    · simp only [show ¬ (32 : Nat) < 32 by omega, hlong, ite_false,\n        ite_true] at h\n      exact ⟨by omega, (Except.error.inj h).symm⟩\n    · simp only [show ¬ (32 : Nat) < 32 by omega, hlong, ite_false] at h\n      exact absurd h (by simp)\n  · rintro ⟨hlong, rfl⟩\n    simp only [show ¬ (32 : Nat) < 32 by omega,\n      show 255 * 32 < length by omega, ite_false, ite_true]\n",
+  "theorem": "result",
+  "dependencies": []
+}

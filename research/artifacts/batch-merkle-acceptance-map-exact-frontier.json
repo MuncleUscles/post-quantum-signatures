@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.MerkleTree.Inductive.Batch.Map"
+  ],
+  "source": "/-!\n# Batch Merkle opening acceptance under value maps: exact frontier\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen BinaryTree InductiveMerkleTree\n\ntheorem batchMerkleAcceptance_map_exact_frontier\n    {α β : Type} (f : α → β) (hashα : α → α → α) (hashβ : β → β → β) :\n    (∀ (s : Skeleton) (sel : LeafData Bool s) (values : SelectedValues α sel)\n        (proof : BatchProof α sel) (root : α),\n      getPutativeBatchRootWithHash hashβ (values.map f) (proof.map f) = f root ↔\n        getPutativeBatchRootWithHash hashα values proof = root) ↔\n      Function.Injective f ∧\n        ∀ left right, f (hashα left right) = hashβ (f left) (f right) := by\n  constructor\n  · intro h\n    constructor\n    · intro a b hab\n      have h1 := h .leaf (.leaf true) a .leaf b\n      exact h1.mp hab\n    · intro left right\n      have h1 := h (.internal .leaf .leaf) (.internal (.leaf true) (.leaf true))\n        (left, right) (.internalBoth .leaf .leaf) (hashα left right)\n      exact (h1.mpr rfl).symm\n  · rintro ⟨hinj, hhash⟩ s sel values proof root\n    rw [getPutativeBatchRootWithHash_map f hashα hashβ hhash values proof]\n    exact ⟨fun h => hinj h, fun h => congrArg f h⟩\n\nend Contribution\n",
+  "theorem": "Contribution.batchMerkleAcceptance_map_exact_frontier",
+  "dependencies": []
+}

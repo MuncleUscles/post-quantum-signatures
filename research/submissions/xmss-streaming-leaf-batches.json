@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "algorithm",
+  "title": "Bounded scratch with preserved native dispatch for leanXMSS public-leaf batches",
+  "claim": "For any ordered list of pinned leanXMSS leaf indices, public parameter, scheme seed and pure permutation, paired streaming emits the same leaves as the pinned one-time public-key generation and leaf hash. At supported widths 1, 2, 4 and 8 it preserves the vector PRF, chain, absorb and final-row dispatch counts and the scalar leaf-tail permutations. With at least one full leaf group, its named live staging payload is bounded strictly below the one-group tuned #5359 baseline.",
+  "novelty": "Each seed hash provides two ordered endpoint streams. Full groups traverse pair indices across leaves, so the states can absorb those endpoints without storing complete rows and use the native first-row finalization. The remaining leaves switch the grouping axis to adjacent pairs within each leaf. This keeps every narrow call in a complete vector group, while retaining precisely the original scalar leaf tail. The selected proof combines exact endpoint order, the streaming absorb invariant and operation-class accounting.",
+  "limitations": "Source-level storage counts the pair tile, output staging, vector feed and sponge state, and covers the scalar tail through the same bound. Common kernel scratch, final result allocation, compiled stack frames, allocator metadata and process RSS are outside that count. Native comparison used the pinned Rust AArch64 NEON width-two backend on synthetic inputs. The proof models output across all four widths, and the x86 prototype was not executed. The measured heap excludes stack and the experiment does not establish a speedup. Pinned per-signature profile is 1556 bytes and 100 verifier permutations. EIP-7623 gas, end-to-end signing hashes, and q_s were not measured or varied.",
+  "research_direction": "Memory-bounded public-leaf generation for the documented leanXMSS constrained signer",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/issues/1254",
+      "relationship": "Documents the constrained signer and bounded WOTS public-leaf scratch requirement."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/wots.rs#L183-L196",
+      "relationship": "Supplies the native producer and the pair, chain, and compression stages."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5359",
+      "relationship": "Reuses addressed chain records and keeps the endpoint rows. Provides the executable comparison."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/309",
+      "relationship": "Shows the native staged producer returns the ordered scalar leaves."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/606",
+      "relationship": "Establishes scalar streaming leaf compression in leanXMSS verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4123",
+      "relationship": "Establishes the correspondence of vector absorption and native final-row dispatch."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2021/1072",
+      "relationship": "Describes scalar streaming WOTS public keys in embedded SPHINCS+."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1327",
+      "relationship": "Treats abstract verification scratchpad tiling, distinct from native key-generation dispatch."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/issues/1254",
+        "relationship": "Documents the constrained signer and bounded WOTS public-leaf scratch requirement.",
+        "title": "leanXMSS signing and chunked public leaves for constrained hardware",
+        "authors": [
+          "kannon007"
+        ],
+        "priority_evidence": "The open support request names this producer."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/lean_xmss/src/wots.rs#L183-L196",
+        "relationship": "Supplies the native producer and the pair, chain, and compression stages.",
+        "title": "Pinned leanXMSS WOTS public-leaf generation",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "priority_evidence": "Policy v7 pins this source revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5359",
+        "relationship": "Reuses addressed chain records and keeps the endpoint rows. Provides the executable comparison.",
+        "title": "Fused addressed WOTS records",
+        "authors": [
+          "DikaCream"
+        ],
+        "priority_evidence": "Credited and merged before this work."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2021/1072",
+        "relationship": "Describes scalar streaming WOTS public keys in embedded SPHINCS+.",
+        "title": "Streaming SPHINCS+ for Embedded Devices",
+        "authors": [
+          "Ruben Niederhagen",
+          "Johannes Roth",
+          "Julian Wälde"
+        ],
+        "priority_evidence": "Published scalar streaming method."
+      }
+    ],
+    "discovery_basis": "There are two ways to fill a narrow hash group, across leaves or across pair indices. Changing the grouping axis where the native leaf dispatch switches to scalar preserves the full groups without retaining the endpoint rows."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-streaming-leaf-batches.json",
+    "reproduce": "Check XmssStreamingLeafBatches.result with Policy v7 and Lean 4.36.0. The source appendix contains the native Rust prototype. The ordered output, dispatch count and staging comparison are the selected conclusions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xabfc1b8bd5dd1a9c3383cf60c9388f35558b9bad",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Al Amin directed the research and specified the native comparison. Codex developed the streaming schedule, built the Rust prototype, and formalized and checked the selected theorem."
+  }
+}

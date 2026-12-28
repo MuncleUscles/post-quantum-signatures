@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib ChaCha20-Poly1305 decrypt exact error frontier: aadTooLong, then counterExhausted, then authenticationFailed, inner counter regime unreachable (formal)",
+  "claim": "For every key, nonce, additional data, ciphertext and tag, pinned EthLib ChaCha20-Poly1305 decrypt fails with error e if and only if exactly one of three regimes holds in fixed priority: aad.size at least 2^64 with e = aadTooLong aad.size; else ciphertext.size over (2^32 - 1) * 64 with e = counterExhausted 1 ciphertext.size; else the Poly1305 tag over macData aad ciphertext under poly1305Key key nonce differs from tag with e = authenticationFailed. In particular the counter-exhaustion error of the inner crypt call at counter 1 is unreachable once the length gate passes, 0 hypotheses.",
+  "novelty": "First exact error classification of the pinned ChaCha20-Poly1305 decrypt entry point. Nearest priors: #3571 proves the ChaCha quarter/double rounds are permutations and #4105 prices the Poly1305 accumulator and clamp; neither states which errors decrypt can return or their priority. #3171 frames macData bytes and mentions the AAD bound, but does not classify decrypt failures or show inner crypt counter exhaustion unreachable after checkLengths. #3668 is the AES-GCM admission frontier, a different AEAD with different error constructors. GitHub search 2026-12-28 in this track: authenticationFailed total 0, counterExhausted total 0; novelty_index (8867 docs, scout refreshed 2026-12-28, rebuilt same day) compound 0 for both error constructors.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #3571: Pinned EthLib ChaCha20 exact permutation frontier (quarterRound, quarterRoundState and doubleRound are bijective)",
+      "relationship": "Permutation property of the ChaCha rounds; does not classify decrypt errors, their priority, or the unreachable inner counter regime."
+    },
+    {
+      "reference": "post-quantum-signatures PR #4105: Exact EthLib Poly1305 one-time authenticator frontier (accumulator block polynomial, clamp mask)",
+      "relationship": "Poly1305 accumulator/clamp laws; does not state the decrypt error iff over AAD/ciphertext lengths and tag mismatch."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3171: Exact AEAD macData framing frontier for pinned EthLib",
+      "relationship": "macData byte framing; not the three-regime decrypt failure classification with fixed priority."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3668: EthLib AES-GCM admission frontier (short tags dead, length errors precede authentication)",
+      "relationship": "Different AEAD (AES-GCM) and error type; ChaCha20-Poly1305 decrypt regimes and bounds are distinct."
+    }
+  ],
+  "research_direction": "post-quantum-signatures protected signer material: exact error frontier of pinned EthLib ChaCha20-Poly1305 AEAD decrypt, 0 hypotheses.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib Cryptography.ChaCha20Poly1305 (EthLib@7e6e4b91): decrypt runs checkLengths (aadTooLong at 2^64 AAD bytes first, then counterExhausted 1 past (2^32-1)*64 text bytes), then compares the Poly1305 tag, then calls crypt at counter 1 whose own counterExhausted test 1 + (size+63)/64 > 2^32 cannot fire under the length gate. Dedup 2026-12-28: novelty_index 8867 docs compound 0 for authenticationFailed/counterExhausted/ChaCha20Poly1305Error; GitHub search in post-quantum-signatures: authenticationFailed total 0, counterExhausted total 0, aadTooLong only #3171 macData framing, ChaCha decrypt only #3571 permutation. Eliminated neighbours with prior exact results: ChaCha permutation #3571, Poly1305 accumulator/clamp #4105, macData framing #3171, AES-GCM admission #3668, HKDF/PBKDF2/ConcatKdf error frontiers, Blake2b period/permutation/fiber, HMAC blockKey fiber, Merkle covers/helperBefore/helpers/rebuild, distinctPlaces/firstRepeated/replaceKey, Lamport chunk law, XMSS checks placeholders/assumptions, leaf counter, exactBytes/siblings/mask-xor/authpath/pubkey-ssz families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pqsig-chacha20poly1305-decrypt-error-frontier-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/pqsig-chacha20poly1305-decrypt-error-frontier-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180016a26a881e18dD2596750D6C788690e901CB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact three-regime error iff for pinned EthLib ChaCha20-Poly1305 decrypt over all keys, nonces, AAD, ciphertexts and tags, with fixed priority aadTooLong over counterExhausted over authenticationFailed and inner crypt counter exhaustion unreachable after the length gate. Proof through the real pinned decrypt/checkLengths/crypt definitions against real EthLib oleans."
+  },
+  "limitations": "Exact error classification of decrypt only; does not prove confidentiality, tag unforgeability, constant-time comparison, or correctness of the ChaCha20/Poly1305 primitives."
+}

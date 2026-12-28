@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS randomizer grinding never repeats in the deployed budget: exact 2^128 period, saturation and wrap crossing (formal)",
+  "claim": "RandomizerPeriod.result is about the pinned leanXMSS signer, LeanVM@b813e679 Statement.LeanXmss: LeanXmss.KeyGenerationAndSigning.otsSignFrom, the WOTS+C one-time signer search (64 chains, target sum 133), with LeanXmss.Verification.messageDigest, Codeword.decode, HashSig.digestBits = 128 and randomizerAttemptLimit = 2^32. Trial t hashes the message digest at randomizer randomizerBase + BitVec.ofNat digestBits t, addition in the 128-bit randomizer space. Proved in one conjunction, no hypotheses, for every permutation, public parameter, leaf key, seed, message and randomizer base: (1) Periodicity: starting the search at trial + 2^digestBits returns exactly the same result for every attempt budget. (2) Saturation: 2^digestBits + k attempts return exactly what 2^digestBits attempts return for every k and starting trial, so no budget beyond one period can find a randomizer a full period misses. (3) Randomizer equality is exact: trials i and j give the same randomizer iff i and j are congruent modulo 2^digestBits. (4) The period is least: a shift p fixes every trial's randomizer iff 2^digestBits divides p. (5) Deployed instance: randomizerAttemptLimit = 2^32, 2^32 * 2^96 = 2^digestBits, and any two distinct deployed trials give distinct randomizers, so the deployed search never repeats a randomizer and its budget is exactly 2^-96 of one period. (6) Wrap crossing is exact: some deployed trial's unwrapped sum base.toNat + trial reaches 2^digestBits iff 2^digestBits - 2^32 < base.toNat. (7) Success distinctness: in any window of at most one period, a returned randomizer differs from the randomizer of every other trial in the window.",
+  "novelty": "Surveyed 2026-12-27: 1655 merged research slugs and 310 open PRs. Closest credited work: leanxmss-ots-sign-from-first-hit-frontier characterizes the least hitting trial, failure of the whole window and budget sharpness, but does not state periodicity, saturation, randomizer distinctness or a least period; the open checkpoint-resume frontier (#5173) is a budget-split composition law and the open adaptive-retry frontier (#5240) prices distinct attempts for abstract strategies, neither classifying when the pinned search itself repeats a randomizer. The leanSPHINCS counter search truncates a natural counter to 32 bits, so its deployed limit is its saturation point; leanXMSS instead adds the trial to a 128-bit base, putting the deployed 2^32 budget at 2^-96 of the exact 2^128 period. That opposite regime, with the exact equality/least-period/wrap-crossing classification and the no-repeat guarantee for deployed grinding, is the new content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Pinned leanXMSS scheme: otsSignFrom tries randomizerBase + BitVec.ofNat digestBits trial, otsSign budgets randomizerAttemptLimit trials. This submission proves the search period, saturation and deployed no-repeat frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/leanxmss-ots-sign-from-first-hit-frontier.json",
+      "relationship": "Credited least-hit/failure characterization of otsSignFrom; it does not state periodicity, saturation, randomizer equality, least period or deployed distinctness."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/sp/800/208/final",
+      "relationship": "SP 800-208 XMSS, the stateful hash-based scheme family leanXMSS instantiates as a single 2^32-leaf tree with WOTS+C one-time keys."
+    }
+  ],
+  "research_direction": "leanXMSS WOTS+C signer: randomizer-addition period, saturation, deployed no-repeat and wrap crossing",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+        "title": "leanXMSS scheme statement",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines otsSignFrom, Verification.messageDigest, Codeword.decode, digestBits and randomizerAttemptLimit, the pinned declarations proved periodic/saturating here.",
+        "priority_evidence": "LeanVM pinned at b813e679 in the track Policy v7 library list."
+      },
+      {
+        "reference": "https://csrc.nist.gov/pubs/sp/800/208/final",
+        "title": "SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes",
+        "authors": [
+          "NIST"
+        ],
+        "relationship": "XMSS standard whose one-time keys leanXMSS instantiates with WOTS+C randomizer grinding.",
+        "priority_evidence": "SP 800-208 published October 2020."
+      }
+    ],
+    "discovery_basis": "Run 10 of the pnp-ethpq series. Surveyed 1655 merged slugs, 310 open PRs and recent rejection reasons (synthetic models, claim-set thin restatement rejected 2026-12-27; the claim-set reserve was not used). The pinned otsSignFrom adds the natural trial counter to a 128-bit randomizer base, leaving its exact period, saturation, least period, wrap crossing and deployed no-repeat guarantee unexamined by the credited first-hit frontier. Proof written from scratch over the pinned declarations, verified locally with Lean 4.36.0 against a faithful stub of the pinned LeanXmss declarations, exit 0, axioms propext/Classical.choice/Quot.sound only, no splitter/match constant in the result proof term, triviality probe 0/5 tactics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-randomizer-addition-period-distinctness-exact.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-randomizer-addition-period-distinctness-exact.json on the pinned verifier, and pnp preflight on the PR for the hosted checker run. Selected theorem: RandomizerPeriod.result. Dependencies are empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE6538A0303363Ec0eaA8F232A52236e03703442d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Identified the exact 2^128 addition period of the pinned leanXMSS randomizer grinding search and proved saturation, least period, deployed no-repeat and wrap crossing in Lean 4.36.0 with Muse.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "The permutation is a parameter, as in the pinned scheme statement, and the search is analyzed in the identity monad (the deployed signer instantiation); the proof uses only that the trial enters through randomizerBase + BitVec.ofNat digestBits trial, so it holds for every parameter, leaf, seed, message and base. Saturation is about the search result, not signer failure probability: whether the deployed 2^32 distinct randomizers contain an admissible one for a given message is the separate grinding/failure analysis. Chain values returned on success are characterized only through the returned randomizer and its distinctness, not re-derived from chain walks."
+}

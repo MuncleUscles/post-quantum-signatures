@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact 64-byte boundary scheduling for unequal workers serializing native EthLib XMSS claim entries",
+  "claim": "Aligned.result gives an iff for positive consecutive groups respecting worker entry caps, with each nonfinal native chunk a multiple of 64 bytes and the native merge equal to the original aggregate. For n entries and m nonfinal workers, each prior cap must reach 16, n must exceed 16m, the last cap must cover 1 + ((n-1) mod 16), and n must fit the last cap plus prior caps rounded down to multiples of 16.",
+  "novelty": "The proof derives the 16-entry lattice from actual encoded sizes, reserves one group per remaining worker and constructs a split by saturating the current worker up to that reserve. It proves the converse and rebuilds the ordered native output from worker byte arrays even when a cut crosses a statement row.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+      "relationship": "Defines the native ordered serialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+      "relationship": "Native entry sizes provide the basis of the alignment calculation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5221",
+      "relationship": "My previous minimax work preserves whole rows and uses one common cap. This split allows cuts inside rows but forces actual byte boundaries under unequal caps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4739",
+      "relationship": "Dirty block counts for path copies are distinct from choosing worker boundaries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2329",
+      "relationship": "Whole signature blocks use 1556-byte signatures rather than the 1620-byte native entries and unequal worker scheduling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5204",
+      "relationship": "My previous destination copy work took a fixed assignment of parts as input."
+    }
+  ],
+  "research_direction": "Partition the paired entries of XMSSProver.claimSet.proveAggregates among consecutive workers without padding or sharing an internal 64-byte output line.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+        "relationship": "Defines the native ordered serialization.",
+        "title": "EthLib XMSSProver.claimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+        "relationship": "Native entry sizes provide the basis of the alignment calculation.",
+        "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+        "authors": [
+          "ujfbeohmtahl"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5221",
+        "relationship": "My previous minimax work preserves whole rows and uses one common cap. This split allows cuts inside rows but forces actual byte boundaries under unequal caps.",
+        "title": "Minimize the largest native EthLib XMSS prover output across ordered whole-row calls",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2329",
+        "relationship": "Whole signature blocks use 1556-byte signatures rather than the 1620-byte native entries and unequal worker scheduling.",
+        "title": "Exact whole-signature block alignment frontier for leanXMSS batches: sharp 1556 threshold iff and r-block composition",
+        "authors": [
+          "muna234353-afk"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared native entry widths, whole-row partitions and block layout requirements to isolate the unequal-capacity aligned split problem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aligned-split.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/aligned-split.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa derived the feasibility criterion and proved both directions and native byte equality."
+  },
+  "limitations": "Assumes a 64-byte aligned base, contiguous writes, fixed worker order, one nonempty group per worker and caps measured in paired entries. A line is a layout unit. No timing, hardware contention, concurrency or signature validity claim. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

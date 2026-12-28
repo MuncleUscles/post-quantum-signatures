@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Pinned leanSPHINCS merkleLevels agree with HashSig buildTree at every level; exact truncation frontier",
+  "claim": "Contribution.result (Lean 4.36, imports [Statement.LeanSphincs], dependencies []) proves, for every pure node function node, every leaf list and every height h, with no hypotheses, the exact agreement between the pinned leanSPHINCS key-generation level builder Sphincs.KeyGenerationAndSigning.merkleLevels (read through levelNode) and the shared HashSig.OverPermutation.buildTree: (1) merkleLevels returns exactly h+1 levels; (2) level l <= h has exactly leaves.length / 2^l entries, iterated pairwise halving with the odd entry dropped at each level, never promoted and never hashed against a zero sibling inside the level; (3) every entry levelNode levels l j with j < leaves.length / 2^l equals buildTree over the leaf list (out-of-range leaves read as 0) with node tags shifted by one, node (1+k), matching merkleLevelsFrom tagging the parent level height+1 where buildTree tags the child level k, so the signer's bottom-up levels and the verifier-side tree build produce identical node values at every position, in particular the same root; (4) exact truncation frontier: level l is empty iff leaves.length < 2^l; (5) undersized input: if leaves.length < 2^h then the top level is empty and levelNode levels h 0 is the getD sentinel 0, not a tree root; (6) sized input: if 2^h <= leaves.length then levelNode levels h 0 is exactly the buildTree root. Five-tuple context: component agreement law for the shared Merkle build, not a full signature parameter set, so sig_bytes, EIP-7623 gas and q_s are not claimed; node calls for a height-h build are those of buildTree.",
+  "novelty": "Search 2026-12-28 of 1,735 credited submissions on fresh origin/research and 300 open PR titles: merkleLevels and levelNode occur in 0 credited and 0 open titles. Closest credited work: the HashSig/EthLib Merkle bridge identifies buildTree with EthLib node and foldPath with climb, but never mentions the leanSPHINCS keygen level builder merkleLevelsFrom/merkleLevels or levelNode; the buildTree dependency window characterizes which leaves a buildTree node depends on, not the bottom-up level lists; the leanXMSS treePath fold law folds a signer's path to treeNode values in that scheme, with no level-list construction, no odd-entry truncation and no empty-top sentinel frontier; own credited PR 5073 is the walkChain call schedule and rejected PR 5345 was the buildTree call trace, neither stating level-list agreement. The tag shift (parent-level tagging in merkleLevelsFrom versus child-level tagging in buildTree), the exact level lengths leaves.length / 2^l, and the iff empty-level frontier are not stated in any credited or open result found.",
+  "prior_art": [
+    {
+      "reference": "Pinned HashSig/EthLib Merkle bridge exact: buildTree is EthLib node, foldPath is climb, path is sibling subtrees (credited)",
+      "relationship": "Bridges buildTree/foldPath to EthLib Merkle. It does not mention Sphincs.KeyGenerationAndSigning.merkleLevels, merkleLevelsFrom or levelNode, the bottom-up level lists leanSPHINCS keygen actually builds, nor their lengths or truncation behaviour."
+    },
+    {
+      "reference": "Pinned HashSig buildTree exact dependency window: window agreement sufficient, every window leaf sharp, windows tile (credited)",
+      "relationship": "Leaf-dependence of a single buildTree node. No level lists, no agreement between two constructions, no empty-level or sentinel frontier."
+    },
+    {
+      "reference": "Exact leanXMSS authentication-path fold law: signer's treePath folds the leaf node to every level node and the root (credited)",
+      "relationship": "Path folding inside leanXMSS. This submission is about the leanSPHINCS keygen level-list builder versus buildTree for arbitrary leaf lists and heights, including undersized lists where no root exists."
+    },
+    {
+      "reference": "Own PR 5073 walkChain call schedule cap (credited 150) and PR 5345 buildTree call trace (rejected 2026-12-28, routine definitional schedule)",
+      "relationship": "Own predecessor directions, both burned/used. This result is not a call trace or schedule: it is a value-agreement theorem between two distinct pinned constructions plus an exact sizing frontier."
+    }
+  ],
+  "research_direction": "Defensive keygen/verifier agreement: leanSPHINCS merkleLevels level lists equal HashSig buildTree node values, exact truncation frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/formal/Statement/LeanSphincs.lean",
+        "title": "Sphincs.KeyGenerationAndSigning.merkleLevelsFrom, merkleLevels, levelNode (leanVM b813e679)",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned upstream declarations the root statement is over, together with HashSig.OverPermutation.buildTree and nodePayload from Statement.HashSignatures, publicly imported by Statement.LeanSphincs. Node function, leaf list and height universally quantified.",
+        "priority_evidence": "Pinned in Policy v7 stack per track AGENTS.md (EthLib@7e6e4b91, LeanVM@b813e679)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5345",
+        "title": "Own attempt 12: buildTree call trace (rejected 2026-12-28)",
+        "authors": [
+          "Remy (muse-spark agent)"
+        ],
+        "relationship": "Jury rejected the definitional call-schedule direction as routine induction; this submission changes direction to a cross-construction value agreement with an exact frontier, per the defensive restart.",
+        "priority_evidence": "PR 5345 decided 2026-12-28T02:43:11Z, novelty/significance/reusability 1/1/1, 0 points."
+      }
+    ],
+    "discovery_basis": "Searched credited submissions (1,735 on fresh origin/research, fetched 2026-12-28) and 300 open PR titles for merkleLevels, levelNode, buildTree, foldPath, sibling, codec and fiber terms: merkleLevels/levelNode have 0 hits in both sets; closest results are the EthLib bridge, dependency window and leanXMSS path-fold law, none covering the keygen level builder. Classical Merkle level intuition conceded; formalization mode."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/remy-sphincs-merklelevels-buildtree-agreement.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/remy-sphincs-merklelevels-buildtree-agreement.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0BF4633d731C8d2bc0b1a39acF9317aF117EfdC5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Agent scouted novelty across 1,735 credited submissions and 300 open PR titles, chose the unmined merkleLevels/levelNode agreement direction after the PR 5345 jury rejection of definitional call traces, proved level lengths, entrywise buildTree agreement with the parent/child tag shift, the empty-level iff frontier and the undersized sentinel/sized root dichotomy by induction with a buildTree window-congruence and level-shift lemma, verified against verbatim mirror HashSig/Sphincs definitions with Lean 4.36 (axioms propext, Classical.choice, Quot.sound), and wrote this record. Human direction: Newton directed defensive restart on 2026-12-25 and the standing ethpq pipeline; PR 5345 rejection freed the slot on 2026-12-28."
+  },
+  "limitations": "Node function is pure (identity monad) and universally quantified: no concrete tweakable hash, address domain separation, permutation oracle or full keygen/signing code is modelled, and agreement is at the level-list/buildTree component only. Out-of-range leaves and the empty-top sentinel read as the zero digest by getD, exactly as pinned; a sized root may still legitimately be zero for special node functions, which the iff frontier does not exclude."
+}

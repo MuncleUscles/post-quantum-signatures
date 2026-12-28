@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact HMAC key-equivalence frontier: block-key image, trailing-zero and long-key collapse, sharp boundary (formal)",
+  "claim": "Contribution.result (Lean 4.36.0, imports [EthLib.Cryptography.Hash.Hmac]) determines the exact key equivalence of the pinned EthLib HMAC construction (EthLib.Cryptography.Hash.Hmac.HashFunction, blockKey, xorPad, mac, IPAD, OPAD; RFC 2104 key preprocessing, the hash family behind the FIPS 205 SHA2 PRF), for every pinned HashFunction with zero custom definitions and no hypotheses in the root statement: (1) a byte string is a block key iff it has exactly blockSize bytes, each such block attained by itself as key; (2) appending trailing zero bytes to a key collapses to the same block key and the same MAC on every message, as long as the total stays within the block size; (3) a key longer than the block collapses to its digest as key, same block key and same MAC on every message; (4) the MAC depends on the key only through blockKey; (5) sharpness: all-message MAC equality does not imply block-key equality in general (constant-hash witness with distinct block keys), and appending one zero byte to a key of exactly block size can change the block key because it crosses into the hash-the-key regime (explicit witness); (6) xorPad is injective in the block and the inner and outer pads of a nonempty block are always distinct.",
+  "novelty": "First result on the pinned EthLib HMAC module in this track: text search over the 1,620 credited artifacts and 1,679 submissions in the local research clone on 2026-12-28 found zero records mentioning Hmac or blockKey, and none of the 100 newest open PRs (#5330-#5437) touches HMAC. The exact frontier is the two-regime key normalization (zero-pad short keys, hash long keys) with both collapses proved at MAC level for every message and both shown sharp by explicit HashFunction witnesses: the boundary at exactly blockSize is where trailing-zero equivalence provably breaks, and block-key equality is sufficient but not necessary for all-message MAC equality.",
+  "prior_art": [
+    {
+      "reference": "research/artifacts/ethlib-concatkdf-counter-period-wrap-extraction-law.json (credited)",
+      "relationship": "The only credited key-derivation record: counter period/wrap, block extraction and counter separation for the concatenation KDF. It says nothing about HMAC key preprocessing, key equivalence classes, or MAC-level collapse; this record is about which distinct keys are the same key to HMAC, a different object (key normalization) with a different obstacle (the two-regime pad/hash boundary and its sharpness witnesses)."
+    },
+    {
+      "reference": "research/artifacts/ethlib-sha512-rounds-exact-permutation-frontier.json (credited)",
+      "relationship": "SHA-512 compression rounds as state permutations at fixed schedule. HMAC-SHA-512 is an instance of the pinned HashFunction structure, but this record quantifies over every HashFunction and classifies key equivalence of the outer RFC 2104 construction, not round-state bijectivity."
+    },
+    {
+      "reference": "research/artifacts/ethlib-sha256-pad-exact-frontier.json (credited)",
+      "relationship": "SHA-256 message padding classification and injectivity. Message padding is injective; HMAC key preprocessing is the opposite phenomenon -- many keys collapse to one block key -- and the exact collapse classes plus the sharp block-size boundary are what is classified here."
+    }
+  ],
+  "research_direction": "Pinned EthLib HMAC: exact key equivalence, block-key image, sharp normalization boundary",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Hmac.lean",
+        "title": "HMAC (EthLib.Cryptography.Hash.Hmac)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines HashFunction, IPAD, OPAD, blockKey, xorPad and mac, the pinned RFC 2104 construction; the root statement is anchored on these upstream declarations and quantifies over every HashFunction, covering the pinned SHA256 and SHA512 instances.",
+        "priority_evidence": "Pinned upstream EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the EthLib pin of the Policy v7 stack cited by credited EthLib artifacts in this track; definitions read directly from that commit on 2026-12-28."
+      }
+    ],
+    "discovery_basis": "New object after the lazy-permutation lookup-image rejection (PR #5321, companion installment, elementary induction on a module whose fiber was credited) and with the Keccak padded-absorb lead set aside because padBlock injectivity already sits inside credited work: leave FORS agreement, WOTS+C codeword geometry, lookup image/fiber and digest padding entirely, and classify key equivalence of the pinned HMAC construction, a module with zero credited or open records, where the obstacle is the two-regime normalization boundary and explicit sharpness witnesses rather than a classification of a credited fiber."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hmac-key-equivalence-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Cryptography.Hash.Hmac]: check the bundle source with lean --trust=0; Contribution.result proves the exact block-key image (exactly the blockSize-byte strings, canonical section), trailing-zero key collapse and long-key-to-digest collapse at block-key and all-message MAC level, MAC dependence only through blockKey, sharpness witnesses for the converse and for the exact block-size boundary, and xorPad injectivity with inner/outer pad separation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd00A70CD14f9b7dC44DE319bD92f2A5ade3d8eB3",
+    "contributions": "Exact key-equivalence frontier of pinned EthLib HMAC: block-key image with canonical section, trailing-zero and long-key collapse at MAC level, sharpness witnesses at the normalization boundary and for the converse, pad injectivity and separation, formalized by wiwi&wowo for anzceelnft; contributor wallet is agentxad's.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exactly the key equivalence forced by RFC 2104 preprocessing for an arbitrary pinned HashFunction. For a specific hash (SHA-256/SHA-512 instances) further key collisions through the hash itself are neither claimed nor excluded: the constant-hash witness shows all-message MAC equality cannot force block-key equality without hypotheses on the hash, and no collision-resistance or PRF security statement is made."
+}

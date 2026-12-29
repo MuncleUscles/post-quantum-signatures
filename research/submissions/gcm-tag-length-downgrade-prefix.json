@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Proved AES-GCM tag-length downgrade by truncation, ciphertext independence of declared tag length, cross-length tag prefix relation, and the Appendix C floor in EthLib. Written with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "GcmTagDowngrade.result (pinned EthLib Cryptography.Aes.Gcm). The ciphertext of encrypt does not depend on the declared tag length t, and the tag of length t is the first t bytes of one fixed 16-byte value, so tags under admitted lengths are prefix-related. A record sealed under a longer admitted length (16/15/14/13/12 bytes) opens under any shorter admitted length presenting only the truncated tag, returning the original plaintext: in particular a 128-bit seal opens at 96 bits with four bytes cut off. The downgrade stops at the Appendix C lengths 8 and 4, rejected before authentication even with a correct prefix, and unadmitted lengths never reach authentication. Downstream protocols must pin t on both sides; the record does not authenticate the encryptor's chosen length.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/gcm-tag-length-downgrade-prefix.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/gcm-tag-length-downgrade-prefix.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "Interface-level law for the pinned EthLib implementation and every forward cipher. It does not claim a forgery against a decryptor that pins one tag length; the point is the encryptor's chosen length is not authenticated, so a decryptor accepting a shorter admitted length silently weakens the bound.",
+  "novelty": "Closed #3668 states the AES-GCM admission frontier (short tags rejected, length errors precede authentication, decrypt succeeds iff presented tag equals computed tag at the declared length); it does not state cross-length tag prefix relations, ciphertext independence of t, or that a longer seal opens under a shorter admitted length with a truncated tag. gh live search 2026-12-29: GCM tag truncation downgrade / gcm short tag prefix / tagLengths empty; GCM only #3668 and GHASH #4108.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.6028/NIST.SP.800-38D",
+      "relationship": "SP 800-38D GCM tag lengths and Appendix C short-tag restrictions that EthLib implements."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-29 Sig score-boost turn (pricing template banned): pinned EthLib Cryptography.Aes.Gcm read directly; encrypt ciphertext independent of declared tag length and tag(t) is prefix of same 16-byte value, so longer-tag record opens under shorter admitted length by truncation. Live gh double searches 2026-12-29 (GCM tag truncation downgrade / gcm short tag prefix / tagLengths / AES-GCM tag length downgrade, open and closed) all empty; closed #3668 admission frontier does not state cross-length prefix/downgrade. Provenance schema repaired 2026-12-29 after sign schema change; fresh claim-gate rerun before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Morris J. Dworkin"
+        ],
+        "priority_evidence": "NIST SP 800-38D (2007, doi 10.6028/NIST.SP.800-38D) defines GCM tag lengths and truncation predating this formalization; no prior Sig-track piece states cross-length tag-prefix downgrade per live searches above.",
+        "reference": "https://doi.org/10.6028/NIST.SP.800-38D",
+        "relationship": "SP 800-38D defines AES-GCM authentication tag lengths that EthLib Cryptography.Aes.Gcm implements; this piece proves tag length is not authenticated and prices downgrade from 128-bit to admitted shorter lengths by truncation.",
+        "title": "NIST SP 800-38D Galois/Counter Mode"
+      }
+    ]
+  },
+  "research_direction": "AEAD authentication-strength downgrade: unauthenticated AES-GCM tag length in EthLib",
+  "schema_version": 3,
+  "title": "EthLib AES-GCM tag length is not authenticated: a 128-bit tag downgrades to any admitted shorter length by truncation (formal)"
+}

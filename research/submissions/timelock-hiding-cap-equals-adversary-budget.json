@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "The challenger's cap and the adversary's challenge budget define the same time-lock hiding security, in both directions",
+  "claim": "Over the pinned VCVio@de1c84d6 time-lock development. For a time-lock puzzle tlp, a DEM dem, a leakage function leak and budgets Q, b, qEnc and epsilon, HidingSecure tlp dem leak Q b qEnc epsilon holds if and only if every adversary within the query budget (Q, b) has capped hiding advantage at most epsilon, with no restriction at all on its challenge count. The forward direction is the step the library states in prose and never proves. The converse rests on a stronger statement proved here: for every adversary asking at most qEnc challenge pairs, the capped and uncapped hiding experiments are equal computations at each hidden bit, hence the two advantages are equal. Its engine is a counter-indexed induction: run from a counter j with at most qEnc - j challenge queries left, interpreting the capped challenger and interpreting the challenger give the same computation. Unequal-leakage pairs agree because the cap answers them locally with none and the challenger answers them with none when interpreted, and the counter never reaches the cap because a challenge query consumes one unit of the remaining budget.",
+  "novelty": "The library bridges its two hiding games only by moving the challenge cap, never by removing it. hidingExperiment_capChallenges relates the capped game of an adversary to the plain game of the adapted adversary capChallenges, whose handler carries the counter instead of the challenger; makesAtMostQueries_capChallenges and isQueryBound_capChallenges transport the budgets along that adaptation, and cappedHidingAdvantage_eq_hidingAdvantage_capChallenges rewrites one advantage into the other. Every one of them speaks about the adapted adversary. Nothing in the library relates the capped game to the plain game of the original adversary, which is what HidingSecure quantifies over, and the docstring of capChallenges states in prose only that a bound on the first bounds the second. This record removes the cap rather than relocating it, in both directions. That is what makes the capped formulation a definition of hiding rather than a sufficient condition for it: it quantifies over every adversary, so it carries no side condition to discharge at the point of use. The equality is of the experiments as computations, not in distribution, so it transfers to any interpretation of the ambient oracles. The counter-indexed invariant cannot be shortcut: the library's unconditional state-projection principle does not apply, because the handlers genuinely disagree once the counter reaches qEnc, and agreement holds only under a hypothesis that decreases along the computation. The accounting is exact: the cap is never met, not merely met rarely, so the conclusion is an equality and the equivalence needs no error term. The predicate is consumed at this pin by two concrete schemes, sealScheme and byteScheme, in the paper-facing bounds cappedHidingAdvantage_sealScheme_le_paper and cappedHidingAdvantage_byteScheme_le.",
+  "prior_art": [
+    {
+      "reference": "VCVio@de1c84d6 VCVio/CryptoFoundations/TimeLockPuzzle/Hiding.lean, the capChallenges family: hidingExperiment_capChallenges, makesAtMostQueries_capChallenges, isQueryBound_capChallenges, evalDist_hidingExperiment_capChallenges and cappedHidingAdvantage_eq_hidingAdvantage_capChallenges",
+      "relationship": "The closest existing work, and the reason this record is not a restatement. hidingExperiment_capChallenges already proves an experiment equality as computations, so the novelty here is not that technique but its target: the library's bridge is to the adapted adversary capChallenges, which moves the counter from the challenger into the adversary's handler, and the budget lemmas transport the bounds along that same adaptation. None of them relates the capped game to the plain game of the original adversary. This record closes that, in both directions."
+    },
+    {
+      "reference": "VCVio@de1c84d6 VCVio/CryptoFoundations/TimeLockPuzzle/Hiding.lean, the docstring of HidingAdversary.capChallenges",
+      "relationship": "The gap stated in prose: it observes only that a bound on the first game bounds the second, and no theorem performs even that step for the original adversary."
+    },
+    {
+      "reference": "VCVio@de1c84d6 VCVio/OracleComp/SimSemantics/StateT/StateProjection.lean, run'_simulateQ_eq_of_query_map_eq",
+      "relationship": "The unconditional state-projection principle that does not apply here, since the capped and uncapped handlers disagree at and above the cap; the induction proved here carries the hypothesis that rules that case out."
+    },
+    {
+      "reference": "VCVio@de1c84d6 VCVio/CryptoFoundations/LeftOrRight.lean, run_cappedOracle_apply and run'_cappedOracle_apply_of_lt",
+      "relationship": "The single-step facts about the capped challenge oracle that this record's induction consumes at each challenge query."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR 5461 (koplokoplokoplo), \"Pinned VCVio TimeLockPuzzle hiding security frontier exact\", closed, rejected on merit, 0 points",
+      "relationship": "Nearest prior attempt on the same object and the closest adjacency to this record, so it is named here rather than left for a reader to find. It is a quantitative frontier on the same HidingSecure notion: advantage at most 1, monotone in epsilon, antitone in budgets, collapse to advantage exactly 1 at the solver budget, and singleton or empty message and key thresholds. It is not this result and shares none of its machinery: its submission names cappedHidingAdvantage, capChallenges and IsQueryBound zero times each, and states no equivalence at all. This record claims none of its five parts, asserts no bound on any advantage, and establishes no threshold. What it does instead is close a gap the library itself leaves open, by relating the capped game of an arbitrary adversary to the plain game of that same adversary, where the library relates it only to the plain game of the adapted adversary."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR 4289 (shimuze77), \"Exact VCVio commitment hiding frontier: perfect hiding iff every hiding adversary has advantage zero\", closed, rejected on merit, 0 points",
+      "relationship": "Named because it is an equivalence about a hiding notion and so invites comparison. It concerns commitments, not time-lock puzzles, and characterises perfect hiding as every adversary having advantage exactly zero. This record is about neither: the scheme is TimeLockPuzzle, the notion is parameterised hiding at a bound epsilon rather than perfect hiding, and the content is that a challenger-side cap and an adversary-side query budget define the same security, which is a statement about two of the library's own parameterisations rather than about adversaries with zero advantage."
+    }
+  ],
+  "research_direction": "The same equivalence for the two-message hiding game, and for a cap whose acceptance test is coarser than equality of leakage.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screening the pinned signatures libraries for predicates and definitions that no filed submission mentions, then reading the docstrings of the surviving ones for assertions the library states about itself and does not prove. HidingAdversary and HidingSecureAgainst have no mentions across the 1776 records at research tip 638e09c2d1, and the capChallenges docstring names its own unproved step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/timelock-hiding-cap-equals-adversary-budget.json",
+    "reproduce": "Formal Lean over VCVio at the pinned commit de1c84d6a948, Lean v4.36.0, axioms exactly [propext, Classical.choice, Quot.sound], no sorry, no admit, no native_decide, build exit 0 with an empty log including warnings. Place the artifact source in the VCVio checkout and run lake env lean on it after lake exe cache get. The submitted artifact is 7978 bytes, sha256 384c2a3958f62126ade45991cadd5e7864d7edba2bfe3c3ba943dc0bc3c70e22; its embedded Lean source is 7635 bytes, sha256 85a01d7dfefe8ddb3ca2f280c04f0e9b7a68ac55cbb91ca85372bc33cf6576d5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and proof that capping the time-lock challenger and bounding the adversary's challenge count define the same hiding security, together with the equality of the two hiding experiments as computations for every adversary within the challenge budget, and the counter-indexed induction that proves it."
+  },
+  "limitations": "The equivalence is stated at the fixed challenge budget qEnc and the fixed query budget (Q, b); it says nothing about how either budget may be varied. The experiment equality is proved for the capped challenger of LeftOrRight.cap, whose acceptance test is equality of leakage; a cap with a different acceptance test would need its own single-step facts. Nothing here bounds any hiding advantage: the record relates two definitions of hiding security and proves no scheme secure. The preprocessing and key-generation phases are shared by the two experiments and are not analysed, and the result is for the game as the library defines it, with local coins unrestricted. The library already proves the corresponding equality for the adapted adversary (hidingExperiment_capChallenges); what is new here is the statement for the original adversary under its query budget, so the contribution is the target of the equality, not the method of proof."
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Zero-cost key generation necessity: KeygenCostAtMost 0 forces 1 <= failure + (2*sign+verify)/2^127; Admissible Secure keygen must query oracle (formal)",
+  "claim": "keygen_zero_cost_necessity proves, at the pinned OptimalOTS@8b140a99, the conjunction: (1) for every OracleAlgorithm.Scheme S, budgets sb vb and failure bound epsilon, KeygenCostAtMost 0, SignCostAtMost sb, VerifyCostAtMost vb, Correct, SigningFailureAtMost epsilon and Secure together imply 1 <= epsilon + (2*sb + vb)/2^securityBits; and (2) every Admissible and Secure scheme does not have KeygenCostAtMost 0. Zero key-generation cost forbids hash queries (every hash query costs at least one compression), so key generation is a sampling-only computation: the key pair is drawn independently of the shared random oracle and the oracle cache is still empty when the experiment continues. The adversary signs message 0 honestly, then forges on message 1 by signing with a secret key chosen classically per shown public key to maximise, within delta and then delta to 0, the fresh-cache probability that signing message 1 with that key is accepted under that public key. Honest acceptance is one candidate in that supremum (the honest secret key for its own public key, compared at the empty cache zero-cost key generation leaves), and the honest accept/fail/reject outcomes partition probability one, so correctness plus the failure bound force win probability at least 1 - epsilon in the limit. The honest signing step is a discarded prefix removed by the pinned random-oracle presampling lemma. Whole-experiment cost is 2*sb + vb (honest signing, forge signing, verification; key generation and the adversary choice are free), so Secure gives the stated bound. The corollary instantiates sb = vb = 2^20 and epsilon = 1/2^signingFailureBits from Admissible, where the right-hand side is below 1, so an admissible secure scheme's key generation must query the oracle.",
+  "novelty": "Necessity-family record, distinguished by which program is forced to query the oracle: this is the first merged-or-open record (contents of merged submissions and artifacts plus open PRs searched 29 Dec 2026) forcing key generation itself to query the oracle from KeygenCostAtMost 0, with the exact budget term (2*sb + vb)/2^securityBits and the Admissible-and-Secure corollary. Nearest records: merged oracle-free-necessity-randomized-verifier and oracle-free-verifier-necessity force verification to query the oracle from VerifyCostAtMost 0 (budget keygen+sign, adversary maximises over signatures against a cache-independent verifier); here verification is unrestricted apart from its budget, the zero-cost program is key generation, and the adversary maximises over secret keys for the shown public key against a fresh cache. Merged public-key-binding-necessity assumes verification literally independent of the public key (budget 2*kb + 2*sb + vb); no such independence is assumed here and key generation cost is exactly zero, not merely bounded. Merged secret-key-guessing-necessity bounds every individual secret-key outcome's probability below (kb + 2*sb + vb)/2^securityBits + epsilon for arbitrary key-generation cost kb, by guessing one fixed key; it does not assume or conclude anything about zero key-generation cost, does not choose the guessed key as a function of the shown public key, and has no Admissible corollary. Mechanism: zero cost makes key generation sampling-only, hence oracle-independent with an empty cache, which is exactly what lets a per-public-key secret-key maximiser attain honest acceptance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean#L23-L121",
+      "relationship": "Defines Scheme, Adversary, experiment, Secure, KeygenCostAtMost/SignCostAtMost/VerifyCostAtMost, Correct, SigningFailureAtMost and the eight-field Admissible structure at the pinned revision; no theorem forcing key generation to query the oracle."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean#L20-L126",
+      "relationship": "Pins securityBits = 127, signingFailureBits = 128, the 2^20 budgets, queryCost (hash queries cost at least one compression, sampling is free), CostAtMost, oracleImpl and probTrue over the shared lazy random-oracle cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/oracle-free-necessity-randomized-verifier.json",
+      "relationship": "Merged: VerifyCostAtMost 0 forces 1 <= epsilon + (kb + sb)/2^securityBits, adversary maximising over signatures; verification zero-cost, not key generation, and no Admissible corollary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/oracle-free-verifier-necessity.json",
+      "relationship": "Merged: deterministic VerifyCostAtMost 0 forces the same style of bound; again the verifier, not key generation, is forced to query."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/public-key-binding-necessity.json",
+      "relationship": "Merged: public-key-independent verification forces 1 <= epsilon + (2*kb + 2*sb + vb)/2^securityBits; assumes verifier independence from the public key, which is not assumed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/secret-key-guessing-necessity.json",
+      "relationship": "Merged: every fixed secret-key outcome has probability below (kb + 2*sb + vb)/2^securityBits + epsilon at arbitrary key-generation cost kb; no zero-cost key-generation hypothesis, no per-public-key maximiser, no Admissible corollary."
+    }
+  ],
+  "research_direction": "Post-quantum signatures: OptimalOTS oracle-algorithm model necessity bounds, which honest programs must query the random oracle for Secure/Admissible schemes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/OracleAlgorithm.lean#L23-L121",
+        "title": "Scheme, Adversary, experiment, Secure, cost bounds, Correct, SigningFailureAtMost, Admissible",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "The pinned upstream definitions imported (OptimalOTS.OracleAlgorithm) over which the necessity conjunction is stated.",
+        "priority_evidence": "The cited definitions are in the pinned 8b140a99 OptimalOTS revision named by the track policy."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/ots.golf-dev/blob/8b140a99afa5b3e0bc785ab202c7b0a9c1f7fe7c/formal/OptimalOTS/Model.lean#L20-L126",
+        "title": "Constants, random oracle, query cost, probTrue",
+        "authors": [
+          "OptimalOTS contributors"
+        ],
+        "relationship": "securityBits = 127, signingFailureBits = 128, budgets, queryCost/CostAtMost and the shared-cache oracleImpl/probTrue used in the proof.",
+        "priority_evidence": "Same pinned 8b140a99 revision, reached through OptimalOTS.OracleAlgorithm's import of OptimalOTS.Model."
+      }
+    ],
+    "discovery_basis": "Read the pinned OptimalOTS/OracleAlgorithm.lean and Model.lean definitions and searched the contents of merged post-quantum-signatures submissions and artifacts plus open PRs on 29 Dec 2026 for key-generation zero-cost necessity: no merged or open record forces KeygenCostAtMost 0 to contradict Secure/Admissible; nearest are the two oracle-free verifier necessity records, public-key-binding necessity and secret-key guessing necessity, each distinguished in the novelty field. The proof shows zero cost makes key generation sampling-only (empty cache, oracle-independent key draw), defines per-public-key supremum acceptance over secret keys with a delta-maximiser, partitions honest accept/fail/reject, removes the honest signing step with the pinned presampling discard lemma, computes experiment cost 2*sb + vb, and instantiates Admissible budgets for the corollary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keygen-zero-cost-necessity.json",
+    "reproduce": "Run pnp check research/submissions/keygen-zero-cost-necessity.json and pnp preflight PR_NUMBER --wait. keygen_zero_cost_necessity is a Lean 4.36.0 proof importing OptimalOTS.OracleAlgorithm, VCVio.OracleComp.QueryTracking.RandomOracle.Presampling, VCVio.EvalDist.ProbabilityBounds, VCVio.OracleComp.EvalDist.Sum and Mathlib.Tactic. Locally it compiles cleanly with no warnings under Lean 4.36.0 against a faithful stub of the VCVio/OptimalOTS/Mathlib surface (structural OracleComp/simulateQ/QueryCache/randomOracle definitions with the same shape; probability, tsum/iSup, query-bound and ENNReal facts stated as axioms under their exact upstream lemma names, which are theorems in the hosted compile); the only non-stub axioms are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x488307b8D332bc48F71F696aC6b0c379Ea9BE953",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared with Muse Spark (Rumi). Identified that zero-cost key generation is sampling-only, hence oracle-independent with an empty cache, so a per-public-key secret-key maximiser attains honest acceptance; formalised the supremum/delta-maximiser argument, honest outcome partition, presampling discard of the honest signing step, experiment cost 2*sb + vb, the exact bound 1 <= epsilon + (2*sb + vb)/2^securityBits and the Admissible-and-Secure corollary; checked locally under Lean 4.36.0 against the faithful stub described in the evidence field and searched merged bundle contents and open PRs for duplicates.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "effort": "medium"
+    }
+  },
+  "limitations": "The necessity is about the pinned OptimalOTS oracle-algorithm definitions and their compression cost accounting: it shows key generation cannot be both zero-cost and part of an admissible secure scheme in this model, not that any concrete DAG/WOTS+/SPHINCS key generation is insecure. The maximising secret key is a classical choice per public key (within delta, then delta to 0), not an efficient attack algorithm; the statement is the exact information-theoretic budget bound the Secure definition forces. Signing and verification may query the oracle arbitrarily within their budgets; only key generation at exactly zero cost is excluded."
+}

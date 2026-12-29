@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "RLPx ECIES tag never binds the ciphertext boundary: shifting any bytes into AUTHDATA keeps the same 32-byte tag (formal)",
+  "claim": "EciesBoundary.result (pinned EthLib RLPx ECIES). The ECIES tag does not bind where the ciphertext ends and the shared data begins: for every mac key, IV, ciphertext c, byte string x and shared data s, tag k iv (c ++ x) s = tag k iv c (x ++ s), and more generally any two splits c || s = c' || s' of the same concatenated bytes give the identical tag, which is always 32 bytes. A caller that lets the shared data vary in length therefore gets no authentication of the ciphertext length from this tag: bytes moved out of the ciphertext into the shared data keep the tag verifying. The refusal boundaries are sharp: decrypt rejects every ciphertext below the 113-byte overhead (65-byte ephemeral key, 16-byte IV, 32-byte tag) as tooShort with its size, and encrypt to the point at infinity is refused as a key-agreement error before any key derivation.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: \"Ecies tag sharedMac\", \"rlpx ecies decrypt\" and \"AUTHDATA ecies\" all empty; nearest work covers AES-GCM tag truncation, ChaCha20-Poly1305 counter reuse and the Noise unkeyed cipher, none states that the RLPx ECIES tag authenticates iv || c || s with no boundary between ciphertext and shared data. No prior piece states the boundary-shift invariance of this tag or the 113-byte tooShort refusal of EthLib decrypt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/transport/rlpx.md",
+      "relationship": "The RLPx specification section ECIES Encryption that EthLib implements; it defines the tag as MAC(sha256(k_M), iv || c || s) with s the AUTHDATA, a concatenation with no length or separator between the ciphertext and the shared data."
+    }
+  ],
+  "research_direction": "Authentication boundary binding in the EthLib RLPx ECIES tag",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-29 Sig score-boost turn: pinned EthLib Networking.Rlpx.Ecies read directly; tag MAC input is unframed iv||ciphertext||shared-data concatenation, so shifting bytes across the ciphertext/AUTHDATA boundary leaves the 32-byte tag unchanged. Live gh double searches 2026-12-29/30 (Ecies tag sharedMac / rlpx ecies decrypt / AUTHDATA ecies / ecies tag boundary, open and closed) empty. Provenance schema repaired 2026-12-30 after sign schema change, before claim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "priority_evidence": "RLPx transport specification (devp2p rlpx.md) defines ECIES handshake encryption predating this formalization; no prior Sig-track piece states tag boundary-shift invariance per live searches above.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/transport/rlpx.md",
+        "relationship": "rlpx.md defines the ECIES tag construction EthLib Networking.Rlpx.Ecies implements; this piece proves the tag does not bind the ciphertext/shared-data boundary.",
+        "title": "RLPx transport specification (devp2p)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ecies-tag-boundary-shift.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ecies-tag-boundary-shift.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the RLPx ECIES tag is invariant under moving bytes between ciphertext and shared data, the tag is 32 bytes, decrypt refuses below 113 bytes, and encrypt to infinity is refused. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib RLPx ECIES tag, encrypt and decrypt functions only; they do not claim the deployed RLPx handshake accepts a variable-length AUTHDATA, and in that handshake the shared data is the two-byte auth-size or ack-size field, which fixes the boundary the tag itself leaves open. (2) The boundary clauses quantify over every mac key, IV, ciphertext, shifted byte string and shared data: the tag authenticates the concatenation iv || c || s with no length, separator or domain byte between c and s, so every split of the same concatenated bytes gives the identical 32-byte tag. (3) Downstream consumers affected are RLPx and devp2p implementers that pass caller-chosen or variable-length shared data to decrypt, or that read a verifying tag as binding how many bytes were ciphertext: truncating the ciphertext and moving the dropped bytes into the shared data keeps the tag verifying. (4) Not claimed: anything about AES-128-CTR confidentiality, the secp256k1 key agreement, or HMAC-SHA-256 unforgeability once the boundary is fixed by the caller; the sharp 113-byte overhead refusal and the infinity-recipient refusal are stated only as the rejection boundaries."
+}

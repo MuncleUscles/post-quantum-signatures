@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS aggregate-check binding-gap forgery dichotomy: aggregate acceptance proves no signature without tying",
+  "claim": "Exact XMSS aggregate-check binding-gap forgery dichotomy, proved in Lean 4.36.0 over the pinned EthLib declarations EthLib.Cryptography.Xmss.XMSSChecks (whose verify field checks an XMSSPubkey, a Bytes32 message and an XMSSSignature, and whose verifyAggregates field checks an array of XMSSAggregateStatement values against proof bytes), XMSSAggregateStatement and XMSSProver. The pinned structure does not tie the aggregate check to the signature check, and the boundary is exact. Soundness gap: for every array of aggregate statements and every proof byte string there are pinned checks that accept that aggregate proof while rejecting every signature for every key and message, so aggregate acceptance alone is forgeable with no valid signature at all. Completeness gap: for every such statements array and proof there are pinned checks that reject the aggregate proof while accepting every signature, so signature validity alone never forces aggregate acceptance. The tying condition that closes the gap is characterized exactly: a check satisfies that every accepted aggregate statement key has a signature the pinned verifier accepts for the statement message if and only if there is no accepted aggregate statement containing a key for which every signature is rejected; an accepted statement with such a key is precisely a forgery witness. The prover interface is likewise untied: the pinned XMSSProver proveAggregates output for any statements and signatures can be rejected by checks that accept every signature, and a pinned XMSSProver sign output for any key, secret, leaf and message can be rejected by checks that accept every aggregate proof. Statement and proof substitution is unconstrained without tying: any two statement arrays and any two proofs are simultaneously accepted by checks rejecting every signature.",
+  "novelty": "The failure surface is the binding between the two pinned check fields themselves, not participant counting, parser length, cache keys or signature equations: EthLib XMSSChecks carries verify and verifyAggregates as independent fields and XMSSProver carries sign and proveAggregates independently of both, so neither aggregate acceptance nor signature validity implies the other until a tying condition is imposed. What is new is the exact dichotomy over the pinned declarations: both gaps are realizable for every statement array and proof, statement and proof substitution is simultaneously realizable with every signature rejected, the prover outputs can be rejected on both interfaces, and the tying condition is equivalent to the absence of an accepted aggregate statement with a key no signature verifies for. No credited brick on this track classifies this check-to-check binding; aggregate results here concern sampling audits, participant counting and proof merging.",
+  "prior_art": [
+    {
+      "reference": "XMSS aggregate duplicate-key quorum forgery dichotomy (in flight on this track)",
+      "relationship": "That counts distinct signers inside one pinned XMSSAggregateStatement pubkeys array assuming each entry genuinely verifies. This asks whether verifyAggregates acceptance implies any signature verifies at all: without tying it does not, for every statement array and proof. No quorum or duplicate key appears."
+    },
+    {
+      "reference": "Sampling audits cannot replace verification in aggregates (credited brick pr-221 on this track)",
+      "relationship": "That bounds escape probability when aggregate verification samples a subset of signatures. This is deterministic interface independence: pinned checks can accept every aggregate proof while rejecting every signature, with no sampling or probability."
+    },
+    {
+      "reference": "XMSS verification-cache key omission forgery dichotomy (in flight on this track)",
+      "relationship": "That classifies memoized verdicts by which fields of the key, message and signature triple the cache key contains. This classifies the untied verify and verifyAggregates fields of the pinned XMSSChecks structure; no cache or omitted field appears."
+    },
+    {
+      "reference": "XMSS signature trailing-byte malleability dichotomy (in flight on this track)",
+      "relationship": "That is the presented-length parser boundary for pinned XMSSSignature bytes. This assumes exact signatures and studies whether aggregate acceptance is bound to signature verification; no parser or trailing byte appears."
+    },
+    {
+      "reference": "XMSS leaf-reuse forgery dichotomy (credited on this track)",
+      "relationship": "That concerns reusing one XMSS leaf across signatures. This concerns the aggregate proof check accepting statements whose keys have no verifying signature at any leaf; no leaf reuse appears."
+    },
+    {
+      "reference": "EthLib XMSS aggregate statement capacity split (merged on this track)",
+      "relationship": "That prices how aggregate statements split against a capacity budget. This proves a binding forgery: aggregate acceptance with every signature rejected, and the exact tying condition excluding it. No capacity split appears."
+    },
+    {
+      "reference": "XMSS verifier anti-replay window law (credited brick pr-1292 on this track)",
+      "relationship": "That classifies acceptance by leaf-index freshness against a replay window for one signature. This classifies aggregate acceptance versus signature acceptance across the pinned check fields; no leaf index, window or replay state appears."
+    },
+    {
+      "reference": "EIP-8530 formal leaf-binding separation over pinned EthLib (credited brick pr-1323, blueprints track)",
+      "relationship": "That separates leaf binding and mixed epochs for attestation entries. This separates the two pinned check fields: verifyAggregates can accept every statement array and proof while verify rejects every signature, whatever leaf any entry carries. No epoch or entry encoding appears."
+    }
+  ],
+  "research_direction": "XMSS aggregates: exact tying of pinned verifyAggregates acceptance to verify signature validity.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Selected 2026-12-28 as the next pq-sig reserve after the duplicate-key quorum piece filled the second slot, so a wholly new family is required: duplicate quorum, trailing-byte, verification-cache omission, WOTS codeword window, dyadic subtree, FORS index-chunk reuse, hypertree, Lamport, auth-subtree, digest-split and generic-protocol-object families are all avoided. The pinned EthLib Checks module states that XMSSChecks does not tie verifyAggregates to verify, which makes check-to-check binding the exact boundary: aggregate acceptance versus signature validity, with the tying condition characterized as absence of a forged accepted statement. Statement stated and proved directly over the pinned declarations; six root conjuncts, every one a pinned verifier accept or reject consequence, with nonempty imports.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose EthLib.Cryptography.Xmss.XMSSChecks verify and verifyAggregates fields, XMSSAggregateStatement, XMSSProver sign and proveAggregates fields declarations anchor the root theorem: the binding gap is between those pinned fields.",
+        "priority_evidence": "EthLib/Cryptography/Xmss/Checks.lean defines XMSSChecks with verify : XMSSPubkey -> Bytes32 -> XMSSSignature -> Bool and verifyAggregates : Array XMSSAggregateStatement -> ByteArray -> Bool, noting the structure does not tie the aggregate check to the first."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazin",
+          "Kiefer"
+        ],
+        "relationship": "Defines XMSS verification as a function of the public key, message and signature, the per-signature check aggregate acceptance must be tied to.",
+        "priority_evidence": "RFC 8391 XMSS verification algorithm inputs."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#keys-and-signatures",
+        "title": "EIP-8530: leanXMSS keys and signatures for the beacon chain",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Gives the beacon chain the leanXMSS public keys and signatures whose aggregate statements a STARK proof states; binding that aggregate check to signature verification is the boundary classified here.",
+        "priority_evidence": "EthLib Types.lean cites EIP-8530 for the XMSSPubkey and XMSSSignature byte formats."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-aggregate-check-binding-gap-forgery-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Checks (lean --trust=0); exit code 0 and #print axioms XmssAggBind.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the XMSS aggregate-check binding-gap target avoiding credited, rejected, in-flight and competing families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Interface-level result over the pinned specification structures: XMSSChecks and XMSSProver are specification arguments whose fields a deployment must tie together; no claim is made that a concrete leanVM verifier accepts forged aggregates. The forgery is exactly the absence of the tying condition in the pinned structure, characterized in both directions."
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact XMSS soundness call-set scope forgery dichotomy: vacuous scope accepts unsigned calls",
+  "claim": "Exact XMSS soundness call-set scope forgery dichotomy, proved in Lean 4.36.0 over the pinned EthLib declarations EthLib.Cryptography.Xmss.XMSSChecks.VerifySoundOn, XMSSChecks.AggregateSoundOn and XMSSChecks.acceptAll, whose verify field checks an XMSSPubkey, a Bytes32 message and an XMSSSignature and whose verifyAggregates field checks aggregate statements against proof bytes. The pinned assumptions are scoped to a set of calls, and the boundary is exact. Content of the signature assumption: acceptAll satisfies VerifySoundOn for a call set and a signed relation if and only if every call in the set is signed, so the assumption excludes forgeries exactly on the calls it names. Content of the aggregate assumption: acceptAll satisfies AggregateSoundOn if and only if every key of every statement of every named aggregate call signed its statement message. Vacuous scope forgery: for any unsigned key and message, acceptAll satisfies VerifySoundOn scoped to the empty call set while its pinned verify accepts that unsigned call; likewise acceptAll satisfies AggregateSoundOn scoped to the empty call set while its pinned verifyAggregates accepts an aggregate statement containing an unsigned key. Shrinking the call set preserves VerifySoundOn for arbitrary pinned checks. Failure is witnessed exactly: VerifySoundOn fails if and only if some named call is accepted by verify although unsigned, and AggregateSoundOn fails if and only if some named aggregate call is accepted by verifyAggregates although a statement key did not sign its message.",
+  "novelty": "The failure surface is the calls argument of the pinned soundness assumptions themselves, not aggregate counting, parser length, cache keys, leaf reuse or signature equations: EthLib scopes VerifySoundOn and AggregateSoundOn to a named set of calls and warns that an empty set makes them hold for any check. No credited result on this track states the exact content boundary of that scoping: acceptAll satisfies each assumption if and only if the named calls are all signed, the empty scope is satisfied while unsigned signature and aggregate calls are accepted, shrinking scope preserves the signature assumption, and failure of each assumption is exactly an accepted unsigned named call. Every conjunct names a pinned assumption or check declaration and states an accept consequence for an unsigned call, so the boundary is in the statement, not only in prose.",
+  "prior_art": [
+    {
+      "reference": "XMSS aggregate-check binding-gap forgery dichotomy (reserve on this track)",
+      "relationship": "That ties the two pinned check fields verify and verifyAggregates to each other. This is about the scope of the pinned soundness assumptions VerifySoundOn and AggregateSoundOn: which call sets give them content, when acceptAll satisfies them, and the exact forged-call witness for failure. No field-to-field tying appears."
+    },
+    {
+      "reference": "XMSS aggregate duplicate-key quorum forgery dichotomy (closed on this track)",
+      "relationship": "That counts distinct signers inside one aggregate statement. This never counts signers; it classifies the call-set argument of the pinned soundness assumptions and exhibits accepted forgeries outside a vacuous scope."
+    },
+    {
+      "reference": "XMSS signature trailing-byte malleability dichotomy (merit-rejected on this track)",
+      "relationship": "That was a self-defined lenient parser over signature bytes with only a size anchor. This states every conjunct over the pinned VerifySoundOn, AggregateSoundOn, acceptAll, verify and verifyAggregates declarations, with accepted unsigned calls as the boundary consequence."
+    },
+    {
+      "reference": "XMSS verification-cache key omission forgery dichotomy (closed on this track)",
+      "relationship": "That memoized verdicts under subset keys. This has no cache or key function; the gap is the calls argument that scopes the pinned soundness assumptions."
+    },
+    {
+      "reference": "XMSS leaf-reuse forgery dichotomy (credited on this track)",
+      "relationship": "That classifies signing two messages at one leaf. This has no leaf or signing oracle; it classifies when the pinned verifier soundness assumptions exclude an accepted forgery at all."
+    },
+    {
+      "reference": "EthLib XMSS leaf counter exactness (credited brick pr-1297 on this track)",
+      "relationship": "That proves the pinned signer leaf counter draw succeeds iff below the top leaf. This is the verifier-assumption side: call-set scope, acceptAll content, and exact failure witnesses for VerifySoundOn and AggregateSoundOn."
+    },
+    {
+      "reference": "XMSS WOTS codeword target-window forgery dichotomy (merit-rejected on this track)",
+      "relationship": "That was abstract digit-vector arithmetic with a size-only anchor. This carries the pinned soundness assumption declarations and the pinned verify and verifyAggregates functions in every conjunct."
+    },
+    {
+      "reference": "leanVM guest claims bridge to EthLib (credited brick pr-349, verified-ethereum track)",
+      "relationship": "That bridges leanVM guest claim lists to EthLib XMSSChecks.leanVM with injective preimages. This is on the signature track and classifies the call-set scope of the pinned VerifySoundOn and AggregateSoundOn assumptions, with acceptAll satisfying a vacuous scope while unsigned calls are accepted; no guest claim list or bridge appears."
+    }
+  ],
+  "research_direction": "XMSS verifier soundness: exact call-set scope of pinned VerifySoundOn and AggregateSoundOn.",
+  "provenance": {
+    "mode": "discovery",
+    "discovery_basis": "Selected 2026-12-29 as the second pq-sig reserve after the trailing-byte piece was merit-rejected and the duplicate-key quorum piece was intake-cap closed, so a wholly new family is required: trailing-byte parser, aggregate duplicate quorum, aggregate-check binding, verification-cache omission, WOTS codeword window, transplant, downgrade, reorder, dyadic subtree, FORS index-chunk reuse, hypertree, Lamport and generic-protocol-object families are all avoided. The pinned EthLib Proofs Xmss Checks module scopes VerifySoundOn and AggregateSoundOn to a set of calls and warns an empty set makes them hold for any check, which makes call-set scope the exact boundary: assumption content versus accepted unsigned calls. Statement stated and proved directly over the pinned declarations; seven root conjuncts, every one a pinned VerifySoundOn, AggregateSoundOn, acceptAll, verify or verifyAggregates consequence.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib: Ethereum specification library in Lean",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Pinned upstream library whose XMSSChecks.VerifySoundOn, XMSSChecks.AggregateSoundOn, acceptAll, verify and verifyAggregates declarations anchor the root theorem: the boundary is the call-set scope of those pinned soundness assumptions.",
+        "priority_evidence": "EthLib/Cryptography/Proofs/Xmss/Checks.lean defines VerifySoundOn and AggregateSoundOn scoped to a set of calls, noting an empty set makes them hold for any check; EthLib/Cryptography/Xmss/Checks.lean defines verify and verifyAggregates."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8391",
+        "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme",
+        "authors": [
+          "Huelsing",
+          "Butin",
+          "Gazin",
+          "Kiefer"
+        ],
+        "relationship": "Defines XMSS verification as a function of the public key, message and signature, the per-signature check the pinned soundness assumption scopes.",
+        "priority_evidence": "RFC 8391 XMSS verification algorithm inputs."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#keys-and-signatures",
+        "title": "EIP-8530: leanXMSS keys and signatures for the beacon chain",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "Gives the beacon chain the leanXMSS public keys and signatures whose aggregate statements a STARK proof states; scoping the aggregate soundness assumption to named calls is the boundary classified here.",
+        "priority_evidence": "EthLib Types.lean cites EIP-8530 for the XMSSPubkey and XMSSSignature byte formats."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-soundness-call-set-scope-forgery-exact-dichotomy.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Proofs.Xmss.Checks (lean --trust=0); exit code 0 and #print axioms XmssCallScope.result lists only propext, Classical.choice, Quot.sound. Or run pnp check on the submission with --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the XMSS soundness call-set scope target avoiding credited, rejected, in-flight and competing families on this track, stated the exact result, and wrote and locally verified the Lean proof."
+  },
+  "limitations": "Interface-level result over the pinned specification assumptions: VerifySoundOn and AggregateSoundOn are specification predicates over a named call set and a signed relation; no claim is made that a concrete leanVM verifier accepts forgeries. The forgery is exactly acceptance of an unsigned call that the named call set omits, which is why a deployment must name every call it relies on."
+}

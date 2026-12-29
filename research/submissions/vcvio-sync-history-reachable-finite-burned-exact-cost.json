@@ -1,0 +1,60 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "Original formalisation and proof by the contributor's agent; kernel-checked locally under Lean 4.36.0 against a faithful stub replicating the pinned SyncSignatureAlg.History, emptyHistory and record definitions, axioms propext/Classical.choice/Quot.sound only, no sorry. New mechanism after own PR #5582 (VCVio structured threshold-tree existence/sibling locality) was rejected on merit/novelty on 2026-12-29: this switches from rewinding extraction trees to the epoch state machine of synchronized signatures (Drake-Khovratovich-Kudinov-Wagner SY-UF-CMA), the signing discipline stateful hash-based schemes such as leanXMSS instantiate.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3f6b425b6d626211389f3240ab81a36953424d94"
+  },
+  "claim": "Root theorem Contribution.result is stated over the pinned upstream declarations SyncSignatureAlg.History, SyncSignatureAlg.emptyHistory and SyncSignatureAlg.record (VCVio@de1c84d6), the state transition of the synchronized signing oracle: only the first request at each epoch is answered and recorded, later requests at a used epoch leave the history unchanged, and a failed first request still burns its epoch. It proves the exact reachability classification of signing histories with the exact first-request cost of burning epochs, as a single iff: a history is reachable from emptyHistory by replaying a finite list of signing requests (epoch, message, answer) through record if and only if there is a finite set of burned epochs which is exactly the set of epochs holding a recorded first request, some replay reaches the history using exactly one request per burned epoch, and every replay reaching the history uses at least as many requests as there are burned epochs. In particular no finite sequence of signing requests reaches a history with infinitely many burned epochs, so an adversary making finitely many signing queries cannot exhaust an infinite epoch space, and burning t epochs costs exactly t first requests -- no shortcut through repeated or failed requests, and no waste is necessary.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/vcvio-sync-history-reachable-finite-burned-exact-cost.json",
+    "kind": "formal",
+    "reproduce": "Verify Contribution.result under Lean 4.36 Policy v7 with imports VCVio.CryptoFoundations.SyncSignatureAlg.Unforgeability and Mathlib.Tactic. Locally kernel-checked with lean 4.36.0 against a faithful stub replicating the pinned History/emptyHistory/record definitions; axioms propext/Classical.choice/Quot.sound only, no sorry."
+  },
+  "kind": "lemma",
+  "limitations": "This classifies which signing histories the epoch discipline can produce and the exact number of first requests needed to burn a given finite set of epochs. It does not bound any unforgeability advantage, does not model which answers a concrete signer returns (answers are arbitrary recorded data, including failure), and does not treat ambient-oracle interleaving or query bounds on the adversary program; those are the upstream experiment and merged neighbours.",
+  "novelty": "Deduped 2026-12-29 over MuncleUscles/post-quantum-signatures: PR searches for SyncSignatureAlg.record, reachable history synchronized, finite support history epoch, burned epochs finite and record history foldl return no PRs; emptyHistory returns only #2304 (closed; SUF/EUF freshness gap characterization, no reachability or cost classification); code search for SyncSignatureAlg.record and emptyHistory on the research branch returns no files. Nearest neighbours: #3214 (closed; recorded epochs of a request sequence are exactly the distinct requested epochs -- a statement about a given sequence, not which histories are reachable, no finite-support iff, no minimal request count), #5022 (closed; qs queries burn at most min qs |E| epochs -- an upper bound on burning, not reachability of a prescribed history or the exact least cost), #4149 (closed; record invariant after one step), #2519 (merged; exact signing budget removes forgery targets), #4148 and #4533 (merged; SUF/EUF advantage gap and malleability mass), #3298 (merged; joint vs per-key correctness), #5256 (merged; leanXMSS as a synchronized scheme instance). None states that finite-support is exactly the obstruction to reaching a history, that every finite-support history is reachable with one request per burned epoch, or that this count is a lower bound for every reaching request list. Upstream proves only one-step record laws (record_unused/record_used/record_other) and invariant preservation. Own prior submissions are WOTS+C digit combinatorics and the rewinding threshold tree (#5582, rejected 2026-12-29); this is a different mechanism in the synchronized-signing epoch discipline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3214",
+      "relationship": "Closed: recorded epochs of a given request sequence are exactly the distinct requested epochs. It does not classify which histories are reachable from emptyHistory, does not give the finite-support obstruction, and does not price the least number of requests reaching a prescribed history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5022",
+      "relationship": "Closed epoch-capacity frontier: qs signing queries burn at most min qs |E| epochs, failures included. An upper bound on epochs burned by a query budget; not a reachability iff for a target history and not the exact minimal first-request cost of burning a prescribed finite epoch set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2519",
+      "relationship": "Merged exact signing budget of the SY-UF-CMA oracle: q requests over k epochs remove exactly the stated forgery targets. It prices forgery-target removal inside the experiment, not history reachability or minimal burning cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4148",
+      "relationship": "Merged: strong advantage equals EUF advantage plus exact malleability mass for synchronized signatures. An advantage identity; no statement about which histories are reachable or their exact request cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2304",
+      "relationship": "Closed freshness frontier: the SUF/EUF gap is same-epoch same-message with a different recorded answer. Characterizes freshness of a forgery against a given history; does not classify reachable histories."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SyncSignatureAlg/Unforgeability.lean",
+      "relationship": "Pinned upstream: defines History, emptyHistory, record, fresh/strongFresh and the signing oracle, and proves one-step record laws and SuccessfulHistorySatisfies preservation. The finite-support reachability iff and exact minimal first-request cost are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5582",
+      "relationship": "Own earlier structured threshold-tree existence and sibling-locality package, rejected on merit/novelty 2026-12-29 (0 points, no retry). Disclosed as the reason for switching mechanism to the synchronized-signing epoch state machine; no mathematical overlap."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Replay locality: recording at one epoch leaves every other epoch untouched, so by induction a finite request list starting from emptyHistory leaves every unnamed epoch unused, forcing finite support, and every burned epoch must be named by any reaching list, giving the lower bound on its length. Conversely, replaying the target history own recorded entries once each over its finite burned set installs exactly those entries, since each listed epoch is still unused when its entry is recorded and unlisted epochs are never touched.",
+    "mode": "discovery",
+    "sources": []
+  },
+  "research_direction": "Exact reachability and epoch-burning cost of pinned VCVio synchronized signing histories",
+  "schema_version": 3,
+  "title": "Synchronized signing history reachable iff finitely many epochs burned, exact first-request cost (formal)"
+}

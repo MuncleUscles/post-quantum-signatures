@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Zero-round BLAKE2b compression erases state and message: output is the IV with only counter and flag (formal)",
+  "claim": "Blake2bZeroRoundsErasure.result (pinned EthLib Blake2b). EthLib compress takes the round count as an argument because the BLAKE2F precompile lets the caller choose it. At zero rounds the output is exactly the IV with the counter xored into words 4 and 5 and the final-block flag complementing word 6, for every chaining state and every message block: the state cancels in the final xor and the message is never read. Distinct states and messages therefore collide, zero counter with no flag returns the bare IV, and the counter and flag touch no other words. The message schedule also has period ten, so rounds 10, 11 and 12 reuse rows 0, 1 and 2, any round block shifts by ten unchanged, and rounds split additively. A caller that lets an untrusted party pick the round count, or treats a zero-round call as a cheap compression, gets no binding to either input and a publicly computable result.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: Blake2b compress rounds / BLAKE2F zero rounds / compress 0 rounds state / Blake2b roundsFrom all empty; sigma period search only an unrelated merged hash-chain cost piece. No prior piece states zero-round state/message erasure or the exact IV-plus-counter/flag output.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc7693#section-3.2",
+      "relationship": "RFC 7693 section 3.2 compression function F that EthLib Blake2b.compress implements with a caller-chosen round count."
+    }
+  ],
+  "research_direction": "BLAKE2b/BLAKE2F round-count safety: zero-round erasure in EthLib",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc7693#section-3.2",
+        "title": "RFC 7693 The BLAKE2 Cryptographic Hash and Message Authentication Code, section 3.2",
+        "authorship": "upstream"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blake2b-zero-rounds-state-message-erasure.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/blake2b-zero-rounds-state-message-erasure.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved zero-round BLAKE2b compression erases state and message to the IV with only counter and flag, with collision witness, flag/counter word locality, schedule period ten and round splitting. Written with AI assistance."
+  },
+  "limitations": "Interface-level law for the pinned EthLib compress with caller-chosen rounds. It does not claim the standard 12-round BLAKE2b hash is weak; the point is the zero-round endpoint of the round-count parameter binds to neither input, so round count must be validated by callers."
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "QUIC TLS CertificateVerify context binding: signed content injective in role and transcript (formal)",
+  "claim": "Given EthLib QUIC TLS CertificateVerify (RFC 9846 section 4.5.2): the signed content 64 spaces || role context string || zero separator || transcript hash is injective in role and transcript hash (equal contents force the same server/client role and the same transcript hash, although the two context strings have equal length); equal SHA-256 hashes of signed contents in two contexts give identical contexts or a SHA-256 collision on distinct contents; a signature produced for a context verifies in it under the matching P-256 certificate key; and verification accepts only scheme 0x0403, so the same signature cannot be reinterpreted under another scheme. Transplanting one CertificateVerify across roles or transcripts therefore requires a SHA-256 collision or an ECDSA signature verifying on a second distinct hash.",
+  "novelty": "Upstream EthLib.Networking.Quic.Tls.Transcript/Crypto define certificateVerifyInput, signCertificateVerify and verifyCertificateVerify and prove a generated signature verifies under the matching key; nothing states the signed content binds role and transcript, although the server and client context strings have equal length and differ in one word.",
+  "prior_art": [
+    {
+      "reference": "Upstream EthLib.Networking.Quic.Tls.Transcript certificateVerifyInput definition",
+      "relationship": "Definition only; no injectivity or context-binding theorem"
+    },
+    {
+      "reference": "Upstream verifyCertificateVerify_signCertificateVerify",
+      "relationship": "Own-context verification only; silent on cross-role or cross-transcript transplant"
+    },
+    {
+      "reference": "Discv5 ID-signature context binding (queued)",
+      "relationship": "Different protocol and proposition: discv5 handshake challenge/recipient binding with variable-length challenge, not TLS role/transcript binding or scheme pinning"
+    },
+    {
+      "reference": "Signed validator registration acceptance (queued)",
+      "relationship": "Different object: builder registration acceptance, not TLS CertificateVerify"
+    },
+    {
+      "reference": "QUIC varint frontier (closed)",
+      "relationship": "Different object: QUIC integer encoding, no signature content"
+    }
+  ],
+  "research_direction": "QUIC TLS handshake authentication: CertificateVerify role/transcript context binding and transplant resistance",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures",
+        "title": "EthLib Networking.Quic.Tls.Transcript/Crypto (RFC 9846 CertificateVerify)",
+        "authors": [
+          "track contributors"
+        ],
+        "relationship": "Upstream signed-content, signing and verification definitions are the anchor; this bundle adds the context-binding law.",
+        "priority_evidence": "Pinned upstream modules define the signed content and verifier with no binding theorem; live search certificateVerifyInput/CertificateVerify/QUIC TLS 0 signature hits."
+      }
+    ],
+    "discovery_basis": "Upstream certificateVerifyInput/signCertificateVerify/verifyCertificateVerify defined with own-context roundtrip only; server/client context strings equal length. Proof: fixed 98-byte prefix split, prefix inequality, hash dichotomy, upstream roundtrip, scheme iff."
+  },
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-quic-tls-certificateverify-context-binding.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-quic-tls-certificateverify-context-binding.json; root Contribution.quic_tls_certificateVerify_context_binding."
+  },
+  "dependencies": [],
+  "attribution": {
+    "contributions": "The Lean statement, proofs and this record were prepared by an AI coding agent for the signing wallet.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75"
+  },
+  "limitations": "Binding of the signed content only: no ECDSA unforgeability, no statement that a signature verifying on a second hash is infeasible, transcript-hash freshness and certificate-chain validation are the caller's duties, and only scheme 0x0403 (P-256/SHA-256) has a backend."
+}

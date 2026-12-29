@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "SEC 1 decompression never checks its square root and validation accepts every on-curve key at n = 0 or h = 1: subgroup check vanishes (formal)",
+  "claim": "Sec1Trust.result (pinned EthLib Sec1.decompress and Sec1.validatePublicKey). The Params structure carries sqrt? with no law, so decompression trusts it completely: whenever sqrt? of the curve right side returns some beta whose parity matches the requested bit, decompress returns the affine point (x, beta), and for mismatched parity with beta nonzero it returns (x, -beta), never checking that beta squared equals the right side; a none answer rejects with noSquareRoot for both parities even if a root exists. Validation is equally parameter-trusting: for n = 0, every non-infinity on-curve point validates for every cofactor h, because 0 Q is infinity; for h = 1, every non-infinity on-curve point validates for every n, because the subgroup check is skipped. Conversely an ok result forces non-infinity, on-curve, and h = 1 or n Q = infinity, and infinity and off-curve points are always rejected with their named errors. A consumer that accepts Params or domain parameters without separately proving the root law and the true order and cofactor gets neither on-curve decoding nor subgroup validation.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: \"Sec1 validate\", \"validatePublicKey subgroup\" both empty; nearest closed work covers Sec1 decompression of the concrete curves and point encoding, none states the lawless sqrt? trust or the n = 0 and h = 1 validation bypass for the generic Sec1 functions. No prior piece states that decompress places an unchecked beta in the decoded point, or that validatePublicKey accepts every on-curve key when n = 0 or h = 1.",
+  "prior_art": [
+    {
+      "reference": "https://www.secg.org/sec1-v2.pdf",
+      "relationship": "SEC 1 v2 sections 2.3.4 and 3.2.2.1 that EthLib Sec1 implements; SEC 1 assumes a true square root and valid domain parameters, which the Params structure and validatePublicKey arguments do not state."
+    }
+  ],
+  "research_direction": "Parameter trust in generic SEC 1 decoding and validation in EthLib",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-29 Sig score-boost turn: pinned EthLib Cryptography.Sec1 read directly; decompress places returned beta without beta^2=rhs check and validatePublicKey subgroup check vanishes at n=0 or h=1. Live gh double searches 2026-12-29/30 (Sec1 validate / validatePublicKey subgroup / sec1 decompress, open and closed) empty. Provenance schema repaired 2026-12-30 after sign schema change, before claim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "SECG"
+        ],
+        "priority_evidence": "SEC 1 v2 specification defines point compression/decompression and public-key validation predating this formalization; no prior Sig-track piece states unchecked-beta decoding or n=0/h=1 subgroup bypass per live searches above.",
+        "reference": "https://www.secg.org/sec1-v2.pdf",
+        "relationship": "SEC 1 defines the decompression and validation procedures EthLib Cryptography.Sec1 implements; this piece proves the square root is never checked and the subgroup check vanishes at n=0 or h=1.",
+        "title": "SEC 1: Elliptic Curve Cryptography (SECG)"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sec1-decompress-validate-parameter-trust.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sec1-decompress-validate-parameter-trust.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved decompression places an unchecked sqrt? value in the decoded point, none rejects both parities, validation accepts every on-curve key at n = 0 or h = 1, ok forces the gates with h = 1 or n Q = infinity, and infinity/off-curve rejection. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib Sec1.decompress and Sec1.validatePublicKey only; they do not claim the concrete secp256k1 or secp256r1 parameters are wrong, and no claim is made about instances whose sqrt? satisfies the root law and whose n and h are the true subgroup order and cofactor. (2) The decompression clauses quantify over every Params value: the returned beta is placed in the point, or negated for parity, with no check that beta squared equals the curve right side, and a none answer rejects even when a root exists. (3) Downstream consumers affected are callers that deserialize or construct Sec1.Params, decode compressed public keys, or pass domain parameters n and h they have not validated, and read an ok result as on-curve or subgroup evidence; at n = 0 the subgroup condition is vacuous for every point and at h = 1 it is skipped for every n. (4) Not claimed: anything about uncompressed decoding, hybrid forms, or the concrete square-root routine for p = 3 mod 4."
+}

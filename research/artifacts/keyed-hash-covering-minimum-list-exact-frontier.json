@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.HardnessAssumptions.KeyedHash.Covering"
+  ],
+  "source": "\nnamespace Contribution\n\nopen KeyedHash.Covering\n\n/-- Exact minimum size of a list covering every digest at the leaves of\n`S` in the pinned interleaved-target coverage model: at least\n`|S| * 2 ^ a` digests are necessary (one for each leaf and each value of\na fixed digit), and the pinned saturating list attains the bound while\ncovering every such digest. -/\ntheorem keyed_hash_covering_minimum_list_exact_frontier\n    (h a k : ℕ) (hk : 0 < k) (S : Finset (Fin (2 ^ h))) :\n    (∀ L : Finset (Digest h a k),\n      (∀ z : Digest h a k, z.1 ∈ S → Covered h a k L z) →\n      S.card * 2 ^ a ≤ L.card) ∧\n    (satList h a k S).card = S.card * 2 ^ a ∧\n    ∀ z : Digest h a k, z.1 ∈ S → Covered h a k (satList h a k S) z := by\n  classical\n  refine ⟨?_, ?_, fun z hz => covered_satList h a k hz⟩\n  · intro L hL\n    have hsub : S ×ˢ (Finset.univ : Finset (Fin (2 ^ a))) ⊆\n        L.image (fun d : Digest h a k => (d.1, d.2 ⟨0, hk⟩)) := by\n      intro p hp\n      simp only [Finset.mem_product, Finset.mem_univ, and_true] at hp\n      obtain ⟨d, hd, h1, h2⟩ := hL (p.1, fun _ => p.2) hp ⟨0, hk⟩\n      exact Finset.mem_image.mpr ⟨d, hd, Prod.ext h1 h2⟩\n    calc S.card * 2 ^ a = (S ×ˢ (Finset.univ : Finset (Fin (2 ^ a)))).card := by\n            simp\n      _ ≤ (L.image (fun d : Digest h a k => (d.1, d.2 ⟨0, hk⟩))).card :=\n            Finset.card_le_card hsub\n      _ ≤ L.card := Finset.card_image_le\n  · unfold satList\n    rw [Finset.card_image_of_injOn]\n    · simp\n    · intro p _ q _ hpq\n      simp only [Prod.mk.injEq] at hpq\n      exact Prod.ext hpq.1 (by\n        have := congrFun hpq.2 ⟨0, hk⟩\n        simpa using this)\n\nend Contribution\n",
+  "theorem": "Contribution.keyed_hash_covering_minimum_list_exact_frontier",
+  "dependencies": []
+}

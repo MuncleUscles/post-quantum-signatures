@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "FIPS 205 verify-after-sign on top-layer one-time signature faults: exact leaf-or-collision iff and WOTS+ chain-fault detection (formal)",
+  "claim": "Over the FIPS 205 Algorithms 9-13 hypertree model (xmss_node, xmss_sign, xmss_pkFromSig, ht_sign, ht_verify) with an explicit fault schedule tau acting on each layer buffer SIG_tmp before pkFromSig, TopOtsFault.result characterizes top-layer one-time signature faults where tau e = fun s => (sig', s.2) replaces only the top one-time signature while leaving the top AUTH path honest (for arbitrary lower-layer faults tau on j < e and arbitrary FORS key M, every h', d = e + 1, idx_tree < 2^(h'*e), idx_leaf < 2^h'). Both (A) for every tweakable node hash H, and (B) for the FIPS 205 Section 11.2.1-11.2.2 SLH-DSA-SHA2 tweakable hash shaH computed over pinned EthLib Sha256.hash (n = 16) and Sha512.hash (otherwise) with 22-byte ADRSc:\n(1) Exact verify-after-sign iff: for every one-time scheme (G, Sg, V), htVer accepts (reaches PK.root = node e 0 0 h') if and only if either the faulted top one-time signature recovers the honest top leaf V sig' M_top A_top = G A_top, or the faulted climb exhibits an explicit one-sided located H collision TopPathColl against the honest climb at some top-tree TREE address (e, 0, 2, 0, k+1, idx_top >> (k+1)) with the same honest sibling. Thus any leaf-changing top OTS fault is rejected by verify-after-sign barring a located top-path H collision.\n(2) WOTS+ chain-iteration specialization: in the abstract chain-position model (radix w, len chains, in-range digits dig M i < w, injective leaf compression Tlen), a top-layer chain-iteration fault p is accepted iff either p i = dig M_top i for every chain i (even cancelling multi-chain faults fail at fixed M_top) or TopPathColl holds.",
+  "novelty": "Directly closes the explicit limitation of credited #1923 (fips205-signer-fault-blind-verify-after-sign, 475 pts), which proved lower-layer blindness and top-layer AUTH fault detection and stated verbatim: 'Item (4) covers top-layer AUTH faults only; faults on the top one-time signature are not characterized.' Does not re-prove items (1)-(4) of #1923. Unlike #1923's one-way implication for AUTH faults, this establishes an exact two-sided iff with an explicit one-sided located H collision at the exact top-tree TREE address (holding even under arbitrary lower-layer faults), and proves that in the WOTS+ chain-position model (contrasting with #1174's existentially-quantified message verification law where cancelling faults can verify for another message), at the fixed top-layer input M_top every nonzero chain-iteration fault fails to recover the honest leaf unless a located H collision occurs. Checked 2026-12-30 over research (head 9d606e0d) and all open PQS PRs: no credited or open PR characterizes top-layer OTS faults under verify-after-sign.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1923 (fips205-signer-fault-blind-verify-after-sign, credited 475)",
+      "relationship": "Proved lower-layer blindness and top-layer AUTH fault detection in the FIPS 205 Algorithms 9-13 model, and explicitly stated that faults on the top one-time signature are not characterized. This submission closes that gap with an exact two-sided iff, located one-sided H collision, collision-free detection, and WOTS+ chain-iteration specialization, without re-proving items (1)-(4) of #1923."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#1174 (wots-plus-chain-fault-cancellation-law, credited 325)",
+      "relationship": "Characterized when a WOTS+ chain-iteration fault verifies for some message in an abstract chain-position model outside the hypertree verifier. This submission places the WOTS+ chain-position fault inside the FIPS 205 top-layer verify-after-sign check at the fixed top-layer message M_top, where even cancelling multi-chain faults fail to recover the honest leaf."
+    },
+    {
+      "reference": "NIST FIPS 205 (SLH-DSA), Algorithms 9-13 and Section 11.2.1-11.2.2",
+      "relationship": "Defines the XMSS/hypertree signing and verification algorithms and the SLH-DSA-SHA2 tweakable hash H(PK.seed, ADRS, M1 || M2) instantiated here over pinned EthLib Sha256.hash and Sha512.hash."
+    }
+  ],
+  "research_direction": "post-quantum-signatures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Identified from the explicit limitation of credited #1923 (fips205-signer-fault-blind-verify-after-sign) stating that faults on the top one-time signature are not characterized, combined with contrasting #1174's WOTS+ chain-fault cancellation law at a fixed top-layer message M_top. Checked against all merged submissions on research (head 9d606e0d) and all open PQS PRs on 30 Dec 2026."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fips205-top-ots-fault-verify-after-sign.json",
+    "reproduce": "pnp check research/submissions/fips205-top-ots-fault-verify-after-sign.json --lean (Policy v7 Lean 4.36.0 + Mathlib + EthLib 6-checker isolated verifier, theorem TopOtsFault.result)"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x318845423d544183fC850B8b5186A5595DD0671F",
+    "contributions": "Formulated and formalized TopOtsFault.result in Lean 4.36.0 over pinned EthLib Sha256/Sha512, closing #1923's uncharacterized top-layer one-time signature fault case with an exact leaf-or-located-collision iff, collision-free detection, and WOTS+ chain-iteration specialization.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Fault model covers top-layer buffer faults that rewrite only the one-time signature component while keeping the top AUTH path honest (arbitrary lower-layer faults and FORS key inputs are allowed). Simultaneous top-layer OTS and AUTH rewrites and faults on the final running root after pkFromSig are not modeled. The generic frontier keeps the one-time scheme abstract; the WOTS+ chain-iteration specialization uses the abstract chain-position model with injective Tlen (no concrete WOTS+ chain-step hash collision or bit-flip fault analysis inside chain values). In the SLH-DSA-SHA2 instance, H is the pinned EthLib SHA-256/SHA-512 tweakable hash with 22-byte ADRSc; SHAKE parameter sets and probabilistic collision/forgery bounds are not claimed."
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg",
+    "VCVio.OracleComp.QueryTracking.RandomOracle.Commute"
+  ],
+  "source": "namespace Contribution\n\nopen OracleComp OracleSpec\n\n/-- Order commutation for two EUF-CMA experiments sharing one lazy\nrandom oracle: for two signature schemes and EUF adversaries over a\nhash oracle `X →ₒ Y` and any initial cache, running the first\nexperiment and then the second, threading the cache, has the same\njoint distribution of the two win bits (in the original order) and\nthe final cache as running the second experiment first. The honest\nkeygen, signing executions triggered through each signing oracle, and\nverification of both games are included, since each whole\n`SignatureAlg.unforgeableExperiment` is the program being run. -/\ntheorem result {X Y M₁ PK₁ SK₁ S₁ M₂ PK₂ SK₂ S₂ : Type}\n    [DecidableEq X] [SampleableType Y]\n    {alg₁ : SignatureAlg (OracleComp (X →ₒ Y)) M₁ PK₁ SK₁ S₁}\n    {alg₂ : SignatureAlg (OracleComp (X →ₒ Y)) M₂ PK₂ SK₂ S₂}\n    {adv₁ : SignatureAlg.UnforgeableAdversary alg₁}\n    {adv₂ : SignatureAlg.UnforgeableAdversary alg₂}\n    {cache₀ : (X →ₒ Y).QueryCache} :\n    EvalDistEq\n      ((simulateQ (X →ₒ Y).randomOracle\n          (SignatureAlg.unforgeableExperiment adv₁)).run cache₀ >>= fun w =>\n        (simulateQ (X →ₒ Y).randomOracle\n          (SignatureAlg.unforgeableExperiment adv₂)).run w.2 >>= fun v =>\n          pure (w.1, v.1, v.2))\n      ((simulateQ (X →ₒ Y).randomOracle\n          (SignatureAlg.unforgeableExperiment adv₂)).run cache₀ >>= fun v =>\n        (simulateQ (X →ₒ Y).randomOracle\n          (SignatureAlg.unforgeableExperiment adv₁)).run v.2 >>= fun w =>\n          pure (w.1, v.1, w.2)) := by\n  letI : MeasurableSpace (Bool × Bool × (X →ₒ Y).QueryCache) := ⊤\n  apply EvalDistEq.of_evalDist_eq\n  exact randomOracle.evalDist_simulateQ_run_bind_simulateQ_run_swap\n    (SignatureAlg.unforgeableExperiment adv₁)\n    (SignatureAlg.unforgeableExperiment adv₂) cache₀\n    (fun a b c => pure (a, b, c))\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

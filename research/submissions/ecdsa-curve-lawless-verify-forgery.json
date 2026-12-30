@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Lawless ECDSA curve structure accepts every in-range signature: constant mulAdd forges all (r,s) in [1,n), range and key gates never move (formal)",
+  "claim": "EcdsaLawless.result (pinned EthLib Ecdsa.Curve.verify). The Curve structure bundles generator, mul, mulAdd and inv with no law relating them, so inside the hard gates the verdict is whatever mulAdd says. For every Curve value, verify rejects when r or s is 0 or at least n, and when the key is infinity or off-curve: those gates never move. But when n <= p, r and s lie in [1, n), and the key is non-infinity and on-curve, a Curve whose mulAdd constantly returns the affine point (r, 0) accepts that (r, s) for every hash e, while a constant-infinity mulAdd rejects it; moreover one single Curve value (inv constantly 1, mulAdd reading u2) accepts every in-range (r,s) for every hash at once, and one rejects everything. The hash enters only mod n (e and e + n verify identically), verify depends on the instance only through inv, mulAdd and generator, and acceptance forces the range and key gates plus an affine mulAdd output with x mod n = r. A consumer that accepts a Curve value without separately proving the group and inverse laws gets no unforgeability from verify.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: \"Ecdsa verify mulAdd\" and \"ECDSA verify accepts\" both empty; local corpus-complete signatures titles cover the concrete secp256k1 acceptance, P-256 verification frontier, signWith fuel and signature encoding, none states the generic lawless-structure forgery. No prior piece states that a constant mulAdd accepts every in-range (r,s) for every hash, that the range and key gates are instance-independent, or the e mod n aliasing for the generic Ecdsa.Curve.verify.",
+  "prior_art": [
+    {
+      "reference": "https://www.secg.org/sec1-v2.pdf",
+      "relationship": "SEC 1 v2 section 4.1.4 verification that EthLib Ecdsa.Curve.verify implements; SEC 1 assumes the group law and inverse, which the Curve structure does not state."
+    }
+  ],
+  "research_direction": "Lawless generic ECDSA curve structure in EthLib",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-29 Sig: pinned EthLib Cryptography.Ecdsa.Curve read directly; Curve bundles generator/mul/mulAdd/inv with no laws, so inside range/key gates verdict is whatever mulAdd says and constant mulAdd forges every in-range (r,s). Live gh recheck 2026-12-30: 'ecdsa lawless' 0 hits, mulAdd neighbours are concrete secp256k1/P-256 exact frontiers, none generic lawless forgery, closed=0 for this frame. Provenance schema repaired 2026-12-30; fresh claim-gate rerun before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "SECG"
+        ],
+        "priority_evidence": "SEC 1 v2 defines ECDSA verification predating this formalization; EthLib implements the pinned generic Curve.verify whose lawless structure is characterized here.",
+        "reference": "https://www.secg.org/sec1-v2.pdf",
+        "relationship": "SEC 1 defines ECDSA verification; EthLib implements the generic Curve.verify this result characterizes.",
+        "title": "SEC 1: Elliptic Curve Cryptography"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ecdsa-curve-lawless-verify-forgery.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ecdsa-curve-lawless-verify-forgery.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved instance-independent range and key rejection gates, constant-mulAdd forgery of every in-range signature and constant-infinity rejection, hash mod n aliasing, dependence only through inv/mulAdd/generator, and acceptance forcing the gates with affine output x mod n = r. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib Ecdsa.Curve structure and its verify only; they do not claim the concrete secp256k1 or secp256r1 instances are forgeable, and no claim is made about those instances, whose mulAdd and inv satisfy the group and inverse laws proved elsewhere. (2) The forgery direction needs n <= p so that r itself is a field element x with x mod n = r, plus r and s in [1, n) and a non-infinity on-curve key; outside those gates verify rejects for every Curve value, which is the sharp boundary proved. (3) Downstream consumers affected are callers that construct, deserialize or accept an Ecdsa.Curve value, or generic code quantified over Curve, and read verify = true as unforgeability evidence; the laws must be proved for the instance separately, because verify alone never checks them. (4) Not claimed: anything about signWith, RFC 6979 nonce generation, low-s policy, or recovery ids."
+}

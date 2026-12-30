@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg.RomQueryCount"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal EUF-CMA error at fixed ROM budgets is the supremum advantage\n\nFor a pinned VCVio signature scheme in the random oracle model, a fixed\nruntime, a hash-query budget `qh` and a signing-query budget `qs`, the\nset of errors `ε` bounding the EUF-CMA advantage of every adversary\nsatisfying `RomQueryBound qh qs` has a least element: the supremum of\n`unforgeableAdvantage` over all such budget-bounded adversaries.  The\noptimum is attained, so no smaller error bounds every admissible\nforger, and the supremum itself is a valid EUF-CMA error bound at these\nbudgets.\n-/\n\nnamespace Contribution\n\ntheorem result {ι : Type} {hs : OracleSpec ι} {M PK SK S : Type}\n    (sigAlg : SignatureAlg (OracleComp (unifSpec + hs)) M PK SK S)\n    (runtime : ProbCompRuntime (OracleComp (unifSpec + hs))) (qh qs : ℕ) :\n    IsLeast {ε : ENNReal | ∀ adv : SignatureAlg.UnforgeableAdversary sigAlg,\n        adv.RomQueryBound qh qs →\n          SignatureAlg.unforgeableAdvantage runtime adv ≤ ε}\n      (sSup {x : ENNReal | ∃ adv : SignatureAlg.UnforgeableAdversary sigAlg,\n        adv.RomQueryBound qh qs ∧\n          x = SignatureAlg.unforgeableAdvantage runtime adv}) := by\n  constructor\n  · intro adv hbound\n    exact le_sSup ⟨adv, hbound, rfl⟩\n  · intro ε hε\n    refine sSup_le ?_\n    rintro x ⟨adv, hbound, rfl⟩\n    exact hε adv hbound\n\nend Contribution\n"
+}

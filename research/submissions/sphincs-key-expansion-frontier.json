@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS key-expansion frontier: 44-byte derivation input injective in seed/domain, SK.prf/PK.seed separated from PRF_msg (formal)",
+  "claim": "SphincsKeyExpansion.sphincs_key_expansion_frontier. For the pinned leanSPHINCS signer (Statement.LeanSphincs expandKey: SK.prf = H(leanSPHINCS || SK.seed || 1), PK.seed = Trunc_16(H(leanSPHINCS || SK.seed || 0)), every secret one prf call on SK.seed, randomizer prfMessage over the framed message), the key expansion is exactly the following. The derivation input keyDerivationInput is 44 bytes and jointly injective in the secret seed and the domain byte, so the SK.prf and PK.seed derivations never share a hash input and distinct seeds never collide at the input level. expandKey returns exactly the seed together with those two hashes. The framed message is 45 bytes and injective in the message; the PRF_msg input SK.prf || opt_rand || framed message is 93 bytes and can never equal a key-derivation input, nor can a framed message, so key expansion and randomizer derivation are separated at the hash-input level before any hash is applied. Key generation and signing both factor through this one expansion, and every prf secret call of the expanded key, at any keygen domain, has payload exactly SK.seed under the expanded public seed.",
+  "novelty": "Nearest neighbours classify other hash inputs and other stages: the addressed-hash framing and hash/keygen domain separation results cover ADRS-addressed calls (chain, leaf, node, FORS, PRF secrets) but not the unaddressed key-derivation inputs that create SK.prf and PK.seed; the messageDigestCall input law covers H_msg; the whole-signer lifecycle covers failure stages of signing. None states that the 44-byte derivation input is jointly injective in seed and domain, that expandKey is exactly the seed with the domain-1 and truncated domain-0 hashes, or that derivation inputs are separated from the 93-byte PRF_msg input and the 45-byte framed message. The new step is the fixed-length byte-slice injectivity for derivation and framing, joined with the exact expansion value and the keygen/sign/prf factorisation through it.",
+  "prior_art": [
+    {
+      "reference": "Pinned leanSPHINCS addressed hash input framing exact: seed, ADRS and payload jointly injective, no cross-domain alias (closed PR 2538)",
+      "relationship": "Addressed (ADRS) hash inputs. Here the unaddressed key-derivation inputs expandKey hashes to create SK.prf/PK.seed, and their separation from PRF_msg."
+    },
+    {
+      "reference": "leanSPHINCS hash/keygen domain address separation exact: PRF disjoint, injective domains, node and FORS collision iff (closed PR 4196)",
+      "relationship": "Address-level separation of PRF secret calls from verifier calls. Here the payload of every such PRF call is exactly SK.seed from expandKey, and the derivation inputs themselves are classified."
+    },
+    {
+      "reference": "Exact input law of pinned leanSPHINCS messageDigestCall: 84 bytes, injective in all five fields including the call counter (closed PR 2424)",
+      "relationship": "H_msg call inputs. Here key-derivation and PRF_msg inputs, a different stage with different lengths and framing."
+    },
+    {
+      "reference": "Exact whole-signer lifecycle for pinned leanSPHINCS and leanXMSS: three-stage failure spectrum, success iff and field rigidity (closed PR 1933)",
+      "relationship": "Signing failure stages. Here the exact expansion value and input-level injectivity/separation that keygen and signing factor through."
+    },
+    {
+      "reference": "leanXMSS publicParameterOf exact: 72-byte seed-bound input, seed injectivity, domain separation from every deployed tweak domain (closed PR 4829)",
+      "relationship": "The leanXMSS public-parameter derivation input. Here leanSPHINCS expandKey: two domain bytes for SK.prf/PK.seed, framed-message and PRF_msg separation, no tweak domains."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-key-expansion-frontier.json",
+    "reproduce": "Run pnp check research/submissions/sphincs-key-expansion-frontier.json --lean under Policy v7. Select SphincsKeyExpansion.sphincs_key_expansion_frontier; it is the exact key-expansion frontier for the pinned expandKey/keyDerivationInput/prfMessage/framedMessage entries. Verified locally with Lean 4.36.0 in assembled verifier form (import Init plus the imports field plus source extracted from the artifact): exit 0, axioms exactly propext, Classical.choice, Quot.sound, no sorry/native_decide/bv_decide, pp.all root rendering 6860 bytes."
+  },
+  "limitations": "The classification is at the hash-input level for the pinned expandKey in the identity monad: it does not assert hash-output injectivity (distinct inputs may still collide under Keccak), does not treat the ADRS-addressed calls beyond the prf payload factorisation, the H_msg digest calls, or a security reduction for SK.prf/PK.seed separation.",
+  "research_direction": "leanSPHINCS key expansion: exact SK.prf/PK.seed derivation-input injectivity and separation from PRF_msg",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact leanSPHINCS key-expansion frontier: fixed-length byte-slice injectivity of the 44-byte key-derivation input in seed and domain and of the 45-byte framed message, the exact expandKey value (seed, domain-1 hash, truncated domain-0 hash), length separation from the 93-byte PRF_msg input, and the factorisation of keygen, signFields and every prf secret call through the one expansion."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched post-quantum-signatures open/closed PRs via GitHub issue search (2026-12-30) for expandKey keyDerivationInput framedMessage prfMessage input separation (0), sphincs expandKey secretPrfKey publicSeed domain exact (0), keygenDomainFields injective (only PR 4196 address separation), sphincs prf verifier hash input separation (PR 2538 addressed framing). Credited slugs in local state and frontier.json contain no key-expansion entry. Search is not exhaustive.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "title": "Statement.LeanSphincs: the leanSPHINCS scheme definition",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "priority_evidence": "Pinned leanVM statement package at the Policy v7 commit; expandKey, keyDerivationInput, prf, prfMessage and framedMessage are defined there.",
+        "relationship": "Defines the pinned key expansion whose derivation-input injectivity and PRF_msg separation are classified here."
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "priority_evidence": "Classical background; no priority claimed for SLH-DSA.",
+        "relationship": "Background on SLH-DSA key generation (SK.seed, SK.prf, PK.seed) and PRF_msg, the derivation classified here."
+      }
+    ]
+  }
+}

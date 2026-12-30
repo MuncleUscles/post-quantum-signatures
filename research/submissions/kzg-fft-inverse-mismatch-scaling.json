@@ -1,0 +1,42 @@
+{
+  "attribution": {
+    "contributions": "Proved the EthLib KZG inverse FFT outside its shape check is a pure inverse-length scaling while the forward and G1 transforms fall back to the identity, including empty root tables, non-power-of-two lengths and the coset variants. Written with AI assistance.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "KzgFftInverseMismatchScaling.result (pinned EthLib KZG FFT). Outside the shape check of the iterative transform, the forward FFT and the G1 FFT fall back to the identity, but the inverse FFT still multiplies every value by the inverse length: with a wrong-length or empty root table, or a non-power-of-two length, the inverse transform is a pure scaling with no butterfly, twice-applied it scales twice, and the coset inverse only scales and unshifts.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/kzg-fft-inverse-mismatch-scaling.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/kzg-fft-inverse-mismatch-scaling.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "(1) Statements about the pinned EthLib fftField, fftG1 and cosetFftField only: the iterative transform returns its input unchanged unless the length is a power of two and the root table has the same length, and the inverse branch then multiplies every output by the inverse length unconditionally. (2) The consequence is universal: for every value array and every root table of a different length, and likewise for every non-power-of-two length with any root table, the forward transform is the identity while the inverse transform is the pure scaling by the inverse length, so applying the mismatched inverse twice scales twice and never recovers the input; an empty root table is the extreme case. (3) Downstream consumers affected are KZG cell and polynomial code that calls the inverse or coset inverse transform with a root table built for another length: the coset inverse likewise only scales and unshifts, whereas the G1 transform and the forward transform fall back to the identity with no scaling, an asymmetry a caller cannot see from the output length, which is preserved. (4) Not claimed: that any current EthLib caller passes a wrong-length root table (callers pass 64, 128, 4096 or 8192 roots), or that a deployed verifier is exploitable; the sharp boundary is exactly the shape check inside the iterative transform, power-of-two length plus equal root-table length, outside which no butterfly runs.",
+  "novelty": "gh live search 2026-12-30 in post-quantum-signatures: \"fftField\", \"inverse FFT EthLib\", \"cosetFftField\" and \"fftG1\" all empty; corpus KZG pieces cover versioned hashes, cell challenges, evaluation-form erasure and recovery shapes, none states the inverse-transform mismatch scaling. EthLib FFT proofs characterize the transform and its inverse under power-of-two length and equal root tables, but never state the scaling fallback outside that shape or its asymmetry with the forward and G1 identity fallbacks proved here.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4844#kzg-commitments",
+      "relationship": "EIP-4844 defines KZG polynomial commitments; EthLib implements the FFTs whose inverse fallback this result prices."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-30 Sig: pinned EthLib Cryptography.Kzg.Fft read directly; fftField inverse branch multiplies by inverse length unconditionally while fftFieldIter falls back to identity outside power-of-two/equal-root-table shape, so wrong-length root table inverse is pure scaling. Live gh searches 2026-12-30 (fftField/cosetFftField/fftG1/inverse FFT) all empty, closed=0. Provenance schema repaired 2026-12-30; fresh claim-gate rerun before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum EIP-4844 contributors"
+        ],
+        "priority_evidence": "EIP-4844 defines KZG polynomial commitments and the FFT-based evaluation form predating this formalization; EthLib implements the pinned FFTs whose inverse fallback is characterized here.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844#kzg-commitments",
+        "relationship": "EIP-4844 defines KZG polynomial commitments; EthLib implements the FFTs whose inverse fallback this result characterizes.",
+        "title": "EIP-4844: Shard Blob Transactions"
+      }
+    ]
+  },
+  "research_direction": "KZG FFT shape-boundary behaviour in EthLib",
+  "schema_version": 3,
+  "title": "KZG inverse FFT with a wrong-length root table never transforms: it only scales every value by the inverse length (formal)"
+}

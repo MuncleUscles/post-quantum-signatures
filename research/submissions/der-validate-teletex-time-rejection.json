@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "DER certificate validation rejects every TeletexString and time value: tags 20, 23 and 24 fail for all contents, even inside a SEQUENCE (formal)",
+  "claim": "DerValidateTagBlindness.result (pinned EthLib DER certificate validation). Der.validate, the validator used for X.509 Name attribute values and AlgorithmIdentifier parameters, rejects every TeletexString (tag 20), UTCTime (23), GeneralizedTime (24), VisibleString (26) and context-specific constructed (0xa3) value for every content, a SEQUENCE wrapping a TeletexString or UTCTime fails too, although DirectoryString allows TeletexString. The boundary is sharp: validation success forces the tag into 1, 2, 3, 4, 5, 6, 12, 19, 22, 28, 30, 48, 49, and octet strings of any content and empty SEQUENCE/SET pass.",
+  "novelty": "gh live search 2026-12-30 in post-quantum-signatures: \"Der validate Teletex\", \"UTCTime validate\" and \"validatePrimitive\" all empty; the local corpus has no DER-validation piece (the closed DER pieces cover the ECDSA scalar codec and ML-DSA SubjectPublicKeyInfo). EthLib proofs state the accepted-tag error law but never its certificate consequence: TeletexString DirectoryString names and time values are rejected content-blindly, nested in a SEQUENCE.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.4",
+      "relationship": "RFC 5280 issuer and subject Name: DirectoryString is a choice including TeletexString, PrintableString, UniversalString, UTF8String and BMPString, so a TeletexString attribute value is a legitimate certificate Name value that EthLib validate rejects."
+    }
+  ],
+  "research_direction": "Certificate DER validation completeness in EthLib",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-30 Sig: pinned EthLib Der.validate read directly; certificate-subset validator omits TeletexString (20), UTCTime (23) and GeneralizedTime (24), rejecting them content-blindly even nested in a SEQUENCE, although RFC 5280 DirectoryString allows TeletexString. Live gh recheck 2026-12-30: Der.validate/TeletexString/UTCTime/GeneralizedTime/validatePrimitive all 0 hits, closed same-core=0 (DER codec and ML-DSA SPKI pieces distinct). Provenance schema repaired 2026-12-30; fresh claim-gate rerun before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "IETF"
+        ],
+        "priority_evidence": "RFC 5280 (2008) defines DirectoryString including TeletexString and certificate time types UTCTime/GeneralizedTime, predating this formalization; EthLib implements the pinned Der.validate characterized here.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.4",
+        "relationship": "RFC 5280 defines legitimate TeletexString Name values and certificate times; EthLib Der.validate rejects those tags content-blindly.",
+        "title": "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/der-validate-teletex-time-rejection.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/der-validate-teletex-time-rejection.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved EthLib Der.validate rejects TeletexString, UTCTime, GeneralizedTime, VisibleString and context-specific constructed values for every content, nested in a SEQUENCE for a TeletexString commonName, with the exact accepted tag set as the sharp boundary. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib Der.validate certificate-subset validator only; validate is not the whole certificate reader, and readTime reads UTCTime and GeneralizedTime separately, so no claim is made that EthLib cannot parse certificate validity periods. (2) The rejection is content-blind: TeletexString tag 20, UTCTime tag 23, GeneralizedTime tag 24, VisibleString tag 26 and the context-specific constructed tag 0xa3 fail with a tag error for every content and every stored encoding, and a SEQUENCE wrapping a TeletexString or a UTCTime fails the same way, so nesting does not rescue them. (3) Downstream consumers affected are X.509 Name and AlgorithmIdentifier-parameter validation: DirectoryString in RFC 5280 allows TeletexString, yet a Name attribute value or ANY parameter carrying a time or Teletex value is rejected by the same validator. (4) Not claimed: any acceptance of malformed DER, or that the omitted tags should pass unchecked; the sharp boundary is the exact accepted tag set 1, 2, 3, 4, 5, 6, 12, 19, 22, 28, 30, 48, 49, with octet strings of any content and empty SEQUENCE and SET values passing, so the blindness is precisely the tags outside that set."
+}

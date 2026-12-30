@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.AggregateSignatureAlg"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal BGLS chosen-key error at fixed budgets is the supremum advantage\n\nFor a pinned VCVio aggregate signature scheme in the random oracle model,\na fixed runtime, a hash-query budget `qH`, a signing-query budget `qS`\nand a forgery-length bound `N`, the set of errors `ε` bounding the\nchosen-key aggregate advantage of every adversary satisfying\n`RomQueryBound qH qS N` has a least element: the supremum of\n`unforgeableAdvantage` over all such budget-bounded adversaries.  The\noptimum is attained, so no smaller error bounds every admissible\naggregate forger, and the supremum itself is a valid chosen-key error\nbound at these budgets.  This is the exact error frontier of the BGLS\naggregation game that Ethereum account aggregation relies on.\n-/\n\nnamespace Contribution\n\ntheorem result {ι : Type} {hs : OracleSpec ι} {M PK SK S : Type}\n    (sigAlg : AggregateSignatureAlg (OracleComp (unifSpec + hs)) M PK SK S)\n    (runtime : ProbCompRuntime (OracleComp (unifSpec + hs))) (qH qS N : ℕ) :\n    IsLeast {ε : ENNReal |\n        ∀ adv : AggregateSignatureAlg.UnforgeableAdversary sigAlg,\n          adv.RomQueryBound qH qS N →\n            AggregateSignatureAlg.unforgeableAdvantage runtime adv ≤ ε}\n      (sSup {x : ENNReal |\n        ∃ adv : AggregateSignatureAlg.UnforgeableAdversary sigAlg,\n          adv.RomQueryBound qH qS N ∧\n            x = AggregateSignatureAlg.unforgeableAdvantage runtime adv}) := by\n  constructor\n  · intro adv hbound\n    exact le_sSup ⟨adv, hbound, rfl⟩\n  · intro ε hε\n    refine sSup_le ?_\n    rintro x ⟨adv, hbound, rfl⟩\n    exact hε adv hbound\n\nend Contribution\n"
+}

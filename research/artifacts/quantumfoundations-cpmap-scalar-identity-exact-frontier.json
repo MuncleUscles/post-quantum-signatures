@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "imports": [
+    "QuantumFoundations.CPMap",
+    "Mathlib.Analysis.Complex.Order",
+    "Mathlib.LinearAlgebra.Matrix.PosDef"
+  ],
+  "source": "open scoped ComplexOrder\n\nnamespace Contribution\n\ntheorem result :\n    ∀ {n : Type} [Fintype n] [DecidableEq n] [Nonempty n] (c : Complex),\n      Quantum.IsCPMap\n          (c • (LinearMap.id :\n            LinearMap Complex (Matrix n n Complex)\n              (Matrix n n Complex))) ↔\n        0 ≤ c := by\n  intro n _ _ hn c\n  obtain ⟨i⟩ := hn\n  constructor\n  · intro h\n    have hpos :=\n      h.isPositiveMap (1 : Matrix n n Complex) Matrix.PosSemidef.one\n    have hi := hpos.diag_nonneg (i := i)\n    simp only [LinearMap.smul_apply, LinearMap.id_apply,\n      Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq, mul_one] at hi\n    exact hi\n  · intro hc k M hM\n    have heq :\n        Quantum.tensorIdMap\n            (c • (LinearMap.id :\n              LinearMap Complex (Matrix n n Complex)\n                (Matrix n n Complex))) k M =\n          c • M := by\n      have hblock : ∀ a b i j,\n          Quantum.blockMatrix M a b i j = M (a, i) (b, j) :=\n        fun a b i j => rfl\n      ext p q\n      rw [Quantum.tensorIdMap_apply]\n      simp only [LinearMap.smul_apply, LinearMap.id_apply,\n        Matrix.smul_apply, smul_eq_mul, hblock]\n    rw [heq]\n    exact hM.smul hc\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

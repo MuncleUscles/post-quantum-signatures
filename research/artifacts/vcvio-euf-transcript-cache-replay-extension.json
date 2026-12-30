@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SignatureAlg.Transcript",
+    "VCVio.OracleComp.QueryTracking.RandomOracle.CachePartial"
+  ],
+  "source": "namespace Contribution\n\nopen OracleComp OracleSpec\n\n/-- Transcript replay for the EUF-CMA experiment: for a signature\nscheme and EUF adversary over an ambient oracle spec, any outcome\n`z` in the support of running the whole\n`SignatureAlg.unforgeableTranscriptExperiment` under a cached handler\n`so.withCaching` from an initial cache has the property that every\ncache extending the final cache `z.2`, read as a partial oracle via\n`QueryCache.toPartialImpl`, deterministically reproduces the exact\nrealized transcript `z.1`. Honest key generation, signing executions\ntriggered through the logged signing oracle, and verification are\nincluded, since the whole transcript experiment is the program being\nreplayed. -/\ntheorem result {ι M PK SK S : Type} {spec : OracleSpec ι} [DecidableEq ι]\n    {alg : SignatureAlg (OracleComp spec) M PK SK S}\n    (adv : SignatureAlg.UnforgeableAdversary alg)\n    (so : QueryImpl spec ProbComp) {cache₀ : spec.QueryCache}\n    {z : SignatureAlg.UnforgeableTranscript M PK SK S × spec.QueryCache}\n    (hz : z ∈ support ((simulateQ so.withCaching\n      (SignatureAlg.unforgeableTranscriptExperiment adv)).run cache₀)) :\n    ∀ cache' : spec.QueryCache, z.2 ≤ cache' →\n      simulateQ cache'.toPartialImpl\n        (SignatureAlg.unforgeableTranscriptExperiment adv) = some z.1 := by\n  intro cache' hle\n  exact OracleSpec.QueryCache.simulateQ_toPartialImpl_mono hle _\n    (QueryImpl.simulateQ_toPartialImpl_snd_of_mem_support_run_simulateQ_withCaching\n      so _ hz)\n\nend Contribution",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}

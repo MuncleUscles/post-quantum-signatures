@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "VCVio EUF-CMA transcript replay from final oracle cache under cache extension (formal)",
+  "claim": "Contribution.result proves deterministic transcript replay for the EUF-CMA experiment from its final oracle cache, stable under cache extension (imports [VCVio.CryptoFoundations.SignatureAlg.Transcript, VCVio.OracleComp.QueryTracking.RandomOracle.CachePartial]). For a signature scheme and EUF adversary over an ambient oracle spec and any ambient handler so, every outcome z in the support of running the whole unforgeableTranscriptExperiment under the cached handler so.withCaching from any initial cache satisfies: for every cache extending the final cache z.2, simulating the transcript experiment through that cache read as a partial oracle (QueryCache.toPartialImpl) returns some z.1, the exact realized transcript. Honest key generation, the adversary with its logged signing oracle and the honest signing executions it triggers, and verification are all included, because the whole transcript experiment is the program being replayed; the reproduced transcript carries the keys, signing log, forged message and signature, and verdict, hence also the win bit.",
+  "novelty": "Upstream proves the two generic pieces and leaves the signature join downstream: CachePartial shows the final cache of a cached run replays that run's output as a partial oracle and that a successful partial reading survives cache extension, and SignatureAlg.Transcript defines the EUF-CMA transcript experiment, but no upstream statement fixes the replay interface for a realized signature game. Here the replayed program is the whole unforgeableTranscriptExperiment, so an auditor or reduction holding only a snapshot of the final oracle cache -- or any later snapshot after further games have grown the cache -- reproduces the exact realized transcript deterministically with no resampling. Distinct from the caching-logging coherence result (PR #5845, log/cache coherence during one run), the finite-table slot-routing result (PR #5637, distributional table routing), the two-experiment ROM commutation reserve (scheduling order), the budget-enforcement transparency result (PR #5761) and the secret-encoding real-ideal bound (PR #5744), and from generic lazy-oracle replay frontiers, which state no transcript, signing-log or cache-extension interface for the EUF-CMA game.",
+  "prior_art": [
+    {
+      "reference": "VCVio@de1c84d6 OracleComp.QueryTracking.RandomOracle.CachePartial (QueryCache.toPartialImpl, simulateQ_toPartialImpl_mono, simulateQ_toPartialImpl_snd_of_mem_support_run_simulateQ_withCaching)",
+      "relationship": "Pinned upstream cache-as-partial-oracle replay for an arbitrary cached computation and its stability under cache extension. It knows nothing of signature experiments; this result fixes both programs as the whole EUF-CMA transcript experiment and the realized-transcript interface."
+    },
+    {
+      "reference": "VCVio@de1c84d6 CryptoFoundations.SignatureAlg.Transcript (unforgeableTranscriptExperiment, UnforgeableTranscript)",
+      "relationship": "Pinned upstream EUF-CMA transcript experiment with logged signing oracle over an arbitrary ambient spec. Upstream states no cache replay or extension stability for it; honest signing executions are included here because the whole experiment is the program being replayed."
+    },
+    {
+      "reference": "vcvio-euf-caching-logging-log-coherence (PR #5845), vcvio-euf-experiment-finite-table-slot-routing (PR #5637), vcvio-two-euf-experiments-rom-commute (PR #5863)",
+      "relationship": "Single-run log/cache coherence, finite-table distributional routing, and two-game scheduling commutation for the EUF experiment. Distinct: none reproduces a realized transcript from a final-cache snapshot, and none states stability under later cache extension."
+    },
+    {
+      "reference": "generic lazy-oracle cache replay and partial-reading frontiers in this track (e.g. PR #2008, PR #4644)",
+      "relationship": "Generic replay/determinacy characterizations for arbitrary computations. Distinct object: no signature scheme, adversary, signing log or transcript, and no extension-stable replay interface for the EUF-CMA game."
+    }
+  ],
+  "research_direction": "Deterministic audit and replay of realized EUF-CMA games from oracle-cache snapshots.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-gate dedup 2026-12-30: research submissions tree 1869 slugs, no cache-replay/transcript-cache/replay-extension/euf-transcript slug (nearest chain-in-cache-extension-exact-frontier, distinguished by object); PR search declaration names simulateQ_toPartialImpl_snd 0, cache extension replay experiment 0, transcript cache replay only closed Merkle/Fiat-Shamir items, unforgeableTranscriptExperiment cache only closed PR #4527; local bricks index copy (pnp-tools-da04, 2026-12-20) has toPartialImpl 0, simulateQ_toPartialImpl 0, unforgeableTranscriptExperiment 0 (live bricks recheck required before claim, live fetch returned an empty body this round). Anchors read at VCVio@de1c84d6 in EthLib packages; both imports have built oleans in the pinned package; proof verified against real pinned imports."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-euf-transcript-cache-replay-extension.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/vcvio-euf-transcript-cache-replay-extension.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc8653EA9Bd274EF2DBd4210E641d7fB1206AFB85",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved extension-stable transcript replay for the EUF-CMA experiment: composed the upstream final-cache partial-oracle replay of a cached run with monotonicity of partial readings under cache extension, instantiated at the whole SignatureAlg.unforgeableTranscriptExperiment, fixing the realized-transcript interface for cache-snapshot audit with no resampling."
+  },
+  "limitations": "The statement replays a realized outcome of the transcript experiment from a cache snapshot extending its final cache; it certifies deterministic reproduction of that transcript rather than bounding the EUF-CMA win probability, which downstream arguments must supply. The ambient handler is cached, so every ambient answer the game consumes, including any sampling routed through the ambient spec, is recorded in the cache that the replay reads. The snapshot must extend the final cache of the realized run; a cache missing a consumed answer makes the partial simulation fail rather than return a different transcript."
+}

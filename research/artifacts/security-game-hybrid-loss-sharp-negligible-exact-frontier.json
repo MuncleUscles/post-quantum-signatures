@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.Asymptotics.Security"
+  ],
+  "source": "/-!\n# SecurityGame hybrid loss: the per-step loss is negligible iff the hybrid argument is sound for every chain\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen scoped ENNReal\n\ntheorem securityGame_hybrid_loss_sharp_iff_negligible (ε : ℕ → ℝ≥0∞) :\n    (∀ (games : ℕ → SecurityGame Unit) (k : ℕ),\n      (∀ j < k, ∀ A : Unit, True → ∀ n,\n        (games j).advantage A n ≤ (games (j + 1)).advantage A n + ε n) →\n      (games k).secureAgainst (fun _ => True) →\n      (games 0).secureAgainst (fun _ => True)) ↔ negligible ε := by\n  constructor\n  · intro h\n    have hsec := h (fun j => ⟨fun _ n => if j = 0 then ε n else 0⟩) 1\n      (by\n        intro j hj A _ n\n        have hj0 : j = 0 := by omega\n        subst hj0\n        simp)\n      (by\n        intro A _\n        exact negligible_of_zero (fun n => by simp))\n    have hnegl := hsec () trivial\n    simpa using hnegl\n  · intro hε games k hconsec hfinal\n    exact SecurityGame.secureAgainst_of_hybrid hε hconsec hfinal\n\nend Contribution\n",
+  "theorem": "Contribution.securityGame_hybrid_loss_sharp_iff_negligible",
+  "dependencies": []
+}

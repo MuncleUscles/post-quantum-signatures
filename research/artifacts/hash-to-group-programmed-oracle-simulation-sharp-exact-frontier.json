@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.GroupModel.HashToGroup.Programmed"
+  ],
+  "source": "/-!\n# Hash-to-group programmed oracle: perfect simulation iff fresh coefficients evaluate uniformly\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen OracleComp OracleSpec GroupModel.HashToGroup\n\ntheorem hashToGroup_programmed_oracle_simulation_sharp_iff_uniform\n    {Label F G κ : Type} [DecidableEq Label] [CommSemiring F] [AddCommMonoid G]\n    [Module F G] [Fintype κ] [SampleableType G] (B : κ → G)\n    (sample : Label → ProbComp (κ → F)) :\n    (∀ (α : Type) (p : OracleComp (Label →ₒ G) α) (st : State Label (κ → F)),\n      Prod.map id (mapState (Fintype.linearCombination F B)) <$>\n          (simulateQ (oracle (Fintype.linearCombination F B) sample) p).run st =ᵈ\n        (simulateQ (oracle id (fun _ => $ᵗ G)) p).run\n          (mapState (Fintype.linearCombination F B) st)) ↔\n      ∀ l, Fintype.linearCombination F B <$> sample l =ᵈ ($ᵗ G : ProbComp G) := by\n  constructor\n  · intro h l p\n    have hev := h G (liftM ((Label →ₒ G).query l)) (initial []) (fun z => p z.1)\n    simpa only [simulateQ_spec_query, oracle_apply, initial, mapState, Prod.map, id_eq,\n        Functor.map_map, Function.comp_def, List.nil_append, prEvent_map,\n        QueryCache.empty_apply, QueryCache.ofFn_apply, Option.map_none, List.map_nil] using hev\n  · intro h α p st\n    exact simulateQ_oracle_mapState (Fintype.linearCombination F B) id sample\n      (fun _ => $ᵗ G) h p st\n\nend Contribution\n",
+  "theorem": "Contribution.hashToGroup_programmed_oracle_simulation_sharp_iff_uniform",
+  "dependencies": []
+}

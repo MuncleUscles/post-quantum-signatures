@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Jacobian addition erases distinct ordinates: every same-x pair with y1 != y2 sums to infinity, every (X,Y,0) acts as identity (formal)",
+  "claim": "JacobianCollapse.result (pinned EthLib Jacobian.Coords). Jacobian addition never checks curve membership or the relation between ordinates at one x: every same-x pair (x,y1,1), (x,y2,1) with y1 != y2 sums to the canonical infinity form (1,1,0), even when y2 is not -y1, so distinct ordinates are erased rather than rejected. Every form (X,Y,0), for every X and Y, acts as the identity on the left, and on the right except against another z = 0 form, which it replaces; toAffine returns none exactly for z = 0 forms. Doubling has z-coordinate exactly 2*y*z, so in characteristic not 2 it lands on a z = 0 form exactly when y = 0 or z = 0: every (x,0,z) with z != 0 doubles to an identity form for every x and curve coefficient a. Negation is an involution preserving z, and adding a z = 1 form to itself is doubling. A BLS/secp consumer that decodes Jacobian triples and adds before validating silently accepts infinity and order-two impersonators.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: \"Jacobian infinity\" and \"Fp2 sqrt\" both empty; local corpus-complete signatures titles contain no Jacobian-addition collapse (nearest open #3848 is secp256k1 batchNormalize one-inversion normalization, a different operation and statement). No prior piece states the same-x distinct-ordinate erasure to infinity, the z = 0 identity class with its left-form exception, or the sharp 2*y*z doubling boundary for EthLib Jacobian.Coords.",
+  "prior_art": [
+    {
+      "reference": "https://hyperelliptic.org/EFD/g1p/auto-shortw-jacobian.html",
+      "relationship": "Explicit-Formulas Database add-1998-cmo-2 / dbl-1998-cmo-2, the Cohen-Miyaji-Ono formulas EthLib implements; they assume curve points, which the code does not validate."
+    }
+  ],
+  "research_direction": "Unvalidated Jacobian coordinate collapse in EthLib",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-29 Sig: pinned EthLib Jacobian.Coords addition read directly; same-x distinct-ordinate pairs sum to canonical infinity even when ordinates are not negations, and every z=0 form acts as identity except against another z=0 form. Live gh recheck 2026-12-31: 'Jacobian same-x', 'Jacobian infinity collapse', 'same-x ordinate' all 0 hits; open Jacobian neighbours #3864 projective equality and #3848 batchNormalize are distinct mechanisms, closed=0 for this frame. Provenance schema repaired 2026-12-31; fresh claim-gate before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Explicit-Formulas Database"
+        ],
+        "priority_evidence": "EFD Jacobian short-Weierstrass addition formulas predate this formalization; EthLib implements the pinned Jacobian.Coords addition characterized here.",
+        "reference": "https://hyperelliptic.org/EFD/g1p/auto-shortw-jacobian.html",
+        "relationship": "EFD gives the standard Jacobian addition formulas; EthLib implements the pinned addition whose same-x collapse is characterized here.",
+        "title": "EFD short Weierstrass Jacobian coordinates"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/jacobian-same-x-infinity-collapse.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/jacobian-same-x-infinity-collapse.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved same-x distinct-ordinate erasure to infinity, the z = 0 identity class with left-form exception, toAffine none iff z = 0, sharp doubling z = 2*y*z boundary, y = 0 order-two impersonation, negation involution, and self-addition equals doubling. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib Jacobian.Coords add/double/neg/toAffine over a field of characteristic not 2 only; they do not claim the Cohen-Miyaji-Ono formulas fail on curve points with validated coordinates, and no claim is made about scalar multiplication security, side channels, or constant-time behaviour. (2) The same-x collapse is proved at z = 1 for both summands; scaled representations with other z values are not claimed to behave identically, and the z = 0 identity law is stated with its sharp exception: adding a second z = 0 form on the left returns that left form, not the right one. (3) Downstream consumers affected are decoders and scalar-multiplication callers for BLS and secp curves that accept Jacobian triples from the wire or from untrusted computation and add before validating z, y, and curve membership; validation must come first, because infinity and order-two behaviour here are not membership evidence. (4) Not claimed: anything about affine ShortWeierstrass addition, batch normalization, or the point at infinity in other coordinate systems."
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.VectorCommitment.PositionBinding"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal position-binding error is exactly the supremum advantage\n\nFor a pinned VCVio vector commitment and a fixed oracle-query budget\n`t`, the set of errors `ε` bounding the position-binding advantage of\nevery adversary making at most `t` queries has a least element: the\nsupremum of `positionBindingAdvantage` over those adversaries.  The\noptimum is attained, so the exact price of two conflicting accepted\nopenings of one commitment at this budget is a minimum, not merely an\ninfimum; upstream defines the experiment, advantage and query budget\nbut states no optimal-error frontier.\n-/\n\nnamespace Contribution\n\ntheorem result {X Y Msg Cm Td Pf : Type} {ℓ : ℕ}\n    [DecidableEq X] [SampleableType Y] [DecidableEq Msg]\n    (vc : VectorCommitment X Y Msg Cm Td Pf ℓ) (t : ℕ) :\n    IsLeast {ε : ENNReal | ∀ A : VectorCommitment.PositionBindingAdversary X Y Msg Cm Pf ℓ,\n        VectorCommitment.PositionBindingAdversary.MakesAtMostQueries A t →\n          vc.positionBindingAdvantage A ≤ ε}\n      (sSup {x : ENNReal |\n        ∃ A : VectorCommitment.PositionBindingAdversary X Y Msg Cm Pf ℓ,\n          VectorCommitment.PositionBindingAdversary.MakesAtMostQueries A t ∧\n            x = vc.positionBindingAdvantage A}) := by\n  constructor\n  · intro A ht\n    exact le_sSup ⟨A, ht, rfl⟩\n  · intro ε hε\n    refine sSup_le ?_\n    rintro x ⟨A, ht, rfl⟩\n    exact hε A ht\n\nend Contribution\n"
+}

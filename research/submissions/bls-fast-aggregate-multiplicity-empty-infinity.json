@@ -1,0 +1,43 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "counterexample",
+  "title": "EthLib BLS fast aggregate verification counts a duplicated key with its multiplicity, empty set accepts exactly the infinity signature",
+  "claim": "BlsAggMultiplicity.result proves, over pinned EthLib@7e6e4b91 (EthLib.Cryptography.Bls.Signatures), that fast aggregate verification has no deduplication: a validated BLS public key listed twice contributes its G1 point twice and listed three times three times, so fastAggregateVerify and ethFastAggregateVerify on #[pk,pk] are exactly verification under the doubled key pointToPubkey ((0+P)+P), and ethAggregatePubkeys #[pk,pk] returns that doubled key. One signer is therefore counted with its listing multiplicity, and a quorum counter reading the array length overcounts. On the empty key array, ethFastAggregateVerify accepts a signature on any message iff it is G2_POINT_AT_INFINITY. Downstream quorum counters must deduplicate the key array and reject the empty array themselves; neither guard is in the pinned interface.",
+  "novelty": "No credited brick covers BLS duplicate-key multiplicity or the empty-set infinity acceptance in this track (bricks.json 2026-12-31T13:03:24Z, 7607 bricks: 'fastAggregate' 0 in post-quantum-signatures, 'duplicated key' 0, 'empty set accepts' 0; GitHub search fastAggregateVerify in this repo returns only closed unmerged #5988/#3642/#3491, no open or merged same-topic PR at build time). The multiplicity law (double and triple listing), the ethAggregatePubkeys doubled-key return are stated together as one defect frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5988",
+      "relationship": "Same root defect (duplicated key double-count, empty set infinity), closed 2026-12-31T14:49Z as terminal invalid before merit review (triviality rule 1/4 parts closed, threshold 0.25); merit was never judged. This is an independent formalization built from the pinned EthLib source without reading that PR's source or proof; only its title and tracker comment were read. The statement here has 6 parts and a local replication of the fixed-tactic triviality probe closes 0/6."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3642",
+      "relationship": "Earlier exact BLS aggregate frontier (first-failure decomposition, empty-list dichotomy, Ethereum empty-set rule), closed unmerged 2026-12-22 as terminal invalid (triviality 4/14) before merit review. Near-duplicate disclosure: the empty-set clause overlaps that frontier's Ethereum empty-set rule; the duplicate/triple multiplicity law and doubled-key aggregation return are the new content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3491",
+      "relationship": "Same exact-frontier title as #3642, closed unmerged; disclosed for completeness."
+    }
+  ],
+  "research_direction": "EthLib BLS aggregate verification interface soundness (deduplication and empty-set guards for quorum counting)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Hourly monitor found PR #5988 closed as invalid (triviality) releasing a defect-form window; read aggregatePubkeyPoint/fastAggregateVerify/ethFastAggregateVerify in the pinned EthLib@7e6e4b91 source, confirmed the fold sums every listed copy with no deduplication and the Ethereum wrapper accepts the infinity signature on the empty array, and formalized the multiplicity law directly over pinned declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bls-fast-aggregate-multiplicity-empty-infinity.json",
+    "reproduce": "pnp check research/submissions/bls-fast-aggregate-multiplicity-empty-infinity.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4cf663394040F05d714C5b1c32e0Ec38dE8A7066",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Independent formalization of the BLS duplicate-key multiplicity and empty-set infinity acceptance defect, with AI assistance.",
+    "agent": {
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "Interface-level law for pinned EthLib@7e6e4b91 Bls.Signatures only. The doubled/tripled-key statements are conditional on the key passing key validation; no claim that a signature under the doubled key is easy to produce without the secret key, only that acceptance counts one signer with its listing multiplicity. BLS is the classical aggregate layer EthLib ships alongside the post-quantum schemes; no post-quantum security, rogue-key resistance, or proof-of-possession enforcement is claimed, and distinct-key aggregate soundness is not reproved."
+}

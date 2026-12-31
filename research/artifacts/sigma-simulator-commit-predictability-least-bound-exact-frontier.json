@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.SigmaProtocol"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal simulator commit-predictability bound is attained\n\nFor a pinned VCVio sigma protocol and a transcript simulator, the set of\nbounds `β` for which `simCommitPredictability` holds has a least element:\nthe supremum, over statements and commitment values, of the probability\nthat the simulator outputs that commitment.  This is the exact\npredictability frontier of the simulator whose commitment guessing the\nFiat-Shamir CMA-to-NMA reduction prices; no smaller bound is valid for\nthis simulator, and the supremum itself is valid.\n-/\n\nnamespace Contribution\n\ntheorem result {Stmt Wit Commit PrvState Chal Resp : Type}\n    {rel : Stmt → Wit → Bool}\n    (σ : ChallengeVerifyProtocol ProbComp Stmt Wit Commit PrvState Chal Resp rel)\n    (simTranscript : Stmt → ProbComp (Commit × Chal × Resp)) :\n    IsLeast {β : ENNReal | σ.simCommitPredictability simTranscript β}\n      (sSup {x : ENNReal | ∃ (stmt : Stmt) (c₀ : Commit),\n        x = Pr{let t ← simTranscript stmt}[t.1 = c₀]}) := by\n  constructor\n  · intro stmt c₀\n    exact le_sSup ⟨stmt, c₀, rfl⟩\n  · intro β hβ\n    refine sSup_le ?_\n    rintro x ⟨stmt, c₀, rfl⟩\n    exact hβ stmt c₀\n\nend Contribution\n"
+}

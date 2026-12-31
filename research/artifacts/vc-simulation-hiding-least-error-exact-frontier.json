@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.VectorCommitment.Hiding"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal simulation-hiding error is exactly the supremum advantage\n\nFor a pinned VCVio vector commitment, a fixed hiding simulator, a fixed\noracle-query budget `t` and a fixed opening size `q`, the set of errors\n`ε` for which `SimulationHidingWith vc simulator t q ε` holds has a\nleast element: the supremum of `simulationHidingAdvantage` over all\nsimulation-hiding adversaries that make at most `t` queries and open\nexactly `q` positions.  The optimum is attained, so the exact\nreal-versus-ideal distinguishing price of this simulator at these\nbudgets is a minimum, not merely an infimum; upstream only prices a\nsupplied `ε` and derives two-message hiding at twice the error.\n-/\n\nnamespace Contribution\n\ntheorem result {X Y Msg Cm Td Pf : Type} {ℓ : ℕ}\n    [DecidableEq X] [SampleableType Y]\n    (vc : VectorCommitment X Y Msg Cm Td Pf ℓ)\n    (simulator : VectorCommitment.HidingSimulator X Y Msg Cm Pf ℓ)\n    (t q : ℕ) :\n    IsLeast {ε : ENNReal | vc.SimulationHidingWith simulator t q ε}\n      (sSup {x : ENNReal |\n        ∃ A : VectorCommitment.SimulationHidingAdversary X Y Msg Cm Pf ℓ,\n          A.MakesAtMostQueries t ∧ A.OpensExactly q ∧\n            x = vc.simulationHidingAdvantage simulator A}) := by\n  constructor\n  · intro A ht hq\n    exact le_sSup ⟨A, ht, hq, rfl⟩\n  · intro ε hε\n    refine sSup_le ?_\n    rintro x ⟨A, ht, hq, rfl⟩\n    exact hε A ht hq\n\nend Contribution\n"
+}

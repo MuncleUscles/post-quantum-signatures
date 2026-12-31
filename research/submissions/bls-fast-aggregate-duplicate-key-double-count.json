@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib BLS fast aggregate verification counts a duplicated key twice, empty set accepts infinity signature (formal)",
+  "claim": "BlsFastAggregateDuplicateKey.result (pinned EthLib Bls.Signatures). Listing one validated BLS public key twice in fastAggregateVerify makes the aggregate key that key's point added to itself, so acceptance is exactly verification under the doubled key: one signer counted twice, and a quorum counter reading array length overcounts by the duplication multiplicity. The Ethereum wrapper ethFastAggregateVerify also accepts the empty key list with the point-at-infinity signature on every message and rejects every other signature there, while a duplicated invalid key rejects every message and signature. Downstream quorum counters must deduplicate the key array and reject the empty array themselves.",
+  "novelty": "Prior BLS aggregate work states the exact frontier: first-failure decomposition, empty-list dichotomy and the Ethereum empty-set rule (closed #3642/#3491), and batch-verification soundness. No credited/open/closed work states the duplicate-key double-count: fastAggregateVerify on a duplicated validated key is verification under the doubled key, with the singleton aggregate as the genuine one-contribution baseline and invalid-duplicate poisoning. gh live search 2026-12-28: fastAggregateVerify/ethFastAggregateVerify only #3642/#3491, aggregatePubkeyPoint duplicate empty, batchVerify/weightedSet empty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-2537.md",
+      "relationship": "BLS12-381 precompile context for aggregate verification; EthLib implements the draft-04 procedures."
+    }
+  ],
+  "research_direction": "Aggregate signature verification: duplicate-key quorum counting and empty-set acceptance in EthLib BLS fast aggregate verification",
+  "provenance": {
+    "discovery_basis": "Deep funnel 2026-12-28 Sig: pinned EthLib Bls.Signatures fastAggregateVerify read directly; aggregatePubkeyPoint sums the key array with no deduplication, so a duplicated validated key is counted twice and the empty array aggregates to infinity. Live gh recheck 2026-12-31: 'fastAggregateVerify duplicate', 'BLS fast aggregate duplicated key' and 'empty aggregate infinity signature' all 0 hits; closed #3642/#3491 state exact frontier/empty dichotomy, none states duplicate-key double-count, closed=0 for this frame. Provenance schema repaired and limitations expanded 2026-12-31; fresh claim-gate rerun before preclaim.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "IETF CFRG"
+        ],
+        "priority_evidence": "draft-irtf-cfrg-bls-signature-04 defines fast aggregate verification predating this formalization; EthLib implements the pinned procedures characterized here.",
+        "reference": "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bls-signature-04",
+        "relationship": "The BLS signature draft defines aggregate verification; EthLib implements the pinned fastAggregateVerify whose duplicate-key counting is characterized here.",
+        "title": "BLS Signatures draft-04"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bls-fast-aggregate-duplicate-key-double-count.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/bls-fast-aggregate-duplicate-key-double-count.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved duplicate-key double-counting in EthLib BLS fast aggregate verification, empty-set infinity acceptance, and invalid-duplicate poisoning. Written with AI assistance."
+  },
+  "limitations": "(1) Interface-level law for the pinned EthLib Bls.Signatures implementation only; no claim about other BLS libraries or draft versions. (2) The doubled-key statement is conditional on the duplicated key passing key validation; a duplicated invalid key instead rejects every message and signature, and no claim is made that a signature under the doubled key is easy to produce without the secret key -- only that acceptance counts one signer twice, so quorum counters reading array length overcount by the duplication multiplicity. (3) The empty-list clause concerns the Ethereum wrapper ethFastAggregateVerify accepting the point-at-infinity signature on every message; downstream quorum counters must deduplicate the key array and reject the empty array themselves, as neither guard is in the pinned interface. (4) Not claimed: rogue-key resistance, proof-of-possession enforcement, or any post-quantum security; BLS here is the classical aggregate layer EthLib ships alongside the PQ schemes, and distinct-key aggregate soundness is not reproved."
+}

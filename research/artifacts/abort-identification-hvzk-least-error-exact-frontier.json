@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.IdenSchemeWithAbort"
+  ],
+  "theorem": "Contribution.result",
+  "dependencies": [],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The optimal HVZK error of an identification scheme with aborts is attained\n\nFor a pinned VCVio identification scheme with aborts and a transcript\nsimulator, the set of errors `ζ` for which `HVZK` holds has a least\nelement: the supremum, over statements and witnesses in the relation, of\nthe total-variation distance between the honest execution and the\nsimulator.  This is the exact zero-knowledge error frontier that the\nFiat-Shamir-with-aborts signature reduction prices; no smaller error is\nvalid for this simulator, and the supremum itself is valid.\n-/\n\nnamespace Contribution\n\ntheorem result {Stmt Wit Commit PrvState Chal Resp : Type}\n    {rel : Stmt → Wit → Bool} [SampleableType Chal]\n    (ids : IdenSchemeWithAbort Stmt Wit Commit PrvState Chal Resp rel)\n    (sim : Stmt → ProbComp (Option (Commit × Chal × Resp))) :\n    IsLeast {ζ : ENNReal | ids.HVZK sim ζ}\n      (sSup {x : ENNReal | ∃ (s : Stmt) (w : Wit), rel s w = true ∧\n        x = (letI : MeasurableSpace (Option (Commit × Chal × Resp)) := ⊤\n          measureETVDist (ids.honestExecution s w) (sim s))}) := by\n  constructor\n  · intro s w hrel\n    exact le_sSup ⟨s, w, hrel, rfl⟩\n  · intro ζ hζ\n    refine sSup_le ?_\n    rintro x ⟨s, w, hrel, rfl⟩\n    exact hζ s w hrel\n\nend Contribution\n"
+}

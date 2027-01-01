@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "libp2p peer IDs never check the point: (x,0) and (x,2) share one ID for every x, infinity claims 37 bytes in 7 (formal)",
+  "claim": "PeerIdInvalidCollision.result (pinned EthLib libp2p secp256k1 identity). peerId and encodePublicKey never check that the point is finite or on the curve: for every x the distinct points (x, 0) and (x, 2), at most one of them on the curve, share one peer ID, and in general same-parity ordinates at one x always collide, because the compressed encoding reads only x and the parity of y. Infinity is accepted by isOnCurve yet encodes to 5 key bytes and a 7-byte peer ID whose length byte claims 37, and decodePublicKey, decodePeerId and verify reject it for every message and signature. The boundary is sharp: every affine point encodes to 37 key bytes and a 39-byte peer ID, finite on-curve points round-trip exactly, and anything decodePeerId accepts from a peerId output is a finite on-curve point with that same peer ID.",
+  "novelty": "gh live search 2026-12-29 in post-quantum-signatures: \"peerId encodePublicKey\", \"libp2p peer id secp256k1\" and \"decodePeerId infinity\" all empty; the local corpus has no peer-ID piece. EthLib proofs cover round-trip and injectivity only under finite on-curve hypotheses and never state the invalid-point collisions or the infinity length mismatch of the total encoders, nor that verify rejects the infinity key encoding for every message and signature while isOnCurve accepts infinity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/libp2p/specs/blob/5f432e114507f910297e3c1093c0b9e0eed9a1f6/peer-ids/peer-ids.md#secp256k1",
+      "relationship": "libp2p peer-ids specification that EthLib implements; the secp256k1 peer ID is the identity multihash of the 37-byte protobuf public key, whose key data is the 33-byte compressed point encoding."
+    }
+  ],
+  "research_direction": "Validity checking of libp2p secp256k1 identity encodings in EthLib",
+  "provenance": {
+    "discovery_basis": "Audit of pinned EthLib total libp2p identity encoders: peerId/encodePublicKey perform no finite or on-curve check, found by reading the pinned PeerId module against the libp2p peer-ids specification; collision search 2027-01-01 gh live peerId/libp2p/encodePublicKey empty. Provenance schema repaired 2027-01-01 after signer rejected missing/unknown fields; fresh claim-gate rerun before sign.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "libp2p specification authors"
+        ],
+        "priority_evidence": "The libp2p peer-ids specification predates this formalization; EthLib implements the pinned peerId/encodePublicKey encoders characterized here.",
+        "reference": "https://github.com/libp2p/specs/blob/5f432e114507f910297e3c1093c0b9e0eed9a1f6/peer-ids/peer-ids.md#secp256k1",
+        "relationship": "The specification defines the secp256k1 peer ID as the identity multihash of the 37-byte protobuf public key whose key data is the 33-byte compressed point encoding; EthLib implements the pinned total encoders whose invalid-point aliasing is characterized here.",
+        "title": "libp2p peer IDs specification, secp256k1 section"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerid-invalid-point-collision.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/peerid-invalid-point-collision.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved libp2p peerId and encodePublicKey collide on invalid secp256k1 points for every x, infinity encodes with a false 37-byte length claim and is rejected by the decoders, and finite on-curve points are the sharp round-trip boundary. Written with AI assistance."
+  },
+  "limitations": "(1) Statements about the pinned EthLib libp2p secp256k1 peerId, encodePublicKey, decodePeerId and verify only; peerId and encodePublicKey are total on Point and check neither curve membership nor finiteness, so the collisions stated are properties of these functions, not a claim that a deployed libp2p stack accepts an invalid identity key from the wire. (2) For every x, the distinct points (x, 0) and (x, 2) have the same peer ID, and at most one of them lies on the curve because their squared ordinates are 0 and 4; more generally same-parity ordinates at one x always collide, so a peer ID never distinguishes them and decoding that ID returns at most one of the two. (3) Downstream consumers affected are libp2p identity and multiaddr code that treats a peer ID as naming one public key: an off-curve point silently aliases the on-curve point of the same x and parity when one exists, and infinity, which isOnCurve accepts, encodes to 5 key bytes and a 7-byte peer ID whose length byte claims 37, which decodePublicKey, decodePeerId and verify all reject. (4) Not claimed: any break of ECDSA, of the identity multihash format, or of peer IDs of genuine keys; the sharp boundary is that finite on-curve points round-trip exactly through decodePeerId, every affine point encodes to 37 key bytes and a 39-byte peer ID, and anything decodePeerId accepts is a finite on-curve point whose peer ID is the input."
+}

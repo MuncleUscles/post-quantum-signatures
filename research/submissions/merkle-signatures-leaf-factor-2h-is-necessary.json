@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle signatures (#1030): the factor 2^h is necessary; weak one-time keys fall to 2^h requests w.p. >= 1 - (1-2^-k)^(2^h) (formal)",
+  "claim": "Proves Mn.result in Lean 4.36.0 over the pinned Statement.SufCma (leanEthereum/leanVM@b813e679), with the one dependency #1030 (merkleScheme and Mk.result used): the factor 2^h of #1030's bound for Merkle signatures (2^h one-time keys under one Keccak-256 root cost h+1 bits; no matching attack in its record) is necessary. Let S be any scheme of the pinned game with responses Option Sig whose signer always answers (S.sign sk m = some <$> g), and the one-time scheme #1568's weak w S (each key flagged with probability 1/(w+1), the flag in the public key, a flagged key accepts every forgery), key bytes encW enc (enc of the key, a flag byte). For every h, m0 and forgery f0 of S with f0.1 != m0: (1) some adversary with no permutation call and 2^h signing requests wins forgeryGame (merkleScheme (weak w S) (encW enc) h) with probability at least hit = 1 - (w/(w+1))^(2^h) (adv asks each index once to sign m0, forges f0 under the first flagged key with the key and path returned); (2) 2^h/(2^h+w+1) <= hit; (3) if S meets #1030's hypotheses (enc injective, standard winning condition, costs KO, SO, VO, (enc pk).length + 2 < 136 L, StronglyUnforgeable for one signature with slack, bits; h+1 <= bits <= h+128, C <= 2^126), w + 1 = 2^k and k <= bits, #1030's theorem holds for this scheme: 2^h signatures, slack + 2^(bits-k) + C, bits - (h+1). Reading (arithmetic): at q = 0 that bound is 2^(h+1-k) + (slack + C) 2^(h+1-bits), and (1), (2) give at least 2^(h-k-1) for 2^h <= 2^k: the 2^h term is attained up to a factor 4, so no bound for all one-time schemes drops #1030's h bits. Game: Statement/SufCma.lean lines 31-90, Statement/RandomPermutation.lean lines 97-115.",
+  "novelty": "New: (1) the first lower bound in #1030's Merkle-signature game, showing its factor 2^h necessary. (2) The transcript of 2^h requests in that game: under every fixed permutation each answer carries key j's own public key and authentication path, so the forgery at the first flagged key passes #1030's tree check and its winning condition (each index requested once, the forged request never made). (3) The flag law over #1030's seed list; #1568's one-key lemma moved onto #1030's lazy-to-fixed coupling. Reused by name from #1030: merkleScheme, result, lazy_avg_out, nf_merkle, verM_good (honest paths climb to the root), stepM_req, runM_bind and cost lemmas. Restated from #1568 (as in #6121): weak, hit and their proofs. The same method gave #6121 (#578's certificate chains, another author), #1568 (#532), dhozil's #5728 (#975), our #5454, #5705, #5857 (#1129, #2961, #4575) and our open #6192 (#962), none on Merkle trees.",
+  "limitations": "The one-time scheme weak w S is artificial (its weakness is a flag in the public key); nothing is said against WOTS-type keys, leanXMSS or leanSPHINCS, where the factor may not be tight. S's signer must always answer, and S needs a forgery f0 on a message other than m0; the public-key type must be inhabited. The comparison with #1030's bound is arithmetic from clauses 1-3 and #1030's theorem, not one Lean clause; #1030's last bit and its additive C term are not shown necessary. Clause 1 is existential; the artifact's adversary returns a fixed forgery when no key is flagged. Classical adversaries, Keccak-f[1600] modelled as a random permutation, as in #1030.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+      "relationship": "PowerVANO, credited: Merkle signatures from one-time keys lose h+1 bits; its factor 2^h is shown necessary. Dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1568",
+      "relationship": "brilliantnodes, credited: the weak-key scheme for #532's N keys; weak and its lemmas restated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6121",
+      "relationship": "brilliantnodes, credited: the same method for #578's certificate chains; its proof outline followed."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/SufCma.lean#L31-L90",
+      "relationship": "The pinned SUF-CMA game, imported unchanged."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/RandomPermutation.lean#L97-L115",
+      "relationship": "The pinned lazy random permutation model."
+    }
+  ],
+  "research_direction": "Security reductions for the pinned hash-based SUF-CMA games: matching lower bounds that show where proved losses are tight",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1030",
+        "title": "Merkle signatures from any one-time scheme keep SUF-CMA in leanVM's random-permutation game: 2^h signatures under one Keccak-256 root cost h+1 bits (formal)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Base record; its scheme, game and theorem are the subject.",
+        "priority_evidence": "Credited record merkle-signatures-from-one-time-suf-cma."
+      }
+    ],
+    "discovery_basis": "Records and PRs of every state up to #6188 searched 2027-01-01: no lower bound for #1030's game."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-signatures-leaf-factor-2h-is-necessary.json",
+    "reproduce": "pnp check research/submissions/merkle-signatures-leaf-factor-2h-is-necessary.json --lean; selected theorem Mn.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1030-4f3a56e1ba35-58cd928c3831",
+      "use": "merkleScheme is the game's scheme; result gives clause 3; lazy_avg_out, nf_merkle, verM_good and stepM_req carry the run.",
+      "importance": "Essential: the result is about its scheme, game and factor."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter proved the bound in Lean."
+  }
+}

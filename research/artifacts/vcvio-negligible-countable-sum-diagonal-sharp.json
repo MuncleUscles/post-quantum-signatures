@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic",
+    "VCVio.CryptoFoundations.Asymptotics.Negligible"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# Countable sums of negligible functions need not be negligible\n\nThe pinned `negligible_sum` closes negligible functions under sums over a\n`Finset`. Finiteness is essential: the diagonal family that is `1` exactly\nwhen the security parameter equals its index is negligible in each index\n(it is eventually `0`), yet its countable sum is constantly `1`, which is\nnot negligible. Error budgets over countably many hops, branches or\nadversary classes therefore cannot be summed term-by-term without a\nuniformity or finiteness hypothesis.\n-/\n\nnamespace NegligibleCountableSumSharp\n\nopen Filter Asymptotics\nopen scoped ENNReal\n\ntheorem result : ¬ ∀ f : ℕ → ℕ → ℝ≥0∞,\n    (∀ i, negligible (f i)) →\n    negligible (fun n => ∑' i, f i n) := by\n  intro h\n  have hneg := h (fun i n => if n = i then (1 : ℝ≥0∞) else 0) (fun i => by\n    refine negligible_of_eventuallyLE ?_ negligible_zero\n    filter_upwards [eventually_ge_atTop (i + 1)] with n hn\n    simp [show n ≠ i by omega])\n  have hsum : (fun n : ℕ => ∑' i : ℕ, (if n = i then (1 : ℝ≥0∞) else 0)) =\n      fun _ : ℕ => (1 : ℝ≥0∞) := by\n    funext n\n    rw [tsum_eq_single n (fun i hi => ite_eq_right (Ne.symm hi))]\n    exact ite_eq_left rfl\n  rw [hsum] at hneg\n  have h0 := hneg 0\n  simp only [pow_zero, one_mul] at h0\n  have huniq := tendsto_nhds_unique h0 tendsto_const_nhds\n  norm_num at huniq\n\nend NegligibleCountableSumSharp\n",
+  "theorem": "NegligibleCountableSumSharp.result",
+  "dependencies": []
+}

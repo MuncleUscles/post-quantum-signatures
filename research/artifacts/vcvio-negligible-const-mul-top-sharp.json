@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic",
+    "VCVio.CryptoFoundations.Asymptotics.Negligible"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# The finiteness hypothesis in `negligible_const_mul` is essential\n\nThe pinned `negligible_const_mul` requires the constant factor `c ≠ ⊤`.\nThat hypothesis cannot be dropped: the geometric family\n`ENNReal.ofReal ((1 / 2) ^ n)` is negligible and strictly positive at every\nsecurity parameter, so multiplying it by `⊤` gives the constant `⊤`\nfunction, which is not negligible. An infinite constant factor therefore\ndestroys negligibility even for exponentially decaying error, unlike every\nfinite constant.\n-/\n\nnamespace NegligibleConstMulTopSharp\n\nopen Filter Asymptotics\nopen scoped ENNReal\n\ntheorem result : ¬ ∀ (c : ℝ≥0∞) (f : ℕ → ℝ≥0∞),\n    negligible f → negligible (fun n => c * f n) := by\n  intro h\n  have hf : negligible (fun n => ENNReal.ofReal ((1 / 2 : ℝ) ^ n)) :=\n    (negligible_ofReal_iff fun n => by positivity).2 fun k =>\n      tendsto_pow_const_mul_const_pow_of_lt_one k (by norm_num) (by norm_num)\n  have hneg := h ⊤ _ hf\n  have htop : (fun n => (⊤ : ℝ≥0∞) * ENNReal.ofReal ((1 / 2 : ℝ) ^ n)) =\n      fun _ : ℕ => (⊤ : ℝ≥0∞) := by\n    funext n\n    exact ENNReal.top_mul (ne_of_gt (ENNReal.ofReal_pos.mpr (by positivity)))\n  rw [htop] at hneg\n  have h0 := hneg 0\n  simp only [pow_zero, one_mul] at h0\n  have huniq := tendsto_nhds_unique h0 tendsto_const_nhds\n  exact ENNReal.zero_ne_top huniq\n\nend NegligibleConstMulTopSharp\n",
+  "theorem": "NegligibleConstMulTopSharp.result",
+  "dependencies": []
+}

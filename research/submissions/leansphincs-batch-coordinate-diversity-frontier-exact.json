@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS batch coordinate-diversity frontier: 27+ceil(log2 M) to 27M distinct coordinate values, sharp (formal)",
+  "claim": "Contribution.result is the exact coordinate-diversity frontier for pinned leanSPHINCS selections, a selection being a hypertree index Sphincs.Index together with one FORS leaf in each of the 24 trees. The 27 coordinates of a selection are its three layer key quotients index / 2^(Sphincs.bitsBelowLayer l) for layers l with bitsBelowLayer values 0, 8, 16, and its 24 FORS leaf values, each tree having 2^Sphincs.forsTreeHeight equal to 1024 leaves. The diversity of a batch is defined exactly in the statement as the sum over all 27 coordinates of the number of distinct values that coordinate takes in the batch, counted by indicator sums over the pinned value ranges. For every batch of M distinct selections with 1 at most M at most 1024, diversity lies between 27 + ceil(log2 M) and 27M, and both ends are sharp. The lower bound is a product bound: distinct selections inject into the product of the distinct bottom quotient values and the distinct FORS leaf values in each tree, so M is at most that product, each factor d is at most 2^(d-1), and the middle and top quotients contribute at least one distinct value each, giving M at most 2^(diversity-27). It is attained by binary spreading: one fixed index and the binary digits of the serial number as FORS leaves, so exactly ceil(log2 M) trees take two values and every other coordinate is constant, diversity 27 + ceil(log2 M), for example 37 at M = 1024. The upper bound is attained by the diagonal batch index s * 65536 with FORS leaf s + t modulo 1024 in tree t, where the nested quotients are s * 65536, s * 256 and s, so all 27 coordinates are pairwise distinct across the batch and diversity is exactly 27M, for example 27648 at M = 1024; sharpness is this explicit construction inside the pinned quotient domains, not an independence assumption. Diversity is the batch coordinate footprint, the total number of distinct layer keys and FORS leaf positions a batch touches: it can be as small as logarithmic in the batch size by binary spreading across FORS trees, and as large as 27 values per selection, with no batch of distinct selections below the logarithmic floor. No queue, load, replication or security consequence is claimed beyond this footprint quantity.",
+  "novelty": "Neighbours: batch coordinate-sharing queues bound the number of queues whose members pairwise agree on some coordinate by min(M, 1024); here no partition into queues, the sum of distinct values over all 27 coordinates of one batch, with a logarithmic floor from a product bound and binary-spreading attainment. Joint key and FORS leaf load capacity (PR #6086) bounds batch size under per-key and per-leaf load caps; here no caps and no frequencies, only distinct-value counts. Hypertree shard replication prices copied upper signatures across a shard partition of the index space; here the coordinate footprint of a single batch, no partition and no copy count. Verification distinct-input counts count distinct hash inputs inside one signature; here distinct coordinate values across a batch of selections, with both extremal batches constructed. T-intersecting FORS leaf-tuple capacity bounds families by pairwise agreement in at least t trees; here no agreement condition, an exact two-sided range for total distinct coordinate values. The nested quotients are load-bearing: the bottom quotient is the index itself in the product injection, the middle and top quotients add their forced distinct values to the floor, and the diagonal attainment separates all three nested quotients at once. Duplication checked against research/submissions upstream and open PR titles on 1 Jan 2027; no record states this diversity frontier and the slug is free.",
+  "prior_art": [
+    {
+      "reference": "FIPS 205, Stateless Hash-Based Digital Signature Standard, hypertree layers, one-time keys and FORS; leanSPHINCS Statement.LeanSphincs Sphincs.Index, Sphincs.indexBits, Sphincs.bitsBelowLayer, Sphincs.ForsTreeIndex and Sphincs.forsTreeHeight",
+      "relationship": "Pinned shape: 26-bit index over three layers of heights 8, 8, 10, layer quotients by 1, 256, 65536, 24 FORS trees of 1024 leaves. Here the exact range of total distinct coordinate values over a batch of distinct selections."
+    },
+    {
+      "reference": "post-quantum-signatures leansphincs-batch-coordinate-sharing-queue-frontier-exact: coordinate-sharing queues for a batch of selections, worst case min(M, 1024)",
+      "relationship": "Partition into agreeing queues. Here no partition: the distinct-value footprint summed over all 27 coordinates, logarithmic floor and linear ceiling, both sharp."
+    },
+    {
+      "reference": "post-quantum-signatures leansphincs-joint-key-leaf-capacity-frontier-exact (PR #6086): exact selection capacity under layer key and FORS leaf load caps",
+      "relationship": "Load caps bound how many selections fit. Here no caps: how few and how many distinct coordinate values a batch of M distinct selections can touch."
+    },
+    {
+      "reference": "post-quantum-signatures leansphincs-hypertree-shard-upper-signature-replication-frontier (PR #5990): upper signature copies across a shard partition, thresholds 1024 and 262144",
+      "relationship": "Replication across shards of the whole index space. Here one batch, distinct layer keys and FORS leaf positions touched, no copies."
+    }
+  ],
+  "research_direction": "Hash-based signature batch footprint: exact coordinate-diversity range for pinned leanSPHINCS selections, binary-spreading floor and diagonal ceiling",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "relationship": "Defines hypertree layers, one-time keys, FORS trees and the message digest selection of index and leaves.",
+        "priority_evidence": "FIPS 205 hypertree and FORS sections; pinned leanSPHINCS Statement.LeanSphincs indexBits 26, bitsBelowLayer 0, 8, 16, layer heights 8, 8, 10, forsTreeCount 24, forsTreeHeight 10, layer key quotients and FORS leaf indices."
+      }
+    ],
+    "discovery_basis": "Distinct selections inject into the product of distinct bottom quotient values and distinct FORS leaf values per tree, so M is at most that product; each factor d satisfies d at most 2^(d-1), hence M at most 2^(diversity-27) after the middle and top quotients contribute at least one each, the logarithmic floor. Binary spreading, fixed index with serial-number bits as FORS leaves, attains the floor. Each of the 27 coordinates takes at most M values, and the diagonal batch index s * 65536, leaf s + t modulo 1024, separates every coordinate, attaining 27M. Lean 4.36.0, no simp, no sorry, native_decide or decide in the proof, no dependencies, no local definitions reachable from the root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-batch-coordinate-diversity-frontier-exact.json",
+    "reproduce": "pnp check research/submissions/leansphincs-batch-coordinate-diversity-frontier-exact.json --lean; locally compiled with Lean 4.36.0, Statement.LeanSphincs and Mathlib big-operator, fintype, nat-log and finset-pi modules, theorem Contribution.result, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5e952cA180d4F90473b87f0BD1e422e800086157",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication scan, batch coordinate-diversity frontier, Lean formalization, record drafting."
+  },
+  "limitations": "Scope: batches of M distinct selections with 1 at most M at most 1024, diversity defined as the sum over the three layer quotients and 24 FORS leaf coordinates of distinct values taken. Selections are assigned, not sampled from a digest, and no hash property, queue, load, cache, replication or security statement is proved. Batches larger than 1024 are outside the stated range, where the diagonal ceiling construction no longer separates FORS leaves."
+}

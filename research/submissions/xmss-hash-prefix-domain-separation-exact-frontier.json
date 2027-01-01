@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XMSS hash-prefix domain separation exact frontier: F/H/H_msg/PRF inputs are disjoint iff the full toByte tag prefix is retained",
+  "claim": "RFC 8391 XMSS instantiates F, H, H_msg and PRF over SHA-256 with 32-byte tag prefixes toByte(0,32), toByte(1,32), toByte(2,32), toByte(3,32) (SP 800-208 adds PRF_keygen with toByte(4,32)), each prefix being 31 zero bytes followed by one tag byte. One statement anchored to the pinned EthLib Sha256.DIGEST_SIZE_BYTES proves the exact separation frontier: (1) prefixed inputs with different tags are disjoint for arbitrary payloads, so no F input is ever an H, H_msg, PRF or PRF_keygen input whatever key and message are chosen; (2) inside one domain the encoding is injective exactly under XMSS fixed key-length discipline: equal inputs with equal key lengths iff key and message both agree; (3) sharpness at the pinned width: retaining only the first t bytes of the DIGEST_SIZE_BYTES-byte prefix keeps all domains disjoint iff t is the full width, because every proper prefix of toByte(c,32) is all zeros; (4) the tag is recoverable at exactly one position (dropping the w zero bytes exposes the tag as head, and the first w bytes are all zero), which is why sub-width truncation collapses the domains; (5) omitting the prefix collapses them exactly: unprefixed inputs alias iff key and message agree, so at n=32 an F input and a PRF input with the same key and message become the same byte string. No hash collision resistance is assumed: the input domains themselves are classified exactly.",
+  "novelty": "Track search 2027-01-01: 'XMSS hash prefix domain separation F H PRF' 1 PR (#1535, closed, leanXMSS seed derivations meeting leanSPHINCS hashes), 'toByte prefix XMSS tweakable' 0, slug search 0. Nearest domain-separation work is ADRS-based (#4196 leanSPHINCS hash/keygen domain address separation, #5690 cross-scheme domain-tag partition, #1208 ADRS canonicality), which separates by address fields inside SPHINCS+, not by the RFC 8391 toByte tag prefix of XMSS F/H/H_msg/PRF. None states the disjointness of the five prefixed input domains for arbitrary payloads, the fixed-key-length injectivity iff, the sharp full-width truncation dichotomy at the pinned SHA-256 width, tag recoverability at exactly one position, or the exact aliasing collapse when the prefix is omitted. Root statement uses only byte lists and the pinned Sha256.DIGEST_SIZE_BYTES; no hash-function definition or structure type enters it.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Hash/Sha256.lean Sha256.DIGEST_SIZE_BYTES",
+      "relationship": "Pinned SHA-256 digest size (FIPS 180-4); part (3) states the sharp truncation dichotomy at the full DIGEST_SIZE_BYTES prefix width. No EthLib Proofs module is imported."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #1535 (closed) leanXMSS seed derivations meet leanSPHINCS hashes only at tree-0 F calls",
+      "relationship": "Cross-scheme overlap of deployed seed-derivation hash calls; the present result classifies the RFC 8391 prefixed input domains themselves (disjointness, injectivity iff, truncation sharpness, omission aliasing), not deployed call-site overlap."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #4196 (closed) leanSPHINCS hash/keygen domain address separation exact",
+      "relationship": "Separates SPHINCS+ hash domains by ADRS address fields; disjoint mechanism from the XMSS toByte tag prefix classified here."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures PR #5690 (closed) Cross-scheme domain-tag partition exact frontier",
+      "relationship": "Partitions hash/keygen/randomizer tags across leanSPHINCS and leanXMSS deployments; does not state the prefix truncation sharpness or omission-collapse iff proved here."
+    },
+    {
+      "reference": "research/submissions/hypertree-lifetime-census-telescope-law.json (credited)",
+      "relationship": "SPHINCS hypertree lifetime census; disjoint family, no XMSS prefix domain classification."
+    }
+  ],
+  "research_direction": "Hash-based PQ signatures: exact XMSS F/H/H_msg/PRF tag-prefix domain separation with sharp truncation and omission-collapse dichotomies",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Sha256.lean",
+        "title": "EthLib SHA-256 (FIPS 180-4)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Sha256.DIGEST_SIZE_BYTES = 32 at the pinned revision, the XMSS n=32 prefix width anchoring part (3). RFC 8391 Section 5.1 / SP 800-208: F(KEY,M)=SHA-256(toByte(0,32)‖KEY‖M), H with toByte(1,32), H_msg with toByte(2,32), PRF with toByte(3,32), PRF_keygen with toByte(4,32); toByte(c,32) is 31 zero bytes then the tag byte.",
+        "priority_evidence": "Pinned EthLib revision 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c named in the track policy."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate search 2027-01-01 via GitHub search in MuncleUscles/post-quantum-signatures: XMSS hash prefix domain separation F H PRF 1 (#1535 closed), toByte prefix XMSS tweakable 0, slug 0; ADRS domain neighbours #4196/#5690/#1208 distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-hash-prefix-domain-separation-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/xmss-hash-prefix-domain-separation-exact-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB3e80F177f631a8776a5027E6Cf833612f9e445E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact XMSS hash-prefix domain-separation frontier (cross-tag disjointness for arbitrary payloads, fixed-key-length injectivity iff, sharp full-width truncation dichotomy at the pinned SHA-256 width, single-position tag recoverability, and exact omission-collapse aliasing), plus anti-duplicate search across track pull requests. Formalized for linlin116226-blip."
+  },
+  "limitations": "The classification is about the prefixed hash-input byte strings themselves: it assumes the RFC 8391/SP 800-208 toByte(c,32) prefix form (31 zero bytes then tag) and XMSS fixed key lengths for the injectivity direction; it does not prove SHA-256 collision or preimage resistance, does not cover ADRS-based separation inside SPHINCS+, and the omission-collapse part compares input strings, not hash outputs."
+}

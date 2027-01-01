@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS H_msg digest-consumption frontier: index and FORS leaves consume every digest bit except bits 240..245 (formal)",
+  "claim": "SphincsDigestConsumption.sphincs_digest_consumption_frontier. For the pinned leanSPHINCS scheme (Statement.LeanSphincs digestIndex, digestForsLeaves and messageDigestBit), the 34-byte H_msg digest is consumed by Verification.verifyFields and by signWithExpandedKey only through the 26-bit hypertree index and the 24 FORS leaves, and that consumption is classified exactly. Two digests give the same index and the same FORS leaves iff their digest bits agree at every position except possibly 240..245, the top six bits of byte 30 that the mod 2^18 tree-index truncation cuts: the 240 md bits choose the FORS leaves, bits 246..271 choose the index, and bits 240..245 choose nothing. The unused set is sharp: a single bit position can be flipped without changing the index or the leaves, for every pair of digests agreeing elsewhere, iff it lies in 240..245, witnessed at every used position by the single-bit digest. So the fibre of the consumption map is exactly the 64 wasted-bit choices, six digest bits buy no FORS-instance or index separation, and every other bit is load-bearing for instance selection.",
+  "novelty": "Nearest neighbours classify other stages of the digest pipeline: the truncateMessageDigest fibre law (PR 2400) and second-call truncation frontier (PR 5019) classify when two H_msg call outputs give the same 34-byte digest, upstream of consumption; the hypertree index split (PR 2947) classifies treeOfIndex and leafOfIndex of an already extracted index, not digestIndex extraction or its wasted bits; the FORS honest opening recovery (PR 4454) classifies forsRecover at given leaves, not which digest bits choose those leaves. None states the fibre of the joint (digestIndex, digestForsLeaves) consumption map, that exactly bits 240..245 are wasted, or that every other single bit is load-bearing.",
+  "prior_art": [
+    {
+      "reference": "Exact fibre law of pinned leanSPHINCS truncateMessageDigest: call 0 whole, low 16 bits of call 1, 2^240 fibre (PR 2400)",
+      "relationship": "When two H_msg call outputs truncate to the same digest. Here what the scheme then consumes from that digest: index and FORS leaves, with exactly bits 240..245 wasted."
+    },
+    {
+      "reference": "Pinned leanSPHINCS hypertree index exact: 26-bit index splits bijectively into low bits, leaf and tree at every layer (PR 2947)",
+      "relationship": "Decomposition of an extracted index. Here extraction itself: which digest bits form the index, which form the FORS leaves, and the exact six-bit waste."
+    },
+    {
+      "reference": "Pinned leanSPHINCS FORS honest opening recovery exact: forsRecover reaches signer FORS key, opening locality (PR 4454)",
+      "relationship": "Recovery at given FORS leaves. Here which digest bits select those leaves and exactly when two digests select the same leaves and index."
+    },
+    {
+      "reference": "Exact leanXMSS hash-domain collision frontier: verifier tweak fields collide iff same constructor (PR 5973)",
+      "relationship": "Domain separation of leanXMSS hash calls. Here leanSPHINCS digest consumption: a different scheme, quantity and fibre."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-digest-consumption-frontier.json",
+    "reproduce": "Run pnp check research/submissions/sphincs-digest-consumption-frontier.json --lean under Policy v7. Select SphincsDigestConsumption.sphincs_digest_consumption_frontier; it is the exact H_msg digest-consumption frontier for the pinned digestIndex and digestForsLeaves. Verified locally with Lean 4.36.0 in assembled verifier form (import Init plus the imports field plus source extracted from the artifact): exit 0, axioms propext, Classical.choice and Quot.sound only, no sorry/native_decide/bv_decide, pp.all root rendering 1646 bytes, per-conjunct intake probe 14/14 basic-tactic attempts fail (0 fallen)."
+  },
+  "limitations": "The classification is for the pinned digest extraction only: it does not classify when two H_msg inputs or call outputs give the same digest (the truncation fibre), does not assert that distinct index or FORS-leaf choices give distinct verification outcomes, and the wasted-bit count is for the deployed 34-byte layout with 24 FORS trees of height 10 and the 18+8 index split.",
+  "research_direction": "leanSPHINCS H_msg digest consumption: exact index and FORS-leaf selection frontier",
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Wrote the Lean formalization of the exact leanSPHINCS digest-consumption frontier: byte reconstruction from MSB-first bits, the index value formula through the big-endian fold and mod 2^18 truncation, bit extraction from the 10-bit FORS leaf fold crossing byte boundaries, the joint fibre iff outside bits 240..245, and single-bit digest sharpness at every used position."
+  },
+  "provenance": {
+    "mode": "integration",
+    "discovery_basis": "Searched post-quantum-signatures open/closed PRs via GitHub issue search (2027-01-01) for digestIndex digestForsLeaves extraction (only PR 1428 Rust verifier), digestIndex fibre unused bits (0), messageDigestBit fors leaves bits determine (0), theorem name sphincs_digest_consumption_frontier (0). Read root statements of closest credited PRs 2400, 2947 and 4454 in full from their head artifacts; none states the consumption fibre. Slug absent from local state credited slugs and candidates. Search is not exhaustive.",
+    "sources": [
+      {
+        "authors": [
+          "leanEthereum"
+        ],
+        "title": "Statement.LeanSphincs: the leanSPHINCS scheme definition",
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "priority_evidence": "Pinned leanVM statement package at the Policy v7 commit; digestIndex, digestForsLeaves, messageDigestBit and messageDigestByte are defined there.",
+        "relationship": "Defines the pinned digest extraction whose exact consumption fibre is classified here."
+      },
+      {
+        "authors": [
+          "National Institute of Standards and Technology"
+        ],
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+        "priority_evidence": "Classical background; no priority claimed for digest index and FORS leaf extraction.",
+        "relationship": "Background on H_msg digest splitting into md, tree index and leaf index, the extraction classified here for leanSPHINCS."
+      }
+    ]
+  }
+}

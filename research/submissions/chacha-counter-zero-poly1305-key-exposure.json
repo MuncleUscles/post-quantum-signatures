@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib raw ChaCha20 at counter zero hands out the AEAD Poly1305 one-time key, forging any tag (formal)",
+  "claim": "ChachaCounterZeroKeyExposure.result (pinned EthLib Cryptography.ChaCha20Poly1305). The AEAD derives its Poly1305 one-time key from ChaCha20 block zero and encrypts from counter 1, but the same module exposes raw crypt with a caller-chosen counter and no exclusion of counter zero. Encrypting 32 zero bytes at counter zero under an AEAD key and nonce returns the Poly1305 one-time key byte for byte, and encrypting any known 32-byte plaintext reveals it by XOR. Holding that key, a tag forged for arbitrary additional data and arbitrary ciphertext is accepted by decrypt, which returns the counter-1 decryption; any other tag is rejected. The AEAD itself never emits block zero, so separation rests entirely on callers never touching counter zero with an AEAD key and nonce: sharing one key and nonce between raw ChaCha20 and the AEAD loses authentication completely.",
+  "novelty": "Closed #3571 states the ChaCha20 round-permutation frontier, closed #4105 the Poly1305 accumulator/clamp frontier, and closed #5741/#5650 the decrypt error-order frontier, and closed #3171 the AEAD macData framing injectivity/size law; none states the cross-API counter-zero exposure of the AEAD one-time key or the resulting universal tag forgery. Live gh recheck 2027-01-01: \"ChaCha20Poly1305 poly1305Key counter\", \"chacha counter zero poly1305 key\", \"poly1305Key block zero\", \"ChaCha20Poly1305 crypt\", \"counter-zero Poly1305\" and \"raw ChaCha20 AEAD key\" all return no PRs; broad ChaCha20/Poly1305 searches return only the closed neighbours above. The independent addition is the composition across the raw-cipher and AEAD APIs under one key and nonce.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc8439#section-2.8",
+      "relationship": "RFC 8439 ChaCha20-Poly1305 AEAD construction that EthLib implements, including the block-zero Poly1305 key derivation."
+    }
+  ],
+  "research_direction": "AEAD key separation: raw ChaCha20 counter-zero exposure of the Poly1305 one-time key in EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [],
+    "discovery_basis": "Pinned EthLib Cryptography.ChaCha20Poly1305 exposes both the RFC 8439 AEAD, whose Poly1305 one-time key is ChaCha20 block zero and whose encryption starts at counter 1, and raw crypt with a caller-chosen counter. Auditing that shared key/nonce surface priced the counter-zero key exposure and universal tag forgery. Live gh recheck 2027-01-01 found no counter-zero Poly1305-key PR; closest closed neighbours are #3571 round permutation, #4105 Poly1305 accumulator/clamp and #5741/#5650 decrypt error order. Identifier check 2027-01-02: the candidate uses EthLib.Base.bytesOfVector, verified present in the pinned EthLib tree used for the fresh claim-gate. Provenance schema repaired 2027-01-01 to signer form (sources=[]; no external prior-art source claimed and no authors fabricated; the work characterizes pinned upstream definitions audited locally; upstream reference noted for context: https://www.rfc-editor.org/rfc/rfc8439#section-2.8)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chacha-counter-zero-poly1305-key-exposure.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/chacha-counter-zero-poly1305-key-exposure.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved raw ChaCha20 counter-zero recovery of the AEAD Poly1305 one-time key, universal tag forgery from that key, wrong-tag rejection, and the AEAD counter-1 separation in EthLib. Written with AI assistance.",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    }
+  },
+  "limitations": "(1) Interface-level law for the pinned EthLib ChaCha20Poly1305 implementation only; it does not claim a break of the AEAD used alone with a fresh nonce and no raw-cipher access. (2) The exposure requires the same key and nonce to be usable through raw crypt at counter zero, or an attacker able to obtain one known-plaintext counter-zero block; nonce reuse across distinct AEAD messages is a separate failure and is not priced here. (3) The forgery clause is exactly Poly1305 tag acceptance for arbitrary AAD/ciphertext within the pinned length gates and the resulting counter-1 decryption; it does not claim plaintext recovery for a ciphertext whose key stream is unknown, nor security or insecurity of other EthLib ciphers. (4) Downstream users are API consumers and protocol designers deciding whether raw ChaCha20 and ChaCha20-Poly1305 may share key/nonce material; the safe rule priced here is that counter zero must be reserved exclusively for the AEAD Poly1305 key derivation. Not claimed: a general ChaCha20 weakness, a Poly1305 weakness, or a break of RFC 8439 when its counter separation is enforced."
+}

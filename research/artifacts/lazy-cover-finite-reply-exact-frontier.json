@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "VCVio.CryptoFoundations.GroupModel.LinearFunctional.LazyCover"
+  ],
+  "source": "/-!\n# Lazy cover: finite interface covers exist for all programs iff replies are finite\n\nSPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n-/\n\nnamespace Contribution\n\nopen OracleComp GroupModel.LinearFunctional\n\ntheorem lazyCover_exists_iff_finite_reply (G : Type) :\n    (∀ (M α : Type) (target : α → M)\n        (oa : OracleComp (interfaceSpec M G) α),\n      ∃ S : Finset M, InterfaceCovered S target oa) ↔ Finite G := by\n  constructor\n  · intro hcover\n    by_cases hne : Nonempty G\n    · obtain ⟨g₀⟩ := hne\n      obtain ⟨S, hS⟩ := hcover G Unit (fun _ => g₀)\n        ((liftM ((interfaceSpec G G).query (Sum.inl (Sum.inr g₀))) : OracleComp (interfaceSpec G G) G) >>= fun g : G =>\n          (liftM ((interfaceSpec G G).query (Sum.inr g)) : OracleComp (interfaceSpec G G) G) >>= fun _ => pure ())\n      have hmem : ∀ g : G, g ∈ S := by\n        intro g\n        have h1 := (allPathsSatisfy_query_bind _ _).mp hS\n        have h2 := (allPathsSatisfy_query_bind _ _).mp (h1.2 g (Set.mem_univ g))\n        exact h2.1\n      haveI : Fintype G := ⟨S, hmem⟩\n      exact Finite.of_fintype G\n    · have : IsEmpty G := ⟨fun g => hne ⟨g⟩⟩\n      haveI : Fintype G := Fintype.ofIsEmpty\n      exact Finite.of_fintype G\n  · intro hG M α target oa\n    haveI := hG\n    obtain ⟨S, hS⟩ := exists_interface_cover target (fun _ : Unit => oa)\n    exact ⟨S, hS ()⟩\n\nend Contribution\n",
+  "theorem": "Contribution.lazyCover_exists_iff_finite_reply",
+  "dependencies": []
+}

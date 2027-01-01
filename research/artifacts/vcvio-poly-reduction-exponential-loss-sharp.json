@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "Mathlib.Tactic",
+    "VCVio.CryptoFoundations.Asymptotics.Security"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n/-!\n# Polynomial-loss reductions cannot be relaxed to exponential loss\n\nThe pinned `SecurityGame.secureAgainst_of_poly_reduction` transfers security\nwhen the advantage loss is a polynomial in the security parameter. That\npolynomial restriction is essential: with an exponential loss `2^n`, a target\ngame of negligible advantage `(2^n)⁻¹` at every security parameter is\ncompatible with a source game of advantage `1` at every security parameter,\nwhich is not negligible. Hence no exponential-loss analogue of the\npolynomial-loss reduction theorem can hold in general; the frontier is\nexactly the growth rate of the loss factor.\n-/\n\nnamespace PolyReductionLossSharp\n\nopen Filter Asymptotics\nopen scoped ENNReal\n\ntheorem result : ¬ ∀ (g g' : SecurityGame Unit) (loss : ℕ → ℝ≥0∞),\n    (∀ n, loss n ≤ (2 : ℝ≥0∞) ^ n) →\n    (∀ n, g.advantage () n ≤ loss n * g'.advantage () n) →\n    g'.secureAgainst (fun _ => True) →\n    g.secureAgainst (fun _ => True) := by\n  intro h\n  have hε : negligible (fun n => ((2 : ℝ≥0∞) ^ n)⁻¹) := by\n    rw [negligible_iff_superpolynomialDecay_toReal (fun n => by simp)]\n    intro c\n    simp only [ENNReal.toReal_inv, ENNReal.toReal_pow, ENNReal.toReal_ofNat]\n    have hlt := isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) c (r := 2) (by norm_num)\n    simpa [div_eq_mul_inv] using hlt.tendsto_div_nhds_zero\n  have hneg := h ⟨fun _ _ => 1⟩ ⟨fun _ n => ((2 : ℝ≥0∞) ^ n)⁻¹⟩\n    (fun n => (2 : ℝ≥0∞) ^ n) (fun n => le_refl _)\n    (fun n => by\n      show (1 : ℝ≥0∞) ≤ (2 : ℝ≥0∞) ^ n * ((2 : ℝ≥0∞) ^ n)⁻¹\n      rw [ENNReal.mul_inv_cancel (by positivity) (by simp)])\n    (fun _ _ => hε) () trivial\n  have h0 := hneg 0\n  simp only [pow_zero, one_mul] at h0\n  have huniq := tendsto_nhds_unique h0 tendsto_const_nhds\n  norm_num at huniq\n\nend PolyReductionLossSharp\n",
+  "theorem": "PolyReductionLossSharp.result",
+  "dependencies": []
+}

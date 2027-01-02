@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "BLS12-381 hash-to-field coordinate bias exact: favoured residues get one extra preimage, every event within 2^-133 of uniform, sharp (formal)",
+  "claim": "HashToFieldBias.result bounds the bias of one coordinate of EthLib's RFC 9380 hash-to-field for BLS12-381 (pin 7e6e4b91). Upstream Spec.hashToField reads L = Spec.fieldBytes uniform bytes per coordinate and reduces Spec.os2ip modulo p = Fp.modulus; fieldBytes_eq proves L = 64 from securityLevel = 128, and hashToFieldFp2_eq_spec proves the code agrees with the spec, but no uniformity statement exists upstream. The result has three parts. (1) Exact fibres: over all 2^512 byte strings of length fieldBytes, residue a has exactly 2^512/p + 1 preimages if a.val < 2^512 mod p and exactly 2^512/p otherwise; the favoured residues are precisely the first r = 2^512 mod p values. (2) Every event E of residues satisfies |eventCount(E)/2^512 - |E|/p| <= 1/2^133, five bits better than the k = 128 target that fixed L = 64. (3) Sharpness: the favoured set itself attains bias exactly r(p-r)/(2^512 p) (numerically about 2^-134.68), so the r(p-r) numerator cannot be improved. The proof first shows OS2IP is a bijection from fieldBytes-byte strings onto Fin (2^512) (fixed-length base-256 digit injectivity), counts residues in a complete interval by division, then charges an event by t favoured and s unfavoured residues with t <= r and s <= p - r, giving |p*t - |E|*r| <= r(p-r) <= p^2/4 and p <= 2^381.",
+  "novelty": "Census 2027-01-02: slug absent (404 submissions+artifacts); searches os2ip, hashToField, hash-to-field coordinate, coordinate bias, favoured residue all 0 hits; fieldBytes only #3681 (FORS oracle inputs, unrelated). Upstream ExpandMessage proves spec agreement (expandMessageXmd_eq_spec, hashToFieldFp2_eq_spec) and fieldBytes = 64, but states no bias or uniformity bound for the mod-p reduction: the k = 128 security level in Spec.securityLevel is used only to compute L, never justified by a theorem. Nearest track work: #4628 (closed) is the exact success frontier of expand_message_xmd (nonempty DST, length and block caps) - it says nothing about the distribution of the output bytes or the field reduction. The BLS security game upstream models hash-to-curve as an abstract random oracle; this is the concrete instantiation gap for its field coordinates. No track claim states the exact fibre counts, the favoured-residue classification, the 2^-133 event bound, or the sharp r(p-r)/(2^512 p) value.",
+  "prior_art": [
+    {
+      "reference": "EthLib Proofs/Bls/ExpandMessage: Spec.os2ip, Spec.fieldBytes, Spec.securityLevel, fieldBytes_eq, hashToFieldFp2_eq_spec (pin 7e6e4b91)",
+      "relationship": "Upstream spec and code-agreement theorems reused; the bias statement and proof are new. Root statement is about Spec.os2ip/Spec.fieldBytes/Fp.modulus themselves."
+    },
+    {
+      "reference": "RFC 9380 section 5.2 (hash to field) and section 8.8.2 (BLS12381G2_XMD:SHA-256_SSWU_RO_, k = 128)",
+      "relationship": "Source of the L = ceil((ceil(log2 p)+k)/8) choice whose bias justification is formalised here; no priority claimed for the classical mod-reduction bias fact."
+    },
+    {
+      "reference": "Track #4628 EthLib BLS expand_message_xmd exact frontier (closed)",
+      "relationship": "Success/error frontier of the expansion only; no distribution or field-reduction statement."
+    },
+    {
+      "reference": "Classical leftover-hash / mod-reduction bias bounds",
+      "relationship": "Textbook origin; novelty is the exact fibre classification, sharp favoured-set value and 2^-133 bound in the pinned EthLib model."
+    }
+  ],
+  "research_direction": "Concrete hash-to-curve instantiation for BLS signatures: field-coordinate uniformity feeding the SSWU map and the abstract random-oracle BLS game",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Bls/ExpandMessage.lean",
+        "title": "Proofs: the message expansion and the hash to the field of the hash to G2",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Spec model, fieldBytes = 64 and code agreement reused; uniformity of the mod-p coordinate added.",
+        "priority_evidence": "Pinned upstream commit in Policy v7."
+      }
+    ],
+    "discovery_basis": "Gap in pinned upstream: securityLevel = 128 fixes fieldBytes = 64 but no theorem bounds the resulting mod-p bias; ExpandMessage proves only spec agreement. Census 2027-01-02 found no track claim of this bias; nearest #4628 read and distinguished."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bls-hash-to-field-coordinate-bias.json",
+    "reproduce": "pnp check research/submissions/ethlib-bls-hash-to-field-coordinate-bias.json; hosted six-checker after submit. Locally Lean 4.36.0, import EthLib.Cryptography.Proofs.Bls.ExpandMessage at Policy v7 pin, lake env lean -j1; axioms exactly [propext, Classical.choice, Quot.sound] for HashToFieldBias.result; exact enumeration for 1- and 2-byte analogues over seven moduli confirms the fibre formula and sharp favoured-set bias; at the real parameters r = 2^512 mod p has 378 bits and the exact bias r(p-r)/(2^512 p) is about 2^-134.68 <= 2^-133."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x09a4F43008320AfC2846B92e9D7A8f31c19e860B",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement selection, Lean proof via OS2IP fixed-length bijection, exact interval residue count, favoured/unfavoured event charging and sharpness, exact-enumeration numeric validation, by submitter's agent."
+  },
+  "limitations": "Conditional on the expansion bytes being uniform: uniformity of expand_message_xmd itself (a SHA-256 heuristic) is not proved, so this is the RFC 9380 section 5.2 reduction bias, not a uniformity claim for hashToG2 end to end. One coordinate at a time; the Fp2 pair and the two SSWU inputs follow by a union bound (2^-132 / 2^-131) but are not formalised. Classical bias fact; novelty is the exact fibre classification, sharp value and bound in the pinned EthLib model."
+}

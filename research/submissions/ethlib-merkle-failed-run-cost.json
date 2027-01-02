@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Malformed Merkle multiproofs pay exact short-circuit cost: refresh never exceeds cold or the level bound, left failure free",
+  "claim": "Merged #6276 refreshes a fixed EthLib Merkle multiproof with an exact changed-input count, with limitation verbatim: \"Counts measure parent hash invocations for successful reconstruction\" and \"Malformed shapes preserve the native optional answer, with no cost bound on a failed run.\" This closes the failed-run clause. A total paired evaluator runs the pinned rebuild.go order (explicit record first, then left subtree, then right) on a base and a fresh assignment at once, returning the pair of answers, the refresh hashes actually performed before any failure, and the cold hashes actually performed. For every height, opened positions, slot and helper lists, pure position-dependent hash and pair of assignments: (1) the two answer components equal pinned Merkle.verify on the base and on the fresh assignment, including failure; (2) refresh cost never exceeds cold cost, even on a failed run; (3) cold cost plus one if the run succeeds never exceeds the number of paired records, so a failed run pays at most the record count and a successful run strictly less; (4) refresh cost never exceeds the level bound sum over 0 <= i < h of min(2^(h-1-i), M(i)), where M(i) counts changed paired records of level at most i, with no success hypothesis; (5) failure cost is order-dependent, not a function of the record count: at height two with two changed leaves under the left child and no right helper the run fails after exactly one refresh and one cold hash, while the mirrored shape with both leaves under the right child fails with exactly zero of each, because the empty left subtree is visited first. The obstacle beyond #6276 is that its cache is an Option: on a malformed shape there is no cache and hence no cost to read off, and the level bound there is proved only for a cache that exists. Here the evaluator is total and short-circuit, so the bound must survive partial trees: a parent is charged only when a child pair actually changed, and stability (no changed record at or below the level forces equal base and fresh values) is what lets each charge be paid by a changed record at that level, on the visited prefix only. A symmetric bound from the record count alone is false by (5).",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): \"malformed multiproof cost\" total=0, \"short-circuit Merkle rebuild cost\" total=0, MerkleDelta total=1 (merged #6276 only, whose limitation verbatim excludes a cost bound on a failed run), \"partial cost multiproof\" total=3 (closed-unmerged #5100 spill budgets for successful parses, merged #3720 shared-layout criterion with no cost claim, #2196 schedule pairing budget), \"rebuild.go cost\" total=2 (#3720, #2196). Merged #1949 compiles the verifier to a stack program and preserves hash calls before a later failure, but counts tape instructions only for stop-free programs and has no paired refresh cost or level bound. Pinned EthLib Multiproof.lean defines rebuild.go, verify and helpers and proves no cost statement. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6276",
+      "relationship": "Merged: exact refresh count for a fixed EthLib multiproof on successful reconstruction, limitation verbatim giving no cost bound on a failed run. This closes that clause with a total short-circuit paired evaluator: both answers equal native verify including failure, refresh cost at most cold cost, cold cost plus success indicator at most the paired record count, the same level bound with no success hypothesis, and an exact left/right failure-cost asymmetry witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1949",
+      "relationship": "Merged: stack compilation of the pinned verifier preserving hash calls before a later failure, tape bound only for stop-free programs. No paired base/fresh refresh cost, no failed-run hash bound and no level bound; distinct."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3720",
+      "relationship": "Merged: shared-layout criterion for vectorized partial reconstruction, explicitly no memory or hash cost claim. Distinct from exact failed-run cost accounting."
+    },
+    {
+      "reference": "Pinned EthLib EthLib/Cryptography/Merkle/Multiproof.lean (Position.covers, helpers, rebuild.go, verify) at EthLib@7e6e4b91",
+      "relationship": "Upstream defines the left-before-right rebuild order and the native verifier; it proves no cost statement for successful or failed runs, which is proved here."
+    }
+  ],
+  "research_direction": "Hash-based signature verification cost: exact hash work a verifier pays on malformed Merkle multiproofs, paired refresh versus cold accounting",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6276",
+        "title": "Refresh a fixed EthLib Merkle authentication proof with an exact count of changed hash inputs",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Exact refresh count on successful reconstruction with verbatim limitation excluding a cost bound on a failed run. This makes the evaluator total and short-circuit so refresh and cold costs are defined and bounded on malformed shapes too, with the level bound unconditional and an exact asymmetry witness showing failure cost depends on which side fails first.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-01."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6276: the failed-run clause. Its cache is an Option, so a malformed shape yields no cache and no cost, and its level bound is proved only where a cache exists. Replace the cache by a total paired evaluator mirroring rebuild.go order that returns both answers plus refresh and cold hashes performed before failure. Charge a visited parent only when a child pair changed; stability under no changed records at or below the level pays each charge from the changed-record count at that level, giving the level bound on the visited prefix with no success hypothesis. Cold accounting charges each hashed parent against distinct paired records, giving cold plus success indicator at most the record count. The mirrored height-two shapes show failure cost is order-dependent: left subtree complete then right missing pays one hash, empty left subtree pays zero."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-failed-run-cost.json",
+    "reproduce": "pnp check research/submissions/ethlib-merkle-failed-run-cost.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (import EthLib.Cryptography.Merkle.Multiproof, merged #6276) against the pinned EthLib@7e6e4b91 Merkle closure built from source, axioms propext/Classical.choice/Quot.sound only, no sorry, source 19468 bytes, canonical s-expr statement 21740 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the failed-run limitation of merged #6276, replaced its Option cache by a total short-circuit paired evaluator mirroring pinned rebuild.go order, proved both answers equal native verify including failure, refresh cost at most cold cost, cold cost plus success indicator at most the paired record count, the level bound with no success hypothesis via a stability invariant paying each charge from changed records on the visited prefix, and an exact mirrored height-two witness that failure cost is order-dependent, and gate-checked canonical size, triviality, novelty, pin and cap live."
+  },
+  "limitations": "Pure position-dependent hash and decidable digest equality; counts parent hash invocations only, excluding slot reads, comparisons, partition and traversal work. The level bound can overcount masked or unvisited changed records, and no signature acceptance, security, runtime or gas claim is made."
+}

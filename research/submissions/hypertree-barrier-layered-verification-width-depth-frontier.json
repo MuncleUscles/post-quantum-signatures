@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact barrier-layered hypertree verification width-depth frontier: rounds iff R >= sum ceil(n_i/p), saturation iff every layer fits one round",
+  "claim": "Exact barrier-layered verification width-depth frontier for hypertree hash-based signatures (theorem BarrierVerify.result). Verification is a chain of d barriers: every hash evaluation in layer i+1 depends on the root produced by layer i, while the n i unit hash evaluations inside one layer are mutually independent given the previous root (the FORS trees of one layer; the WOTS+C chains and authentication nodes of one hypertree layer). With p > 0 parallel hash units, a schedule assigns each task (i, j), j < n i, a round f i j in Fin R such that rounds strictly increase across layers and at most p tasks share any round. Then a schedule in R rounds exists iff R >= sum_{i<d} ceil(n i / p): the exact depth at width p, with no other hypotheses. The depth saturates at the number of nonempty layers iff every layer fits in a single round (n i <= p for all i < d), so extra width beyond the widest layer buys exactly nothing. Merging two adjacent layers (removing one barrier) saves at most one round: ceil((a+b)/p) <= ceil(a/p) + ceil(b/p) <= ceil((a+b)/p) + 1 for all a, b, and total work satisfies sum n i <= p * sum ceil(n i / p). Anchored to the pinned EthLib leanXMSS signature size XMSS_SIGNATURE_SIZE = 1556 (EthLib@7e6e4b91). Verbatim Lean statement (inside namespace BarrierVerify, open Finset):\ntheorem result :\n    ∀ (d p : ℕ) (n : ℕ → ℕ), 0 < p →\n      (∀ R : ℕ,\n        (∃ f : (i : Fin d) → Fin (n i.val) → Fin R,\n          (∀ i k a b, i.val < k.val → (f i a).val < (f k b).val) ∧\n          ∀ r : Fin R,\n            (univ.filter (fun x : Sigma (fun i : Fin d => Fin (n i.val)) =>\n              f x.1 x.2 = r)).card ≤ p)\n        ↔ ∑ i ∈ range d, (n i ⌈/⌉ p) ≤ R) ∧\n      ((∑ i ∈ range d, (n i ⌈/⌉ p)) =\n          ((range d).filter (fun i => 0 < n i)).card ↔\n        ∀ i < d, n i ≤ p) ∧\n      (∀ a b : ℕ,\n        ((a + b) ⌈/⌉ p) ≤ (a ⌈/⌉ p) + (b ⌈/⌉ p) ∧\n        (a ⌈/⌉ p) + (b ⌈/⌉ p) ≤ ((a + b) ⌈/⌉ p) + 1) ∧\n      (∑ i ∈ range d, n i) ≤ p * ∑ i ∈ range d, (n i ⌈/⌉ p) ∧\n      EthLib.Cryptography.Xmss.XMSS_SIGNATURE_SIZE = 1556 :=",
+  "novelty": "This is the exact width-depth law for barrier-layered verification, the dependency shape of SPHINCS-/XMSS hypertree verification: layers are sequential barriers (each layer signs the root below it) and work inside a layer is parallel. The new structural content is the complete characterisation over arbitrary layer-work profiles n and width p: feasibility in R rounds iff R >= sum ceil(n i / p), proved by disjointness of the round sets of distinct layers plus per-layer fiber counting, with the block-packing schedule attaining it; the saturation dichotomy (depth equals the nonempty-layer count iff every layer fits one round, so width past the widest layer is exactly wasted); the barrier-penalty bound (deleting one barrier saves at most one round, so flattening a hypertree has a sharp per-layer price); and the work bound. Nearest results model specific dependency graphs or phases: bounded-lane asynchronous scheduling of the complete leanSPHINCS graph at fixed lane counts, FORS-tree latency critical paths, hash-chain phase makespans with FORS saturation at p >= k, key-generation makespan without level barriers, and hypertree-cut byte/hash break-evens. None states the general barrier-layer feasibility iff, the saturation classification, or the at-most-one-round barrier penalty over arbitrary profiles.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+      "relationship": "Credited exact bounded-lane asynchronous scheduling frontiers for complete leanSPHINCS dependency graphs at fixed lane counts. Scheme-specific graph and lane regimes; no general barrier-layer feasibility iff sum ceil(n i / p), saturation dichotomy, or barrier-penalty bound over arbitrary layer profiles."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2173",
+      "relationship": "Closed verification-schedule makespan frontier for SPHINCS-/XMSS hash-chain phases, with FORS processor saturation iff p >= k and a WOTS+C target-sum/latency exchange. Phase-specific makespan analysis; here layers are abstract barriers with arbitrary work n i, feasibility is characterised for every R, and merging adjacent layers is shown to save at most one round."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2184",
+      "relationship": "Open exact parallel FORS verifier latency floor: work average and tree-height critical path inside FORS trees. Within-tree critical path, not the across-layer barrier structure of hypertree verification or its width saturation law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/723",
+      "relationship": "Closed exact parallel Keccak makespan for full height-32 leanXMSS key generation without level barriers. The barrier-free key-generation regime; this result prices the barriers themselves in verification: each barrier costs at most one round against the merged schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1328",
+      "relationship": "Closed timelock XMSS frontier: parallelism helps across hash chains, never within one, with sharp sequential-work bounds. Chain sequentiality inside one layer; here the exact object is the chain of layer barriers and the width at which depth saturates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2174",
+      "relationship": "Open exact SPHINCS- hypertree-cut frontier and break-even dichotomy: published roots versus signature elements and verifier hashes. A byte/hash cut tradeoff; no parallel-round feasibility, width saturation, or barrier-penalty classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2282",
+      "relationship": "Own anchored OTS public-key/signature size tradeoff frontier P*t <= u*S in judgement. Size axis across public keys; unrelated to verification rounds, parallel width, or layer barriers."
+    }
+  ],
+  "research_direction": "Proof-friendly parallel verification schedules for hypertree hash-based signatures: barrier layers, width-depth frontiers and saturation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1599",
+        "title": "Formal proof: exact bounded-lane asynchronous leanSPHINCS scheduling",
+        "authors": [
+          "pao2c1"
+        ],
+        "relationship": "Established exact bounded-lane scheduling frontiers for the complete leanSPHINCS dependency graph in this track; this submission proves the underlying general barrier-layer width-depth law for arbitrary layer-work profiles and widths.",
+        "priority_evidence": "Merged pull request #1599 in MuncleUscles/post-quantum-signatures (checked 2026-12-15)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2173",
+        "title": "Exact verification-schedule makespan frontier for SPHINCS-/XMSS hash-chain phases: FORS processor saturation iff p>=k and WOTS+C target-sum/latency exchange",
+        "authors": [
+          "velovic6488713-hash"
+        ],
+        "relationship": "Nearest makespan result, phase-specific with FORS saturation at p >= k; complementary to the general barrier-layer feasibility iff and barrier-penalty bound here.",
+        "priority_evidence": "Closed pull request #2173 in MuncleUscles/post-quantum-signatures (checked 2026-12-15)."
+      }
+    ],
+    "discovery_basis": "Three-gate dedup checked 2026-12-15 before packaging: (1) research branch submission slugs (775) contain no barrier/width-depth/layered-verification slug; nearest are leansphincs-async-bounded-lanes and wotsc-lockstep-latency-law, different objects. (2) bricks index (ethpq.org/bricks.json, generated 2026-12-15T14:49Z, 2720 bricks): queries BarrierVerify and width-depth matched 0; barrier matches are other tracks (list-decoding barrier, duplex stage barrier) plus WOTS checksum-barrier and block-deadline results, none a barrier-layered scheduling law; bounded-lane matches only credited #1599. (3) GitHub PR search: barrier-layered verification width depth, BarrierVerify.result, hypertree barrier rounds ceil, verification width saturation layers and barrier penalty verification schedule each matched 0; nearest neighbours #1599/#2173/#2184/#723/#1328/#2174/#2282 distinguished in prior_art. Exhaustive Python backtracking over small layer profiles (4,987 checks) confirms the feasibility iff, saturation dichotomy, barrier penalty and work bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hypertree-barrier-layered-verification-width-depth-frontier.json",
+    "reproduce": "Run the pinned verifier on BarrierVerify.result. Local Lean 4.36.0 compile with --trust=0 against pinned Mathlib and pinned EthLib@7e6e4b91 EthLib.Cryptography.Xmss.Types exits 0; #print axioms BarrierVerify.result lists only propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide. Canonical statement size measured locally by mirroring the checker export rendering: 8,441 B. Independent exhaustive backtracking enumeration (4,987 checks over small d, p, layer profiles and R) verifies the schedule feasibility iff, saturation dichotomy, barrier penalty and work bound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABE9cf52AC05a873d06f27D75519F7376339274a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement design, Lean proof and local compile check, with AI assistance."
+  },
+  "limitations": "Unit-cost hash evaluations inside a layer are treated as mutually independent given the previous layer root, and layers are strict barriers: no evaluation in layer i+1 starts before every evaluation in layer i finishes. Real verifiers can sometimes pipeline across a barrier boundary (for example authentication nodes whose inputs are ready early), and hash evaluations have non-uniform costs across chain positions, so the frontier is exact for the barrier model and a sharp bound for schedules that respect layer barriers, not a cycle count for a specific implementation. It does not model memory, cache, or lane-assignment constraints beyond the width p."
+}

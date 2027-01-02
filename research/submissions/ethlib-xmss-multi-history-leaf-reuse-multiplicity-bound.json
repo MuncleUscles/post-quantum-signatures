@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS multi-history leaf-reuse multiplicity bound: total draws <= capacity * histories sharing one leaf, sharp",
+  "claim": "Over the pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c leanXMSS leaf histories (XmssLeafHistory): if m signer histories all draw their leaves inside one counter interval [start, last) of capacity last-start (for example m instances restored from one record, or one signer rolled back m times), then some leaf of the interval is shared by enough histories that the total number of draws is at most capacity times the number of histories drawing that leaf. In particular, drawing more than capacity*t leaves in total forces one leaf to be reused by more than t histories, with the EIP-8530 leaf-reuse exposure that entails. The bound is sharp: for every k, k histories each drawing the single leaf of the capacity-one interval [0,1) attain equality.",
+  "novelty": "First multi-history composition bound for pinned XmssLeafHistory in this track: a quantitative reuse-multiplicity bound across arbitrarily many histories sharing one counter interval, proved by double counting leaf incidences over the interval. Upstream Leaves.lean bounds one history's leaves inside its interval and proves one history nodup; merged #1418 bounds one history's length by the counter advance and merged #2372 classifies single histories. Neither composes histories nor bounds forced reuse multiplicity across instances/rollbacks; the research-branch slug sweep (1,132 paths, 2026-12-20) and PR search for leaf-reuse multiplicity / multi-instance bounds found no same-family result.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Proofs/Xmss/Leaves.lean: XmssLeafHistory, XmssLeafHistory.bounds, XmssLeafHistory.nodup, getNextXmssLeafIndex_ok_of_lt",
+      "relationship": "Upstream defines one counter history and proves its leaves lie in [counter,last) without repetition. It has no composition across histories; this submission adds the multi-history incidence count and the forced-reuse multiplicity bound in the same language."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #1418 XMSS leaf histories and signer runs release at most the counter advance many leaves",
+      "relationship": "Single-history capacity: one history draws at most last-start leaves. Here m histories compose: total draws are bounded by capacity times the largest number of histories sharing one leaf, a reuse statement no single-history bound implies."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures merged #2372 exact classification of pinned EthLib leanXMSS leaf histories",
+      "relationship": "Classifies which leaf lists one history can draw (strictly increasing inside the interval, capacity attained iff no skip). This submission instead quantifies overlap between many histories and proves sharpness by an explicit extremal family."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed #3259 ethlib-xmss-signer-no-reuse-below-or-top-exact-frontier (this pipeline, merit-rejected)",
+      "relationship": "Characterized when one signer's used leaves stay safe against future runs. Different mechanism and conclusion: here many histories in one interval force a shared leaf with a quantitative multiplicity bound; no signer-state frontier is claimed."
+    }
+  ],
+  "research_direction": "Stateful hash-based signatures: leanXMSS leaf-reuse bounds across signer instances and rollbacks",
+  "provenance": {
+    "discovery_basis": "Derived from pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c EthLib/Cryptography/Proofs/Xmss/Leaves.lean (XmssLeafHistory, bounds, nodup) by incidence double counting over the counter interval; duplicate sweep 2026-12-20 recorded in report-v5.md; no external proof text reused.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit URL; duplicate sweep 2026-12-20 found no same-family submission.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+        "relationship": "Pinned source defining XmssLeafHistory and its bounds/nodup laws used in the statement and proof.",
+        "title": "Leaves.lean"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-multi-history-leaf-reuse-multiplicity-bound.json",
+    "reproduce": "Bundle imports EthLib.Cryptography.Proofs.Xmss.Leaves plus the listed Mathlib modules; source carries no import lines. With EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c built, prepend imports and run Lean 4.36.0 lean --trust=0; exit 0, axioms [propext, Classical.choice, Quot.sound] (verified 2026-12-20 in the pinned EthLib checkout)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xf629cb7926Bd50B4cfbb4CAF24171B39B65f45E9",
+    "contributions": "Statement design, formalization and proof are original to this submission; cited prior work is distinguished in prior_art."
+  },
+  "limitations": "All histories must share the same counter interval [start, last) with start < last; histories over different intervals are not composed here. The bound is a counting bound on reuse multiplicity, not a forgery probability: it forces a shared leaf but does not by itself quantify key exposure. Sharpness is shown by the capacity-one extremal family, not by an extremal family at every capacity."
+}

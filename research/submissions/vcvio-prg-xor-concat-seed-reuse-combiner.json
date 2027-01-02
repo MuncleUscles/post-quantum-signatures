@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "XOR-combined PRG advantage equals each component reduction, concatenation adds, shared seed collapses",
+  "claim": "For pinned VCVio PRGSchemes G1 : S1 -> R and G2 : S2 -> R over a LawfulXor output type R, with independent uniform seeds: (1) the XOR combiner gen(s1,s2) = G1.gen s1 XOR G2.gen s2 has prgAdvantage against every distinguisher exactly equal to G1's advantage against the explicit reduction that samples s2 itself and XORs G2.gen s2 into its challenge, and exactly equal to the symmetric G2 reduction - so XOR-combining two seed expansions is exactly as secure as either component reduction, no loss and no gain beyond the stronger component; (2) the concatenation combiner gen(s1,s2) = (G1.gen s1, G2.gen s2) has advantage at most the sum of the two explicit component reductions (hybrid price); (3) reusing one seed for both coordinates, gen(s) = (G.gen s, G.gen s) for any single G : S -> R, collapses completely: the equality distinguisher has advantage exactly 1 - 1/|R|. Independent-seed XOR is lossless, independent-seed concatenation adds, shared-seed reuse is fatal regardless of component quality.",
+  "novelty": "Upstream PRG.lean defines PRGScheme, PRGAdversary, prgRealExperiment, prgIdealExperiment and prgAdvantage for a single generator and states no bound and no composition law. The only org PRG claims (#3460/#4622/#4845) are single-generator range-density frontiers (merit 0). No org claim composes two generators: here independent-seed XOR-combining is exactly lossless against either component reduction (advantage equality, not just a min bound), independent-seed concatenation pays at most the sum of reductions, and shared-seed diagonal reuse collapses to exact advantage 1 - 1/|R| for the equality distinguisher however good the single generator is - the exact price difference between the three ways of combining seed expansions that post-quantum signers use to derive signing randomness and secret material.",
+  "prior_art": [
+    {
+      "reference": "VCVio CryptoFoundations/PRG.lean at pinned VCVio de1c84d6 (PRGScheme, PRGAdversary, prgRealExperiment, prgIdealExperiment, prgAdvantage)",
+      "relationship": "Upstream is single-generator only: definitions of the real/ideal game and advantage, no bound, no two-generator composition, no seed-reuse statement."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed #3460/#4622/#4845 PRG range-density / seed-length advantage frontier",
+      "relationship": "Nearest org claims are single-generator exact frontiers (1-|S|/|R| range mass), merit 0; none composes two generators or prices XOR vs concatenation vs shared seed. #4845 imported VCVio.CryptoFoundations.PRG and independent verification passed, evidencing the module in the isolated verifier."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures closed #537 hybrid signatures, #1581 hybrid AND/OR combiner, #1619 threshold hybrid combiner, #5975 hybrid dual-verifier",
+      "relationship": "Signature-scheme combiner family is occupied; this claim is about PRG seed-expansion composition in the pinned prgAdvantage game, a different object with exact reduction equalities and a diagonal collapse, not a signature verifier combiner."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures in-judging #6047/#6054/#6062 uniform-challenge divergence and #6067 AXU hash composition",
+      "relationship": "Adjacent composed-object results for uniform challenges and universal-hash families; none is about pseudorandom-generator seed composition or seed reuse."
+    }
+  ],
+  "research_direction": "Composition bounds for pinned VCVio pseudorandom generators: XOR versus concatenation versus shared-seed reuse under independent uniform seeds",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened 2026-12-31 org:MuncleUscles all tracks open+merged+closed (issue search, bodies matched, status 200 throughout, no rate-limit truncation): slug vcvio-prg-xor-concat-seed-reuse-combiner total=0; PRGScheme total=3 (closed #4622/#3460/#4845 single-generator range-density frontier, merit 0, not composition); prgAdvantage total=2 (#3460/#4622); pseudorandom generator xor combiner total=0; PRG concatenation advantage sum total=0; seed reuse PRG equality distinguisher total=0; two PRGs independent seeds advantage total=0; robust combiner pseudorandom generator total=0; prgRealExperiment prgIdealExperiment total=0; PRG xor concatenation diagonal seed total=0; pseudorandom generator combiner advantage equality total=0; shared seed diagonal distinguisher generator total=0; CryptoFoundations.PRG prgAdvantage combiner total=0; exact import VCVio.CryptoFoundations.PRG total=0 in issue search (artifact imports are not indexed; verified directly from PR files: closed #4845 imported it and independent verification passed, merit 0 on range-density; closed #3460 also imported it); exact import Mathlib.Data.LawfulXor.Basic total=0 (publicly imported by VCVio.CryptoFoundations.UniversalHash, whose hosted presence is evidenced by closed #4185 reaching hosted triviality stage). Screened-out neighbours: hybrid signature combiner total=9 (closed #537 hybrid signatures, #1581 hybrid AND/OR combiner, #1619 threshold combiner, #5975 dual-verifier - signature combiner family occupied, avoided); IdenSchemeWithAbort parallel total=2 (closed #4775 parallel-repetition impersonation - avoided); SigmaProtocol total=24 and AggregateSignatureAlg total=12 (parallel repetition/aggregate families occupied, avoided); MacAlg total=7. In-judging distinguished: uniform-challenge divergence #6047/#6054/#6062 and AXU composition #6067 - none is PRG seed-expansion composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-prg-xor-concat-seed-reuse-combiner.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/vcvio-prg-xor-concat-seed-reuse-combiner.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6609AC868d93152eFaF58DC94966b9c8dcee7554",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Quantitative composed-object bound/divergence for two pinned VCVio PRGSchemes: XOR combiner advantage equals each explicit component reduction exactly, concatenation advantage is at most the sum of reductions, and shared-seed diagonal reuse has exact advantage 1 - 1/|R|. AI-assisted (Muse)."
+  },
+  "limitations": "Both generators share the LawfulXor output type R (finite, decidable equality, sampleable) and seeds are independent uniform draws from S1 x S2; the XOR equalities are against the stated explicit reductions, which sample the other seed themselves, so they price the combiner against component reductions rather than against a fixed distinguisher class. The concatenation bound is the standard hybrid sum and is not claimed sharp. The diagonal collapse is for the same generator on both coordinates with one shared seed; two different generators on a shared seed are not priced. No seed/output length ratio or parameter set is proposed."
+}

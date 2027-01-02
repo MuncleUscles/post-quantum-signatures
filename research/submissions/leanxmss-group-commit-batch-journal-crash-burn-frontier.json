@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Group-commit batch journaling for stateful leanXMSS: recovery safe iff resume at batch end, fsync-burn product frontier N<=K*W (formal)",
+  "claim": "Contribution.result over pinned ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, import EthLib.Cryptography.Xmss.Types. A stateful leanXMSS signer persists leaf intents in batches of m leaves with one fsync per batch (group commit), then releases signatures inside the batch; a crash leaves recovery knowing only the persisted batch end B, not how many signatures u<=B were released. Resuming at r is safe for every crash point iff B<=r, so resuming inside the batch can re-sign a leaf and resuming at B burns exactly the unreleased tail; every burn w<=m is attained. Signing N signatures with at most K fsyncs and worst-case burn at most W is possible iff N<=K*W, the exact fsync/burn product frontier, and worst-case burn at most 1 iff m<=1, so one-leaf journaling is the unique minimal-burn regime. k batches of size m>0 are the least number covering N signatures iff N<=k*m and no smaller count covers N, equivalently (k-1)*m<N<=k*m or the empty case. Over any list of crashes each burning at most m leaves, total burn is at most crashes*m, attained when every crash burns a full batch. With c crashes at batch size m, issuing n pinned XMSSSignatures fits the height-32 tree's 2^32 leaves iff n+c*m<=2^32, measured in signature bytes. Resuming exactly at the batch end is safe, burns at most m leaves, and burns the full batch iff u+m=B.",
+  "novelty": "Fresh three-gate sweep 2026-12-31: credited research tree (3856 entries, 1924 submissions, untruncated) has 0 slugs for group-commit, journal, fsync or batch-journal; GitHub PR search (open+closed) has 0 for group-commit journal, batch journal crash burn, fsync leaf and journaling signer XMSS. The bricks index returned an empty response this round, a recorded coverage gap; the sweep rests on the research tree plus GitHub search. Nearest records cover persist-before-sign ordering for single leaves, replica range transfer, durable-rollback watermarks, hot-standby failover lag, parallel leaf reservations and leaf-counter lifetime; none states the group-commit batch-journaling frontier: recovery safety iff resume at the batch end, attained burn spectrum, or the fsync/burn product frontier N<=K*W.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/939",
+      "relationship": "Closed unmerged. Persist-before-sign ordering for stateful XMSS with a one-leaf burn bound journals each leaf singly. This work journals batches of m leaves under one fsync and proves the recovery-safety iff, the attained burn spectrum up to m, and the fsync/burn product frontier. No theorem of #939 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5885",
+      "relationship": "Replica range transfer between two leanXMSS replicas of one key. This work is a single signer's durability mechanism: group-commit batch journaling across crashes, with no second replica and no range handover. No theorem of #5885 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/413",
+      "relationship": "Backup rollback breaks leaf uniqueness and a per-slot watermark restores it. This work does not roll back a counter; it batches intent persistence and characterizes exactly which resume points are safe and what the batching costs in burned leaves per fsync. No theorem of #413 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1313",
+      "relationship": "Hot-standby failover lag frontier for a standby signer syncing from a primary. This work has no standby; the lag is the unreleased tail of the signer's own persisted batch after a crash. No theorem of #1313 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/465",
+      "relationship": "Parallel XMSS checked leaf reservations across workers. This work is sequential signing with batched durability: the frontier is fsyncs versus worst-case burn, not worker concurrency. No theorem of #465 is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4237",
+      "relationship": "Pinned leanXMSS leaf counter lifetime: valid draws iff k<=2^32. This work takes the 2^32 lifetime as the budget that crash burn consumes and proves the exact fit condition n+c*m<=2^32 in pinned signature bytes. No theorem of #4237 is used."
+    }
+  ],
+  "research_direction": "Stateful hash-based signer durability: group-commit batch journaling, crash recovery safety and the fsync/burn tradeoff for leanXMSS.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss/Types.lean",
+        "title": "EthLib Xmss.Types at pinned commit",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned XMSS_SIGNATURE_SIZE and XMSSSignature declarations (height-32 leanXMSS tree); the group-commit journaling frontier is this work.",
+        "priority_evidence": "Pinned EthLib commit precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Swept the credited research tree (3856 entries, 1924 submissions) and GitHub PR search for group-commit, journal, fsync and batch-journal on 2026-12-31; no matching record. The bricks index returned an empty response this round (coverage gap). The group-commit formalization bound to the pinned EthLib Xmss.Types declarations is this work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-group-commit-batch-journal-crash-burn-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 importing EthLib.Cryptography.Xmss.Types from pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c and audit Contribution.result (axioms: propext, Classical.choice, Quot.sound; no sorry/native_decide/bv_decide)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfA5845B7027c1121bF26A36b130aFCF78A7eE540",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Muse formalized this result for pangjia351 over the pinned EthLib.Cryptography.Xmss.Types declarations; no theorem of another record is used."
+  },
+  "limitations": "Leaves are signed in order and a batch is persisted atomically before any signature in it is released; torn batch writes, journal media failures and concurrent signers are outside the model. Burn counts leaves skipped at recovery, not signatures already released. The fsync count is the batch count; journal record size and write bandwidth are not modeled."
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "leanXMSS chain layer in the standard model, collision case: a located collision breaks SM-DT-TCR, so every one-time forgery is within PRE + 2 UD + TCR (formal)",
+  "claim": "Ct.result (Lean 4.36.0, Policy v7; leanVM b813e679's Statement.LeanXmss and VCVio de1c84d6's tweakable-hash games SMDTTCR, SMDTPRE and SMDTUD imported unchanged; one dependency, credited #1739). It closes the case that #1739's limitations leave open (\"The collision case is not bounded ... no SM-DT-TCR term is proved for it\") and so bounds every forgery of leanXMSS's one-time chain layer in the standard model.\nSetting: #1739's game, used by name. For any function pi in the place of Keccak's permutation and any leaf e, a key source gen samples a seed s, par s is the public parameter and cw s the signed codeword (64 digits in 0..3); 64 uniform chain starts r are drawn; A gets s, the chain ends and the one-time signature, and outputs a message and signature fields. The chain step is leanXMSS's tweakableHash at the chain address (Statement/LeanXmss.lean L252-L270).\nFor every seed type, gen, par, cw and A:\n(1) Pr[Collides] <= SM_DT_TCR_Advantage (redT A), in VCVio's SM-DT-TCR game (SMDTTCR.lean L81-L135) for #1739's tweakable hash (seed source gen, tweak (step, chain)) with 192 targets and an empty collection. Collides (#1739): at some step of some chain, verification walks through a value other than the key's own chain value with the same hash.\n(2) Pr[Forged] <= SM_DT_PRE_Advantage (redP A) + SM_DT_UD_Advantage (redU 0 A) + SM_DT_UD_Advantage (redU 1 A) + SM_DT_TCR_Advantage (redT A), with #1739's reductions redP and redU: every forgery (another codeword or other chain values that recover the chain ends), loss factor 1.\nredT is explicit and runs A once: it draws the chain starts, walks every chain through the challenge oracle (192 queries, no seed), then runs A and returns the first target the verification walk collides with.",
+  "novelty": "New:\n1. A reduction from a chain-layer forgery event of leanXMSS to VCVio's SM-DT-TCR game: redT, whose selection phase walks the key's 64 chains through the challenge oracle without the seed; the run lemma of that phase (the 192 recorded targets are exactly the key's chain values, every tweak fresh, under the cap) and forge_wins (every located collision wins).\n2. With #1739's bound and a union bound, the first bound on every forgery of leanXMSS's one-time layer in the standard model, PRE + 2 UD + TCR with loss 1: the chain part of Huelsing and Kudinov's WOTS-TW bound, in #1739's game (codeword fixed by the seed, no message hash, no PRF).\nReused: #1739's game, events and PRE + 2 UD bound (Ot.main), by name. The choice of targets through the challenge oracle (each answer is the next target, with no seed), the search of the history and the identity of the experiment follow #1621 (tree layer by SM-DT-TCR), restated for the chain hash. A search on 2027-01-01 of all 6,241 PRs (every state) and the credited records found no bound on Collides and no record that depends on #1739.",
+  "limitations": "The limits of #1739's game carry over. The signed codeword cw s is a function of the seed: the adversary does not choose the message, and the message hash is outside the game. One signature at one leaf; no tree. The chain starts are uniform; leanXMSS's PRF is not modelled. The games' tweak is (step, chain), while leanXMSS hashes the chain index in the payload. gen and par are arbitrary and not tied to key generation, and the adversary gets the whole seed. Nothing is proved about the four advantages, so no number follows. Classical adversaries; no quantum statement. The mathematics is standard; the contribution is the machine-checked reduction over the pinned definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1739",
+      "relationship": "Credited, the declared dependency (brilliantnodes): the game, Forged, Pass, Collides, redP, redU and its bound Ot.main, used by name. Its limitations name the collision case as not bounded; this record bounds it."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L252-L270",
+      "relationship": "leanVM's chain step, chainWalk and recoverChain, imported unchanged through #1739."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTTCR.lean#L81-L135",
+      "relationship": "VCVio's SM-DT-TCR adversary, challenge oracle, experiment and advantage, imported unchanged; redT is an SM_DT_TCR_Adversary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1621",
+      "relationship": "Credited (brilliantnodes): leanXMSS's tree layer by one SM-DT-TCR advantage. Its history search and experiment identity are the pattern restated here; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5307",
+      "relationship": "Credited (luclu): parallel-QROM bounds for WOTS chains in its own hash model, including suffix SM-DT-TCR; not the pinned leanXMSS, not the standard model. Not used."
+    },
+    {
+      "reference": "A. Huelsing, M. Kudinov, Recovering the Tight Security Proof of SPHINCS+, ePrint 2022/346",
+      "relationship": "The WOTS-TW proof whose TCR case is formalized here for the pinned scheme."
+    }
+  ],
+  "research_direction": "Standard-model security of the pinned leanXMSS: explicit reductions to VCVio's tweakable-hash games, layer by layer (here the whole one-time layer)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1739",
+        "title": "leanXMSS's chain layer in the standard model: a forgery without a located collision breaks SM-DT-PRE or SM-DT-UD of Th, explicit reductions, loss 1 (formal)",
+        "authors": [
+          "post-quantum-signatures contributor of #1739"
+        ],
+        "relationship": "Extended: the collision case it leaves open is bounded by SM-DT-TCR, and its bound is completed to every forgery.",
+        "priority_evidence": "Merged on MuncleUscles/post-quantum-signatures:research and credited."
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/HardnessAssumptions/TweakableHash/SMDTTCR.lean",
+        "title": "VCVio's SM-DT-TCR game (SMDTTCR.lean)",
+        "authors": [
+          "Nicolas Consigny",
+          "Matthias Meijers"
+        ],
+        "relationship": "The game, imported unchanged; the bound is on an advantage in it.",
+        "priority_evidence": "Present in Verified-zkEVM/VCVio at the pinned commit de1c84d6."
+      }
+    ],
+    "discovery_basis": "Found in #1739's limitations, which name the collision case as not bounded. A search on 2027-01-01 of all 6,241 PR titles and bodies (every state, to #6256) and of the credited records and bundles found no bound on it and no record that depends on #1739."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-chain-layer-standard-model-collision-case-sm-dt-tcr.json",
+    "reproduce": "pnp check research/submissions/leanxmss-chain-layer-standard-model-collision-case-sm-dt-tcr.json --lean, or pnp preflight PR_NUMBER --wait, on the track's pinned Policy v7 verifier. Selected theorem Ct.result; dependency #1739 with its imports (Statement.LeanXmss, VCVio SMDTTCR, SMDTPRE, SMDTUD, Mathlib.Tactic). Its parts are choose_run, forge_wins, tcr_le and forged_le."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1739-f603f5ffd524-eba1fadc7108",
+      "use": "The game (play, draw, sigOf, recov, endsOf), the events Forged and Collides, the chain step and walk, and Ot.main (the PRE + 2 UD bound of Pass or collision-free forgeries), used by name.",
+      "importance": "Essential: part (1) is stated in its game and part (2) adds its bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter designed the reduction and proved the theorem in Lean on the dependency."
+  }
+}

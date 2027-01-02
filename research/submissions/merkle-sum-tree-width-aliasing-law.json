@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Merkle sum tree aggregate width: census [0, 2^h(2^a-1)] with no gaps, root needs exactly a+h bits, b-bit truncation aliases iff b < a+h",
+  "claim": "MerkleSum.result proves, in core Lean 4.36.0 with imports [], the exact authenticated-aggregate width and truncation-aliasing law for Merkle sum trees (proof-of-reserves style). Uniform (perfect) height-h tree, leaf amounts < 2^a with a >= 1, M = 2^h*(2^a-1). (1) Census: every total T <= M is attained by some uniform height-h tree (induction splitting T between the halves), every such tree sums to at most M, and the all-maximum tree attains M: attainable totals are exactly [0, M], no gaps. (2) Level width iff: every height-l subtree sum is < 2^(a+l), while the all-maximum height-l sum 2^l*(2^a-1) >= 2^(a+l-1) does not fit a+l-1 bits; so a+l bits are necessary and sufficient at level l, and the root needs exactly a+h bits. (3) Path decomposition: for any position path (list of Bool, length h), leaf amount plus the h sibling subtree sums along the path equals the root sum -- the identity an inclusion-proof auditor checks. (4) Truncation aliasing: a b-bit sum field determines the total (equal residues mod 2^b force equal attainable totals) iff b >= a+h. If b < a+h, totals 0 and 2^b are both attainable with the same residue, and more generally every multiple k*2^b with k <= M/2^b is attainable and aliases to residue 0, giving M/2^b+1 aliased totals; if b >= a+h the residue equals the total. The hash still binds the leaves; this prices the information content of the sum field alone. (5) Proof-byte frontier: optimal per-level sum-bytes sum_{l<h} ceil((a+l)/8) <= h*ceil((a+h)/8) for uniform root-width fields; concretely a=64, h=20 gives 193 vs 220 bytes (root 84 bits = 11 bytes; a 64-bit field aliases 2^20 totals), and a=64, h=32 gives 332 vs 384.",
+  "novelty": "Merkle sum trees and proof-of-reserves are established engineering, but the exact width/aliasing law -- gapless census [0, 2^h(2^a-1)], necessary-and-sufficient a+l bits per level, path decomposition, the iff b >= a+h for a truncated sum field to determine the total with the exact aliased-multiple count M/2^b+1, and the per-level byte frontier -- is, to our knowledge, not formalized in this track: searches for sum tree / Merkle sum / proof of reserves / authenticated sum returned zero hits among 651 upstream slugs and in all-time PR search on 2026-12-14. Nearest in-track records are different objects: laminar-aggregate-merge-budget prices merging laminar aggregates, not authenticated subtree-sum field width or truncation aliasing; stake-conditioned-merkle-helper-distribution is about helper distribution conditioned on stake, not aggregate sums. Distinct from the author's credited sparse-merkle-populated-count (PR #1265), which counts populated sibling levels in compressed sparse-Merkle paths: this bundle prices the sum fields carried beside the hashes, a quantity that record does not state. The contribution is the exact formalized sizing rule: how wide each level's sum field must be, and exactly what a narrower field fails to determine.",
+  "prior_art": [
+    {
+      "reference": "sparse-merkle-populated-count (post-quantum-signatures, author's credited record, PR #1265)",
+      "relationship": "Exact populated sibling-level count, bitmap reconstruction, and byte saving for compressed sparse-Merkle paths. It prices hash count by populated-set size; it neither states nor implies aggregate-sum census, per-level sum-field width, or truncation aliasing proved here."
+    },
+    {
+      "reference": "laminar-aggregate-merge-budget (post-quantum-signatures record)",
+      "relationship": "Budgets merging laminar aggregates. A merge-cost object, not authenticated subtree sums in a Merkle tree, their exact attainable range, or the information content of a truncated sum field."
+    },
+    {
+      "reference": "stake-conditioned-merkle-helper-distribution (post-quantum-signatures record)",
+      "relationship": "Distribution of Merkle helpers conditioned on stake. No leaf-amount bounds, subtree-sum width, census, or aliasing statement."
+    },
+    {
+      "reference": "Merkle sum tree / proof-of-reserves folklore: internal nodes carry subtree sums beside hashes",
+      "relationship": "The construction itself is standard practice and is not claimed as new. The contribution is the exact formalized census, necessary-and-sufficient level width, path identity, aliasing iff with aliased count, and byte frontier."
+    }
+  ],
+  "research_direction": "Merkle sum tree / proof-of-reserves authenticated aggregates: exact sum-field width, truncation aliasing, proof-byte frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Uniform height-h trees with leaves < 2^a attain every total up to 2^h*(2^a-1) by splitting the target between halves, so the attainable set is a full interval; its top end sits in [2^(a+h-1), 2^(a+h)), forcing exactly a+h root bits, and interval fullness makes every multiple of 2^b below the maximum attainable, so a b-bit field aliases exactly when b < a+h. Formalized from scratch in core Lean: recursive tree/sum/uniformity, census by induction, level width, sibling-path decomposition, aliasing iff, per-level byte bound with concrete a=64 figures. Collision sweep 2026-12-14: zero hits for sum tree/Merkle sum/proof of reserves/authenticated sum in 651 upstream slugs and all-time PR search; nearest records listed in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/merkle-sum-tree-width-aliasing-law.json",
+    "reproduce": "pnp check research/submissions/merkle-sum-tree-width-aliasing-law.json --lean under Policy v7; locally the artifact source compiles with Lean 4.36.0 (core only, imports [], 226 lines) in about 1.5 s, zero sorry/admit/native_decide/axiom declarations, no warnings; #print axioms MerkleSum.result gives propext, Classical.choice, Quot.sound. Supporting lemmas sum_le, attain, max_ge, path_decomp, opt_le are in the same source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4B7457E50B6226A0c973A96236cB50b82d124365",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI-assisted: discovery of the census/width/aliasing law and byte frontier, core-Lean formalization (uniform sum trees, attainability by splitting, level width, path decomposition, truncation-aliasing iff, concrete byte figures), and nearest-record check."
+  },
+  "limitations": "Leaf amounts are bounded < 2^a and the tree is uniform/perfect of height h; unbalanced trees, signed or unbounded amounts, and overflow-wrapping node arithmetic are not modeled. No hash function is modeled: hash binding of leaves and sums is assumed, not proved, and there is no collision-resistance or soundness statement. Truncation aliasing is about the information content of the sum field alone -- distinct attainable totals sharing a residue -- not a forgery: an auditor who also checks hashes against committed leaves is not fooled by residue aliasing alone, and the result says exactly which totals the field by itself cannot distinguish. Byte counts cover only the sum fields of one inclusion proof (h sibling sums), not hashes, leaf data, or multi-proof sharing. The model is a self-contained recursive formalization, not an import of EthLib types; instantiation is by the stated definitions."
+}

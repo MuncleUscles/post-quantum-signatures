@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Secret-key verification cannot be compiled away: q MAC verification queries give exact advantage min 1 ((q+1)/n), tagging-only stays 1/n",
+  "claim": "Merged #5380 proves a verification oracle is exactly redundant for pinned VCVio SignatureAlg, with limitation verbatim: \"the compilation fails for secret-key verification (MACs), which is the point of the dividing line.\" This closes that dividing line from the MAC side in pinned VCVio MacAlg (VCVio de1c84d6). The scheme is stated inline in the root: key a uniform pair in Fin n x Fin n, messages Bool, tags Fin n, the false tag is the first key coordinate and the true tag is the second, verification checks equality with the honest tag. For every n >= 1 and every q: (1) every tagging-only UF-CMA adversary in the pinned MacAlg.unforgeableAdvantage game has advantage at most 1/n; (2) every tagging-only adversary also has SUF-CMA advantage at most 1/n, stated directly with the pinned MacAlg.taggingLogContains fresh-pair predicate over the logged tagging run; (3) the 1/n bound is attained exactly by a tagging-only UF adversary, so it is not loose; (4) there is a verification-oracle adversary with total query bound q whose forgery probability is exactly min 1 ((q+1)/n), so q >= n-1 verification queries give advantage 1. The obstacle beyond #5380 is that secret-key verification answers leak the unqueried key coordinate by elimination: a tagging oracle only ever opens one coordinate, so a fresh forgery must guess the other, while each verification answer eliminates one candidate tag for the true message and the final guess adds one more, pricing the oracle at exactly (q+1)/n until saturation. The tagging-only upper bounds are proved for arbitrary adversaries with ambient uniform queries and adaptive tagging queries on both messages, by summing the success probability over both key coordinates under every logged history, not by restricting the adversary class. A verification oracle for a MAC therefore has an exact, nonzero price that no compilation into the tagging-only game can remove.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): verification oracle MAC total=7, all closed, nearest merged #5380 (verification oracle exactly redundant for public-key SignatureAlg, limitation verbatim excluding secret-key verification for MACs) and merged #5561 (reachable-success support frontier of the pinned MAC UF/SUF experiments, importing VCVio.CryptoFoundations.MacAlg; no verification oracle and no advantage value); mac-verification-oracle total=3, only the SignatureAlg redundancy line #5153/#5274/#5380; secret-key verification MAC total=4 with no MAC verification-oracle price. Closed unmerged #4316 prices same-message new-tag mass inside the tagging-only game and #5903 converts signature games to MAC games; neither gives a verification-oracle adversary or an exact (q+1)/n frontier. Upstream pinned VCVio MacAlg states the UF-CMA tagging experiment and taggingLogContains but no verification-oracle game and no exact advantage for any concrete MAC. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5380",
+      "relationship": "Merged: verification oracle exactly redundant for pinned VCVio SignatureAlg, logged run and signing budget preserved, limitation verbatim that the compilation fails for secret-key verification (MACs). This proves the other side of that dividing line: for a concrete pinned MacAlg scheme the verification oracle has exact price min 1 ((q+1)/n) against a tagging-only UF/SUF frontier of exactly 1/n."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5561",
+      "relationship": "Merged: reachable-success support frontier of the pinned VCVio MAC UF/SUF experiments, importing VCVio.CryptoFoundations.MacAlg. Import precedent for that exact module; it classifies reachable success inside the tagging-only experiments and states no advantage value and no verification oracle, whereas this prices both games exactly for a concrete scheme."
+    },
+    {
+      "reference": "VCVio CryptoFoundations/MacAlg.lean at pinned VCVio de1c84d6",
+      "relationship": "Upstream defines MacAlg, the tagging oracle, unforgeableAdvantage and taggingLogContains; it states no verification-oracle experiment and no exact advantage bound or attainment for a concrete MAC, both proved here."
+    }
+  ],
+  "research_direction": "Exact oracle prices in pinned VCVio MacAlg: tagging-only UF/SUF frontier versus secret-key verification-oracle advantage",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5380",
+        "title": "Exact redundancy of a verification oracle for pinned VCVio SignatureAlg: logged run and signing budget preserved",
+        "authors": [
+          "busrolana1212"
+        ],
+        "relationship": "Verification-oracle redundancy for public-key signatures with verbatim limitation excluding secret-key verification (MACs). This closes that clause from the MAC side with an exact two-sided price.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2026-12-28."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #5380: the secret-key verification clause. A two-message MAC whose false and true tags are the two independent uniform key coordinates makes the tagging oracle open at most one coordinate, so every tagging-only UF/SUF adversary must guess the other coordinate (exactly 1/n, attained), while q verification queries on the true message eliminate q candidate tags and the final guess succeeds with probability exactly min 1 ((q+1)/n). Summing success over both key coordinates under arbitrary adaptive logged histories gives the tagging-only upper bounds without restricting adversaries."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mac-verification-oracle-frontier.json",
+    "reproduce": "pnp check research/submissions/mac-verification-oracle-frontier.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (imports VCVio.CryptoFoundations.MacAlg, merged #5561, and VCVio.OracleComp.Constructions.SampleableType.Basic, merged #6118) against the pinned VCVio closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 35676 bytes, canonical s-expr statement 26018 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the secret-key verification limitation of merged #5380, built the two-coordinate MAC in pinned MacAlg, proved tagging-only UF/SUF advantage at most 1/n for arbitrary adaptive adversaries with exact attainment, priced q verification queries at exactly min 1 ((q+1)/n), and gate-checked size and novelty live."
+  },
+  "limitations": "One concrete two-message MAC with uniform independent key coordinates and deterministic tags in pinned VCVio ProbComp: no general lower bound for arbitrary MACs, no randomized tagging or larger message space, and the verification adversary is priced by total query bound q only, with no separate tagging budget in that component."
+}

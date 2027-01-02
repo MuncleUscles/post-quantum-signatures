@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Two-phase leanXMSS reads pay bodies only for header survivors: exact optimum, rejection and shared-page savings",
+  "claim": "Merged #6288 prices bounded range reads for a leanXMSS batch only after header decoding, with limitation verbatim: \"Header reads are sunk and all their pages remain cached. The reader gathers all 1,536 body bytes after a successful decode, even if a different verifier might need less information.\" and \"reading headers can already reach every full page of a densely packed file with large pages.\" This closes the sunk-header clause with a two-phase conditional-demand optimum for native Verification.verify: phase one pays the pages touching the 20-byte header of every record, the decoded header then determines rejection (no body needed) versus a continuation, and phase two pays body pages only for surviving records, with phase-one pages free from the shared cache. For every batch, layout and page price: (1) a two-phase plan delivering every native verdict exists within budget iff price times the distinct header-plus-survivor-body pages is within budget, and that optimum decomposes exactly as the header optimum plus the survivor-body pages not already cached; (2) reading every body unconditionally overpays by exactly price times the pages occurring only in rejected records' bodies outside the header and survivor pages; (3) pricing the header phase and the survivor-body phase separately overpays by exactly price times the shared header/body pages; (4) when a rejected record has such a private body page and some page is shared, both naive sums overcount the two-phase optimum by at least one page price simultaneously. The obstacle beyond #6288 is that body demand is conditional on header contents and the cache crosses phases: adding a header optimum to the #6288 body optimum pays for rejected bodies and pays twice for shared pages, so the conditional survivor set and the shared cache must enter the price itself.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): body ranges header total=2, merged #6288 and #4131 only; header body conditional demand total=0; two-phase header body total=0; header reads sunk total=0; conditional body demand total=1 (#374, WOTS+C deficit-table unranking, unrelated); leanxmss header pages total=1 (#6288). Nearest neighbours: merged #6288 (second-phase bounded-range optimum with header pages sunk and cached, limitation verbatim excluding header pricing and conditional demand), merged #6293 (two-lane opening/recovery costs, no page demand), #4131 (archived-path prefix verification, no transport price). Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6288",
+      "relationship": "Merged: minimum cost of bounded range reads after header decoding, header pages sunk and cached, limitation verbatim excluding header pricing. This closes that clause: two-phase conditional-demand optimum, exact rejection saving, exact shared-page saving, simultaneous-overcount witness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6293",
+      "relationship": "Merged: tight two-lane leanXMSS opening and recovery costs. Same Statement.LeanXmss import precedent; no page layout, conditional body demand or cache pricing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4131",
+      "relationship": "Archived-path signature prefix reconstruction. Adjacent header/body split; no two-phase page optimum or rejection/shared-page savings."
+    },
+    {
+      "reference": "leanVM formal/Statement/LeanXmss.lean at pinned LeanVM b813e679",
+      "relationship": "Upstream defines Verification.verify, messageDigest, Codeword.decode and the 20-byte header / 1,536-byte body layout; it states no transport price, conditional demand or cache optimum, all proved here."
+    }
+  ],
+  "research_direction": "Two-phase conditional-demand transport pricing for pinned leanXMSS batch verification: header-first reads, survivor-only bodies, shared cache",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6288",
+        "title": "Minimum cost of bounded range reads for a batch of native leanXMSS verifications after header decoding",
+        "authors": [
+          "JoshMelton"
+        ],
+        "relationship": "Second-phase range optimum with sunk cached headers and verbatim limitation excluding header pricing. This closes that clause with the two-phase conditional-demand optimum and exact rejection/shared-page savings.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-02."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6288: header reads are sunk there. Factoring native Verification.verify at the 20-byte header gives a gate that is none exactly on decode rejection; body demand is therefore the conditional survivor set, not the full body set, and phase-one header pages form a cache shared with phase two. Counting distinct pages of header union survivor bodies gives the budget iff and the header-plus-uncached-survivor decomposition; the unconditional body set and the separate-phase sum each overpay by an exact page count, and both overcounts are simultaneously positive under a private rejected page plus a shared page."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-header-conditional-demand.json",
+    "reproduce": "pnp check research/submissions/leanxmss-header-conditional-demand.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (import Statement.LeanXmss, merged #6288/#6293) against the pinned LeanVM b813e679 closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 19198 bytes, canonical s-expression statement 18578 bytes, pp.all statement 18867 bytes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the sunk-header limitation of merged #6288, factored native Verification.verify at the 20-byte header into a rejection gate and survivor continuation, priced the two-phase plan by distinct pages of the header union conditional survivor-body set with a shared cache, proved the budget iff and exact decomposition, the exact rejection and shared-page savings, and the simultaneous naive-overcount witness, and gate-checked canonical size, novelty, pin and cap live."
+  },
+  "limitations": "Per-distinct-page pricing only: no per-request fee, range-width or request-count cap as in #6288, no computation or placement price, pure permutation, and a surviving record still needs all 1,536 body bytes delivered."
+}

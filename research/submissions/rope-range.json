@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Read native EthLib XMSS merge ranges with shared subtrees and at most two sliced leaves",
+  "claim": "Rope.result proves that for every valid cache and every natural start and requested length, materializing the returned pieces gives exactly drop then take on the native merge. The plan has at most twice the tree height plus one pieces and at most two partial leaf views.",
+  "novelty": "The planner reuses completely covered subtrees, prunes disjoint regions and translates the range across each split with saturating subtraction. Each endpoint strictly inside a subtree contributes a height budget. The children share that budget even with zero-width subtrees, and expanding a partial node pays for one additional piece. No balance or in-bounds condition on the request is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+      "relationship": "Defines the native ordered serialization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+      "relationship": "Ordered native merge length accounting provides the cache baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4079",
+      "relationship": "My stack compiler evaluates complete trees instead of returning subtrees for a selected range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5200",
+      "relationship": "My byte locator selects one byte from paired statement rows. Here a range can straddle arbitrarily many proof parts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5193",
+      "relationship": "My binary tree optimizer counts intermediate output volume. Here the tree is fixed and the planner bounds view descriptors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5204",
+      "relationship": "My destination copy plan schedules whole source parts, without a range query."
+    }
+  ],
+  "research_direction": "Serve byte ranges of XMSSProver.claimSet.mergeProofs from a binary tree whose internal nodes cache total byte lengths.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/ClaimSet.lean#L94-L111",
+        "relationship": "Defines the native ordered serialization.",
+        "title": "EthLib XMSSProver.claimSet",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1456",
+        "relationship": "Ordered native merge length accounting provides the cache baseline.",
+        "title": "leanXMSS claim-set prover and merge have exact 1620-byte accounting: zip-min truncation, per-occurrence cost, no merge deduplication",
+        "authors": [
+          "ujfbeohmtahl"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4079",
+        "relationship": "My stack compiler evaluates complete trees instead of returning subtrees for a selected range.",
+        "title": "Byte-optimal stack compilation for ordered EthLib XMSS proof merges with exact output preservation",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5200",
+        "relationship": "My byte locator selects one byte from paired statement rows. Here a range can straddle arbitrarily many proof parts.",
+        "title": "Locate arbitrary native EthLib XMSS claim-set bytes in ragged input rows",
+        "authors": [
+          "kirilaa"
+        ],
+        "priority_evidence": "Public before submission."
+      }
+    ],
+    "discovery_basis": "Compared the ordered native byte join, binary evaluation plans and single-byte location with a length-indexed view of a partial merge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rope-range.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/rope-range.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x089aE2d7EFD134A5d5a41A334435A28A35D43DE3",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex for kirilaa implemented the range planner and proved native slice equality and both descriptor bounds."
+  },
+  "limitations": "Assumes correct internal byte counts and immutable parts. The bounds count descriptors and sliced leaves, not memory traffic, execution time, retained bytes or physical sharing. No signature validity claim. Native XMSS (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (1556, N/A, N/A, N/A, N/A) per signature."
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Shuffled WOTS+ chain evaluation: timing transcript law depends only on the digit multiset, exact fibre and positional guessing counts",
+  "claim": "ShuffledWots.result, over the pinned Statement.LeanXmss (LeanVM@b813e679), no dependency, statement in baseline/Mathlib terms only. Model: a WOTS+/WOTS+C signer opens chain i by walking d i hash steps and evaluates the m chains in a uniformly random secret order pi; the observer sees the ordered per-chain work transcript j -> d (pi j), e.g. by fine-grained timing. Counting permutations, for radix-w digit vectors: (1) a transcript t is reachable from d iff d and t have the same digit multiset; (2) two digit vectors induce the same transcript law (equal fibre counts for every transcript, total variation 0) iff they have the same digit multiset, and otherwise their transcript supports are disjoint (total variation 1); (3) every reachable transcript has exactly prod_a (m_a)! preimage orders (m_a the multiplicity of digit a), so the posterior over the secret order is uniform on that fibre, and the number of distinct transcripts times that fibre size is m!; (4) at any position j the observed work equals a for exactly an m_a/m fraction of all orders. The last conjunct instantiates (2) and (4) at the pinned leanXMSS parameters (LeanXmss.chainCount = 64 chains, LeanXmss.Encoding digits): shuffling chain evaluation erases exactly the positional timing information and nothing more. Consumer: hardware/software WOTS+C signers (leanXMSS/leanSPHINCS) weighing shuffled chain evaluation as a timing countermeasure; paired with the constant-sum encoding it leaves only the digit multiset, whose total is already fixed. No new parameter set. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "New mechanism for this ledger: randomized chain-evaluation order as a countermeasure, with the exact invariance law. Prior timing records measure leakage of a fixed order: #1404/#1256 (merged) show total signing work reveals the digit-sum/checksum bucket, #2528 (closed unmerged) shows a batch cut leaks the prefix digit sum, #2147 (closed unmerged) gives the observable verifier-work guessing law. None studies shuffling the evaluation order, and none proves a transcript-law invariance: here same-multiset digit vectors are perfectly indistinguishable from the ordered work transcript (TV 0), different multisets are perfectly distinguishable (TV 1), with exact multinomial fibre size and exact positional guessing fraction. Fresh duplicate search 2027-01-02: 'shuffling' 0 PRs on this track, 'shuffled' only the unrelated open #6327. The proof is by explicit permutation bijections (fibre transport, stabiliser as product of digit-fibre permutation groups, position symmetry by transposition), not a counting census over abstract predicates.",
+  "limitations": "The observer model is exact ordered per-chain work amounts (digit values) under a uniformly random secret permutation, fresh per signature; it is not a metered implementation timing proof, and noise, cache effects, order reuse, or a non-uniform/biased shuffle are outside the model. Shuffling hides positions only: the digit multiset itself is fully revealed by the transcript, so for non-constant-sum encodings the total work still leaks as in #1404/#1256; the countermeasure conclusion needs the constant-sum layer (leanXMSS codewords sum to targetSum = 133) for total-work hiding. The general conjuncts are over radix-w digit vectors Fin m -> Fin w; the anchored conjunct is over all LeanXmss.Encoding digit vectors, not only valid codewords, and no signature-size, verifier-hash or gas quantity changes: no new parameter set and no 5-tuple is claimed. Total variation 0/1 is stated in exact counting form (equal fibre counts / disjoint supports), not via a probability library.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1404",
+      "relationship": "Merged: exact WOTS+ timing-leakage law for total chain steps (checksum block). Fixed order, total work only; this record shuffles the order and characterizes the full ordered transcript law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1256",
+      "relationship": "Merged: WOTS+ signing work at w=16 leaks the digit-sum bucket. The total-work leak that shuffling alone does not remove; contrasted in limitations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2528",
+      "relationship": "Closed unmerged: WOTS+C batch timing transcript, proper batch cut leaks exact prefix digit sum. Nearest timing-transcript record; no randomized order or invariance law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/2147",
+      "relationship": "Closed unmerged: observable WOTS+ verifier work optimal-guessing law and zero-leakage frontier. Guessing from total work, not positional guessing under a shuffled order."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean#L49-L66",
+      "relationship": "Pinned leanXMSS parameters: chainCount = 64, targetSum = 133, ChainIndex and Encoding. The anchored conjunct is over these definitions."
+    }
+  ],
+  "research_direction": "Side-channel countermeasures for hash-chain signers: randomized evaluation order and exact transcript leakage",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate search on MuncleUscles/post-quantum-signatures on 2027-01-02 via GitHub issue search: 'shuffling' 0 PRs; 'shuffled' 1 unrelated open PR #6327; 'timing' nearest #2528/#2147 closed unmerged and #1404/#1256 merged (total-work leakage, fixed order); 'chain order'/'evaluation order'/'side channel' returned scheduling and verifier-order records, none with a shuffled-evaluation transcript law. The invariance statement and proof were derived for this submission; the underlying permutation-counting facts are elementary and are proved from Mathlib permutation/multiset lemmas, with the leanXMSS anchor from the pinned Statement.LeanXmss."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-shuffled-chain-evaluation-timing.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-shuffled-chain-evaluation-timing.json --lean with the pinned post-quantum-signatures Policy v7 environment on Lean 4.36.0 (LeanVM@b813e679). Check ShuffledWots.result; locally compiled with real imports (Statement.LeanXmss + listed Mathlib modules) exit 0, axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC6C48210bBB8F9f207E147a0c17a238de1829F0D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "The shuffled-evaluation model, the exact invariance/fibre/positional statement, the Lean proof by permutation bijections, duplicate search and submission, written with Muse (Meta). The leanXMSS definitions are upstream's (leanVM contributors); prior timing records are their authors'."
+  }
+}

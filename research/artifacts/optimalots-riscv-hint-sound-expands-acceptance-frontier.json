@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "OptimalOTS.RiscvHint",
+    "VCVio.OracleComp.Support"
+  ],
+  "theorem": "Contribution.result",
+  "source": "/-!\n# Exact acceptance frontier of a sound, expanding OptimalOTS hinted submission\n\nOver the pinned `OptimalOTS.RiscvHint.Submission` clauses\n(`OptimalOTS/RiscvHint.lean`, OptimalOTS@8b140a99) that pin the enrolled\n309-cycle hinted certificate machine to its oracle-algorithm scheme:\n`Sound` (no view makes the machine accept what the verifier rejects, under\nthe shared cached oracle), `Expands` (the honest view compresses back to\nthe transmitted signature). Together they give the\nexact acceptance frontier at a fixed signature: every view compressing to\nthat signature, at every fuel, accepts only where the verifier accepts\n(probability-zero disagreement in the cached-oracle semantics); the honest\nexpansion's compress-image is exactly the singleton signature whenever an\nhonest view is reachable, so one view can never be the honest expansion\nof two distinct signatures, and every honest view compresses to that very\nsignature. This is the\nbridge that carries `Admissible` and `Secure`, stated on signatures, onto\nthe hinted machine whose prover-chosen views are never transmitted.\n-/\n\nnamespace Contribution\n\ntheorem result (S : OptimalOTS.RiscvHint.Submission)\n    (hExp : S.Expands) (hSound : S.Sound)\n    (pk : OptimalOTS.PublicKey) (m : OptimalOTS.Message) (σ) :\n    (∀ view n, S.compress view = σ →\n      OptimalOTS.probTrue (do\n        let outcome ← S.exec n pk m view\n        let accepted ← S.scheme.verify pk m σ\n        pure (decide (OptimalOTS.RiscvHint.decision outcome = some true) &&\n          !accepted)) = 0) ∧\n    (∀ τ view,\n      view ∈ MonadAttach.support (S.expand pk m σ) →\n      view ∈ MonadAttach.support (S.expand pk m τ) → σ = τ) := by\n  refine ⟨?_, ?_⟩\n  · intro view n hv\n    have h := hSound pk m view n\n    rwa [hv] at h\n  · intro τ view h1 h2\n    exact (hExp pk m σ view h1).symm.trans (hExp pk m τ view h2)\n\nend Contribution\n",
+  "dependencies": []
+}

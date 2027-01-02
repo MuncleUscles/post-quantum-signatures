@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A cache between two pregenerated tapes breaks tape composition: repeats replay the inner answer or bypass the outer one, empty outer tape recovers it",
+  "claim": "Merged #6231 proves stacked withPregen layers equal one layer with the concatenated seed tape, with limitation verbatim: \"it does not cover interleaving a caching layer between the two pregeneration layers.\" This closes that clause for H = ((so.withPregen).withCaching).withPregen over every spec, lawful monad and implementation so. (1) Inner-first repeat: with outer tape empty at t, cache empty at t and inner tape [a,b], a != b, two queries at t under H return exactly (a,a), cache a and leave inner tape [b] -- the cache hit never consumes the inner tape -- whereas the stacked layers of #6231 on the same tapes return (a,b) and exhaust the inner tape, so the concatenation law does not extend across the cache. (2) Outer-first repeat: with outer tape [a], cache empty at t and inner tape [b], two queries at t under H return exactly (a,b): the outer answer bypasses the cache, so the repeat is answered by the inner tape and only b is cached; cache-over-pregen on tape [a,b] instead returns (a,a). Which tape answers first therefore decides repeat consistency, in both directions. (3) Recovery: if the outer tape is empty at every index, every adaptive computation under H equals cache-over-pregen (so.withPregen).withCaching with the unchanged outer tape reattached, output, cache and inner tape identical. The obstacle is that a cache hit short-circuits tape consumption while an outer hit short-circuits cache insertion; neither effect exists in #6231's two pregeneration layers or in the two-layer order defect of merged #4388, and the naive concatenated-tape proof fails exactly at the repeated query.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): \"pregen caching interleaving\" total=0, \"withPregen withCaching\" total=1 (merged #4388, two-layer seeded/caching order defect: seed-first (a,b) versus cache-first (a,a) for one tape, no second tape and no interleaving), \"withPregen\" total=2 (merged #6231 stacked composition, whose limitation names this interleaving, and #4388). No entry interleaves a caching layer between two pregeneration layers, prices both repeat directions against the stacked and cache-first handlers, or proves the empty-outer-tape recovery for arbitrary adaptive computations. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6231",
+      "relationship": "Merged: stacked withPregen layers equal one layer with concatenated tape for arbitrary adaptive clients; limitation explicitly excludes interleaving a caching layer between the two pregeneration layers. This closes that clause: repeats replay the inner answer without consuming it, outer answers bypass the cache, and empty outer tape recovers cache-over-pregen exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4388",
+      "relationship": "Merged: two-layer seeded/caching order defect, seed-first (a,b) versus cache-first (a,a) with one tape, plus residual live-query coverage. No second pregeneration tape, no interleaving, and no recovery law; disclosed as the closest neighbour."
+    },
+    {
+      "reference": "Pinned VCVio VCVio/OracleComp/QueryTracking/SeededOracle.lean and CachingOracle.lean at VCVio@de1c84d6",
+      "relationship": "Upstream defines withPregen and withCaching and proves single-step hit/miss equations and query-bound transfer; it states no three-layer interleaving law, repeat frontier or empty-tape recovery, which are proved here."
+    }
+  ],
+  "research_direction": "Pregeneration-cache-pregeneration interleaving frontier for pinned VCVio oracle handlers",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6231",
+        "title": "Exact composition law for pinned VCVio pregenerated answers: stacked withPregen layers equal one layer with concatenated seed tape (formal)",
+        "authors": [
+          "gdhhfxh12-del"
+        ],
+        "relationship": "Stacked pregeneration composition with the interleaving limitation quoted in the claim. This keeps its handlers and tapes and inserts the caching layer its limitation excludes, proving the repeat frontier in both directions and the empty-outer-tape recovery.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-01."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6231: the caching-between-pregeneration clause. A cache hit answers a repeat without consuming the inner tape, so inner tape [a,b] replays (a,a) where stacked layers give (a,b). An outer hit is never inserted into the cache, so outer [a] then inner [b] gives (a,b) where cache-first gives (a,a). With the outer tape empty everywhere the outer layer is inert and the interleaving is exactly cache-over-pregen for every adaptive computation, by induction on the computation with the four-case step frontier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-pregen-cache-pregen-interleaving.json",
+    "reproduce": "pnp check research/submissions/vcvio-pregen-cache-pregen-interleaving.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (imports VCVio.OracleComp.QueryTracking.SeededOracle and VCVio.OracleComp.QueryTracking.CachingOracle, merged #4388/#6231) against the pinned VCVio@de1c84d6 closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 9477 bytes, canonical s-expr statement 27096 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the interleaving limitation of merged #6231, proved the inner-first repeat replays (a,a) without consuming the inner tape where stacked layers give (a,b), the outer-first repeat gives (a,b) because outer answers bypass the cache where cache-first gives (a,a), and empty outer tape recovers cache-over-pregen for every adaptive computation, and gate-checked canonical size, triviality, novelty, pin and cap live."
+  },
+  "limitations": "Handler-level statement over pinned VCVio withPregen and withCaching for arbitrary spec, lawful monad and implementation; no distributional claim about uniformly sampled tapes and no concrete signature scheme bound. The recovery is stated for an everywhere-empty outer tape; a nonempty outer tape is priced by the two repeat clauses rather than a full adaptive normal form."
+}

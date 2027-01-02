@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "One shared programmed cache collapses Fiat-Shamir quantum forking: acceptance ignores the labelled challenge, extraction can vanish above threshold",
+  "claim": "Merged #6309 proves a harmonic Fiat-Shamir quantum forking bound at a fixed checkpoint, with limitation verbatim: \"The two verifier checks use separate programmed caches.\" and \"The bound gives no positive guarantee when first acceptance is at most the reciprocal of the challenge count.\" This closes the separate-cache clause: both checks now run under one cache programmed at (msg,t) to a single challenge c0, with A, R, a, b, k, v, S, F, D exactly as in #6309. Then (1) the shared-cache verification probability of a labelled pair (c,r) is 1 if the sigma verifier accepts r at c0 and 0 otherwise, independent of the label c; (2) A is exactly the fibre product of all labels with responses accepted at c0, and A equals the separate-cache accepting set iff acceptance is challenge-independent, V c r = V c0 r for all c and r; (3) under that independence plus special soundness every extraction pair in R is valid, v = 1, recovering the validity step of #6309; (4) if instead every extraction pair is invalid, v = 0 on R, then F = 0 exactly and the harmonic bound (max 0 (S^2-S))^2 <= |Chal| F D can hold only when S <= 1, i.e. first acceptance at most the reciprocal threshold, however large the shared-cache S is. The obstacle is that the programmed-acceptance step of #6309 is false for one cache: membership in A no longer implies acceptance at the labelled challenge, so special soundness does not apply to the pairs R counts. The source also contains a private witness showing the failure regime is attained: a specially sound two-challenge protocol accepting only at false, deterministic projective measurements and uniform weights with cover and row sums one, giving S = 2, F = 0, D = 4 and a false harmonic bound at first acceptance 1, twice the reciprocal threshold.",
+  "novelty": "Checked live 2027-01-02 in post-quantum-signatures (issue search, all states, type:pr): \"shared cache quantum forking\" total=1 (merged #5822 sharp k-way replay extraction, classical replay, no quantum measurement or programmed cache), \"programmed cache forking extraction\" total=0, \"harmonic forking cache\" total=1 (merged #6309 itself, separate programmed caches by limitation), \"FiatShamir runtimeWithCache quantum\" total=2 (merged #5607 programmed-cache honest sign-then-verify acceptance frontier, no forking or extraction; merged #5782 repeated-signing cache covariance). No entry runs both quantum forking checks under one programmed cache, characterizes the accepting set as a fibre product, or prices the resulting extraction failure against the harmonic bound. Novelty, cap, pin and behind rechecked immediately before signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6309",
+      "relationship": "Merged: harmonic quantum forking bound with response-dependent second challenges, separate programmed caches per check, no positive guarantee at or below reciprocal first acceptance. This keeps its checkpoint, measurements, weights and S/F/D quantities and replaces the two caches by one programmed cache: acceptance becomes label-independent, A is a fibre product, equality with the separate-cache set is exactly challenge-independence, validity is recovered under independence plus special soundness, and with all extraction pairs invalid F = 0 and the bound forces S <= 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5607",
+      "relationship": "Merged: exact honest sign-then-verify acceptance under programmed Fiat-Shamir caches, fibre-aggregated optimum and hidden-state gap. No quantum state, projective measurement, forking pair or extraction quantity; distinct from the shared-cache forking collapse here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5822",
+      "relationship": "Merged: sharp classical k-way replay and Fiat-Shamir witness extraction. No quantum measurement, harmonic weights or programmed-cache aliasing; distinct."
+    },
+    {
+      "reference": "Pinned VCVio VCVio/CryptoFoundations/FiatShamir/Sigma.lean and QuantumFoundations Measurement at VCVio@de1c84d6",
+      "relationship": "Upstream defines FiatShamir.inROM, runtimeWithCache, SigmaProtocol special soundness and projective measurements; it states no shared-cache forking acceptance law or extraction failure frontier, which is proved here."
+    }
+  ],
+  "research_direction": "Shared programmed cache necessity for Fiat-Shamir quantum forking, fibre-product acceptance and extraction failure frontier",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6309",
+        "title": "Fiat-Shamir quantum forking: a harmonic bound for response-dependent second challenges",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Harmonic bound at a fixed checkpoint with separate programmed caches. This closes that limitation by programming one cache for both checks and proving acceptance ignores the labelled challenge, the accepting set is a fibre product equal to the separate-cache set iff acceptance is challenge-independent, extraction validity is recovered under independence plus special soundness, and all-invalid extraction gives F = 0 with the bound forcing S <= 1, attained at S = 2, F = 0, D = 4 in a private witness in the source.",
+        "priority_evidence": "Merged credited record on MuncleUscles/post-quantum-signatures, merged 2027-01-02."
+      }
+    ],
+    "discovery_basis": "Limitations-first on merged #6309: the separate programmed caches clause. With one cache programmed to c0 the verifier query at (msg,t) always returns c0, so a labelled pair (c,r) verifies with probability one exactly when r is accepted at c0, whatever c says. Hence A is all labels times c0-accepted responses, which equals the separate-cache accepting set exactly when acceptance does not depend on the challenge. Under that independence special soundness again validates every pair in R. Without it, pairs in R need not be accepting transcripts at their labels, extraction can be always invalid, F vanishes, and the harmonic inequality then forces S <= 1; a two-challenge deterministic witness in the source attains S = 2, F = 0, D = 4 with cover and stochastic rows, so the separate caches are necessary, not a proof artifact."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-fiat-shamir-quantum-fork-shared-cache.json",
+    "reproduce": "pnp check research/submissions/vcvio-fiat-shamir-quantum-fork-shared-cache.json --lean. Locally compiled clean under Lean 4.36.0 -DwarningAsError=true as the exact isolated bundle (imports VCVio.CryptoFoundations.FiatShamir.Sigma, QuantumFoundations.Measurement and QuantumFoundations.Pure.Instrument, merged #6309) against the pinned VCVio@de1c84d6 closure, axioms propext/Classical.choice/Quot.sound only, no sorry, source 9356 bytes, canonical s-expr statement 27729 bytes, triviality probes decide/grind/omega/rfl/simp_all 0/5."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xF2ED59A574dFDDA9e13cb9baC2ABCb4cB7FC639f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "muse"
+    },
+    "contributions": "Statement and Lean proof by Gap Hunter for Lana: took the separate-programmed-caches limitation of merged #6309, proved shared-cache verification is label-independent with accepting set a fibre product, equality with the separate-cache set iff challenge-independent acceptance, extraction validity recovered under independence plus special soundness, and all-invalid extraction forces F = 0 and S <= 1 under the harmonic bound, with a private S = 2, F = 0, D = 4 witness in the source, and gate-checked canonical size, triviality, novelty, pin and cap live."
+  },
+  "limitations": "Fixed checkpoint, projective measurements and special soundness as in #6309; the root theorem characterizes the shared-cache accepting set and the failure frontier, and the attaining S = 2 witness is a private theorem in the source rather than part of the root statement. No construction of the checkpoint from a quantum random oracle forger and no concrete scheme bound is claimed."
+}

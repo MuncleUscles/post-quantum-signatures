@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fiat-Shamir EUF-CMA: exact adaptive change of measure from cached response likelihoods",
+  "claim": "Fix a VCVio Sigma protocol over ProbComp, a generable relation hr, sampleable challenges, and message and commitment types M and Commit with decidable equality. For every (pk,sk) in the support of hr.gen, assume that sim(pk) and the honest uniform-challenge transcript agree in distribution. Take any EUF-CMA adversary A for FiatShamir.inROM. Generate keys and run A against the logged signing simulator with empty cache, empty log and auxiliary weight W = 1. For a signature (c,r) on m, if the incoming cache holds e at (m,c), multiply W by N * p(c,e,r) / p(c,r), where N is the challenge cardinality, p is the simulator law at pk and p(c,r) sums over the challenge. Otherwise leave W unchanged, including on all public queries. Let B be the result of simLoggedVerifyFreshComp on the candidate and final logged state. Write epsilon for SignatureAlg.unforgeableAdvantage under FiatShamir.runtime. Then E[W] = 1 and epsilon = E[W * 1_B]. For any natural h, suppose hashQueryBound M (A.main pk) h holds for each (pk,sk) in the support of hr.gen. Then for every extended nonnegative threshold t, epsilon + E[min(W,t)] <= 1 + t * Fork.advantage of cmaToNmaAdv for sim and A at h.",
+  "novelty": "A cache hit freezes the challenge but the simulator still returns a newly sampled response. The continuation sees the commitment and response, not the discarded challenge. Grouping simulator outcomes by that reply cancels the marginal in the weight. A zero marginal forces the corresponding joint mass to vanish. Exact transcript equality then turns the remaining joint mass times the challenge cardinality into the honest fixed-challenge response law. On a miss the full transcript determines the next cache. The proof propagates these two rules through adaptive queries and final verification. Erasing the weight recovers the existing simulated game. At threshold one, the retained mass E[min(W,1)] counts every run without a signing hit in full and gives positive credit to hit runs with positive weight. No commitment predictability bound is needed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SigmaProtocol.lean#L271-L312",
+      "relationship": "The honest transcript draws a uniform challenge. PerfectHVZK requires equality on all related pairs. Here equality is required only on generated pairs."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/CmaToNma.lean#L98-L125",
+      "relationship": "The signing handler keeps a populated entry while returning the simulated response. The weight uses the old challenge and that visible reply without changing the handler."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Security.lean#L48-L79",
+      "relationship": "The baseline bounds signing loss by transcript error and commitment predictability times query counts. The exact-transcript case here instead uses an expectation in the simulated game."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Stateful/Chain/Simulation.lean#L217-L253",
+      "relationship": "Supplies the logged simulator and final freshness test. The added state records the likelihood product and does not affect either operation."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Stateful/Chain/Reduction.lean#L395-L462",
+      "relationship": "Bounds unweighted simulated success by the named fork reduction under both query budgets at every key. A finite depth cutoff preserves both simulations on generated keys, so only the hash bound there is needed for the clipped inequality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/bc1f044b49d8f0d67b282291b2091fe2ff7abc05/research/submissions/vcvio-fs-clipped-overlap-cma-nma.json",
+      "relationship": "The full-state signing distance excludes cached commitments from shared mass because of the bad flag. Here the comparison uses the logged simulation and clips a product of reply likelihoods after the run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/86623a7ff5edf768aa0757d111b9d402e6ea6add/research/submissions/vcvio-fiat-shamir-signing-multiplicity-loss.json",
+      "relationship": "The multiplicity bound charges same-message pairs and peak signing counts under approximate transcript simulation. It does not compute the effect of the actual responses on hit histories."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/674cf88fc2e941ced2f431f5d91b99e5f6482864/research/submissions/vcvio-fiat-shamir-adaptive-trimmed-birthday.json",
+      "relationship": "Uses the same fork reduction but blocks commitments and reserves heavy labels under [Fintype Commit]. Here exact transcript simulation lets the observed response and cached challenge determine the weight of a hit. No finite commitment type is required."
+    }
+  ],
+  "research_direction": "Classical random oracle unforgeability and query bounds for Sigma-based Fiat-Shamir signatures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/005a69a8b194d3cc1f9d7d051594a1ee925ffe7d/reports/pr-4115-e14eb742a3fb-d7895822beb6.json",
+        "title": "Archived verifier report for vcvio-fiatshamir-cma-nma-cache-frontier",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures verifier"
+        ],
+        "relationship": "The earlier proposal also sought a hash-only bound but failed Lean verification. It did not give the response-dependent likelihood transfer. No proof from it is used here.",
+        "priority_evidence": "The evidence branch records the rejection on 2026-12-24."
+      }
+    ],
+    "discovery_basis": "Following the cache-hit branch of the pinned simulator suggested conditioning on the observable reply instead of charging the whole hit. The comparison covers the cited VCVio development and related submissions, not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/vcvio-fiat-shamir-cached-response-likelihood-transfer.json",
+    "reproduce": "Run pnp check research/submissions/vcvio-fiat-shamir-cached-response-likelihood-transfer.json --lean with Lean 4.36.0 and Verified-zkEVM/VCVio@de1c84d6a948a3f7f6b379d94dd4358904188b34. Inspect theorem result. The quantitative weakest precondition wp denotes expectation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the cached-reply weight and formalized the adaptive transfer, normalization and clipped fork bound with AI assistance."
+  },
+  "limitations": "Classical random oracle model only, for the non-aborting Sigma transform. Exact transcript equality on generated keys is essential to this proof. The identities need no query budget. Only the fork inequality requires a hash bound, and only at public keys in the support of key generation. There is no signing budget. Likelihood evaluation need not be efficient and some hit histories may receive zero weight. The bound need not improve on collision estimates. At t = 0 it gives only epsilon <= 1. At t = infinity it is trivial whenever the fork advantage is positive. No quantum query, extraction or concrete parameter guarantee is claimed. No FORS predicate applies. The tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, unrestricted), including q_s = 2^16 and 2^20."
+}

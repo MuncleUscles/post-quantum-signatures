@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib secp256k1 batchNormalize exact: one-inversion Jacobian normalization iff no zero denominator, zero denominator returns the list unchanged (formal)",
+  "claim": "PqsBatchNormalize.result is anchored directly on the pinned EthLib secp256k1 double-scalar-multiplication batch normalization EthLib.Cryptography.Secp256k1.MulAdd.batchNormalize and prepareBatch (Montgomery simultaneous inversion of Jacobian denominators, the table normalization behind ECDSA verification and public-key recovery), for every list ps of Jacobian coordinates in Montgomery form, with no extra hypotheses. (1) The accumulated denominator prepareBatch ps reads back in ZMod p as exactly the product of the read-back z coordinates. (2) Output length equals input length. (3) Fallback dichotomy: if some point has z = 0 then batchNormalize returns ps unchanged, no point is normalized. (4) If every z is nonzero then the output pairs with the input point by point: each output has z = 1 and its read-back x times z^2 and y times z^3 equal the input read-back x and y, the exact affine normalization. (5) Every output point has z = 1 iff every input z is nonzero. So the single inversion normalizes the whole table exactly when no denominator vanishes, and a single zero denominator silently disables normalization for the entire list.",
+  "novelty": "New exact fallback/normalization dichotomy for the pinned EthLib secp256k1 MulAdd batch inversion. Upstream proves only a private SamePoint specification (normalized points represent the same curve points, on-curve hypotheses) and states no denominator-product formula, no zero-denominator fallback identity, no z = 1 iff characterization and no exact affine coordinate equations. Deduplication 2026-12-21: novelty index (3920 rows, all five tracks) batchNormalize/prepareBatch/affineWithInverse/MulAdd/slug/theorem all 0 hits; GitHub PR search in MuncleUscles/post-quantum-signatures and pq-evm-blueprints for batchNormalize, prepareBatch, affineWithInverse, slug and theorem all 0. Scouted and abandoned as occupied: ERC-2334 BLS key path (pqs closed #3482), X25519 codec/ladder (pq-evm open #4304/#4864, closed #4175), ScalarProduct NAF (pq-evm open #3412), BLS secret-key decoding (pq-evm closed #1784), AES cipher and AES-GCM admission (pqs open #3753/#3668), ECDSA isLowS/hashToInt (pqs closed #2074), mulAdd (pqs open #3820); XMSS, Merkle binding, ancestor interval, SHA-256 chain, TLS 1.3 HKDF, keystore, SEC 1, Fp12, ECDSA signWith and BLS sign-bit families are in judging or saturated in this track. Near neighbour disclosed: secp256r1 verify exact (pqs open #3820) concerns verification acceptance via mulAdd, not the secp256k1 batch-normalization fallback dichotomy.",
+  "research_direction": "ECDSA verification double-scalar multiplication: pinned EthLib secp256k1 MulAdd batch Jacobian normalization exact frontier",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Local scout 2026-12-21 over pinned EthLib Secp256k1.MulAdd; novelty index 3920 rows and GitHub PR search as recorded in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-secp256k1-batchnormalize-exact.json",
+    "reproduce": "Extract the artifact source, prepend the three imports in namespace wrapper, compile Lean 4.36.0 --trust=0; #print axioms PqsBatchNormalize.result reports only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCF56067f4884E9F716c057C94437fC817377B69a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the denominator-product formula by induction on the list, the exact affine coordinate equations from the suffix-product invariant, the zero-denominator fallback identity and the z = 1 iff dichotomy; formalized in Lean 4.36.0."
+  },
+  "prior_art": [
+    {
+      "reference": "https://www.ams.org/journals/mcom/1987-48-177/S0025-5718-1987-0866113-7/",
+      "relationship": "Montgomery simultaneous inversion, section 10.3.1 batch inversion that prepareBatch implements; no zero-denominator fallback dichotomy for this implementation is stated there."
+    },
+    {
+      "reference": "https://www.secg.org/sec1-v2.pdf",
+      "relationship": "SEC 1 v2 ECDSA verification whose double-scalar multiplication mulAdd and its normalized odd-multiple tables serve."
+    }
+  ],
+  "limitations": "Batch normalization of Jacobian coordinates only; that normalized points lie on the curve and represent the same group elements (upstream SamePoint specification), the GLV endomorphism and the mulAdd correctness are separate statements not reclaimed. No claim that a zero-z input arises from a valid curve point."
+}

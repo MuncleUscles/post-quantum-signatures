@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Fischlin signature EUF-CMA from a hard relation: explicit signing simulation under special HVZK (pinned VCVio)",
+  "claim": "FischlinCma.result (pinned VCVio@de1c84d6, one dependency: our credited #6142) proves chosen-message unforgeability (EUF-CMA) of VCVio's Fischlin signature (Fischlin/Defs.lean line 154, the straight-line-extractable transform of a Sigma protocol), closing the corollary upstream leaves unstated until a signing simulation exists (Fischlin/KnowledgeSoundness/Induction.lean lines 722-728). In VCVio's unforgeableExperiment (SignatureAlg.lean line 222) under Fischlin.runtime, for every forger with at most Q hash and qS signing queries (RomQueryBound, RomQueryCount.lean line 62): advantage <= Pr[hardRelationExperiment hr B1] + knowledgeSoundnessError Q rho b S + Pr[hardRelationExperiment hr B2] + qS(Q+qS)beta. B1 is #6142's solver applied to the forger run under an explicit signing simulation without the witness: each signature is drawn by a hash-only copy of the signer's search (fresh hashes in challenge order, exit at 0, first minimum) and simAt at the chosen challenge, and the hash table is programmed at its records. B2 runs the same simulation and applies upstream's onlineExtract (Extraction.lean line 76) to each simulated signature and the forger's hash queries, catching a second accepting challenge at a signed commitment.\nHypotheses: special soundness, unique responses, perfect completeness, rho > 0, commitment predictability beta (Pr[simAt x w gives commitment c] <= beta), and perfect special honest-verifier zero knowledge, a hypothesis we define (it is not an upstream notion; upstream's HVZK, SigmaProtocol.lean line 302, draws the challenge itself, which cannot simulate the signer's non-uniform challenge): for every valid pair and challenge w, honest commitment and response equal simAt x w in distribution. Schnorr, Guillou-Quisquater and the CSI-FiSh group-action identification protocol meet it (beta = 1/(group order), resp. 1/(class number)); the statement writes it out.",
+  "novelty": "New: (1) the signing simulation of the Fischlin signer and its exactness: on points no earlier query touched, the honest signer's signature and record hashes have the law of the hash-only search followed by simAt; (2) the game hops from VCVio's EUF-CMA experiment to #6142's key-only game: identical until a commitment-list collision at signing (bounded by qS(Q+qS)beta) or a hash query holding an accepting response to a challenge other than a signature's (reduced to the hard relation through special soundness by B2); (3) the first EUF-CMA bound for the pinned Fischlin signature. Reused: #6142's key-only theorem (used by name, with its error unchanged), upstream's onlineExtract, and upstream's signer-under-fresh-cache lemmas from Fischlin/Completeness.lean, copied with attribution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/Fischlin/KnowledgeSoundness/Induction.lean",
+      "relationship": "Pinned upstream: leaves the Fischlin EUF-CMA corollary unstated until the signing simulation is formalized (lines 722-728); that corollary is proved here."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/Fischlin/Completeness.lean",
+      "relationship": "Pinned upstream (Apache-2.0): the signer run under a cache with fresh points; its private search lemmas are copied and extended to the signing simulation."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg.lean",
+      "relationship": "Pinned upstream: UnforgeableAdversary, unforgeableExperiment and unforgeableAdvantage, the game bounded here, used unchanged."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/CmaToNma.lean",
+      "relationship": "Pinned upstream: the CMA-to-NMA simulation for Fiat-Shamir (one programmed point, uniform challenge); the Fischlin signer needs a new simulation of its search."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6142",
+      "relationship": "Our credited dependency: key-only unforgeability of the Fischlin signature, adaptive message; its theorem bounds the simulated forger here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5861",
+      "relationship": "Credited, another author: straight-line extraction for generic commit-and-prove blind signatures in the parallel QROM, own model; not the pinned Fischlin scheme."
+    }
+  ],
+  "research_direction": "Chosen-message unforgeability of Sigma-protocol signatures with straight-line extraction (Fischlin) in pinned VCVio",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/Fischlin/KnowledgeSoundness/Induction.lean",
+        "title": "Fischlin knowledge soundness via online extraction (VCVio)",
+        "authors": [
+          "Oleksandr Vovkotrub",
+          "Devon Tuma"
+        ],
+        "relationship": "Pinned upstream source that names the missing signing simulation closed here.",
+        "priority_evidence": "Pinned library commit de1c84d6 of the track's Policy v7."
+      }
+    ],
+    "discovery_basis": "PRs of every state up to #6200 searched on 2027-01-01 in titles and bodies (Fischlin, EUF-CMA, chosen message, signing oracle, signing simulation, straight-line, online extractor, HVZK simulation, programming random oracle): no chosen-message bound or signing simulation for the Fischlin signature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fischlin-euf-cma-hard-relation-special-hvzk-signing-simulation.json",
+    "reproduce": "Run pnp check research/submissions/fischlin-euf-cma-hard-relation-special-hvzk-signing-simulation.json --lean on the pinned Policy v7 verifier. Imports VCVio.OracleComp.SimSemantics.StateT.UntilBad and VCVio.CryptoFoundations.SignatureAlg.RomQueryCount beyond its dependency's; the selected theorem is FischlinCma.result; direct dependency pr-6142-e2c115f65c85-05e5d0d56570."
+  },
+  "dependencies": [
+    {
+      "id": "pr-6142-e2c115f65c85-05e5d0d56570",
+      "use": "FischlinNma.result bounds the key-only advantage of the simulated forger (the forger run under the signing simulation) by #6142's solver plus the knowledge error; Sch, its name for the Fischlin scheme, is the scheme of the statement.",
+      "importance": "Essential: it supplies the extraction bound of the final game hop; this bundle adds the signing simulation and the hops from the chosen-message game."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter designed the signing simulation and the game hops and proved FischlinCma.result. The lemmas adapted from VCVio's Fischlin/Completeness.lean (by Oleksandr Vovkotrub) stay under their Apache-2.0 license, marked in the source."
+  },
+  "limitations": "Classical single-key random-oracle model, not the quantum one. Perfect special HVZK and perfect completeness are assumed, so Sigma protocols with aborts (lattice Fiat-Shamir-with-aborts) and 3-special-sound ones (Stern, MPC-in-the-head) are outside, as for upstream's Fischlin; no protocol instance is proved to meet the hypotheses. The bound has two hard-relation terms and a collision term quadratic in the queries; it is not claimed tight. Large bundle: the jury sees a summary, not the source. No FORS predicate or byte and gas model applies; the tuple (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) is (N/A, N/A, N/A, N/A, qS)."
+}

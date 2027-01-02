@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact parallel verification deadlines for constant-length hash chains",
+  "claim": "For all N messages, k equal chains of m endpoint steps, p interchangeable lanes and a positive integer deadline T, the maximum zero-error incomparable code size is the coefficient of degree min(pT, floor(kh/2)) in (1+z+...+z^h)^k, where h=min(m,T). The selected theorem quantifies over actual schedules. At 256 bits with 66 length-15 chains, feasibility is exactly T >= 15 and pT >= 442. With 68 chains, the optimal deadlines on 1, 68, 28 and 29 lanes are respectively 374, 14, 15 and 14 rounds. In particular serial work and independent unlimited-lane depth alone incorrectly predict 14 rounds on 28 lanes.",
+  "novelty": "The serial threshold and scheduling theorem are classical inputs or credited results. This formalization joins the scheduling and antichain constraints for the same encoder. The 68-chain example exhibits incompatible individually optimal codes: 374 <= 28*14 and depth 14 is attainable, yet no single encoding can meet the 28-lane deadline of 14. A 29th lane suffices. I found no matching deadline result in track PRs through #23.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1287/mnsc.6.1.1",
+      "relationship": "The wrap-around construction gives optimal preemptive makespan on identical processors. The Lean proof specializes this classical argument to integer hash slots and proves the converse by two finite injections."
+    },
+    {
+      "reference": "https://research.tue.nl/en/publications/on-the-set-of-divisors-of-a-number/",
+      "relationship": "The symmetric-chain decomposition of products of chains gives their middle-layer width. We use the existing formal decomposition and project its chains to the middle when the deadline permits more work."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2023/850",
+      "relationship": "Constant-sum incomparable codes and enumerative encoding are established. The present capacity measures rounds with a finite shared pool of verification lanes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+      "relationship": "The credited result supplies the 442-step serial threshold, the underlying grid, the chain decomposition and the kernel-checked coefficient identity. Its selected theorem is directly used in cutoff66."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/21",
+      "relationship": "That parameter sweep measures sequential hash count. It does not impose per-chain depth and finite processor occupancy simultaneously."
+    }
+  ],
+  "research_direction": "Determine exact parallel hash-chain verification latency at fixed digest coverage and payload, including when serial work understates the lane requirement.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1287/mnsc.6.1.1",
+        "title": "Scheduling with Deadlines and Loss Functions",
+        "authors": [
+          "Robert McNaughton"
+        ],
+        "relationship": "The wrap-around construction gives optimal preemptive makespan on identical processors. The Lean proof specializes this classical argument to integer hash slots and proves the converse by two finite injections.",
+        "priority_evidence": "Management Science, 1959."
+      },
+      {
+        "reference": "https://research.tue.nl/en/publications/on-the-set-of-divisors-of-a-number/",
+        "title": "On the set of divisors of a number",
+        "authors": [
+          "N. G. de Bruijn",
+          "C. van Ebbenhorst Tengbergen",
+          "D. Kruyswijk"
+        ],
+        "relationship": "The symmetric-chain decomposition of products of chains gives their middle-layer width. We use the existing formal decomposition and project its chains to the middle when the deadline permits more work.",
+        "priority_evidence": "Nieuw Archief voor Wiskunde, 1951."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2023/850",
+        "title": "Revisiting the Constant-sum Winternitz One-time Signature with Applications to SPHINCS+ and XMSS",
+        "authors": [
+          "Kaiyi Zhang",
+          "Hongrui Cui",
+          "Yu Yu"
+        ],
+        "relationship": "Constant-sum incomparable codes and enumerative encoding are established. The present capacity measures rounds with a finite shared pool of verification lanes.",
+        "priority_evidence": "IACR ePrint 2023/850."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/7",
+        "title": "Prove the exact 442-step verification threshold for 66 hash chains",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The credited result supplies the 442-step serial threshold, the underlying grid, the chain decomposition and the kernel-checked coefficient identity. Its selected theorem is directly used in cutoff66.",
+        "priority_evidence": "Credited track result pr-7-44ae19c2bf86-e7c37fb31c45."
+      }
+    ],
+    "discovery_basis": "Compared the published constant-sum construction, the classical scheduling and symmetric-chain results, and the public track history through PR 23, including the serial-work parameter sweep. Computed a small width/lane sweep to find a separating parameter choice. The original work claimed is the formal integration and the concrete deadline separation. No general literature priority is asserted."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-verification-deadlines.json",
+    "reproduce": "Check the submitted bundle and its declared PR 7 dependency with the pinned verifier. For an independent numerical check: start with coefficients [1], convolve k times with h+1 ones and compare entry min(p*T,k*h//2) with 2^256. For k=68 compare adjacent deadlines (373,374), (13,14), (14,15) and (13,14) for p=1,68,28 and 29 respectively."
+  },
+  "dependencies": [
+    {
+      "id": "pr-7-44ae19c2bf86-e7c37fb31c45",
+      "use": "Uses the selected Budget.cutoff theorem for both directions of the 66-chain deadline. Uses the same bundle’s exact_capacity, sharp_budget and symmetric-chain coordinates for the general reduction and lower bounds.",
+      "importance": "The formal capacity and impossibility proofs require the imported connection between incomparable encoders and bounded rank counts. The serial 442 threshold appears directly in the proof term for the selected theorem."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "contributions": "Codex, working for Edgars, developed the slot model, formal scheduling equivalence, middle-rank extension and parameter certificates. The credited prior work and classical sources are listed above."
+  },
+  "limitations": "The theorem assumes deterministic injective, incomparable encodings, unit-time forward hashes, all chains ready at time zero, interchangeable lanes, and cost-free migration between hash steps. Hashes within each chain run at distinct ticks in sorted time order. Digest encoding, memory traffic, SIMD lockstep, signing, authentication paths and aggregation circuits are excluded. The result is an ideal scheduling bound and does not imply a hardware benchmark or post-quantum unforgeability."
+}

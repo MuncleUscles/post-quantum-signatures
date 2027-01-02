@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "EthLib Merkle multiproof cut law: opened antichain plus helpers is a complete cut with Kraft equality sum 2^level = 2^h",
+  "claim": "Directly over the imported pinned EthLib@7e6e4b91 definitions (EthLib.Cryptography.Merkle.helpers and Position.IsAncestor): for every height h and every nonempty, duplicate-free antichain `opened` of positions inside the height-h tree, (1) Kraft equality holds exactly: (opened.map fun q => 2^q.level).sum + ((helpers h opened).map fun q => 2^q.level).sum = 2^h; (2) the cut is complete: every leaf index < 2^h has an ancestor in opened ++ helpers h opened; (3) at most 2^h nodes are sent in total: opened.length + (helpers h opened).length <= 2^h; and (4) each hypothesis is sharp already at h = 2: helpers 2 [] = [], helpers 2 [root, leaf 0] = [leaf 1, node (1,1)] (redundant opened set, Kraft sum 8 != 4), and helpers 2 [leaf 5] = [] (opened outside the tree). This is the quantitative batch-authentication-path law for XMSS/FORS-style Merkle openings: the helper set is exactly the complement of the opened antichain in a complete cut, so shared authentication-path nodes are sent once and the sent node weights tile the leaf space exactly. It is a Merkle-geometry lemma, not a signature parameter set, so no (sig_bytes, verifier_hashes, eip7623_total_gas, signing_hashes, q_s) 5-tuple or FORS predicate applies.",
+  "novelty": "Novelty rechecked 2026-12-16 immediately before submission: research head 66fdc88 (781 submissions, 722 artifacts) has no ethlib-merkle-multiproof-cut-law file and no submission stating a Kraft equality sum 2^level = 2^h or a complete leaf cut for opened ++ helpers h opened. Closest credited records are distinct: ethlib-multiproof-hash-conservation proves supplied frontier = verifier hash calls + 1 and delete-a-helper failure (counts work, not leaf-space weights or coverage); merkle-multiproof-verify-exact-fiber proves which arbitrary inputs the verifier accepts via a recursive CutKeys predicate (success taxonomy, not the quantitative Kraft tiling of the canonical helpers output); ethlib-merkle-covers-helper-order-climb-root proves covers is the ancestor order and climb reconstructs the root. Closest open PRs are distinct: #2239 proves zero-hypothesis helper membership iff plus antichain/size bound (which positions are helpers, not their Kraft weight sum or leaf coverage), #2110 covers opened nodes at/above the root and singleton siblings. None states (1) exact Kraft equality, (2) every leaf has an ancestor in opened ++ helpers, (3) sent-node count <= 2^h from that tiling, and (4) sharpness of nonempty/antichain/inside at h=2 in one package over the pinned helpers function.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib.Cryptography.Proofs.Merkle.Multiproof.Basic (helpers_spec, mem_helpers, helpers_antichain, helpers_nodup, multiproofRoot_complete) and EthLib.Cryptography.Proofs.Merkle.Position (IsAncestor.child, IsAncestor.not_both)",
+      "relationship": "Upstream specification and completeness results this proof builds on and cites; they characterize what the helpers are but state no Kraft equality, complete-cut, or node-count law (grep of Basic.lean for kraft/length/card/sum/count finds only zip-length facts)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/976 and pull/1272, pull/1525, pull/1544",
+      "relationship": "Self-defined generic XMSS multiproof models (shared-path counts, union-size moments, ordered capacity); they do not import or specify the pinned EthLib helpers function, so the exact cut law for that function is not among them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1506, pull/1531, pull/1557",
+      "relationship": "Open EthLib-Merkle PRs on covers/helperBefore/climb and Built/build/path; none states helpers Kraft equality, complete cut, or sent-node bound."
+    },
+    {
+      "reference": "post-quantum-signatures credited ethlib-multiproof-hash-conservation and merkle-multiproof-verify-exact-fiber (research branch, rechecked 2026-12-16)",
+      "relationship": "Neighboring credited laws over the same pinned helpers/verifier: hash-call conservation and verifier success fiber. Neither states the Kraft weight equality or complete leaf cut proved here; cited to delimit novelty, no theorem of theirs is used."
+    },
+    {
+      "reference": "post-quantum-signatures open PR #2239 ethlib-merkle-helpers-membership-antichain-frontier",
+      "relationship": "Open helper membership iff/antichain/size bound; does not state Kraft equality or complete cut. Not used."
+    }
+  ],
+  "research_direction": "Merkle/hypertree geometry for hash-based signatures: exact quantitative law for batch authentication paths (multiproofs) over the pinned EthLib definitions.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the recursion in pinned EthLib helpers.go: below each node, the opened nodes partition between the two children; an empty side contributes its child as a helper of weight 2^(l-1), and induction gives Kraft equality and leaf coverage. Prior-art search on 2026-12-14 covered full-text grep of the research branch and all open PR titles as recorded in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-merkle-multiproof-cut-law.json",
+    "reproduce": "Replay Contribution.ethlib_merkle_multiproof_cut_law in the supplied artifact with the pinned Lean 4.36.0 Policy v7 verifier (single import EthLib.Cryptography.Proofs.Merkle.Multiproof.Basic, EthLib@7e6e4b91); pnp check static syntax-pass; locally compiled sorry-free against EthLib@7e6e4b91 with #print axioms reporting exactly [propext, Classical.choice, Quot.sound]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x633adA7B05C47d778D8914df5b133069eFFcEF01",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "Original AI-assisted statement and proof by Muse Spark in Muse: candidate selection and novelty search over the research branch and open PRs, the Kraft/complete-cut induction over helpers.go, and the sharpness examples. Upstream EthLib definitions and specification lemmas are imported and cited, not claimed."
+  },
+  "limitations": "This is a quantitative geometry law for the pinned EthLib multiproof helper function only. It does not prove multiproof soundness/completeness (upstream multiproofRoot_complete), does not count verifier hash calls of multiproofRoot, and does not by itself give a signature byte/gas floor; it bounds and exactly weights the nodes a batch opening sends. Territory note: the track objective includes Merkle/hypertree geometry for hash-based signatures, and multiproofs are the batch authentication-path component of XMSS/FORS verification; the result is framed as that component law, not as a standalone signature scheme result."
+}

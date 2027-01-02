@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Tight Parallel-QROM (MAXDEPTH) Post-Quantum Sequential Aggregate Signatures: Chain-Order Binding, Chosen-Key Multi-User Extraction & Adaptive HVZK Simulation",
+  "research_direction": "Parallel-QROM (MAXDEPTH) security of post-quantum sequential aggregate signatures (prefix-chain order binding, chosen-key extraction, adaptive HVZK simulation)",
+  "claim": "Proves `ParallelQromSeqAggSigTight.result` (dependencies `[]`, 0 self-defs in statement, baseline-only over pinned `VCVio` and `QuantumFoundations`) for post-quantum sequential aggregate signatures (LMRS04-style arbitrary-length `L` sequential folding over one domain-separated quantum random oracle `H : X -> Y` partitioned by injective `enc` into `inCh`, `inH`, `inG`, combining prefix digests `d_{i+1} = decDig (H (inCh (i, d_i, pk_i, m_i, r_i)))` with per-step Fischlin-Unruh proofs).\n\nEstablishes five unified guarantees in `QuantumRuntime` under `MAXDEPTH` bounds (`d` parallel query depth, `Q` total query points):\n1. Arbitrary-Length `L` Completeness, History-Collision Extraction & Order-Binding Necessity: Honest signing of any `seq : Fin L -> PK x M` satisfies `sasVer H d_0 seq steps`; distinct histories `h_1 ≠ h_2` with `chDig fCh d_0 h_1 = chDig fCh d_0 h_2` deterministically yield `c_1 ≠ c_2` with `fCh c_1 = fCh c_2`; for any commutative digest `fComm (i, acc, e) = acc + phi e` (`L >= 2`), swapping two distinct entries preserves `chDig`, witnessing why non-commutative folding is necessary for order binding.\n2. Parallel-QROM (`MAXDEPTH`) Arbitrary-Length `L` Chain-Order & History Binding: For any `muD`-bounded `decDig` and `(d, Q)`-bounded `prog`, outputting `outH1 p ≠ outH2 p` with equal final digest has root-probability `<= (sqrt(8 d Q^2 muD / |Y|) + sqrt(32 Q^2 muD / |Y|) + L sqrt(8 muD / |Y|)) sqrt(tr rho)`.\n3. Chosen-Key Simultaneous `m`-Position Straight-Line Extraction (No PoP, Zero `L`-Loss): A single zero-query (`d = 0, Q = 0`) trace-preserving compressed-oracle extractor `(B, rhoB, pj)` bounds valid length-`L` aggregate output root-probability by `<= sqrt(p_ext) + unruhErrRoot(d, Q, m, muH, k, t, |Y|) sqrt(tr rho)`, where `p_ext` is straight-line recovery of secret keys for all `m` chosen positions `outPos p j` simultaneously, with no proof-of-possession and zero `L`-factor or `Q^L` rewinding blowup.\n4. Multi-User Chosen-Key Bank (`u` Honest Signers, Zero `u`-Loss & Zero `L`-Loss): Under the same extractor `(B, rhoB, pj)`, producing a valid length-`L` aggregate containing any bank key `pks (outU p)` at any position `outPos p` has root-probability `<= sqrt(p_sk) + unruhErrRoot(d, Q, 1, muH, k, t, |Y|) sqrt(tr rho)`.\n5. Live Adaptive Sequential-Signing Oracle HVZK Simulation: With a live 2-port oracle answering sequential signing on an adaptively chosen prior aggregate digest `(d_prev, m)` alongside an auxiliary oracle `auxFn`, real signing is indistinguishable from a witness-free HVZK simulator reprogramming `1 + t` points via `Fin.foldl`, within `(8 sqrt(d Q / |Salt|) + 4 sqrt(d Q * p_unopen) + eps_hvzk) * tr rho`.",
+  "novelty": "First machine-checked Parallel-QROM (`MAXDEPTH`) end-to-end security theorem for post-quantum sequential aggregate signatures (PQ-SAS), unifying arbitrary-length `L` sequential prefix-chain order and history binding, order-binding necessity for commutative digests, chosen-key simultaneous `m`-position and `u`-user straight-line extraction (with zero proof-of-possession, zero `L`-loss, zero `u`-loss, and zero `Q^L` rewinding blowup), and live adaptive sequential-signing oracle witness-free HVZK simulation in a single domain-separated quantum random oracle.\n\nClosest prior art: `#5861` (blind signatures), `#5947` (linkable ring signatures), `#6164` (adaptor signatures), `#6318` (key-aggregating multi-signatures on a single shared message and Shamir threshold signing), and `#6339` (dynamic group signatures with Merkle membership accumulators) formalize distinct PQ primitives without arbitrary-length `L` sequential multi-message digest folding, order-binding necessity, or adaptive prior-digest sequential signing; `pq-theory#4683` and `#4908` supply generic Unruh/SE-NIZK building blocks.\n\nNew proof steps: (1) On-the-fly `inCh` unitary slicing (`sas_unruh_leaf_decomp_le`): because each step's Unruh instance `(d_i, pk_i, m_i, r_i)` depends on the oracle-defined prefix digest `d_i = sasChainAt H d_0 hist i`, we apply `compOn S_ch` on the disjoint `inCh` slice (`compOn_mul_self`) to recover exact `H`-values on `inCh` and compute `d_i` inside each classical slice while keeping Unruh uncompression strictly restricted to `S_H` and `S_G`, achieving zero `L`-factor loss in extraction. (2) `L`-step prefix-chain uncompression induction (`sas_chain_leaf_decomp_le`) over disjoint step sets `S_step 0 .. S_step (L - 1)` yielding the tight linear `L sqrt(8 muD / |Y|)` leaf factor alongside cross-round/intra-round collision recording. (3) Live 2-port adaptive sequential-signing HVZK simulation (`sas_adaptive_sim_privacy_parallel_qrom`) handling adaptively queried `(d_prev, m)`.",
+  "prior_art": [
+    {
+      "reference": "Lysyanskaya, Micali, Reyzin & Shacham (EUROCRYPT 2004 / ePrint 2003/215)",
+      "relationship": "Introduce sequential aggregate signatures (SAS) with ordered sequential folding across arbitrary-length signer-message sequences; formalized and proved here in the post-quantum Parallel-QROM (`MAXDEPTH`) model without trapdoor permutations or proofs of possession."
+    },
+    {
+      "reference": "Unruh (EUROCRYPT 2015 / ePrint 2014/587), Zhandry (CRYPTO 2019 / ePrint 2018/180) & Chung, Guo, Liu & Qian (FOCS 2020 / ePrint 2020/1305)",
+      "relationship": "Provide straight-line QROM extraction, compressed-oracle recording, and Parallel-QROM (`MAXDEPTH`) depth-query tradeoffs; extended here with on-the-fly `inCh` unitary slicing and `L`-step prefix-chain uncompression induction."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures #5861, #5947, #6164, #6318, #6339 and MuncleUscles/pq-theory #4683, #4908",
+      "relationship": "#5861 (blind signatures), #5947 (linkable ring signatures), #6164 (adaptor signatures), #6318 (multi-signatures/threshold), and #6339 (dynamic group signatures) formalize distinct PQ primitives; pq-theory#4683/#4908 treat generic Unruh/SE-NIZK. This PR is the first formal Parallel-QROM security theorem for post-quantum sequential aggregate signatures."
+    },
+    {
+      "reference": "Verified-zkEVM/VCVio@de1c84d6 & lean-crypto-foundations/QuantumFoundations@5ecbeec2",
+      "relationship": "Imported unchanged: quantum oracle runtime, Kraus decompositions, subinstruments, and query charge bounds."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2003/215",
+        "title": "Sequential Aggregate Signatures from Trapdoor Permutations",
+        "authors": [
+          "Anna Lysyanskaya",
+          "Silvio Micali",
+          "Leonid Reyzin",
+          "Hovav Shacham"
+        ],
+        "relationship": "Introduces the sequential aggregate signature (SAS) model and ordered sequential folding; proved here in the post-quantum Parallel-QROM (`MAXDEPTH`) model without trapdoor permutations or proofs of possession.",
+        "priority_evidence": "EUROCRYPT 2004 / IACR ePrint 2003/215."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2014/587",
+        "title": "Non-Interactive Zero-Knowledge Proofs in the Quantum Random Oracle Model",
+        "authors": [
+          "Dominique Unruh"
+        ],
+        "relationship": "Provides the Unruh transform for straight-line QROM extraction; integrated here with on-the-fly `inCh` unitary slicing for arbitrary-length sequential prefix chains.",
+        "priority_evidence": "EUROCRYPT 2015 / IACR ePrint 2014/587."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2018/180",
+        "title": "How to Record Quantum Queries, and Applications to Quantum Indifferentiability",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Provides the compressed quantum random oracle framework; lifted here to Parallel-QROM (`MAXDEPTH`) sequential chain collision recording and on-the-fly `inCh` slicing.",
+        "priority_evidence": "CRYPTO 2019 / IACR ePrint 2018/180."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1305",
+        "title": "Tight Quantum Time-Space Tradeoffs for Function Inversion",
+        "authors": [
+          "Kai-Min Chung",
+          "Siyao Guo",
+          "Qipeng Liu",
+          "Luowen Qian"
+        ],
+        "relationship": "Provides Parallel-QROM (`MAXDEPTH`) depth-query tradeoff foundations used across sequential chain binding, chosen-key extraction, and adaptive HVZK simulation.",
+        "priority_evidence": "FOCS 2020 / IACR ePrint 2020/1305."
+      }
+    ],
+    "discovery_basis": "On 2027-01-02 we surveyed MuncleUscles/post-quantum-signatures and MuncleUscles/pq-theory (open, merged, and closed PRs matching sequential aggregate signature, aggregate signature, SAS, LMRS04, prefix chain, order binding). No formal Parallel-QROM (`MAXDEPTH`) security theorem for post-quantum sequential aggregate signatures exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/parallel-qrom-seq-agg-sig-tight.json",
+    "reproduce": "Run `pnp check research/submissions/parallel-qrom-seq-agg-sig-tight.json --lean` (Policy v7, `lean4:4.36.0`, dependencies `[]`). Local: axioms `['Classical.choice', 'Quot.sound', 'propext']`, `bundle_hash` `dbb9f233b16f243285971a1ac188c56f710c51ed116f026fd62c35e58d9945a4`, `statement_hash` `9077965b115d090deb9d4a2470e6f8490f25d9893bcc3159f2658768a504c06f` (30109 B), source 247912 B, bundle 251351 B, `leanexport` 255.87 MB / 4,718,786 interned nodes, `IntakeProbe` 102.5s (`truncated: false, fallen: 0, Init: 60, Mathlib: 47, PolyFun: 2, QuantumFoundations: 11, VCVio: 16`), 6/6 kernels PASS (232.5s): leanchecker 42.2s, leanchecker-paranoid 50.2s, lean4lean 50.9s, nanoda_bin 13.1s, con-leche 33.3s, con-ron 42.7s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Formalized and proved `ParallelQromSeqAggSigTight.result` (zero dependencies), ran Policy v7 export, audit_driver, IntakeProbe, and all 6 independent kernel checks."
+  },
+  "limitations": "Models the domain-separated hash `H : X -> Y` as a quantum random oracle (QROM) rather than a concrete sponge or compression function, and assumes a `k`-special-sound base sigma protocol with HVZK simulator and unopened-response min-entropy bound `p_unopen`. Parts (2)-(4) model auxiliary signing or state-query access via an arbitrary stateful classical oracle `(g, nxt, l_0)` interleaved with width-`w` parallel QROM superposition queries; quantum superposition signing queries are outside scope. Part (5) proves adaptive single-step sequential-signing oracle HVZK simulation with arbitrary live auxiliary oracle `auxFn`; multi-query (`q_s` adaptive sequential signing queries) witness-free simulation follows by a standard `q_s`-step hybrid over Part (5), where `auxFn` serves the remaining `q_s - 1` real or simulated signing steps."
+}

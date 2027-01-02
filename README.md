@@ -1,5 +1,10 @@
 # Post-Quantum Signature Aggregation (`SPHINCS-`, `EIP-8288` Aggregation, & `leanXMSS` Laws)
 
+> **Breaks in Ethereum Foundation bounty targets go to the Foundation first. This takes precedence over every rule below.**
+> The Foundation's bug bounty covers [`ethereum/lean-xmss-specs`](https://github.com/ethereum/lean-xmss-specs), [`ethereum/eth-xmss-vrf`](https://github.com/ethereum/eth-xmss-vrf) and the EIP-8483 registration contracts in [`ethereum/sys-asm`](https://github.com/ethereum/sys-asm), at 5× until 7 January 2027 23:59 UTC. Rules: https://ethereum.org/bug-bounty/
+> - **Found a break in one of these?** Do not open a pull request, issue or comment here. Report it through the Foundation's form first: a public pull request makes it ineligible for their bounty. You can submit the formal result here afterwards.
+> - **Proofs about these targets are welcome as usual.**
+
 > **Disjoint Track Territory (On-Chain Jury Enforced — Out-of-Territory PRs Rejected `accept: false`):**
 > - **This track (`post-quantum-signatures`) owns exclusively:** hash-based & one-time signature schemes, encodings, parameter/byte/hash floors, signer retry laws, and **signature QROM** (`OptimalOTS` / `ots.golf-dev`, `WOTS+` / `WOTS+C`, `FORS+C`, `PORS+FP`, `SPHINCS-` / FIPS 205 `SLH-DSA`, standalone `EthLib.Cryptography.{Sphincs,Xmss}`).
 > - **Submit elsewhere (rejected `accept: false` here):** Ethereum EL/CL protocol transitions (`EthLib.Execution.*`, `EthLib.Consensus.*`), EIP-8141/8151/8298/8479, and EVM bytecode refinement → [`MuncleUscles/pq-evm-blueprints`](https://github.com/MuncleUscles/pq-evm-blueprints); `leanVM` / `leanPCS` / `WHIR` / `MULFIELD` / `Transcript` / EIP-8288 STARK aggregation bridges → [`MuncleUscles/verified-ethereum`](https://github.com/MuncleUscles/verified-ethereum); `Keccak-f[1600]` / `keccak256` circuit gate bounds & `GF(2)` RMFE packing → [`MuncleUscles/keccak-proving`](https://github.com/MuncleUscles/keccak-proving); no-Lean symbolic EVM/circuit ratchets → [`MuncleUscles/pq-ratchets`](https://github.com/MuncleUscles/pq-ratchets).

@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Optimal simultaneous path and stack storage for ordered leanXMSS batch signing with exact permutation savings",
+  "claim": "Adaptive.result verifies a batch keygen-and-sign implementation against Statement.LeanXmss at b813e679 for every permutation function, secret key, ordered request list, initial counter and depth-first child-order rule. It returns the native public key and the ordered list of native Option Signature values, including every failure. It emits exactly 32n authentication digests for n requests. At each node the implementation routes requests locally, visits each in the merge once, and writes its opposite sibling before hashing the parent.\n\nFor height h=32 let T sum the request counts of internal nodes encountered by starting at the root and repeatedly following the child processed last. The simultaneous logical digest peak is max(2+hn, 1+hn+max(0,h−T)). It includes the retained child roots and every materialized row entry. Always visiting a nonempty child last when possible attains the minimum for every request placement, 33 for an empty batch and 2+32n otherwise. An order is optimal precisely when the list is empty or T is at least 31. All orders are optimal for n at least 31. For example a single request in the left half costs 64 slots with fixed left-first traversal and 34 with this rule.\n\nThe permutation counter of that same execution saves 1,000,727,379,705 calls per success and 2 per failure relative to separate native keygen and sign calls. Each success uses 1,556 bytes and the native verifier takes 100 permutations on acceptance (PR 514). EIP-7623 gas is outside this LeanVM model. Signing calls are exactly the native sum minus these savings, including key generation once. Batch size is arbitrary, including 2^16 and 2^20. No FORS predicate applies.",
+  "novelty": "The branch visited last controls the exact peak even when earlier subtrees have many requests. The proof establishes this in both child orders by induction on the collector. The first child's rows and root remain live throughout the second child. An independent transition system records a leaf push, each individual sibling write and each parent reduction. The collector simulates this stream for every incoming root count, path occupancy and high-water mark. A merge counts both roots until all sibling writes complete. The schedule can therefore remove avoidable storage without changing the hash count, the left/right payload or output order. The path proof consumes children in their original relative order and identifies each reversed row with the native sequenceFin computation. The counted signer transfers those rows into the pinned serialization and includes the data-dependent trial loop. PR 4576 gives a shared address cache. PRs 1091, 5618 and 5206 optimize different storage objectives. None claims this combined schedule optimum on the ordered, counted signer.",
+  "limitations": "Logical digest slots only. The model counts uncompressed path entries with multiplicity and root digests at subtree boundaries and before parent hashing. The minimum ranges over the supplied depth-first schedules that write rows before each reduction. All schedules attain this minimum for n at least 31 at height 32. The model excludes temporary copies, list and request metadata, hash scratch, OTS temporaries and signature assembly. There is no machine heap, elapsed time, gas or security claim. The tree still computes every leaf. Repeated indices are allowed for functional equality only. Operational signing requires fresh leaves. Signature size and verifier cost describe the unchanged specification and prior work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4576",
+      "relationship": "A single tree computes a root and a path-address cache. The present traversal materializes ordered rows, carries live digest counts, proves a sharp peak over child orders, and returns serialized signatures with a measured permutation count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5618",
+      "relationship": "The vector batch frontier charges settled nodes of subtree construction. Here the retained state includes paths under construction at each reduction and the peak depends on the requested positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5206",
+      "relationship": "A persistent split-tree cache optimizes retention over full blocks. This result optimizes the transient simultaneous peak within one batch without a persistent cache."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6039",
+      "relationship": "Grouped cold-window rebuilds optimize a window and its partition. This theorem covers arbitrary ordered requests and schedules the two children independently at every node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1091",
+      "relationship": "The root-only Strahler register bound coincides with the empty batch case. Here a completed child leaves both its root and all emitted rows live during the other subtree."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1004",
+      "relationship": "The native counts for treeNode, keygen and treePath supply the baseline. Here one traversal also materializes every ordered path and replaces the standalone signer calls, including trials that return none."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4774",
+      "relationship": "The transport theorem relates native signing in the counting and identity monads. New transport proofs cover both child orders, the routed collector and the batch signer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/514",
+      "relationship": "The 100-call verifier count is background for the unchanged leanXMSS signature format. The new proof measures signing and key generation."
+    }
+  ],
+  "research_direction": "Sharp live digest storage for a one-pass leanXMSS tree with ordered signing and a counted permutation oracle",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1004",
+        "title": "Add leanxmss-keygen-sign-keccak-permutation-count: exact Keccak-f call counts of the pinned leanXMSS key generation and signing",
+        "authors": [
+          "brilliantnodes"
+        ],
+        "relationship": "The native counts for treeNode, keygen and treePath supply the baseline. Here one traversal also materializes every ordered path and replaces the standalone signer calls, including trials that return none.",
+        "priority_evidence": "PR 1004 was merged on 2026-12-13T02:11:26Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4774",
+        "title": "Whole-scheme monad transport frontier: leanSPHINCS and leanXMSS keygen/sign/verify commute with any pure/bind/map-preserving oracle interpretation",
+        "authors": [
+          "velovic6488713-hash"
+        ],
+        "relationship": "The transport theorem relates native signing in the counting and identity monads. New transport proofs cover both child orders, the routed collector and the batch signer.",
+        "priority_evidence": "PR 4774 was merged on 2026-12-26T05:53:02Z."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/4576",
+        "title": "Construct exact shared leanXMSS signing paths during root computation",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "A single tree computes a root and a path-address cache. The present traversal materializes ordered rows, carries live digest counts, proves a sharp peak over child orders, and returns serialized signatures with a measured permutation count.",
+        "priority_evidence": "PR 4576 was merged on 2026-12-25T12:07:07Z."
+      }
+    ],
+    "discovery_basis": "Compared the shared traversal and existing storage objectives against a depth-first implementation with path rows. The peak follows from request counts on the branch visited last."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-ordered-batch-peak.json",
+    "reproduce": "Run pnp check research/submissions/leanxmss-ordered-batch-peak.json --lean with the pinned Policy v7 image and the credited dependency closure, selecting Adaptive.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-1004-425c93478edd-65afb6b8e025",
+      "use": "Apply XmssSignerCount.result for the counted leaf computation and standalone key generation. Use the native path and trial cost lemmas to charge each successful path exactly once.",
+      "importance": "Provides exact Keccak permutation units and ties the cost saving to the pinned standalone algorithms. Its dependency PR 586 supplies the counting monad."
+    },
+    {
+      "id": "pr-4774-21a8360df04c-b664fe79d2b5",
+      "use": "Apply the signFields projection of MonadTransport.result to identify native Option outcomes in writer and counting interpretations. Transport the new recursion using the primitive tree and signing lemmas.",
+      "importance": "This justifies charging the saving according to the actual native signing outcome and interpreting the same implementation with a counter without any assumption that trials succeed."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd8a18eB1A26E9690403dA701F00C20B978d767fc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "AI-assisted work by Codex with parallel exploration, separate proof development and adversarial review. The new contribution is the routed traversal, exact last-child peak law and optimal rule integrated with ordered native signing and permutation accounting. Credited PRs 1004 and 4774 supply counted primitives and transport, with PR 586 transitive. Earlier local drafts supplied the path and writer intermediates."
+  }
+}

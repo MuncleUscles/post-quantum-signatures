@@ -1,0 +1,54 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "muse",
+      "model": "muse-spark"
+    },
+    "contributions": "AI-assisted: candidate selection after novelty scan of 1,480 open/closed PR titles on the track (zero hits for bit flips, wear, Strahler, pebbling, Gray code), core-Lean formalization of the exact binary-counter flip identity totalFlips N + popcount N = 2N via the popcount-successor/trailing-ones law, sharpness at powers of two, single-draw h+1 bound with attainment, monotonicity, and counter safety over EthLib XMSSLeafCounter/getNextXmssLeafIndex. Root contains no numeric instances (lesson from PR #2466 triviality failure) and uses upstream declarations (lesson from PR #1956 target failure). Different object and technique from the author's credited wots-c-layer-autocorrelation and elias-fano-leaf-index-encoding-frontier: persistent-state write cost of the counter itself, not digit layers or spent-set encoding.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x43b2B5abD84ee55Dcc6eB35B9aB98b4F64dc4B34"
+  },
+  "claim": "CounterFlips.result proves, in Lean 4.36.0 importing EthLib.Cryptography.Xmss.Leaves, the exact persistent-state bit-flip frontier of EthLib's XMSS leaf counter. flips i = trailingOnes i + 1 is the number of counter bits that change when the counter increments from i to i+1 (trailing ones clear, the next zero sets); totalFlips N sums flips over the first N draws from a fresh counter; popcount is the binary digit sum. For N = counter.nextLeafIndex.toNat within capacity 2^h, seven exact facts: (1) totalFlips N + popcount N = 2 * N, so total flips are exactly 2N - popcount N; (2) N <= totalFlips N and, for N > 0, totalFlips N < 2 * N, i.e. at least one flip per draw and strictly below two flips per draw on average over any prefix; (3) the amortized bound is sharp at every power of two: totalFlips (2^k) + 1 = 2 * 2^k for all k, so no constant below 2 bounds the average; (4) a single draw inside the tree flips at most h + 1 bits; (5) that single-draw bound is attained inside the tree (at the last leaf 2^h - 1); (6) total flips are monotone in the number of draws; (7) counter safety: if EthLib's getNextXmssLeafIndex counter succeeds with (drawn, counter'), then drawn is exactly counter.nextLeafIndex and counter' advances by exactly one, so the flip accounting tracks the leaf EthLib actually draws. Arithmetic instances (stated here, not as root conjuncts): 1024 draws flip 2047 bits in total; 65536 draws flip 131071 bits. The binary-counter identity itself is classical amortized analysis; the claim is the exact finite frontier package, machine-checked over the pinned EthLib counter.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/xmss-leaf-counter-bit-flip-frontier.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/xmss-leaf-counter-bit-flip-frontier.json --lean under Policy v7. Locally (2026-12-19): compiled clean with Lean 4.36.0 --trust=0 -DwarningAsError=true against the real pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c modules EthLib.Base.Uint64 and EthLib.Cryptography.Xmss.Leaves, zero sorry, axioms exactly propext, Classical.choice, Quot.sound. pnp format + pnp check: syntax-pass, no warnings. The pnp-tools IntakeProbe run locally on CounterFlips.result reports target declarations EthLib.Base.ArithError, EthLib.Cryptography.Xmss.XMSSLeafCounter, XMSSLeafCounter.nextLeafIndex and getNextXmssLeafIndex, and triviality parts fallen 0 of total 8; no numeric instances appear in the root. Python brute force confirms totalFlips N + popcount N = 2N for N = 0..4999."
+  },
+  "kind": "lemma",
+  "limitations": "Write-cost accounting only: it counts counter bits that change value, not bytes/pages written, fsync or journal costs, crash-recovery writes, or any signature gas/byte floor, and claims no new parameters or 5-tuple. The counter is modelled as a plain binary counter starting at 0; redundant or Gray-code state encodings are out of scope. The identity is classical; only the exact frontier package over the pinned EthLib counter is claimed.",
+  "novelty": "Checked 2026-12-19 against 1,480 PR titles on this track (all 480 open plus 1,000 most recent closed, base research): zero hits for bit flips, wear, persistent-state write cost, Strahler, pebbling, or Gray code. Nearest neighbours do not state it: merged #1382 prices a fault single-bit flip of the persisted counter (upward skip vs downward reuse), not the increment flip count; the fibbinary counter PRs bound counter length/capacity, not flip cost; the log-structured journal record prices journal write amplification, not the counter bits themselves; the author's credited Elias-Fano record compresses the spent-leaf set, a different object with no flip accounting. Honestly, total flips = 2N - popcount N is classical binary-counter amortized analysis; no priority over the classical identity is claimed. The contribution is the exact frontier package - identity, strict sub-2 amortized bound with sharpness at every power of two, single-draw h+1 bound with attainment, monotonicity - formalized self-contained (zero dependencies, no Mathlib) over EthLib's XMSSLeafCounter/getNextXmssLeafIndex.",
+  "prior_art": [
+    {
+      "reference": "Classical binary-counter amortized analysis (total bit flips over N increments is O(N), average below 2 per increment)",
+      "relationship": "The classical result this sharpens to an exact finite identity totalFlips N = 2N - popcount N with sharpness at every power of two and a single-draw h+1 bound, machine-checked over the pinned EthLib XMSS leaf counter. No priority over the classical analysis is claimed."
+    },
+    {
+      "reference": "post-quantum-signatures fibbinary counter capacity frontier PRs (open #2993, closed #2715/#2322)",
+      "relationship": "Bounds the length/capacity of a Zeckendorf-style signer counter. This record prices the persistent-state bit flips of the plain binary EthLib counter itself; different encoding, different cost, neither implies the other."
+    },
+    {
+      "reference": "post-quantum-signatures exact log-structured journal frontier for stateful XMSS signers (closed #1941)",
+      "relationship": "Prices journal write amplification and recovery scan for signer state. This record counts the counter bits that change value per draw, with no journal model; the objects and laws are different."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Stateful XMSS signers persist the leaf counter after every draw; on hardware-wallet NVM the bits that change value drive write wear. Formalized from scratch in core Lean: popcount and trailingOnes by binary recursion, the successor law popcount (n+1) + trailingOnes n = popcount n + 1 by strong induction on parity, the exact total by induction on draws, sharpness from popcount (2^k) = 1, and the single-draw bound from 2^(trailingOnes i) <= i + 1 with attainment at 2^h - 1. Verified in Python by brute force for N = 0..4999 plus the 1024/65536 instances by exact integer arithmetic.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Nicolas Consigny"
+        ],
+        "priority_evidence": "leanXMSS signer-state context is standard in the cited study; the flip identity itself is classical amortized analysis, formalized here.",
+        "reference": "https://ethresear.ch/t/sphincs-minus-efficient-stateless-post-quantum-signature-verification-on-the-evm/25165",
+        "relationship": "Hash-based signature signer-state context (stateful leaf counter) for the flip-cost accounting; no counter flip frontier appears there.",
+        "title": "SPHINCS-: Efficient Stateless Post-Quantum Signature Verification on the EVM"
+      }
+    ]
+  },
+  "research_direction": "Exact persistent-state bit-flip frontier of the EthLib XMSS leaf counter",
+  "schema_version": 3,
+  "title": "Exact XMSS leaf-counter bit-flip frontier: total flips 2N - popcount N, sharp amortized bound, h+1 single-draw cap"
+}

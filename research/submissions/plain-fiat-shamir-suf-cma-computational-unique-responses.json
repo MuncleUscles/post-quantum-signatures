@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Plain Fiat-Shamir signature (VCVio inROM) is SUF-CMA under computational unique responses: pair-fresh forking plus an explicit public-key-only reduction",
+  "claim": "FsSuf.result (no dependency, pinned VCVio@de1c84d6) proves strong unforgeability (SUF-CMA) of VCVio's plain Fiat-Shamir signature FiatShamir.inROM (FiatShamir/Sigma.lean lines 55-84: commit, hash the (message, commitment) pair with the lazy random oracle of runtime M, line 111, respond) under computational unique responses. For every Sigma protocol sigma, generable relation hr, message type M (decidable equality on messages, commitments and responses; sampleable, inhabited challenges), HVZK simulator simT and SUF-CMA adversary adv making at most qS signing and qH hash queries, assuming perfect completeness of sigma, HVZK with statistical error zeta_zk and simulator commitment predictability beta: strongUnforgeableAdvantage (runtime M) adv <= Fork.advantage sigma hr M (cmaToNmaAdv sigma hr M simT adv) qH + curAdvantage hr.gen sigma.verify (curRed sigma.verify simT adv.main) + qS*zeta_zk + qS*(qS+qH)*beta. The first and last terms are exactly those of VCVio's EUF-CMA theorem euf_cma_to_nma (FiatShamir/Sigma/Security.lean line 63; same forkable adversary cmaToNmaAdv, Sigma/Reductions.lean line 51; same loss), so VCVio's euf_nma_bound (line 94) turns the first into a witness finder for hr under special soundness, as for EUF-CMA.\ncurAdvantage is the advantage in the computational unique-responses game: keys from hr.gen; the reduction gets only pk and wins with (w, c, z, z') where z != z' and sigma.verify pk w c accepts both. curRed runs adv against VCVio's HVZK signing simulator simulatedNmaImpl (Sigma/CmaToNma.lean line 117) over a lazily sampled oracle (fsUniformImpl, Sigma/Stateful/Chain/Simulation.lean line 237), logs every signature, reads the challenge cached at the forgery's (message, commitment) pair and outputs the forgery's response with a logged response at that pair that differs and verifies there. If sigma has unconditionally unique responses the game cannot be won (immediate from the definition; not a conjunct) and the bound is VCVio's EUF-CMA bound. This bounds the term VCVio's exact partition strongUnforgeableAdvantage_eq_euf_add_sameMessage (SignatureAlg.lean line 406) leaves unassigned (\"doing so is scheme-specific\") for Fiat-Shamir signatures of Sigma protocols.",
+  "novelty": "New: (1) the same-message term of plain Fiat-Shamir bounded: a strong forgery at a (message, commitment) pair that signing never returned goes to VCVio's forkable adversary, with pair freshness in place of the message freshness on which VCVio's private simulated-to-forking chain keys its invariant (Stateful/Chain/Simulation.lean line 659); a forgery reusing a signed pair with a new response goes to the explicit reduction curRed, which needs no secret key; (2) a bridge from the SignatureAlg SUF-CMA experiment to VCVio's stateful real game for a client that logs whole signatures, where perfect completeness makes every logged signature verify; (3) the simulated game identified with a run against the signing simulator, so the loss is paid once. Reused: VCVio's public signing-simulation hop (Stateful/Hops.lean line 936), simulator and forkable adversary; five short private helpers of Stateful/Chain adapted (Apache-2.0). #6126 (ours) splits a strong forgery the same way for Fiat-Shamir with aborts, reusing #5508's hybrids on VCVio's separate WithAbort games; no code is shared. #5245 (rejected) left the same-message term unbounded.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Security.lean",
+      "relationship": "Pinned upstream EUF-CMA theorems euf_cma_to_nma (line 63) and euf_nma_bound (line 94); the forkable term and the loss here are theirs, unchanged. They prove existential unforgeability only."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Stateful/Hops.lean",
+      "relationship": "Pinned upstream stateful games and the public signing-simulation hop (line 936), used unchanged for the client that logs whole signatures; the simulated-to-forking chain in Stateful/Chain is private and message-keyed, and is re-proved here for pair freshness."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/SignatureAlg.lean",
+      "relationship": "Pinned upstream SUF-CMA game strongUnforgeableAdvantage (line 348) and the exact partition at line 406 whose same-message term is left to each scheme."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6126",
+      "relationship": "Credited, ours: SUF-CMA of Fiat-Shamir with aborts under computational unique responses, on VCVio's separate WithAbort games and EUF-NMA path; this record treats the plain transform."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5245",
+      "relationship": "Closed and rejected, another author: plain Fiat-Shamir SUF-CMA bound that combined the EUF-CMA bound with the partition and left the same-message term unbounded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/5508",
+      "relationship": "Credited, another author: Fiat-Shamir with aborts SUF-CMA under unconditional unique responses; a different scheme and chain."
+    },
+    {
+      "reference": "E. Kiltz, V. Lyubashevsky, C. Schaffner, A Concrete Treatment of Fiat-Shamir Signatures in the Quantum Random-Oracle Model, EUROCRYPT 2018, ePrint 2017/916",
+      "relationship": "Defines computational unique responses and derives strong unforgeability of Fiat-Shamir signatures from it; the game here follows that definition."
+    }
+  ],
+  "research_direction": "Security reductions for Fiat-Shamir signatures of Sigma protocols in VCVio's random-oracle games: strong unforgeability",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/CryptoFoundations/FiatShamir/Sigma/Security.lean",
+        "title": "VCVio: EUF-CMA security of the Fiat-Shamir Sigma-protocol transform",
+        "authors": [
+          "Devon Tuma",
+          "Quang Dao"
+        ],
+        "relationship": "Upstream EUF-CMA chain whose forkable adversary and loss are kept; strong unforgeability is added.",
+        "priority_evidence": "Pinned VCVio commit de1c84d6, the library commit of the track's Policy v7."
+      }
+    ],
+    "discovery_basis": "PR titles and bodies of every state up to #6268 and all credited records were searched on 2027-01-01 for strong unforgeability, SUF-CMA, unique responses, Fiat-Shamir, inROM, sigma protocol, Schnorr, strongUnforgeableAdvantage and sameMessage: only #5245 (rejected) treats plain Fiat-Shamir SUF-CMA."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/plain-fiat-shamir-suf-cma-computational-unique-responses.json",
+    "reproduce": "Run pnp check research/submissions/plain-fiat-shamir-suf-cma-computational-unique-responses.json --lean on the pinned Policy v7 verifier. Imports VCVio.CryptoFoundations.FiatShamir.Sigma.Security, VCVio.OracleComp.Constructions.SampleableType.Measure and Mathlib.Tactic; the selected theorem is FsSuf.result; no dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa61c1b753b6Fd9542790f8991fF8f8a93d56173b",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "A Claude Opus agent working for the submitter designed the reduction and the proof. Short adapted portions of pinned VCVio FiatShamir/Sigma/Stateful remain under its licence (Apache-2.0, Copyright (c) 2026 Quang Dao)."
+  },
+  "limitations": "Classical lazy random-oracle model, not the quantum random-oracle model. Generic in the Sigma protocol: no post-quantum Sigma protocol is instantiated, and the unique-responses advantage is not bounded by any hardness assumption here. Perfect completeness is assumed, beyond the hypotheses of VCVio's EUF-CMA theorem; a protocol with completeness error is not covered. The hard-relation form (VCVio's euf_nma_bound applied to the forkable term) is not a conjunct of the theorem. The reduction's running time is not counted (it runs the forger once with simulated oracles). No tightness statement."
+}
